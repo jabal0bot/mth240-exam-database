@@ -3,6 +3,9 @@ import { cors } from 'hono/cors';
 import { logger } from 'hono/logger';
 import { poweredBy } from 'hono/powered-by';
 
+// Curated topic content
+import IBP_CONTENT from './data/ibp-content.json';
+
 // Type definitions for Cloudflare D1 binding
 type Bindings = {
   DB: D1Database;
@@ -1199,6 +1202,19 @@ app.get('/api/courses/:courseId/topics/:topicId', requireAuth, async (c) => {
     practice_recommendation: practiceRecommendation,
     confidence_checklist: staticContent.confidence_checklist || ['Can solve basic problems', 'Can handle variations'],
   });
+});
+
+// GET /api/courses/:courseId/topics/:topicId/ibp-types - Get 3-Type IBP content
+app.get('/api/courses/:courseId/topics/:topicId/ibp-types', async (c) => {
+  const courseId = c.req.param('courseId');
+  const topicId = c.req.param('topicId');
+
+  if (topicId !== 'integration_by_parts') {
+    return c.json({ error: '3-Type content only available for IBP' }, 400);
+  }
+
+  // Return the curated IBP 3-Type content
+  return c.json(IBP_CONTENT);
 });
 
 // Helper function to detect patterns in questions
