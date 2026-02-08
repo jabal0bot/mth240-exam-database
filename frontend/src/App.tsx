@@ -1,7 +1,8 @@
 import { BrowserRouter, Routes, Route, Navigate, useSearchParams } from 'react-router-dom';
-import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import './App.css';
+
+import { AuthProvider, useAuth } from './contexts/AuthContext';
 
 import LandingPage from './pages/LandingPage';
 import SignupPage from './pages/SignupPage';
@@ -19,19 +20,6 @@ import QuestionPage from './pages/course/QuestionPage';
 import UpgradePage from './pages/UpgradePage';
 import SuccessPage from './pages/SuccessPage';
 import ProfilePage from './pages/ProfilePage';
-
-function useAuth() {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    const token = localStorage.getItem('session');
-    setIsAuthenticated(!!token);
-    setIsLoading(false);
-  }, []);
-
-  return { isAuthenticated, isLoading };
-}
 
 function ProtectedRoute({ children }: { children: ReactNode }) {
   const { isAuthenticated, isLoading } = useAuth();
@@ -55,8 +43,9 @@ function ProtectedRoute({ children }: { children: ReactNode }) {
 
 function App() {
   return (
-    <BrowserRouter>
-      <Routes>
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
         {/* Public routes */}
         <Route path="/" element={<LandingPage />} />
         <Route path="/signup" element={<SignupPage />} />
@@ -118,8 +107,9 @@ function App() {
         </Route>
 
         <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    </BrowserRouter>
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
   );
 }
 

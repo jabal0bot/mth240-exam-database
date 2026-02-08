@@ -1,7 +1,8 @@
 import { useRef, useLayoutEffect, useState, useEffect } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Loader2, Lightbulb } from 'lucide-react';
+import { Loader2, Lightbulb, Eye } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { API_URL } from '../lib/api';
 import ErrorApology from '../components/ErrorApology';
 import LatexRenderer from '../components/LatexRenderer';
@@ -23,6 +24,7 @@ interface QuickQuestion {
 interface ExamQuestion {
   id: string;
   question_text: string;
+  solution_text: string;
   source_points: number;
   difficulty: number;
   source_exam_year: number;
@@ -43,6 +45,7 @@ export default function TopicDeepDive({ className = '' }: TopicDeepDiveProps) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showQuickSolution, setShowQuickSolution] = useState(false);
+  const [showExamSolution, setShowExamSolution] = useState(false);
 
   // Fetch two real questions on mount
   useEffect(() => {
@@ -254,21 +257,27 @@ export default function TopicDeepDive({ className = '' }: TopicDeepDiveProps) {
                   <LatexRenderer tex={quickQuestion?.question_text || '∫ eˣ cos(x) dx'} />
                 </div>
 
-                {showQuickSolution && quickQuestion?.solution_steps && (
-                  <div className="mt-4 p-3 bg-paper-aged/50 rounded border-l-2 border-blueprint-navy">
-                    <p className="font-sans text-ink-black text-xs leading-relaxed">
-                      {quickQuestion.solution_steps.slice(0, 100)}...
-                    </p>
-                  </div>
-                )}
+                {/* Hint - constrained with max-height and LaTeX rendering */}
+                <div className={`mt-4 overflow-hidden transition-all duration-300 ${showQuickSolution ? 'max-h-32 opacity-100' : 'max-h-0 opacity-0'}`}>
+                  {quickQuestion?.solution_steps && (
+                    <div className="p-3 bg-paper-aged/50 rounded border-l-2 border-blueprint-navy overflow-y-auto max-h-28">
+                      <p className="font-condensed text-[10px] uppercase tracking-widest text-blueprint-navy mb-2">
+                        Hint
+                      </p>
+                      <div className="font-sans text-ink-black text-xs leading-relaxed">
+                        <LatexRenderer tex={quickQuestion.solution_steps.split(/\n|\n/)[0]?.slice(0, 120) || ''} />
+                      </div>
+                    </div>
+                  )}
+                </div>
 
                 <div className="flex items-center justify-end mt-4">
                   <button
                     onClick={() => setShowQuickSolution(!showQuickSolution)}
-                    className="p-1 hover:bg-paper-aged rounded"
+                    className="p-1 hover:bg-paper-aged rounded transition-colors"
                     aria-label={showQuickSolution ? 'Hide solution' : 'Show solution hint'}
                   >
-                    <Lightbulb className="w-4 h-4 text-blueprint-navy" />
+                    <Lightbulb className={`w-4 h-4 transition-colors ${showQuickSolution ? 'text-highlighter-yellow' : 'text-blueprint-navy'}`} />
                   </button>
                 </div>
               </div>
@@ -293,7 +302,7 @@ export default function TopicDeepDive({ className = '' }: TopicDeepDiveProps) {
                 </p>
 
                 {examQuestion?.has_subparts && examQuestion?.subparts_json && (
-                  <div className="space-y-4 font-sans text-ink-black text-sm">
+                  <div className="space-y-4 font-sans text-ink-black text-sm mb-6">
                     {parseSubparts(examQuestion.subparts_json).map((sub: any, idx: number) => (
                       <p key={idx}>
                         ({sub.number?.replace(/\D/g, '') || idx + 1}) {' '}
@@ -305,7 +314,87 @@ export default function TopicDeepDive({ className = '' }: TopicDeepDiveProps) {
                   </div>
                 )}
 
-                <div className="mt-auto pt-6 border-t border-pencil-gray/20">
+                {/* Solution Preview - fills empty space, marketing tool */}
+                <div className="mt-auto">
+                  {!showExamSolution ? (
+                    <button
+                      onClick={() => setShowExamSolution(true)}
+                      className="w-full py-4 border-2 border-dashed border-pencil-gray/30 rounded flex items-center justify-center gap-2 text-pencil-gray hover:border-blueprint-navy hover:text-blueprint-navy transition-colors group"
+                    >
+                      <Eye className="w-4 h-4 group-hover:scale-110 transition-transform" strokeWidth={1.5} />
+                      <span className="font-condensed text-xs uppercase tracking-widest">View Solution Preview</span>
+                    </button>
+                  ) : (
+                    <div className="bg-paper-aged/30 rounded border border-pencil-gray/20 p-4">
+                      <div className="flex items-center justify-between mb-3">
+                        <p className="font-condensed text-[10px] uppercase tracking-widest text-blueprint-navy">
+                          Step-by-Step Solution
+                        </p>
+                        <button
+                          onClick={() => setShowExamSolution(false)}
+                          className="text-pencil-gray hover:text-blueprint-navy transition-colors"
+                        >
+                          <span className="sr-only">Hide solution</span>
+                          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M6 18L18 6M6 6l12 12" />
+                          </svg>
+                        </button>
+                      </div>
+
+                      {/* Parse and display solution steps with blur effect */}
+                      {(() => {
+                        const steps = examQuestion?.solution_text
+                          ? examQuestion.solution_text.split(/\n|\n/).map((s: string) => s.trim()).filter((s: string) => s.length > 0)
+                          : ['Start by identifying the integration technique needed', 'Apply the formula and simplify', 'Evaluate the final expression'];
+
+                        const firstStep = steps[0];
+                        const remainingSteps = steps.slice(1, 3);
+
+                        return (
+                          <div className="space-y-3">
+                            {/* First step - clearly visible */}
+                            <div className="bg-paper-cream p-3 rounded border border-blueprint-navy/20">
+                              <span className="font-mono text-blueprint-navy text-xs font-bold mr-2">Step 1:</span>
+                              <p className="font-sans text-ink-black text-sm leading-relaxed inline">
+                                {firstStep?.replace(/^Step \d+[:.]?\s*/, '') || 'Identify the appropriate integration technique for this problem.'}
+                              </p>
+                            </div>
+
+                            {/* Remaining steps - blurred behind signup wall */}
+                            {remainingSteps.length > 0 && (
+                              <div className="relative">
+                                <div className="blur-[3px] opacity-60 select-none space-y-2">
+                                  {remainingSteps.map((step: string, idx: number) => (
+                                    <div key={idx} className="bg-paper-cream/50 p-3 rounded">
+                                      <span className="font-mono text-blueprint-navy/50 text-xs font-bold mr-2">
+                                        Step {idx + 2}:
+                                      </span>
+                                      <p className="font-sans text-ink-black/50 text-sm leading-relaxed inline">
+                                        {step?.replace(/^Step \d+[:.]?\s*/, '').substring(0, 80) || 'Continue solving...'}...
+                                      </p>
+                                    </div>
+                                  ))}
+                                </div>
+
+                                {/* Sign up CTA overlay */}
+                                <div className="absolute inset-0 flex items-center justify-center">
+                                  <Link
+                                    to="/signup"
+                                    className="bg-blueprint-navy text-paper-cream px-4 py-2.5 rounded-sm font-condensed text-xs uppercase tracking-widest hover:bg-highlighter-yellow hover:text-blueprint-navy transition-colors shadow-lg"
+                                  >
+                                    Sign Up for Full Solution
+                                  </Link>
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })()}
+                    </div>
+                  )}
+                </div>
+
+                <div className="mt-4 pt-4 border-t border-pencil-gray/20">
                   <div className="flex items-center gap-4">
                     <div className="flex-1 h-2 bg-pencil-gray/10 rounded-sm overflow-hidden">
                       <div

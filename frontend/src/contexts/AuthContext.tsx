@@ -1,0 +1,126 @@
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+
+interface User {
+  id: string;
+  email: string;
+  name?: string;
+}
+
+interface AuthContextType {
+  isAuthenticated: boolean;
+  isLoading: boolean;
+  user: User | null;
+  login: (token: string) => void;
+  logout: () => void;
+}
+
+const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+const SESSION_STORAGE_KEY = 'session';
+
+interface AuthProviderProps {
+  children: React.ReactNode;
+}
+
+export function AuthProvider({ children }: AuthProviderProps): React.ReactElement {
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [user, setUser] = useState<User | null>(null);
+
+  const validateToken = useCallback(async (token: string): Promise<boolean> => {
+    try {
+      const response = await fetch('/api/auth/me', {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (response.status === 200) {
+        const userData: User = await response.json();
+        setUser(userData);
+        return true;
+      }
+
+      if (response.status === 401) {
+        return false;
+      }
+
+      return false;
+    } catch (error) {
+      console.error('Token validation error:', error);
+      return false;
+    }
+  }, []);
+
+  useEffect(() => {
+    const checkAuthStatus = async (): Promise<void> => {
+      const token = localStorage.getItem(SESSION_STORAGE_KEY);
+
+      if (!token) {
+        setIsAuthenticated(false);
+        setUser(null);
+        setIsLoading(false);
+        return;
+      }
+
+      const isValid = await validateToken(token);
+
+      if (isValid) {
+        setIsAuthenticated(true);
+      } else {
+        localStorage.removeItem(SESSION_STORAGE_KEY);
+        setIsAuthenticated(false);
+        setUser(null);
+      }
+
+      setIsLoading(false);
+    };
+
+    checkAuthStatus();
+  }, [validateToken]);
+
+  const login = useCallback((token: string): void => {
+    localStorage.setItem(SESSION_STORAGE_KEY, token);
+    setIsAuthenticated(true);
+
+    validateToken(token).then((isValid) => {
+      if (!isValid) {
+        localStorage.removeItem(SESSION_STORAGE_KEY);
+        setIsAuthenticated(false);
+        setUser(null);
+      }
+    });
+  }, [validateToken]);
+
+  const logout = useCallback((): void => {
+    localStorage.removeItem(SESSION_STORAGE_KEY);
+    setIsAuthenticated(false);
+    setUser(null);
+  }, []);
+
+  const value: AuthContextType = {
+    isAuthenticated,
+    isLoading,
+    user,
+    login,
+    logout,
+  };
+
+  return (
+    <AuthContext.Provider value={value}>
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+export function useAuth(): AuthContextType {
+  const context = useContext(AuthContext);
+
+  if (context === undefined) {
+    throw new Error('useAuth must be used within an AuthProvider');
+  }
+
+  return context;
+}

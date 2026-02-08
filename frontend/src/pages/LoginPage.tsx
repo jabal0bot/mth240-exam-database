@@ -3,9 +3,11 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff } from 'lucide-react';
 import AuthLayout from '../components/auth/AuthLayout';
 import { apiPost } from '../lib/api';
+import { useAuth } from '../contexts/AuthContext';
 
 export default function LoginPage() {
   const navigate = useNavigate();
+  const { login } = useAuth();
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -20,7 +22,7 @@ export default function LoginPage() {
 
     try {
       const response = await apiPost<{ token: string }>('/api/auth/login', formData);
-      localStorage.setItem('session', response.token);
+      login(response.token);
       navigate('/dashboard');
     } catch (err) {
       console.error(err);

@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Outlet, Link, useParams, useLocation, useNavigate } from 'react-router-dom';
 import { Home, BarChart3, BookOpen, Search, Zap, ChevronLeft, User } from 'lucide-react';
-import { apiGet, API_URL } from '../lib/api';
+import { apiGet } from '../lib/api';
+import { useAuth } from '../contexts/AuthContext';
 
 interface NavItem {
   path: string;
@@ -13,6 +14,7 @@ export default function CourseLayout() {
   const { slug } = useParams<{ slug: string }>();
   const location = useLocation();
   const navigate = useNavigate();
+  const { logout } = useAuth();
 
   const [userCredits, setUserCredits] = useState(0);
   const [plan, setPlan] = useState<'free' | 'starter' | 'unlimited'>('free');
@@ -30,11 +32,7 @@ export default function CourseLayout() {
   };
 
   const handleLogout = () => {
-    fetch(`${API_URL}/api/auth/logout`, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${localStorage.getItem('session')}` },
-    }).catch(() => undefined);
-    localStorage.removeItem('session');
+    logout();
     navigate('/');
   };
 
