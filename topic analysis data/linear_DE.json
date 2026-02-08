@@ -1,0 +1,168 @@
+{
+    "topic_id": "linear_differential_equations",
+    "meta": {
+      "display_name": "First-Order Linear Differential Equations",
+      "course_context": "Calculus 2 (MTH240 - Section 4.5)",
+      "professor_methodology": "Strict adherence to the '5-Step Algorithm'. You must explicitly calculate the Integrating Factor I(x) and use the 'Collapse' trick.",
+      "core_formula": "y(x) = \\frac{1}{I(x)} \\left[ \\int I(x)Q(x) \\, dx + C \\right]",
+      "description": "Solving DEs of the form y' + P(x)y = Q(x). Unlike Separable equations, these require an 'Integrating Factor' to force the Product Rule."
+    },
+    "patterns": [
+      {
+        "id": "linear_standard_5step",
+        "name": "Case 1: Standard Linear DE (The 5-Step Algorithm)",
+        "recognition_signal": "Equation has terms y' and y to the first power. form: a(x)y' + b(x)y = c(x).",
+        "canonical_forms": [
+          "xy' + y = x",
+          "y' + \\frac{1}{x}y = 3"
+        ],
+        "logic": "We multiply by a magic factor I(x) that turns the Left Hand Side into the derivative of a product: (I*y)'.",
+        "efficiency_trick": {
+          "name": "The 5-Step Protocol",
+          "trigger": "Linear DE Identified",
+          "steps": [
+            "1. STANDARD FORM: Divide by the coefficient of y' to get y' + P(x)y = Q(x).",
+            "2. FACTOR: Calculate I(x) = e^int(P(x)dx). Simplify logs immediately.",
+            "3. MULTIPLY: Multiply the ENTIRE equation by I(x).",
+            "4. COLLAPSE: Recognize the LHS is always [I(x)y]'.",
+            "5. INTEGRATE: Integrate RHS and divide by I(x)."
+          ]
+        },
+        "common_pitfalls": [
+          {
+            "name": "The 'P(x)' Trap",
+            "description": "Identifying P(x) BEFORE dividing by the leading coefficient. If you have xy', P(x) is NOT the y-coefficient yet."
+          },
+          {
+            "name": "Constant Isolation",
+            "description": "Writing y = Integral + C. WRONG. The C is inside the division: y = (Integral + C) / I(x)."
+          }
+        ],
+        "worked_example": {
+          "title": "Standard 5-Step Solution",
+          "problem_latex": "xy' + y = x, \\quad x>0",
+          "context_source": "LN_07 Page 3 Example",
+          "solution_steps": [
+            {
+              "step": 1,
+              "action": "Step 1: Standard Form",
+              "reasoning": "Divide everything by x to isolate y'.",
+              "latex": "y' + \\frac{1}{x}y = 1 \\implies P(x) = \\frac{1}{x}, \\; Q(x) = 1"
+            },
+            {
+              "step": 2,
+              "action": "Step 2: Integrating Factor",
+              "reasoning": "e to the ln(x) simplifies to x.",
+              "latex": "I(x) = e^{\\int \\frac{1}{x} dx} = e^{\\ln x} = x"
+            },
+            {
+              "step": 3,
+              "action": "Step 3: Multiply",
+              "latex": "x(y' + \\frac{1}{x}y) = x(1) \\implies xy' + y = x"
+            },
+            {
+              "step": 4,
+              "action": "Step 4: Collapse LHS",
+              "reasoning": "The LHS is now the derivative of (I * y).",
+              "latex": "\\frac{d}{dx}[x \\cdot y] = x"
+            },
+            {
+              "step": 5,
+              "action": "Step 5: Integrate & Solve",
+              "reasoning": "Integrate both sides. Don't forget +C.",
+              "latex": "xy = \\int x \\, dx = \\frac{1}{2}x^2 + C \\implies y = \\frac{1}{2}x + \\frac{C}{x}"
+            }
+          ]
+        }
+      },
+      {
+        "id": "linear_trig_complex",
+        "name": "Case 2: Complex Integrals (Trig/Chain Rule)",
+        "recognition_signal": "Linear DE where P(x) or Q(x) involves Trig functions.",
+        "canonical_forms": [
+          "x^2y' + 2xy = \\cos^2(x)"
+        ],
+        "logic": "The process is identical, but the integration step (Step 5) requires Trig Identities.",
+        "efficiency_trick": {
+          "name": "Identity Pre-Check",
+          "trigger": "Trig in Q(x)",
+          "steps": [
+            "1. Before integrating Q(x)*I(x), check if you need Half-Angle formulas.",
+            "2. cos^2(x) usually becomes (1+cos(2x))/2."
+          ]
+        },
+        "common_pitfalls": [
+          {
+            "name": "Integration Panic",
+            "description": "Getting to Step 5 and forgetting basic Calc 1 integrals (like integral of cos^2)."
+          }
+        ],
+        "worked_example": {
+          "title": "Complex Trig Solution",
+          "problem_latex": "x^2y' + 2xy = \\cos^2(x)",
+          "context_source": "LN_07 Page 3 Example 2",
+          "solution_steps": [
+            {
+              "step": 1,
+              "action": "Step 1: Standard Form",
+              "reasoning": "Divide by x^2. Identify P(x).",
+              "latex": "y' + \\frac{2}{x}y = \\frac{\\cos^2(x)}{x^2} \\implies P(x) = \\frac{2}{x}"
+            },
+            {
+              "step": 2,
+              "action": "Step 2: Integrating Factor",
+              "reasoning": "Use log rules: 2ln(x) = ln(x^2).",
+              "latex": "I(x) = e^{\\int \\frac{2}{x} dx} = e^{2\\ln x} = e^{\\ln(x^2)} = x^2"
+            },
+            {
+              "step": 3,
+              "action": "Step 3: Multiply",
+              "latex": "x^2(y' + \\frac{2}{x}y) = x^2(\\frac{\\cos^2(x)}{x^2}) \\implies x^2y' + 2xy = \\cos^2(x)"
+            },
+            {
+              "step": 4,
+              "action": "Step 4: Collapse LHS",
+              "latex": "[x^2 \\cdot y]' = \\cos^2(x)"
+            },
+            {
+              "step": 5,
+              "action": "Step 5: Integrate RHS",
+              "reasoning": "Use Half-Angle identity for cos^2(x).",
+              "latex": "x^2y = \\int \\cos^2(x) dx = \\int \\frac{1+\\cos(2x)}{2} dx = \\frac{1}{2}x + \\frac{1}{4}\\sin(2x) + C"
+            },
+            {
+              "step": 6,
+              "action": "Final Solve",
+              "reasoning": "Divide by I(x) = x^2.",
+              "latex": "y = \\frac{1}{x^2} \\left( \\frac{1}{2}x + \\frac{1}{4}\\sin(2x) + C \\right)"
+            }
+          ]
+        }
+      }
+    ],
+    "study_strategy": {
+      "decision_tree": [
+        {
+          "step": 1,
+          "question": "Is the coefficient of y' equal to 1?",
+          "yes": "Proceed to Step 2 (Calculate I(x)).",
+          "no": "DIVIDE entire equation by that coefficient first."
+        },
+        {
+          "step": 2,
+          "question": "Does I(x) have a Log?",
+          "yes": "Simplify e^(ln...) immediately. Do not integrate with 'e' still in the term.",
+          "no": "Calculate I(x) normally."
+        }
+      ],
+      "professor_tips": [
+        "Step 4 (Collapse) is your checkpoint. Differentiate [I(x)y] in your head. If it doesn't match the line above, your I(x) is wrong.",
+        "Always simplify I(x) before multiplying. e^(2lnx) MUST become x^2."
+      ]
+    },
+    "confidence_checklist": [
+      "I verify P(x) only after dividing by the leading term.",
+      "I simplify my log expressions before finding I(x).",
+      "I remember to divide the Constant C by I(x) at the end."
+    ]
+  }

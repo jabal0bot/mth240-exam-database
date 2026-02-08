@@ -117,6 +117,7 @@ CREATE TABLE IF NOT EXISTS exam_questions (
   source_exam_type TEXT NOT NULL,
   source_points INTEGER NOT NULL,
   source_type TEXT DEFAULT 'exam_archive',
+  is_generated INTEGER DEFAULT 0,
 
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -309,7 +310,7 @@ FROM conceptual_questions cq;
 -- ==========================================
 
 -- Migrate existing exam questions to exam_questions table
-INSERT INTO exam_questions (
+INSERT OR IGNORE INTO exam_questions (
   id, exam_id, course_id, question_number, question_text, solution_steps, answer,
   topic_id, section, techniques, points, difficulty, is_tricky, estimated_time,
   has_subparts, subparts_json, canonical_form, similar_to_exams,

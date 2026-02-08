@@ -8,6 +8,8 @@
 
 **Tech Stack:** React 19, TypeScript, Tailwind CSS 4, Engineering Library aesthetic, KaTeX for LaTeX.
 
+**IMPORTANT read ibp.json first to understand the content that will be made
+
 ---
 
 ## Table of Contents
@@ -977,4 +979,4 @@ This plan creates a template-ready, premium topic briefing experience:
 
 ---
 
-**Plan saved to:** `docs/plans/2026-02-08-ibp-overhaul.md`
+**Plan saved to:** `docs/plans/topic analysis.md`

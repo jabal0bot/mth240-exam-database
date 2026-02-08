@@ -1,0 +1,227 @@
+{
+    "topic_id": "improper_integrals",
+    "meta": {
+      "display_name": "Improper Integrals (The Stealth Protocol)",
+      "course_context": "Calculus 2 (MTH240 - Section 3.7)",
+      "professor_methodology": "Strict classification into Type 1 (Infinite Intervals) and Type 2 ('Stealth' Discontinuities). Emphasis on using LCT/DCT when integration is impossible.",
+      "core_formula": "\\int_1^\\infty \\frac{1}{x^p} dx \\text{ (Type 1)} \\quad \\text{vs} \\quad \\int_0^1 \\frac{1}{x^p} dx \\text{ (Type 2)}",
+      "description": "Strategies for integrals involving infinity or undefined points. You must identify 'Stealth' asymptotes and choose between Direct Evaluation or Comparison Tests."
+    },
+    "patterns": [
+      {
+        "id": "type_1_infinite",
+        "name": "Type 1: Infinite Interval",
+        "recognition_signal": "Bounds explicitly include \\infty or -\\infty.",
+        "canonical_forms": [
+          "\\int_1^\\infty \\frac{1}{x^p} \\, dx",
+          "\\int_{-\\infty}^\\infty e^{-x^2} \\, dx"
+        ],
+        "logic": "You cannot evaluate infinity directly. Replace it with a variable 't' and take the limit as t -> infinity.",
+        "efficiency_trick": {
+          "name": "The Infinite P-Test",
+          "trigger": "Form 1/x^p from [1, \\infty)",
+          "steps": [
+            "1. Identify the power 'p'.",
+            "2. If p > 1: CONVERGES (Good).",
+            "3. If p <= 1: DIVERGES (Bad).",
+            "4. Memorize: 1/x^2 converges (area fits), 1/x diverges (area spills)."
+          ]
+        },
+        "common_pitfalls": [
+          {
+            "name": "Lazy Notation",
+            "description": "Writing \\infty directly in the antiderivative (e.g., -1/\\infty). You MUST write 'lim t->\\infty' to get full marks."
+          },
+          {
+            "name": "L'Hopital Amnesia",
+            "description": "Evaluating the limit often results in \\infty/\\infty. You must use L'Hopital's Rule to resolve it."
+          }
+        ],
+        "worked_example": {
+          "title": "Type 1 Evaluation",
+          "problem_latex": "\\int_1^\\infty \\frac{1}{x^3} \\, dx",
+          "context_source": "Standard Type 1 Example",
+          "solution_steps": [
+            {
+              "step": 1,
+              "action": "Limit Setup",
+              "reasoning": "Replace infinity with t.",
+              "latex": "\\lim_{t \\to \\infty} \\int_1^t x^{-3} \\, dx"
+            },
+            {
+              "step": 2,
+              "action": "Integrate",
+              "reasoning": "Power Rule: x^-2 / -2.",
+              "latex": "\\lim_{t \\to \\infty} \\left[ -\\frac{1}{2x^2} \\right]_1^t"
+            },
+            {
+              "step": 3,
+              "action": "Apply Bounds",
+              "latex": "\\lim_{t \\to \\infty} \\left( -\\frac{1}{2t^2} - \\left(-\\frac{1}{2(1)^2}\\right) \\right)"
+            },
+            {
+              "step": 4,
+              "action": "Evaluate Limit",
+              "reasoning": "As t -> inf, 1/t^2 -> 0.",
+              "latex": "0 + \\frac{1}{2} = \\frac{1}{2} \\quad (\\text{Converges})"
+            }
+          ]
+        }
+      },
+      {
+        "id": "type_2_stealth",
+        "name": "Type 2: Stealth Discontinuity",
+        "recognition_signal": "Finite bounds (e.g., 0 to 1) where f(x) has a vertical asymptote.",
+        "canonical_forms": [
+          "\\int_0^1 \\frac{1}{\\sqrt{x}} \\, dx",
+          "\\int_{-1}^1 \\frac{1}{x^2} \\, dx"
+        ],
+        "logic": "The bounds look safe, but the function explodes at one point. You must split the integral and calculate the limit.",
+        "efficiency_trick": {
+          "name": "The P-Test FLIP",
+          "trigger": "Form 1/x^p near discontinuity (0)",
+          "steps": [
+            "1. WARNING: The rules are REVERSED compared to Type 1.",
+            "2. If p < 1: CONVERGES (e.g., 1/\\sqrt{x}).",
+            "3. If p >= 1: DIVERGES (e.g., 1/x).",
+            "4. Mnemonic: For small intervals (0 to 1), small powers behave well."
+          ]
+        },
+        "common_pitfalls": [
+          {
+            "name": "The '-2' Trap",
+            "description": "Integrating \\int_{-1}^1 x^{-2} dx blindly yields [-1/x] = -1 - 1 = -2. This is WRONG. The answer is DIVERGES because of the asymptote at 0."
+          },
+          {
+            "name": "Midpoint Split",
+            "description": "If the bad point is inside the interval (e.g., -1 to 1), you MUST split into two integrals: -1 to 0 and 0 to 1."
+          }
+        ],
+        "worked_example": {
+          "title": "Stealth Discontinuity Solution",
+          "problem_latex": "\\int_0^1 \\frac{1}{\\sqrt{x}} \\, dx",
+          "context_source": "LN_05 Example",
+          "solution_steps": [
+            {
+              "step": 1,
+              "action": "Check Domain",
+              "reasoning": "Function is undefined at x=0. Limit needed at lower bound.",
+              "latex": "\\text{Undefined at } x=0"
+            },
+            {
+              "step": 2,
+              "action": "Limit Setup",
+              "latex": "\\lim_{t \\to 0^+} \\int_t^1 x^{-1/2} \\, dx"
+            },
+            {
+              "step": 3,
+              "action": "Integrate",
+              "latex": "\\lim_{t \\to 0^+} \\left[ 2x^{1/2} \\right]_t^1 = \\lim_{t \\to 0^+} (2\\sqrt{1} - 2\\sqrt{t})"
+            },
+            {
+              "step": 4,
+              "action": "Evaluate",
+              "reasoning": "sqrt(0) is 0.",
+              "latex": "2 - 0 = 2 \\quad (\\text{Converges})"
+            }
+          ]
+        }
+      },
+      {
+        "id": "comparison_tests",
+        "name": "Comparison Tests (DCT & LCT)",
+        "recognition_signal": "Messy functions that cannot be integrated (e.g., \\frac{1}{x^2+e^x}).",
+        "canonical_forms": [
+          "\\int_1^\\infty \\frac{1}{x^2 + 5} \\, dx",
+          "\\int_1^\\infty \\frac{\\sin^2(x)}{x^2} \\, dx"
+        ],
+        "logic": "If you can't find the exact value, compare it to a simple P-series to determine convergence.",
+        "efficiency_trick": {
+          "name": "The 'Heavyweight' Protocol (LCT)",
+          "trigger": "Rational Functions (Polynomial/Polynomial)",
+          "steps": [
+            "1. Ignore small terms. Look only at highest powers.",
+            "2. Form a comparison function g(x) = (Highest Top) / (Highest Bottom).",
+            "3. Calculate L = lim (f(x) / g(x)).",
+            "4. If 0 < L < infinity, both behave the same."
+          ]
+        },
+        "common_pitfalls": [
+          {
+            "name": "DCT Direction Error",
+            "description": "Proving 'Small < Divergent' tells you NOTHING. Proving 'Big > Convergent' tells you NOTHING. You need 'Small < Convergent' or 'Big > Divergent'."
+          },
+          {
+            "name": "LCT Limit Zero",
+            "description": "If Limit = 0, the test is inconclusive (unless comparing to a convergent series). Usually means you picked the wrong g(x)."
+          }
+        ],
+        "worked_example": {
+          "title": "Limit Comparison Test (LCT)",
+          "problem_latex": "\\int_1^\\infty \\frac{x}{x^3 + 1} \\, dx",
+          "context_source": "LN_06 LCT Example",
+          "solution_steps": [
+            {
+              "step": 1,
+              "action": "Choose g(x)",
+              "reasoning": "Ignore the +1. Compare terms x / x^3 = 1/x^2.",
+              "latex": "g(x) = \\frac{1}{x^2}"
+            },
+            {
+              "step": 2,
+              "action": "Check g(x)",
+              "reasoning": "Does g(x) converge? Yes, P-Test (p=2 > 1).",
+              "latex": "\\int_1^\\infty \\frac{1}{x^2} dx \\text{ Converges}"
+            },
+            {
+              "step": 3,
+              "action": "Calculate Limit",
+              "latex": "L = \\lim_{x \\to \\infty} \\frac{f(x)}{g(x)} = \\lim_{x \\to \\infty} \\frac{x}{x^3+1} \\cdot \\frac{x^2}{1} = \\lim_{x \\to \\infty} \\frac{x^3}{x^3+1}"
+            },
+            {
+              "step": 4,
+              "action": "Evaluate L",
+              "reasoning": "Coefficients are 1/1.",
+              "latex": "L = 1. \\quad 0 < 1 < \\infty"
+            },
+            {
+              "step": 5,
+              "action": "Conclusion",
+              "latex": "\\text{Since } L \\text{ is finite and } g(x) \\text{ converges, } f(x) \\text{ CONVERGES by LCT.}"
+            }
+          ]
+        }
+      }
+    ],
+    "study_strategy": {
+      "decision_tree": [
+        {
+          "step": 1,
+          "question": "Are the bounds infinite?",
+          "yes": "Type 1. Use Limit t->inf. Check P-Test (p > 1).",
+          "no": "Go to Step 2."
+        },
+        {
+          "step": 2,
+          "question": "Is the function undefined at a bound?",
+          "yes": "Type 2 (Stealth). Use Limit t->bad_point. Check P-Test Flip (p < 1).",
+          "no": "Standard Definite Integral."
+        },
+        {
+          "step": 3,
+          "question": "Is the integral impossible to solve?",
+          "yes": "Use Comparison. If Rational -> LCT. If Trig -> DCT.",
+          "no": "Evaluate directly."
+        }
+      ],
+      "professor_tips": [
+        "Always write 'lim' on every line until you actually evaluate it.",
+        "For DCT, remember -1 <= sin(x) <= 1. Use 1/x^2 as an upper bound for sin^2(x)/x^2."
+      ]
+    },
+    "confidence_checklist": [
+      "I can spot a 'Stealth' discontinuity instantly.",
+      "I know the difference between P-Test for Infinity vs Zero.",
+      "I can execute LCT for rational functions."
+    ]
+  }

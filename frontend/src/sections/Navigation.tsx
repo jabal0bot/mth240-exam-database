@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen, Menu, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
+import { Logo } from '../components/Logo';
 
 export default function Navigation() {
   const [scrolled, setScrolled] = useState(false);
@@ -32,13 +33,9 @@ export default function Navigation() {
     >
       <div className="flex items-center justify-between px-6 lg:px-12 py-4">
         {/* Logo */}
-        <div className="flex items-center gap-3">
-          <BookOpen className="w-5 h-5 text-blueprint-navy" strokeWidth={1.5} />
-          <span className="font-serif font-semibold text-ink-black text-lg tracking-tight">
-            Arkived
-          </span>
-          <span className="hidden sm:inline date-stamp ml-2">v1.0</span>
-        </div>
+        <Link to="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity">
+          <Logo size="sm" variant="default" />
+        </Link>
 
         {/* Desktop Nav */}
         <div className="hidden md:flex items-center gap-2">

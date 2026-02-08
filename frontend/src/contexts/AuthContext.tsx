@@ -1,5 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 
+const API_URL = import.meta.env.VITE_API_URL || '';
+
 interface User {
   id: string;
   email: string;
@@ -29,18 +31,23 @@ export function AuthProvider({ children }: AuthProviderProps): React.ReactElemen
 
   const validateToken = useCallback(async (token: string): Promise<boolean> => {
     try {
-      const response = await fetch('/api/auth/me', {
+      const response = await fetch(`${API_URL}/api/auth/me`, {
         method: 'GET',
         headers: {
-          'Authorization': `Bearer ${token}`,
+          Authorization: `Bearer ${token}`,
           'Content-Type': 'application/json',
         },
+        credentials: 'include',
       });
 
       if (response.status === 200) {
-        const userData: User = await response.json();
-        setUser(userData);
-        return true;
+        const data = await response.json();
+        const u = data?.user;
+        if (u) {
+          setUser({ id: u.id, email: u.email, name: u.name });
+          return true;
+        }
+        return false;
       }
 
       if (response.status === 401) {

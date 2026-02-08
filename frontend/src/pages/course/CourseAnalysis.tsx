@@ -49,6 +49,7 @@ export default function CourseAnalysis() {
       try {
         const response = await fetch(`${API_URL}/api/courses/${slug}/analysis-detailed`, {
           headers: { Authorization: `Bearer ${localStorage.getItem('session')}` },
+          credentials: 'include',
         });
 
         if (response.status === 402) {

@@ -1,0 +1,156 @@
+{
+    "topic_id": "separable_differential_equations",
+    "meta": {
+      "display_name": "Separable Differential Equations",
+      "course_context": "Calculus 2 (MTH240 - Section 4.2)",
+      "professor_methodology": "Strict separation from Linear. If you can algebraically move all 'y's to one side and 'x's to the other, it is Separable. Emphasis on Implicit vs. Explicit solutions.",
+      "core_formula": "\\frac{dy}{dx} = g(x)h(y) \\implies \\int \\frac{1}{h(y)} dy = \\int g(x) dx",
+      "description": "Solving for y(x) by physically separating the variables. Success depends on algebraic manipulation and remembering the integration constant '+C' immediately."
+    },
+    "patterns": [
+      {
+        "id": "separable_general",
+        "name": "Standard Separable (General Solution)",
+        "recognition_signal": "Equation can be factored into f(x) * g(y).",
+        "canonical_forms": [
+          "y' = 2xy",
+          "\\frac{dy}{dx} = \\frac{x^2+1}{y^2}"
+        ],
+        "logic": "Treat dy/dx as a fraction. Multiply dx to the right, divide/multiply y terms to the left. Integrate both sides.",
+        "efficiency_trick": {
+          "name": "The Cross-Multiply",
+          "trigger": "Fractional DE",
+          "steps": [
+            "1. Write y' as dy/dx.",
+            "2. Cross-multiply to get terms on opposite sides.",
+            "3. INTEGRATE both sides.",
+            "4. ADD +C to the x-side immediately."
+          ]
+        },
+        "common_pitfalls": [
+          {
+            "name": "The 'Lost Solution' Trap",
+            "description": "Dividing by 'y' implies y is not 0. However, y=0 is often a valid singular solution. Always check if the divisor can be zero."
+          },
+          {
+            "name": "Implicit C",
+            "description": "Adding +C at the very end of the problem is dangerous. You must add it exactly when you remove the integral sign."
+          }
+        ],
+        "worked_example": {
+          "title": "Implicit General Solution",
+          "problem_latex": "y' = \\frac{x^2+7x+3}{y^2}",
+          "context_source": "LN_07 Example",
+          "solution_steps": [
+            {
+              "step": 1,
+              "action": "Separate Variables",
+              "reasoning": "Multiply by y^2 and dx.",
+              "latex": "y^2 \\, dy = (x^2 + 7x + 3) \\, dx"
+            },
+            {
+              "step": 2,
+              "action": "Integrate",
+              "latex": "\\int y^2 \\, dy = \\int (x^2 + 7x + 3) \\, dx"
+            },
+            {
+              "step": 3,
+              "action": "Solve Integrals",
+              "reasoning": "Power Rule on both sides.",
+              "latex": "\\frac{1}{3}y^3 = \\frac{1}{3}x^3 + \\frac{7}{2}x^2 + 3x + C"
+            },
+            {
+              "step": 4,
+              "action": "Explicit Solve (Optional)",
+              "reasoning": "Isolate y by taking cube root.",
+              "latex": "y = \\sqrt[3]{x^3 + \\frac{21}{2}x^2 + 9x + C_1} \\quad (\\text{where } C_1 = 3C)"
+            }
+          ]
+        }
+      },
+      {
+        "id": "separable_ivp",
+        "name": "Initial Value Problem (IVP)",
+        "recognition_signal": "A Separable DE provided with a condition y(a) = b.",
+        "canonical_forms": [
+          "y' = \\frac{9x^2-\\sin x}{\\cos y + 5e^y}, \\quad y(0)=\\pi"
+        ],
+        "logic": "Find the General Solution first, then plug in the point (a,b) to find the specific value of C.",
+        "efficiency_trick": {
+          "name": "The 'Plug-In' Protocol",
+          "trigger": "y(a)=b given",
+          "steps": [
+            "1. Integrate to find the Implicit General Solution.",
+            "2. STOP. Do not solve for y yet.",
+            "3. Plug in x=a and y=b immediately to find C.",
+            "4. Rewrite the final equation with the known C."
+          ]
+        },
+        "common_pitfalls": [
+          {
+            "name": "Algebraic Overkill",
+            "description": "Trying to solve for 'y=' explicitly before finding C. In complex problems (like the example below), explicit solution is impossible. Leave it implicit."
+          }
+        ],
+        "worked_example": {
+          "title": "Complex IVP Solution",
+          "problem_latex": "y' = \\frac{9x^2-\\sin x}{\\cos y + 5e^y}, \\quad y(0)=\\pi",
+          "context_source": "LN_07 'Unique Solution' Example",
+          "solution_steps": [
+            {
+              "step": 1,
+              "action": "Separate",
+              "latex": "(\\cos y + 5e^y) \\, dy = (9x^2 - \\sin x) \\, dx"
+            },
+            {
+              "step": 2,
+              "action": "Integrate",
+              "latex": "\\sin y + 5e^y = 3x^3 + \\cos x + C"
+            },
+            {
+              "step": 3,
+              "action": "Apply Initial Value",
+              "reasoning": "Use y(0)=pi. Plug x=0, y=pi.",
+              "latex": "\\sin(\\pi) + 5e^{\\pi} = 3(0)^3 + \\cos(0) + C \\implies 0 + 5e^{\\pi} = 1 + C"
+            },
+            {
+              "step": 4,
+              "action": "Solve for C",
+              "latex": "C = 5e^{\\pi} - 1"
+            },
+            {
+              "step": 5,
+              "action": "Final Unique Solution",
+              "reasoning": "Substitute C back. Leave in implicit form.",
+              "latex": "\\sin y + 5e^y = 3x^3 + \\cos x + (5e^{\\pi} - 1)"
+            }
+          ]
+        }
+      }
+    ],
+    "study_strategy": {
+      "decision_tree": [
+        {
+          "step": 1,
+          "question": "Can you group terms? (Multiplying/Dividing)",
+          "yes": "It is Separable. Cross-multiply.",
+          "no": "Check if it is Linear (y' + Py = Q)."
+        },
+        {
+          "step": 2,
+          "question": "Is an Initial Value y(a)=b given?",
+          "yes": "Find the Implicit Solution first, THEN plug in values to find C.",
+          "no": "Stop at the General Solution (+C)."
+        }
+      ],
+      "professor_tips": [
+        "If the integral is messy, do NOT try to solve for 'y='. Implicit solutions (e.g. sin(y) + e^y = ...) are perfectly acceptable for complex IVPs.",
+        "Don't forget that y' is just notation for dy/dx. Treat it like a fraction."
+      ]
+    },
+    "confidence_checklist": [
+      "I can cross-multiply to separate x and y variables.",
+      "I remember to add +C as soon as I integrate.",
+      "I know when to stop and leave the solution in implicit form."
+    ]
+  }

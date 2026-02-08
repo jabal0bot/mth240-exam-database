@@ -79,11 +79,32 @@ module.exports = {
           "0%,70%,100%": { opacity: "1" },
           "20%,50%": { opacity: "0" },
         },
+        "letter-drop": {
+          "0%": { transform: "translateY(-100%)", opacity: "0" },
+          "60%": { transform: "translateY(8%)", opacity: "1" },
+          "100%": { transform: "translateY(0)", opacity: "1" },
+        },
+        "line-draw": {
+          "0%": { width: "0%" },
+          "100%": { width: "100%" },
+        },
+        "fade-in": {
+          "0%": { opacity: "0", transform: "translateY(10px)" },
+          "100%": { opacity: "1", transform: "translateY(0)" },
+        },
+        "logo-reveal": {
+          "0%": { clipPath: "inset(0 100% 0 0)" },
+          "100%": { clipPath: "inset(0 0 0 0)" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
         "caret-blink": "caret-blink 1.25s ease-out infinite",
+        "letter-drop": "letter-drop 0.5s ease-out forwards",
+        "line-draw": "line-draw 0.8s ease-out forwards",
+        "fade-in": "fade-in 0.6s ease-out forwards",
+        "logo-reveal": "logo-reveal 0.8s ease-out forwards",
       },
     },
   },

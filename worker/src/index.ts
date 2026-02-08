@@ -11,6 +11,7 @@ type Bindings = {
   DB: D1Database;
   ENVIRONMENT: string;
   JWT_SECRET: string;
+  ADMIN_API_KEY?: string; // Set via: wrangler secret put ADMIN_API_KEY (production)
   STRIPE_SECRET_KEY: string;
   STRIPE_WEBHOOK_SECRET: string;
   ASSETS: Fetcher;
@@ -24,7 +25,7 @@ app.use('*', poweredBy());
 app.use('*', cors({
   origin: ['http://localhost:5173', 'https://arkived.org', 'https://www.arkived.org'],
   allowMethods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-  allowHeaders: ['Content-Type', 'Authorization'],
+  allowHeaders: ['Content-Type', 'Authorization', 'x-admin-key'],
   credentials: true,
 }));
 
@@ -43,7 +44,7 @@ app.get('/api/topics', async (c) => {
   const topics = await c.env.DB.prepare(`
     SELECT t.*, COUNT(q.id) as question_count
     FROM topics t
-    LEFT JOIN questions q ON t.id = q.topic_id
+    LEFT JOIN exam_questions q ON t.id = q.topic_id
     WHERE t.course_id = 'calc2'
     GROUP BY t.id
     HAVING COUNT(q.id) > 0
@@ -61,7 +62,7 @@ app.get('/api/stats', async (c) => {
   try {
     // Get total questions count
     const questionsCount = await db.prepare(
-      'SELECT COUNT(*) as count FROM questions WHERE course_id = ?'
+      'SELECT COUNT(*) as count FROM exam_questions WHERE course_id = ?'
     ).bind(courseId).first<{ count: number }>();
 
     // Get exam count and year range
@@ -76,7 +77,7 @@ app.get('/api/stats', async (c) => {
     // Get topic count (only topics with questions)
     const topicCount = await db.prepare(`
       SELECT COUNT(DISTINCT topic_id) as count 
-      FROM questions WHERE course_id = ? AND topic_id IS NOT NULL
+      FROM exam_questions WHERE course_id = ? AND topic_id IS NOT NULL
     `).bind(courseId).first<{ count: number }>();
 
     // Get difficulty distribution
@@ -85,13 +86,13 @@ app.get('/api/stats', async (c) => {
         SUM(CASE WHEN difficulty <= 2 THEN 1 ELSE 0 END) as easy,
         SUM(CASE WHEN difficulty = 3 THEN 1 ELSE 0 END) as medium,
         SUM(CASE WHEN difficulty >= 4 THEN 1 ELSE 0 END) as hard
-      FROM questions WHERE course_id = ?
+      FROM exam_questions WHERE course_id = ?
     `).bind(courseId).first<{ easy: number; medium: number; hard: number }>();
 
     // Get most frequent topic
     const topTopic = await db.prepare(`
       SELECT t.name, COUNT(*) as count
-      FROM questions q
+      FROM exam_questions q
       JOIN topics t ON q.topic_id = t.id
       WHERE q.course_id = ?
       GROUP BY q.topic_id
@@ -127,7 +128,7 @@ app.get('/api/questions/public', async (c) => {
 
   const results = await c.env.DB.prepare(`
     SELECT q.*, t.name as topic_name
-    FROM questions q
+    FROM exam_questions q
     LEFT JOIN topics t ON q.topic_id = t.id
     WHERE q.course_id = ?
     ORDER BY q.source_exam_year DESC, q.difficulty ASC
@@ -149,7 +150,7 @@ app.get('/api/topics/:topicId/public', async (c) => {
   // Get sample questions for this topic
   const questionsResult = await db.prepare(`
     SELECT q.*, e.year, e.semester, e.exam_type
-    FROM questions q
+    FROM exam_questions q
     LEFT JOIN exams e ON q.exam_id = e.id
     WHERE q.topic_id = ?
     ORDER BY q.difficulty ASC
@@ -157,15 +158,15 @@ app.get('/api/topics/:topicId/public', async (c) => {
   `).bind(topicId).all();
 
   // Get frequency stats
-  const topicAppearances = await db.prepare('SELECT COUNT(*) as count FROM questions WHERE topic_id = ?').bind(topicId).first<{ count: number }>();
+  const topicAppearances = await db.prepare('SELECT COUNT(*) as count FROM exam_questions WHERE topic_id = ?').bind(topicId).first<{ count: number }>();
 
   // Get total unique exams count
-  const totalExamsResult = await db.prepare('SELECT COUNT(DISTINCT exam_id) as count FROM questions WHERE course_id = ?').bind(topic.course_id).first<{ count: number }>();
+  const totalExamsResult = await db.prepare('SELECT COUNT(DISTINCT exam_id) as count FROM exam_questions WHERE course_id = ?').bind(topic.course_id).first<{ count: number }>();
 
   // Calculate average difficulty and points
   const stats = await db.prepare(`
     SELECT AVG(difficulty) as avg_difficulty, AVG(points) as avg_points
-    FROM questions WHERE topic_id = ?
+    FROM exam_questions WHERE topic_id = ?
   `).bind(topicId).first<any>();
 
   return c.json({
@@ -276,15 +277,29 @@ const requireAuth = async (c: Context<{ Bindings: Bindings, Variables: { userId:
   await next();
 };
 
-const requireAdmin = (c: any) => {
-  if (c.env.ENVIRONMENT && c.env.ENVIRONMENT !== 'production') return true;
-  const header = c.req.header('x-admin-key');
-  if (!header) return false;
-  return header === c.env.JWT_SECRET;
+const requireAdmin = async (c: Context<{ Bindings: Bindings }>, next: Next) => {
+  const env = c.env.ENVIRONMENT ?? 'development';
+  const key = c.req.header('x-admin-key');
+  const adminSecret = c.env.ADMIN_API_KEY ?? c.env.JWT_SECRET;
+
+  if (env !== 'production') {
+    // Development: allow if no admin secret configured, or key matches
+    if (!adminSecret || key === adminSecret) {
+      await next();
+      return;
+    }
+    return c.json({ error: 'Unauthorized' }, 401);
+  }
+
+  // Production: require x-admin-key matching ADMIN_API_KEY (prefer) or JWT_SECRET
+  if (!key || !adminSecret || key !== adminSecret) {
+    return c.json({ error: 'Unauthorized' }, 401);
+  }
+  await next();
 };
 
-// Initialize database endpoint (run once to create tables)
-app.post('/init', async (c) => {
+// Initialize database endpoint (run once to create tables) - protected in production
+app.post('/init', requireAdmin, async (c) => {
   try {
     const db = c.env.DB;
 
@@ -496,9 +511,8 @@ app.post('/init', async (c) => {
 });
 
 // Seed MTH240 exam data (33 questions from 5 exams)
-app.post('/api/admin/seed-mth240', async (c) => {
+app.post('/api/admin/seed-mth240', requireAdmin, async (c) => {
   try {
-    if (!requireAdmin(c)) return c.json({ error: 'Unauthorized' }, 401);
     const db = c.env.DB;
 
     // Insert exams
@@ -556,19 +570,21 @@ app.post('/api/admin/seed-mth240', async (c) => {
     ];
 
     for (const q of questions) {
+      // Get exam info for source columns
+      const examInfoResult = await db.prepare('SELECT year, exam_type FROM exams WHERE id = ?').bind(q.exam_id).first();
+      const examInfo = examInfoResult as { year: number, exam_type: string } | null;
+
       await db.prepare(`
-        INSERT OR IGNORE INTO questions
+        INSERT OR IGNORE INTO exam_questions
         (id, exam_id, course_id, question_number, question_text, solution_steps, answer,
          topic_id, section, techniques, points, difficulty, is_tricky, estimated_time,
          canonical_form, similar_to_exams, source_type, source_exam_year, source_exam_type, source_points)
         VALUES (?, ?, 'calc2', ?, ?, ?, 'See solution',
-                ?, ?, ?, ?, ?, ?, ?, ?, ?, 'exam_archive',
-                (SELECT year FROM exams WHERE id = ?),
-                (SELECT exam_type FROM exams WHERE id = ?), ?)
+                ?, ?, ?, ?, ?, ?, ?, ?, ?, 'exam_archive', ?, ?, ?)
       `).bind(
         q.id, q.exam_id, q.q_num, q.text, q.solution,
         q.topic, q.section, q.tech, q.points, q.diff, q.tricky, q.time,
-        q.canon, q.similar, q.exam_id, q.exam_id, q.points
+        q.canon, q.similar, examInfo?.year ?? 0, examInfo?.exam_type ?? 'Unknown', q.points
       ).run();
     }
 
@@ -580,9 +596,8 @@ app.post('/api/admin/seed-mth240', async (c) => {
 });
 
 // Create test users for beta testing
-app.post('/api/admin/create-test-users', async (c) => {
+app.post('/api/admin/create-test-users', requireAdmin, async (c) => {
   try {
-    if (!requireAdmin(c)) return c.json({ error: 'Unauthorized' }, 401);
     const db = c.env.DB;
 
     const { saltHex, hashHex } = await hashPassword('test123');
@@ -771,7 +786,7 @@ app.get('/api/courses/:id/analysis', requireAuth, async (c) => {
         AVG(q.points) as avg_points,
         AVG(q.difficulty) as avg_difficulty
       FROM topics t
-      LEFT JOIN questions q ON t.id = q.topic_id
+      LEFT JOIN exam_questions q ON t.id = q.topic_id
       WHERE t.course_id = ?
       GROUP BY t.id
       HAVING COUNT(q.id) > 0
@@ -798,7 +813,7 @@ app.get('/api/courses/:id/analysis', requireAuth, async (c) => {
         SUM(CASE WHEN difficulty = 3 THEN 1 ELSE 0 END) as medium,
         SUM(CASE WHEN difficulty >= 4 THEN 1 ELSE 0 END) as hard,
         COUNT(*) as total
-      FROM questions
+      FROM exam_questions
       WHERE course_id = ?
     `).bind(courseId).first<any>();
 
@@ -882,7 +897,7 @@ app.get('/api/courses/:id/analysis-detailed', requireAuth, async (c) => {
     const questionsResult = await db.prepare(`
       SELECT q.id, q.section, q.techniques, q.difficulty, q.estimated_time, q.topic_id,
              e.year, e.semester, e.exam_type, q.question_text, q.points
-      FROM questions q
+      FROM exam_questions q
       LEFT JOIN exams e ON q.exam_id = e.id
       WHERE q.course_id = ?
     `).bind(courseId).all();
@@ -1052,7 +1067,7 @@ app.get('/api/courses/:id/topics/public', async (c) => {
   const topics = await c.env.DB.prepare(`
     SELECT t.*, COUNT(q.id) as question_count
     FROM topics t
-    LEFT JOIN questions q ON t.id = q.topic_id
+    LEFT JOIN exam_questions q ON t.id = q.topic_id
     WHERE t.course_id = ?
     GROUP BY t.id
     HAVING COUNT(q.id) > 0
@@ -1067,7 +1082,7 @@ app.get('/api/courses/:id/techniques/:techniqueId/count', async (c) => {
   const courseId = c.req.param('id');
   const techniqueId = c.req.param('techniqueId');
   const result = await c.env.DB.prepare(
-    'SELECT COUNT(*) as count FROM questions WHERE course_id = ? AND techniques LIKE ?'
+    'SELECT COUNT(*) as count FROM exam_questions WHERE course_id = ? AND techniques LIKE ?'
   ).bind(courseId, `%"${techniqueId}"%`).first<{ count: number }>();
 
   return c.json({ count: result?.count ?? 0 });
@@ -1093,7 +1108,7 @@ app.get('/api/courses/:courseId/topics/:topicId', requireAuth, async (c) => {
   // Get all questions for this topic with exam metadata
   const questionsResult = await db.prepare(`
     SELECT q.*, e.year, e.semester, e.exam_type, e.id as exam_id
-    FROM questions q
+    FROM exam_questions q
     LEFT JOIN exams e ON q.exam_id = e.id
     WHERE q.topic_id = ?
     ORDER BY q.difficulty DESC, e.year DESC
@@ -1570,7 +1585,7 @@ async function getCrossTopicLinks(db: any, courseId: string, topicId: string, qu
   const placeholders = examIds.map(() => '?').join(',');
   const coappearing = await db.prepare(`
     SELECT q.topic_id, COUNT(DISTINCT q.exam_id) as coappear_count
-    FROM questions q
+    FROM exam_questions q
     WHERE q.exam_id IN (${placeholders})
     AND q.topic_id != ?
     AND q.topic_id IS NOT NULL
@@ -1609,8 +1624,8 @@ app.post('/api/questions/bundle', requireAuth, async (c) => {
   }
 
   const query = body.topic_id
-    ? 'SELECT q.*, t.name as topic_name FROM questions q LEFT JOIN topics t ON q.topic_id = t.id WHERE q.course_id = ? AND q.topic_id = ? LIMIT ?'
-    : 'SELECT q.*, t.name as topic_name FROM questions q LEFT JOIN topics t ON q.topic_id = t.id WHERE q.course_id = ? LIMIT ?';
+    ? 'SELECT q.*, t.name as topic_name FROM exam_questions q LEFT JOIN topics t ON q.topic_id = t.id WHERE q.course_id = ? AND q.topic_id = ? LIMIT ?'
+    : 'SELECT q.*, t.name as topic_name FROM exam_questions q LEFT JOIN topics t ON q.topic_id = t.id WHERE q.course_id = ? LIMIT ?';
   const stmt = body.topic_id
     ? c.env.DB.prepare(query).bind(body.course_id, body.topic_id, count)
     : c.env.DB.prepare(query).bind(body.course_id, count);
@@ -1646,7 +1661,7 @@ app.post('/api/questions/practice', requireAuth, async (c) => {
   if (body.technique) {
     const stmt = c.env.DB.prepare(`
       SELECT q.*, t.name as topic_name
-      FROM questions q
+      FROM exam_questions q
       LEFT JOIN topics t ON q.topic_id = t.id
       WHERE q.course_id = ? AND q.techniques LIKE ?
       ORDER BY RANDOM()
@@ -1657,11 +1672,11 @@ app.post('/api/questions/practice', requireAuth, async (c) => {
   else if (body.topic_ids && body.topic_ids.length > 0) {
     const placeholders = body.topic_ids.map(() => '?').join(',');
     const stmt = c.env.DB.prepare(
-      `SELECT q.*, t.name as topic_name FROM questions q LEFT JOIN topics t ON q.topic_id = t.id WHERE q.course_id = ? AND q.topic_id IN (${placeholders}) ORDER BY RANDOM() LIMIT ?`
+      `SELECT q.*, t.name as topic_name FROM exam_questions q LEFT JOIN topics t ON q.topic_id = t.id WHERE q.course_id = ? AND q.topic_id IN (${placeholders}) ORDER BY RANDOM() LIMIT ?`
     ).bind(body.course_id, ...body.topic_ids, count);
     results = await stmt.all();
   } else {
-    results = await c.env.DB.prepare('SELECT q.*, t.name as topic_name FROM questions q LEFT JOIN topics t ON q.topic_id = t.id WHERE q.course_id = ? ORDER BY RANDOM() LIMIT ?')
+    results = await c.env.DB.prepare('SELECT q.*, t.name as topic_name FROM exam_questions q LEFT JOIN topics t ON q.topic_id = t.id WHERE q.course_id = ? ORDER BY RANDOM() LIMIT ?')
       .bind(body.course_id, count)
       .all();
   }
@@ -1677,8 +1692,8 @@ app.get('/api/questions', requireAuth, async (c) => {
   if (!courseId) return c.json({ error: 'Missing course_id' }, 400);
 
   const query = topicId
-    ? 'SELECT q.*, t.name as topic_name FROM questions q LEFT JOIN topics t ON q.topic_id = t.id WHERE q.course_id = ? AND q.topic_id = ? LIMIT ?'
-    : 'SELECT q.*, t.name as topic_name FROM questions q LEFT JOIN topics t ON q.topic_id = t.id WHERE q.course_id = ? LIMIT ?';
+    ? 'SELECT q.*, t.name as topic_name FROM exam_questions q LEFT JOIN topics t ON q.topic_id = t.id WHERE q.course_id = ? AND q.topic_id = ? LIMIT ?'
+    : 'SELECT q.*, t.name as topic_name FROM exam_questions q LEFT JOIN topics t ON q.topic_id = t.id WHERE q.course_id = ? LIMIT ?';
   const stmt = topicId
     ? c.env.DB.prepare(query).bind(courseId, topicId, limit)
     : c.env.DB.prepare(query).bind(courseId, limit);
@@ -1688,7 +1703,7 @@ app.get('/api/questions', requireAuth, async (c) => {
 
 // Single question
 app.get('/api/questions/:id', requireAuth, async (c) => {
-  const q = await c.env.DB.prepare('SELECT q.*, t.name as topic_name FROM questions q LEFT JOIN topics t ON q.topic_id = t.id WHERE q.id = ?')
+  const q = await c.env.DB.prepare('SELECT q.*, t.name as topic_name FROM exam_questions q LEFT JOIN topics t ON q.topic_id = t.id WHERE q.id = ?')
     .bind(c.req.param('id'))
     .first();
   if (!q) return c.json({ error: 'Not found' }, 404);
@@ -1847,7 +1862,7 @@ app.post('/api/midterm/generate', requireAuth, async (c) => {
   const excludeTechniques = filters.excludeTechniques || [];
   const minExamFrequency = filters.minExamFrequency ?? 0;
 
-  let query = 'SELECT q.*, t.name as topic_name FROM questions q LEFT JOIN topics t ON q.topic_id = t.id WHERE q.course_id = ?';
+  let query = 'SELECT q.*, t.name as topic_name FROM exam_questions q LEFT JOIN topics t ON q.topic_id = t.id WHERE q.course_id = ?';
   const queryParams: any[] = [courseId];
 
   if (includeSections && includeSections.length > 0) {
@@ -1949,7 +1964,7 @@ app.post('/api/midterm/generate', requireAuth, async (c) => {
 app.get('/api/featured-question', async (c) => {
   const question = await c.env.DB.prepare(`
     SELECT q.*, t.name as topic_name, e.year as exam_year, e.semester as exam_semester, e.exam_type
-    FROM questions q
+    FROM exam_questions q
     LEFT JOIN topics t ON q.topic_id = t.id
     LEFT JOIN exams e ON q.exam_id = e.id
     WHERE q.difficulty >= 3 AND q.difficulty <= 4
@@ -2007,7 +2022,7 @@ app.get('/api/courses/:id/exams', requireAuth, async (c) => {
   const exams = await c.env.DB.prepare(`
     SELECT e.*, COUNT(q.id) as question_count
     FROM exams e
-    LEFT JOIN questions q ON e.id = q.exam_id
+    LEFT JOIN exam_questions q ON e.id = q.exam_id
     WHERE e.course_id = ?
     GROUP BY e.id
     ORDER BY e.year DESC, e.exam_type ASC
@@ -2021,7 +2036,7 @@ app.get('/api/exams/:examId/questions', requireAuth, async (c) => {
   const examId = c.req.param('examId');
   const questions = await c.env.DB.prepare(`
     SELECT q.*, t.name as topic_name
-    FROM questions q
+    FROM exam_questions q
     LEFT JOIN topics t ON q.topic_id = t.id
     WHERE q.exam_id = ?
     ORDER BY q.question_number ASC
@@ -2039,7 +2054,7 @@ app.get('/api/courses/:id/stats', requireAuth, async (c) => {
   `).bind(courseId).first<{ count: number }>();
 
   const questionCount = await c.env.DB.prepare(`
-    SELECT COUNT(*) as count FROM questions WHERE course_id = ?
+    SELECT COUNT(*) as count FROM exam_questions WHERE course_id = ?
   `).bind(courseId).first<{ count: number }>();
 
   return c.json({
@@ -2054,7 +2069,7 @@ app.get('/api/courses/:id/questions', requireAuth, async (c) => {
   const limit = Number(c.req.query('limit') ?? 50);
 
   const results = await c.env.DB.prepare(
-    'SELECT q.*, t.name as topic_name FROM questions q LEFT JOIN topics t ON q.topic_id = t.id WHERE q.course_id = ? LIMIT ?'
+    'SELECT q.*, t.name as topic_name FROM exam_questions q LEFT JOIN topics t ON q.topic_id = t.id WHERE q.course_id = ? LIMIT ?'
   ).bind(courseId, limit).all();
 
   return c.json({ questions: results.results ?? [] });

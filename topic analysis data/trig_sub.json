@@ -1,0 +1,198 @@
+{
+    "topic_id": "trig_substitution",
+    "meta": {
+      "display_name": "Trigonometric Substitution",
+      "course_context": "Calculus 2 (MTH240 - Section 3.3)",
+      "professor_methodology": "Systematic elimination of radicals. Process: 1. Substitute (Theta-World), 2. Integrate, 3. Triangle Method (Return to X-World).",
+      "core_formula": "\\sqrt{a^2-x^2} \\to \\sin, \\quad \\sqrt{a^2+x^2} \\to \\tan, \\quad \\sqrt{x^2-a^2} \\to \\sec",
+      "description": "The 'Nuclear Option' for integrals involving quadratic roots that standard U-Sub cannot fix. You must map the radical form to the correct Trig Identity."
+    },
+    "patterns": [
+      {
+        "id": "case_1_sine",
+        "name": "Case 1: Sine Substitution (The 'Dome')",
+        "recognition_signal": "Radical of form \\sqrt{a^2 - x^2} (Constant minus Variable)",
+        "canonical_forms": [
+          "\\int \\frac{x^2}{\\sqrt{a^2-x^2}} \\, dx",
+          "\\int \\sqrt{1-x^2} \\, dx"
+        ],
+        "logic": "Relies on identity 1 - \\sin^2(\\theta) = \\cos^2(\\theta) to simplify the root.",
+        "efficiency_trick": {
+          "name": "The Theta Swap",
+          "trigger": "\\sqrt{a^2-x^2}",
+          "steps": [
+            "1. Set x = a \\sin(\\theta).",
+            "2. CALCULATE dx IMMEDIATELY: dx = a \\cos(\\theta) d\\theta.",
+            "3. The Root \\sqrt{a^2-x^2} becomes a \\cos(\\theta)."
+          ]
+        },
+        "pitfalls": [
+          {
+            "name": "The dx Trap",
+            "description": "Replacing 'dx' with 'd\\theta' instead of 'a \\cos(\\theta) d\\theta'. This destroys the integral."
+          },
+          {
+            "name": "Bounds Amnesia",
+            "description": "For definite integrals, forgetting to change bounds (e.g., x=0 -> \\theta=0, x=a -> \\theta=\\pi/2)."
+          }
+        ],
+        "worked_example": {
+          "title": "Sine Sub Example",
+          "problem_latex": "\\int \\frac{1}{(a^2-x^2)^{3/2}} \\, dx",
+          "context_source": "Generalization of standard Sine case",
+          "solution_steps": [
+            {
+              "step": 1,
+              "action": "Setup Substitution",
+              "reasoning": "Form is a^2 - x^2. Use Sine.",
+              "latex": "x = a\\sin\\theta \\implies dx = a\\cos\\theta \\, d\\theta"
+            },
+            {
+              "step": 2,
+              "action": "Simplify Radical",
+              "reasoning": "Plug in x. Use identity.",
+              "latex": "(a^2 - a^2\\sin^2\\theta)^{3/2} = (a^2\\cos^2\\theta)^{3/2} = a^3\\cos^3\\theta"
+            },
+            {
+              "step": 3,
+              "action": "Substitute into Integral",
+              "latex": "\\int \\frac{1}{a^3\\cos^3\\theta} \\cdot (a\\cos\\theta \\, d\\theta) = \\frac{1}{a^2} \\int \\frac{1}{\\cos^2\\theta} \\, d\\theta"
+            },
+            {
+              "step": 4,
+              "action": "Integrate",
+              "latex": "\\frac{1}{a^2} \\int \\sec^2\\theta \\, d\\theta = \\frac{1}{a^2} \\tan\\theta"
+            },
+            {
+              "step": 5,
+              "action": "Reference Triangle",
+              "reasoning": "We have tan(theta), but need x. Draw triangle where sin(theta) = x/a (Opp/Hyp).",
+              "latex": "\\sin\\theta = \\frac{x}{a} \\implies \\text{Adj} = \\sqrt{a^2-x^2}. \\quad \\tan\\theta = \\frac{\\text{Opp}}{\\text{Adj}} = \\frac{x}{\\sqrt{a^2-x^2}}"
+            },
+            {
+              "step": 6,
+              "action": "Final Answer",
+              "latex": "= \\frac{x}{a^2\\sqrt{a^2-x^2}} + C"
+            }
+          ]
+        }
+      },
+      {
+        "id": "case_2_tangent",
+        "name": "Case 2: Tangent Substitution (The 'Sum')",
+        "recognition_signal": "Radical of form \\sqrt{a^2 + x^2} (Sum of Squares)",
+        "canonical_forms": [
+          "\\int \\frac{1}{\\sqrt{a^2+x^2}} \\, dx",
+          "\\int \\frac{1}{(x^2+4)^2} \\, dx"
+        ],
+        "logic": "Relies on identity 1 + \\tan^2(\\theta) = \\sec^2(\\theta).",
+        "efficiency_trick": {
+          "name": "The Secant Generator",
+          "trigger": "\\sqrt{a^2+x^2}",
+          "steps": [
+            "1. Set x = a \\tan(\\theta).",
+            "2. dx = a \\sec^2(\\theta) d\\theta.",
+            "3. The Root \\sqrt{a^2+x^2} becomes a \\sec(\\theta)."
+          ]
+        },
+        "pitfalls": [
+          {
+            "name": "Simplify Error",
+            "description": "Confusing \\sqrt{a^2+x^2} (which is a*sec) with a*tan."
+          }
+        ],
+        "worked_example": {
+          "title": "Tangent Sub Example",
+          "problem_latex": "\\int \\frac{1}{\\sqrt{x^2+a^2}} \\, dx",
+          "context_source": "Standard Tangent Case",
+          "solution_steps": [
+            {
+              "step": 1,
+              "action": "Setup",
+              "latex": "x = a\\tan\\theta \\implies dx = a\\sec^2\\theta \\, d\\theta. \\quad \\text{Root} = a\\sec\\theta"
+            },
+            {
+              "step": 2,
+              "action": "Substitute",
+              "latex": "\\int \\frac{1}{a\\sec\\theta} \\cdot (a\\sec^2\\theta \\, d\\theta) = \\int \\sec\\theta \\, d\\theta"
+            },
+            {
+              "step": 3,
+              "action": "Integrate",
+              "reasoning": "Standard integral of secant.",
+              "latex": "\\ln|\\sec\\theta + \\tan\\theta| + C"
+            },
+            {
+              "step": 4,
+              "action": "Triangle Return",
+              "reasoning": "tan(theta) = x/a. Draw triangle. Sec(theta) = Hyp/Adj = sqrt(x^2+a^2)/a.",
+              "latex": "\\ln\\left| \\frac{\\sqrt{x^2+a^2}}{a} + \\frac{x}{a} \\right| + C"
+            }
+          ]
+        }
+      },
+      {
+        "id": "case_3_secant",
+        "name": "Case 3: Secant Substitution (The 'Variable First')",
+        "recognition_signal": "Radical of form \\sqrt{x^2 - a^2} (Variable minus Constant)",
+        "canonical_forms": [
+          "\\int \\frac{\\sqrt{x^2-a^2}}{x} \\, dx"
+        ],
+        "logic": "Relies on identity \\sec^2(\\theta) - 1 = \\tan^2(\\theta). ORDER MATTERS.",
+        "efficiency_trick": {
+          "name": "The Tangent Generator",
+          "trigger": "\\sqrt{x^2-a^2}",
+          "steps": [
+            "1. Set x = a \\sec(\\theta).",
+            "2. dx = a \\sec(\\theta)\\tan(\\theta) d\\theta.",
+            "3. The Root \\sqrt{x^2-a^2} becomes a \\tan(\\theta)."
+          ]
+        },
+        "pitfalls": [
+          {
+            "name": "Case Confusion",
+            "description": "Mixing up Case 1 (a^2-x^2) and Case 3 (x^2-a^2). If variable is first, use SECANT."
+          }
+        ],
+        "worked_example": {
+          "title": "Secant Sub Example",
+          "problem_latex": "\\int \\frac{\\sqrt{x^2-a^2}}{x} \\, dx",
+          "context_source": "Based on LN_03 Example",
+          "solution_steps": [
+            {
+              "step": 1,
+              "action": "Setup",
+              "latex": "x = a\\sec\\theta \\implies dx = a\\sec\\theta\\tan\\theta \\, d\\theta. \\quad \\text{Root} = a\\tan\\theta"
+            },
+            {
+              "step": 2,
+              "action": "Substitute",
+              "latex": "\\int \\frac{a\\tan\\theta}{a\\sec\\theta} \\cdot (a\\sec\\theta\\tan\\theta \\, d\\theta) = a \\int \\tan^2\\theta \\, d\\theta"
+            },
+            {
+              "step": 3,
+              "action": "Integrate",
+              "reasoning": "Convert tan^2 to sec^2 - 1.",
+              "latex": "a \\int (\\sec^2\\theta - 1) \\, d\\theta = a(\\tan\\theta - \\theta) + C"
+            },
+            {
+              "step": 4,
+              "action": "Triangle Return",
+              "reasoning": "sec(theta) = x/a. theta = arcsec(x/a). tan(theta) = sqrt(x^2-a^2)/a.",
+              "latex": "= a\\left( \\frac{\\sqrt{x^2-a^2}}{a} - \\text{arcsec}(\\frac{x}{a}) \\right) + C = \\sqrt{x^2-a^2} - a\\,\\text{arcsec}(\\frac{x}{a}) + C"
+            }
+          ]
+        }
+      }
+    ],
+    "study_strategy": [
+      "1. PRE-CHECK: Can you use U-Sub? (e.g., x outside the root). If yes, DO NOT use Trig Sub.",
+      "2. COMPLETING THE SQUARE: If you see sqrt(x^2 + 6x + 13), you must complete the square first to get sqrt((x+3)^2 + 4).",
+      "3. TRIANGLE DRILL: Practice drawing the triangle for all 3 cases. SOH CAH TOA is your lifeline."
+    ],
+    "confidence_checklist": [
+      "I can distinguish between the 3 radical forms instantly.",
+      "I remember the 'dx' formula for all 3 substitutions.",
+      "I can draw the Reference Triangle to convert theta back to x."
+    ]
+  }

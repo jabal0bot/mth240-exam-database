@@ -6,10 +6,8 @@ import {
 } from 'lucide-react';
 import { apiGet } from '../../lib/api';
 import LatexRenderer from '../../components/LatexRenderer';
-import { type IBPTypeId, type IBPTypeContent as IBPTypeContentData } from '../../data/ibpTypes';
-import IBPTypeSelector from '../../components/IBPTypeSelector';
-import IBPTypeContent from '../../components/IBPTypeContent';
-import DecisionTree from '../../components/DecisionTree';
+import { type IBPTypeContent as IBPTypeContentData } from '../../data/ibpTypes';
+import IBPBriefingPage from '../../components/IBP/IBPBriefingPage';
 import IBP_CONTENT_JSON from '../../../../topic analysis data/ibp.json' with { type: 'json' };
 
 interface Pattern {
@@ -86,7 +84,6 @@ export default function TopicAnalysisDetail() {
   const [error, setError] = useState<string | null>(null);
   const [briefing, setBriefing] = useState<TopicBriefing | null>(null);
   const [activeTab, setActiveTab] = useState<'overview' | 'patterns' | 'practice'>('overview');
-  const [ibpActiveType, setIbpActiveType] = useState<IBPTypeId>('type_1_reduction');
 
   useEffect(() => {
     const load = async () => {
@@ -154,6 +151,16 @@ export default function TopicAnalysisDetail() {
   const frequencyPercentage = Math.round(stats.appearance_rate * 100);
   const recency = getRecencyLabel(stats.recency_score);
 
+  // Special handling for Integration by Parts - use premium IBP Briefing Page
+  if (topicId === 'integration_by_parts') {
+    return (
+      <IBPBriefingPage
+        content={IBP_CONTENT_JSON as IBPTypeContentData}
+        courseId={slug || 'calc2'}
+      />
+    );
+  }
+
   return (
     <div className="p-8 lg:p-12 max-w-6xl mx-auto">
       {/* Breadcrumb */}
@@ -198,8 +205,8 @@ export default function TopicAnalysisDetail() {
             key={tab.id}
             onClick={() => setActiveTab(tab.id as typeof activeTab)}
             className={`flex items-center gap-2 px-4 py-3 font-condensed text-xs uppercase tracking-widest transition-colors ${activeTab === tab.id
-                ? 'text-blueprint-navy border-b-2 border-blueprint-navy -mb-px'
-                : 'text-pencil-gray hover:text-ink-black'
+              ? 'text-blueprint-navy border-b-2 border-blueprint-navy -mb-px'
+              : 'text-pencil-gray hover:text-ink-black'
               }`}
           >
             <tab.icon className="w-4 h-4" />
@@ -508,74 +515,6 @@ export default function TopicAnalysisDetail() {
               ))}
             </ul>
           </div>
-
-          {/* IBP 3-Type System - only for integration_by_parts */}
-          {topicId === 'integration_by_parts' && (
-            <div className="space-y-6 mb-10">
-              <div className="index-card p-6 border-l-4 border-blueprint-navy">
-                <div className="flex items-center gap-3 mb-4">
-                  <Zap className="w-5 h-5 text-blueprint-navy" />
-                  <h2 className="font-condensed text-ink-black text-xs uppercase tracking-widest">
-                    The 3-Type System
-                  </h2>
-                </div>
-
-                <IBPTypeSelector
-                  activeType={ibpActiveType}
-                  onTypeChange={setIbpActiveType}
-                />
-
-                <IBPTypeContent
-                  typeId={ibpActiveType}
-                  pattern={(IBP_CONTENT_JSON as IBPTypeContentData).patterns.find(p => p.id === ibpActiveType)!}
-                />
-
-                <DecisionTree onResult={(typeId) => {
-                  setIbpActiveType(typeId);
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }} />
-
-                {/* Study Strategy from JSON */}
-                <div className="index-card p-6 mt-6">
-                  <div className="flex items-center gap-3 mb-4">
-                    <Lightbulb className="w-4 h-4 text-blueprint-navy" />
-                    <h2 className="font-condensed text-ink-black text-xs uppercase tracking-widest">
-                      Study Strategy
-                    </h2>
-                  </div>
-                  <ul className="space-y-2">
-                    {(IBP_CONTENT_JSON as IBPTypeContentData).study_strategy.map((tip: string, idx: number) => (
-                      <li key={idx} className="flex items-start gap-3">
-                        <span className="font-mono text-blueprint-navy text-xs mt-0.5">{String(idx + 1)}.</span>
-                        <span className="font-sans text-ink-black text-sm">{tip}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                {/* Confidence Checklist from JSON */}
-                <div className="index-card p-6">
-                  <div className="flex items-center gap-3 mb-4">
-                    <CheckCircle2 className="w-4 h-4 text-green-600" />
-                    <h2 className="font-condensed text-ink-black text-xs uppercase tracking-widest">
-                      Confidence Checklist
-                    </h2>
-                  </div>
-                  <p className="font-sans text-pencil-gray text-sm mb-4">
-                    Before moving on, verify you can:
-                  </p>
-                  <ul className="space-y-3">
-                    {(IBP_CONTENT_JSON as IBPTypeContentData).confidence_checklist.map((item: string, idx: number) => (
-                      <li key={idx} className="flex items-start gap-3">
-                        <input type="checkbox" className="mt-1" />
-                        <span className="font-sans text-ink-black text-sm">{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            </div>
-          )}
 
           {/* CTA Card */}
           <div className="index-card p-8 bg-blueprint-navy text-paper-cream">
