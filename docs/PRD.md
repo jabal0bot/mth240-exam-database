@@ -6,7 +6,7 @@
 
 ## 1. Product Overview
 
-**Product Name:** CalcPrep (working title)
+**Product Name:** Arkived 
 
 **Tagline:** "Ace your Calc 2 exam with analysis of real past exams"
 
@@ -113,7 +113,7 @@
 
 ### In Scope (MVP)
 - Single course: Calculus 2
-- 6 past exams as data source
+- 5 past exams as data source
 - Email/password auth only
 - Monthly credit subscriptions
 - Web app only (no native apps)
@@ -141,7 +141,7 @@
 
 | Risk | Mitigation |
 |------|------------|
-| AI-generated questions are wrong | Manual review of all questions before deployment |
+| AI-generated solutions are wrong | Manual review of all quessolutionstions before deployment |
 | Low conversion (free → paid) | Optimize paywall timing, A/B test pricing |
 
 ---
@@ -163,8 +163,8 @@
 ## 10. Open Questions
 
 1. Should we offer a "guarantee" (money back if you fail)? (NOO)
-2. Should we partner with student organizations for distribution?(N
-3. Do we need a professor approval process for questions?
+2. Should we partner with student organizations for distribution?(NO)
+3. Do we need a professor approval process for questions?(NO)
 
 ---
 

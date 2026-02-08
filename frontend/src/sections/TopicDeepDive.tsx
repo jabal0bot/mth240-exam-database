@@ -274,10 +274,13 @@ export default function TopicDeepDive({ className = '' }: TopicDeepDiveProps) {
                 <div className="flex items-center justify-end mt-4">
                   <button
                     onClick={() => setShowQuickSolution(!showQuickSolution)}
-                    className="p-1 hover:bg-paper-aged rounded transition-colors"
+                    className="flex items-center gap-2 px-3 py-2 hover:bg-paper-aged rounded transition-colors"
                     aria-label={showQuickSolution ? 'Hide solution' : 'Show solution hint'}
                   >
                     <Lightbulb className={`w-4 h-4 transition-colors ${showQuickSolution ? 'text-highlighter-yellow' : 'text-blueprint-navy'}`} />
+                    <span className="font-condensed text-[10px] uppercase tracking-widest text-pencil-gray">
+                      {showQuickSolution ? 'Hide hint' : 'Show hint'}
+                    </span>
                   </button>
                 </div>
               </div>

@@ -315,7 +315,7 @@ export default function CourseAnalysisChapter() {
 
                       <div className="pt-6 border-t border-ink-black/10 flex flex-wrap gap-4">
                         <Link
-                          to={`/course/${slug}/analysis/topic/${activeSectionId}`}
+                          to={`/course/${slug}/analysis/${activeSectionId}`}
                           className="inline-flex items-center gap-3 bg-highlighter-yellow text-ink-black px-8 py-4 font-mono text-sm uppercase tracking-widest hover:bg-yellow-400 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-highlighter-yellow"
                         >
                           <BookOpen className="w-4 h-4" aria-hidden="true" />

@@ -1,3 +1,4 @@
+
 # Parallel Task Plan: Frontend ↔ Arkived Backend Mismatch Report
 
 ## Overview
@@ -25,21 +26,6 @@ Identify API/contract mismatches between the frontend and the **Arkived remote w
   - List of confirmed endpoints + sample status/shape
   - Notes on auth-required endpoints
 - **Validation**: curl outputs summarized in report
-
-### T3: Docs Drift Audit
-- **depends_on**: []
-- **Description**: Read docs and identify outdated or contradictory product/tech details.
-- **Locations**:
-  - docs/PRD.md
-  - docs/APP_FLOW.md
-  - docs/TECH_STACK.md
-  - docs/CLAUDE_CONTEXT.md
-  - docs/IMPLEMENTATION_PLAN.md
-  - docs/SEMANTIC_MEMORY_EXPORT.json
-  - docs/BACKEND.md
-- **Acceptance Criteria**:
-  - List of stale sections + proposed updates
-- **Validation**: excerpts cited in report
 
 ### T4: Mismatch Report + Beta Fix List
 - **depends_on**: [T1, T2, T3]

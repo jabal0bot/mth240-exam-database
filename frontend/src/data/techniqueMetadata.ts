@@ -575,7 +575,7 @@ export const TECHNIQUE_METADATA: Record<string, TechniqueMetadata> = {
     prerequisites: ['basic_integration', 'partial_fractions'],
     difficultyIndicators: ['Product of x and y functions', 'Rational functions'],
     timeEstimate: '10-18 minutes',
-    sectionId: 'separable_des'
+    sectionId: 'separable_de'
   },
 
   implicit_solution: {
@@ -600,7 +600,7 @@ export const TECHNIQUE_METADATA: Record<string, TechniqueMetadata> = {
     prerequisites: ['separation_of_variables'],
     difficultyIndicators: ['Cannot solve for y easily', 'Logarithmic terms'],
     timeEstimate: '6-10 minutes',
-    sectionId: 'separable_des'
+    sectionId: 'separable_de'
   },
 
   explicit_solution: {
@@ -625,7 +625,7 @@ export const TECHNIQUE_METADATA: Record<string, TechniqueMetadata> = {
     prerequisites: ['implicit_solution'],
     difficultyIndicators: ['Question asks for y = ...'],
     timeEstimate: '4-8 minutes',
-    sectionId: 'separable_des'
+    sectionId: 'separable_de'
   },
 
   // ===========================================================================
@@ -725,7 +725,7 @@ export const CHAPTER_METADATA: ChapterMetadata[] = [
     name: 'Differential Equations',
     chapterNum: '4',
     description: 'Solving first-order ordinary differential equations',
-    sectionIds: ['directly_integrable_de', 'separable_des', 'first_order_linear_de']
+    sectionIds: ['directly_integrable_de', 'separable_de', 'first_order_linear_de']
   }
 ];
 
@@ -772,8 +772,8 @@ export const SECTION_METADATA: Record<string, SectionMetadata> = {
     description: 'Simple differential equations solvable by direct integration',
     techniqueIds: ['direct_integration', 'initial_value_problem']
   },
-  separable_des: {
-    id: 'separable_des',
+  separable_de: {
+    id: 'separable_de',
     name: 'Separable DEs',
     sectionNum: '4.2',
     description: 'Separating variables and integrating both sides',

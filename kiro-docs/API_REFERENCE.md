@@ -1,0 +1,1153 @@
+# API Reference
+
+> **Last Updated:** February 8, 2026  
+> **Base URL:** `https://arkived.clawdbotinstaller.workers.dev`  
+> **API Version:** 1.0
+
+---
+
+## Overview
+
+The Arkived API is a REST API built on Cloudflare Workers using the Hono framework. All responses are JSON-formatted. Authentication uses Bearer tokens in the Authorization header.
+
+---
+
+## Authentication
+
+### Register
+
+Create a new user account with 5 free credits.
+
+**Endpoint:** `POST /api/auth/register`
+
+**Request Body:**
+```json
+{
+  "name": "John Doe",
+  "email": "john@example.com",
+  "password": "securepass123"
+}
+```
+
+**Response:** `200 OK`
+```json
+{
+  "token": "sess_abc123xyz",
+  "user": {
+    "id": "usr_123",
+    "email": "john@example.com",
+    "name": "John Doe",
+    "credits": 5,
+    "plan": "free"
+  }
+}
+```
+
+**Errors:**
+- `400` - Email already exists
+- `400` - Invalid email format
+- `400` - Password too short (min 8 characters)
+
+---
+
+### Login
+
+Authenticate existing user and create session.
+
+**Endpoint:** `POST /api/auth/login`
+
+**Request Body:**
+```json
+{
+  "email": "john@example.com",
+  "password": "securepass123"
+}
+```
+
+**Response:** `200 OK`
+```json
+{
+  "token": "sess_abc123xyz",
+  "user": {
+    "id": "usr_123",
+    "email": "john@example.com",
+    "name": "John Doe",
+    "credits": 5,
+    "plan": "free"
+  }
+}
+```
+
+**Errors:**
+- `401` - Invalid credentials
+- `400` - Missing email or password
+
+---
+
+### Get Current User
+
+Get authenticated user information.
+
+**Endpoint:** `GET /api/auth/me`
+
+**Headers:**
+```
+Authorization: Bearer sess_abc123xyz
+```
+
+**Response:** `200 OK`
+```json
+{
+  "user": {
+    "id": "usr_123",
+    "email": "john@example.com",
+    "name": "John Doe",
+    "credits": 3,
+    "plan": "free",
+    "monthly_credits": 5,
+    "credits_reset_at": 1710374400,
+    "has_unlimited": 0
+  }
+}
+```
+
+**Errors:**
+- `401` - Invalid or expired token
+
+---
+
+### Logout
+
+Invalidate current session.
+
+**Endpoint:** `POST /api/auth/logout`
+
+**Headers:**
+```
+Authorization: Bearer sess_abc123xyz
+```
+
+**Response:** `200 OK`
+```json
+{
+  "success": true,
+  "message": "Logged out successfully"
+}
+```
+
+---
+
+## Public Endpoints
+
+### Health Check
+
+Check API status.
+
+**Endpoint:** `GET /api/health`
+
+**Response:** `200 OK`
+```json
+{
+  "name": "Arkived API",
+  "version": "1.0.0",
+  "environment": "production",
+  "status": "healthy"
+}
+```
+
+---
+
+### Get Course Statistics
+
+Get public statistics for a course (now dynamic, fetched from database).
+
+**Endpoint:** `GET /api/stats`
+
+**Query Parameters:**
+- `course_id` (optional) - Course ID (default: 'calc2')
+
+**Response:** `200 OK`
+```json
+{
+  "total_questions": 33,
+  "exam_count": 5,
+  "year_range": {
+    "min": 2015,
+    "max": 2025
+  },
+  "topic_count": 8,
+  "difficulty_distribution": {
+    "easy": 8,
+    "medium": 15,
+    "hard": 10
+  },
+  "top_topic": {
+    "name": "Integration by Parts",
+    "count": 8
+  }
+}
+```
+
+**Note:** This endpoint now returns real database-derived statistics, not hardcoded values.
+
+---
+
+### Get Public Topics
+
+Get list of topics with question counts.
+
+**Endpoint:** `GET /api/topics`
+
+**Response:** `200 OK`
+```json
+{
+  "topics": [
+    {
+      "id": "integration_by_parts",
+      "course_id": "calc2",
+      "name": "Integration by Parts",
+      "slug": "integration-by-parts",
+      "category": "integration",
+      "difficulty": 3,
+      "frequency_score": 0.75,
+      "avg_points": 12.5,
+      "total_appearances": 8,
+      "question_count": 8
+    }
+  ]
+}
+```
+
+---
+
+### Get Public Topic Detail
+
+Get detailed information about a specific topic.
+
+**Endpoint:** `GET /api/topics/:topicId/public`
+
+**Response:** `200 OK`
+```json
+{
+  "topic": {
+    "id": "integration_by_parts",
+    "name": "Integration by Parts",
+    "category": "integration",
+    "difficulty": 3,
+    "appearances": 8,
+    "totalExams": 5,
+    "avgDifficulty": 3,
+    "avgPoints": 12
+  },
+  "questions": [
+    {
+      "id": "q_2023_m1_4",
+      "question_text": "Evaluate $\\int x e^x \\, dx$",
+      "difficulty": 3,
+      "year": 2023,
+      "semester": "Fall",
+      "exam_type": "midterm"
+    }
+  ],
+  "analysis": {
+    "frequency": 8,
+    "avgDifficulty": 3,
+    "avgPoints": 12,
+    "studyTips": [
+      "Focus on Integration by Parts patterns that appear across multiple exams.",
+      "Practice 8 available questions to master this topic."
+    ]
+  }
+}
+```
+
+---
+
+### Get Public Questions
+
+Get sample questions for landing page.
+
+**Endpoint:** `GET /api/questions/public`
+
+**Query Parameters:**
+- `limit` (optional) - Number of questions (default: 20)
+- `course_id` (optional) - Course ID (default: 'calc2')
+
+**Response:** `200 OK`
+```json
+{
+  "questions": [
+    {
+      "id": "q_2023_m1_4",
+      "question_text": "Evaluate $\\int x e^x \\, dx$",
+      "difficulty": 3,
+      "topic_id": "integration_by_parts",
+      "topic_name": "Integration by Parts",
+      "source_exam_year": 2023,
+      "source_exam_type": "midterm",
+      "source_points": 12
+    }
+  ]
+}
+```
+
+---
+
+### Get Featured Question
+
+Get a random featured question for homepage.
+
+**Endpoint:** `GET /api/featured-question`
+
+**Response:** `200 OK`
+```json
+{
+  "question": {
+    "id": "q_2023_m1_4",
+    "question_text": "Evaluate $\\int x e^x \\, dx$",
+    "solution_steps": "[{\"step\":1,\"description\":\"Apply integration by parts\",\"latex\":\"...\"}]",
+    "answer": "$xe^x - e^x + C$",
+    "difficulty": 3,
+    "topic_name": "Integration by Parts",
+    "techniques": "[\"integration_by_parts\"]",
+    "estimated_time": 8,
+    "source_exam_year": 2023,
+    "source_exam_type": "midterm",
+    "source_points": 12
+  }
+}
+```
+
+---
+
+### Submit Contact Form
+
+Submit a contact form message.
+
+**Endpoint:** `POST /api/contact`
+
+**Request Body:**
+```json
+{
+  "name": "Jane Smith",
+  "email": "jane@example.com",
+  "subject": "Question about credits",
+  "message": "How do monthly credits work?",
+  "pageUrl": "https://arkived.org/",
+  "userAgent": "Mozilla/5.0..."
+}
+```
+
+**Response:** `200 OK`
+```json
+{
+  "success": true,
+  "message": "Message sent successfully"
+}
+```
+
+---
+
+## Course Endpoints
+
+### Get Courses
+
+Get list of available courses.
+
+**Endpoint:** `GET /api/courses`
+
+**Headers:**
+```
+Authorization: Bearer sess_abc123xyz
+```
+
+**Response:** `200 OK`
+```json
+{
+  "courses": [
+    {
+      "id": "calc2",
+      "name": "Calculus 2",
+      "description": "Integration techniques, series, parametric equations",
+      "exam_count": 5,
+      "question_count": 33,
+      "is_active": 1
+    }
+  ]
+}
+```
+
+---
+
+### Get Course Analysis (2 Credits)
+
+Get comprehensive topic analysis for a course (now uses real DB-derived data).
+
+**Endpoint:** `GET /api/courses/:id/analysis-detailed`
+
+**Headers:**
+```
+Authorization: Bearer sess_abc123xyz
+```
+
+**Cost:** 2 credits
+
+**Scope:** Midterm topics only (Ch 3: 3.1-3.4, 3.7 + Ch 4: 4.1, 4.2, 4.5). Series topics (Ch 5-7) excluded but expandable later.
+
+**Response:** `200 OK`
+```json
+{
+  "chapters": [
+    {
+      "chapter": "3",
+      "name": "Integration",
+      "totalQuestions": 25,
+      "examFrequency": 1.0,
+      "sections": [
+        {
+          "section": "3.1",
+          "name": "Integration by Parts",
+          "questionCount": 8,
+          "avgDifficulty": 3.5,
+          "avgTime": 8,
+          "frequency": 0.8,
+          "techniques": [
+            {
+              "name": "Integration by Parts (Basic)",
+              "count": 5,
+              "timeEstimate": "6-10 minutes",
+              "commonTraps": [
+                "LIATE rule violations",
+                "Forgetting boundary terms"
+              ],
+              "studyStrategies": [
+                "Always apply LIATE first",
+                "Check if u-sub simplifies first"
+              ],
+              "sampleQuestions": [
+                {
+                  "id": "q_2023_m1_4",
+                  "text": "Evaluate $\\int x e^x \\, dx$",
+                  "year": 2023,
+                  "points": 12
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "studyStrategy": {
+    "highFrequency": ["Integration by Parts", "Trig Substitution"],
+    "highValue": ["Improper Integrals", "Series Convergence"],
+    "recommendation": "Focus on high-frequency sections first"
+  }
+}
+```
+
+**Errors:**
+- `401` - Unauthorized
+- `402` - Insufficient credits (returns `credits_needed` and `current_credits`)
+
+**Note:** Analysis now uses real database queries for topic distribution, difficulty stats, and high-value topics.
+
+---
+
+### Get Course Topics
+
+Get all topics for a course with statistics.
+
+**Endpoint:** `GET /api/courses/:id/topics`
+
+**Headers:**
+```
+Authorization: Bearer sess_abc123xyz
+```
+
+**Response:** `200 OK`
+```json
+{
+  "topics": [
+    {
+      "id": "integration_by_parts",
+      "name": "Integration by Parts",
+      "category": "integration",
+      "difficulty": 3,
+      "question_count": 8,
+      "frequency_score": 0.75,
+      "avg_points": 12.5
+    }
+  ]
+}
+```
+
+---
+
+### Get Topic Detail
+
+Get detailed analysis for a specific topic.
+
+**Endpoint:** `GET /api/courses/:courseId/topics/:topicId`
+
+**Headers:**
+```
+Authorization: Bearer sess_abc123xyz
+```
+
+**Response:** `200 OK`
+```json
+{
+  "topic": {
+    "id": "integration_by_parts",
+    "name": "Integration by Parts",
+    "category": "integration",
+    "difficulty": 3,
+    "total_appearances": 8
+  },
+  "patterns": [
+    {
+      "id": "pattern_int_by_parts_poly",
+      "name": "Polynomial times exponential",
+      "appearance_count": 6,
+      "appearance_rate": 0.67,
+      "first_seen_year": 2015,
+      "last_seen_year": 2025
+    }
+  ],
+  "techniques": [
+    {
+      "name": "Integration by Parts (Basic)",
+      "count": 5,
+      "examples": [...]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q_2023_m1_4",
+      "question_text": "Evaluate $\\int x e^x \\, dx$",
+      "difficulty": 3,
+      "year": 2023
+    }
+  ]
+}
+```
+
+---
+
+### Get CODEX Study Briefing (NEW)
+
+Get comprehensive 14-element study briefing for a specific topic.
+
+**Endpoint:** `GET /api/courses/:courseId/topics/:topicId`
+
+**Headers:**
+```
+Authorization: Bearer sess_abc123xyz
+```
+
+**Response:** `200 OK`
+```json
+{
+  "topic": {
+    "id": "integration_by_parts",
+    "name": "Integration by Parts",
+    "section": "3.1",
+    "course_id": "calc2",
+    "category": "integration",
+    "description": "Technique for integrating products of functions"
+  },
+  "stats": {
+    "appearance_count": 8,
+    "appearance_rate": 0.24,
+    "last_seen_year": 2025,
+    "recency_score": 1.0,
+    "avg_difficulty": 3.5,
+    "difficulty_distribution": {
+      "1": 0,
+      "2": 1,
+      "3": 4,
+      "4": 2,
+      "5": 1
+    },
+    "avg_points": 12.5,
+    "avg_time_minutes": 8
+  },
+  "patterns": [
+    {
+      "pattern_id": "int_poly_exp",
+      "name": "Polynomial times exponential",
+      "canonical_form": "\\int v1^{c1} e^{v1} dv1",
+      "appearance_count": 6,
+      "appearance_rate": 0.67,
+      "example_question_ids": ["q_2023_m1_4", "q_2021_m1_3"]
+    }
+  ],
+  "question_types": [
+    "Polynomial times exponential",
+    "Trigonometric times exponential",
+    "Logarithmic integrals"
+  ],
+  "techniques": [
+    {
+      "id": "integration_by_parts",
+      "count": 5
+    },
+    {
+      "id": "u_substitution",
+      "count": 3
+    }
+  ],
+  "pitfalls": [
+    "LIATE rule violations",
+    "Forgetting boundary terms",
+    "Cyclical integration loops"
+  ],
+  "examples": [
+    {
+      "id": "q_2023_m1_4",
+      "question_text": "Evaluate $\\int x e^x \\, dx$",
+      "difficulty": 3,
+      "points": 12,
+      "exam": {
+        "year": 2023,
+        "semester": "Fall",
+        "type": "midterm"
+      }
+    }
+  ],
+  "cross_topic_links": [
+    {
+      "topic_id": "trig_substitution",
+      "coappear_rate": 0.45
+    }
+  ],
+  "study_strategy": [
+    "Always apply LIATE first",
+    "Check if u-sub simplifies first",
+    "Tabular method for repeated integration"
+  ],
+  "practice_recommendation": {
+    "target_questions": 5,
+    "focus": ["Basic integration by parts", "Cyclic patterns"],
+    "estimated_time_total": 40
+  },
+  "confidence_checklist": [
+    "Can identify when to use integration by parts",
+    "Can apply LIATE rule correctly",
+    "Can handle cyclic integration patterns"
+  ]
+}
+```
+
+**14 Elements:**
+1. Topic overview (description)
+2. Exam frequency (appearance_count, appearance_rate)
+3. Recency weighting (last_seen_year, recency_score)
+4. Question pattern clusters (patterns array)
+5. Typical question types (question_types array)
+6. Difficulty distribution (difficulty_distribution histogram)
+7. Time expectations (avg_time_minutes)
+8. Common tricks/pitfalls (pitfalls array)
+9. Technique breakdown (techniques array)
+10. Representative examples (examples array)
+11. Study strategy (study_strategy array)
+12. Practice recommendations (practice_recommendation object)
+13. Confidence checklist (confidence_checklist array)
+14. Cross-topic links (cross_topic_links array)
+
+---
+
+### Get Course Exams
+
+Get list of exams for a course.
+
+**Endpoint:** `GET /api/courses/:id/exams`
+
+**Headers:**
+```
+Authorization: Bearer sess_abc123xyz
+```
+
+**Response:** `200 OK`
+```json
+{
+  "exams": [
+    {
+      "id": "exam_2023_midterm_1",
+      "year": 2023,
+      "semester": "Fall",
+      "exam_type": "midterm",
+      "total_points": 100,
+      "difficulty_label": "medium",
+      "question_count": 8
+    }
+  ]
+}
+```
+
+---
+
+## Practice Endpoints
+
+### Get Practice Questions (1 Credit Each)
+
+Get practice questions based on selected topics.
+
+**Endpoint:** `POST /api/questions/practice`
+
+**Headers:**
+```
+Authorization: Bearer sess_abc123xyz
+```
+
+**Request Body:**
+```json
+{
+  "topic_ids": ["integration_by_parts", "trig_substitution"],
+  "difficulty": 3,
+  "count": 3
+}
+```
+
+**Cost:** 1 credit per question
+
+**Response:** `200 OK`
+```json
+{
+  "questions": [
+    {
+      "id": "q_2023_m1_4",
+      "question_text": "Evaluate $\\int x e^x \\, dx$",
+      "solution_steps": "[...]",
+      "answer": "$xe^x - e^x + C$",
+      "difficulty": 3,
+      "topic_id": "integration_by_parts",
+      "topic_name": "Integration by Parts",
+      "techniques": "[\"integration_by_parts\"]",
+      "estimated_time": 8,
+      "source_exam_year": 2023,
+      "source_exam_type": "midterm",
+      "source_points": 12
+    }
+  ],
+  "credits_remaining": 2
+}
+```
+
+**Errors:**
+- `401` - Unauthorized
+- `402` - Insufficient credits
+
+---
+
+### Get Single Question
+
+Get details for a specific question.
+
+**Endpoint:** `GET /api/questions/:id`
+
+**Headers:**
+```
+Authorization: Bearer sess_abc123xyz
+```
+
+**Response:** `200 OK`
+```json
+{
+  "question": {
+    "id": "q_2023_m1_4",
+    "question_text": "Evaluate $\\int x e^x \\, dx$",
+    "solution_steps": "[{\"step\":1,\"description\":\"Apply integration by parts\",\"latex\":\"...\"}]",
+    "answer": "$xe^x - e^x + C$",
+    "difficulty": 3,
+    "topic_id": "integration_by_parts",
+    "topic_name": "Integration by Parts",
+    "techniques": "[\"integration_by_parts\"]",
+    "estimated_time": 8,
+    "source_exam_year": 2023,
+    "source_exam_type": "midterm",
+    "source_points": 12,
+    "canonical_form": "int_x_exp",
+    "similar_to_exams": "[\"exam_2022_midterm_1\"]"
+  }
+}
+```
+
+---
+
+### Browse Questions
+
+Browse all questions with filters.
+
+**Endpoint:** `GET /api/questions`
+
+**Headers:**
+```
+Authorization: Bearer sess_abc123xyz
+```
+
+**Query Parameters:**
+- `course_id` (optional) - Filter by course
+- `topic_id` (optional) - Filter by topic
+- `difficulty` (optional) - Filter by difficulty (1-5)
+- `exam_type` (optional) - Filter by exam type ('midterm', 'final')
+- `year` (optional) - Filter by year
+- `limit` (optional) - Number of results (default: 20)
+
+**Response:** `200 OK`
+```json
+{
+  "questions": [
+    {
+      "id": "q_2023_m1_4",
+      "question_text": "Evaluate $\\int x e^x \\, dx$",
+      "difficulty": 3,
+      "topic_name": "Integration by Parts",
+      "source_exam_year": 2023,
+      "source_exam_type": "midterm",
+      "source_points": 12
+    }
+  ],
+  "total": 33
+}
+```
+
+---
+
+## Midterm Generation
+
+### Get Midterm Presets
+
+Get available midterm preset configurations.
+
+**Endpoint:** `GET /api/midterm/presets`
+
+**Headers:**
+```
+Authorization: Bearer sess_abc123xyz
+```
+
+**Response:** `200 OK`
+```json
+{
+  "presets": [
+    {
+      "id": "easy",
+      "name": "Easy Midterm",
+      "description": "Shorter exam with easier questions",
+      "credits": 2,
+      "questionCount": 5,
+      "difficultyDistribution": {
+        "easy": 0.6,
+        "medium": 0.3,
+        "hard": 0.1
+      }
+    },
+    {
+      "id": "sample",
+      "name": "Sample Midterm",
+      "description": "Realistic exam simulation",
+      "credits": 3,
+      "questionCount": 8,
+      "difficultyDistribution": {
+        "easy": 0.3,
+        "medium": 0.5,
+        "hard": 0.2
+      }
+    },
+    {
+      "id": "hard",
+      "name": "Hard Midterm",
+      "description": "Challenging exam with harder questions",
+      "credits": 4,
+      "questionCount": 10,
+      "difficultyDistribution": {
+        "easy": 0.1,
+        "medium": 0.4,
+        "hard": 0.5
+      }
+    }
+  ]
+}
+```
+
+---
+
+### Generate Practice Midterm (2-4 Credits)
+
+Generate a customized practice midterm.
+
+**Endpoint:** `POST /api/midterm/generate`
+
+**Headers:**
+```
+Authorization: Bearer sess_abc123xyz
+```
+
+**Request Body:**
+```json
+{
+  "preset": "sample",
+  "courseId": "calc2",
+  "weights": {
+    "recency": 0.3,
+    "repetition": 0.2,
+    "coverage": 0.3,
+    "difficulty": 0.2
+  },
+  "sectionFilter": ["3.1", "3.2", "3.3"],
+  "techniqueFilter": ["integration_by_parts", "trig_substitution"],
+  "sections": ["3.1", "3.2", "4.2"]
+}
+```
+
+**Note:** The `sections` parameter allows filtering questions by specific textbook sections (e.g., ["4.1", "4.2", "4.5"] for differential equations only).
+
+**Cost:** 2-4 credits (depends on preset)
+
+**Response:** `200 OK`
+```json
+{
+  "midterm": {
+    "id": "midterm_abc123",
+    "preset": "sample",
+    "questionCount": 8,
+    "totalPoints": 80,
+    "estimatedTime": 60,
+    "questions": [
+      {
+        "id": "q_2023_m1_4",
+        "question_text": "Evaluate $\\int x e^x \\, dx$",
+        "difficulty": 3,
+        "points": 12,
+        "topic_name": "Integration by Parts"
+      }
+    ],
+    "difficultyBreakdown": {
+      "easy": 2,
+      "medium": 4,
+      "hard": 2
+    },
+    "topicCoverage": [
+      {
+        "topic": "Integration by Parts",
+        "count": 3
+      },
+      {
+        "topic": "Trig Substitution",
+        "count": 2
+      }
+    ]
+  },
+  "credits_remaining": 1
+}
+```
+
+**Errors:**
+- `401` - Unauthorized
+- `402` - Insufficient credits
+- `400` - Invalid preset or configuration
+
+---
+
+## Credit Management
+
+### Get Credit Balance
+
+Get current credit balance and plan information.
+
+**Endpoint:** `GET /api/credits/balance`
+
+**Headers:**
+```
+Authorization: Bearer sess_abc123xyz
+```
+
+**Response:** `200 OK`
+```json
+{
+  "credits": 3,
+  "plan": "free",
+  "monthly_credits": 5,
+  "credits_reset_at": 1710374400,
+  "has_unlimited": 0,
+  "unlimited_until": null
+}
+```
+
+---
+
+### Purchase Credits (Placeholder)
+
+Initiate Stripe checkout for credit purchase.
+
+**Endpoint:** `POST /api/credits/purchase`
+
+**Headers:**
+```
+Authorization: Bearer sess_abc123xyz
+```
+
+**Request Body:**
+```json
+{
+  "plan": "starter"
+}
+```
+
+**Response:** `200 OK`
+```json
+{
+  "checkout_url": "https://checkout.stripe.com/...",
+  "session_id": "cs_test_..."
+}
+```
+
+**Note:** This endpoint is a placeholder. Full Stripe integration is not yet implemented.
+
+---
+
+## Admin Endpoints
+
+### Initialize Database
+
+Create database tables and seed initial data.
+
+**Endpoint:** `POST /init`
+
+**Headers:**
+```
+x-admin-key: <admin_key>
+```
+
+**Response:** `200 OK`
+```json
+{
+  "success": true,
+  "message": "Database initialized successfully"
+}
+```
+
+**Note:** Only available in development environment or with admin key.
+
+---
+
+### Seed MTH240 Data
+
+Seed database with MTH240 exam questions.
+
+**Endpoint:** `POST /api/admin/seed-mth240`
+
+**Headers:**
+```
+x-admin-key: <admin_key>
+```
+
+**Response:** `200 OK`
+```json
+{
+  "success": true,
+  "message": "MTH240 data seeded",
+  "count": 33
+}
+```
+
+---
+
+### Create Test Users
+
+Create test user accounts for development.
+
+**Endpoint:** `POST /api/admin/create-test-users`
+
+**Headers:**
+```
+x-admin-key: <admin_key>
+```
+
+**Response:** `200 OK`
+```json
+{
+  "success": true,
+  "users": [
+    {
+      "email": "test@example.com",
+      "password": "test123",
+      "plan": "free",
+      "credits": 5
+    },
+    {
+      "email": "unlimited@example.com",
+      "password": "test123",
+      "plan": "unlimited",
+      "credits": 999
+    }
+  ]
+}
+```
+
+---
+
+## Error Responses
+
+### Standard Error Format
+
+```json
+{
+  "error": "Error message",
+  "details": "Additional error details (optional)"
+}
+```
+
+### HTTP Status Codes
+
+- `200` - Success
+- `400` - Bad Request (validation error)
+- `401` - Unauthorized (invalid/missing token)
+- `402` - Payment Required (insufficient credits)
+- `404` - Not Found
+- `500` - Internal Server Error
+
+### Insufficient Credits Error
+
+```json
+{
+  "error": "Insufficient credits",
+  "credits_needed": 2,
+  "current_credits": 0,
+  "upgrade_url": "/upgrade"
+}
+```
+
+---
+
+## Rate Limiting
+
+Currently no rate limiting is implemented. Planned for future release.
+
+---
+
+## Pagination
+
+Endpoints that return lists support pagination via query parameters:
+- `limit` - Number of results per page (default: 20, max: 100)
+- `offset` - Number of results to skip (default: 0)
+
+---
+
+## CORS
+
+CORS is enabled for the following origins:
+- `http://localhost:5173` (development)
+- `https://arkived.org` (production)
+- `https://www.arkived.org` (production)
+
+---
+
+## Related Documentation
+
+- [ARCHITECTURE.md](./ARCHITECTURE.md) - System architecture
+- [DATABASE.md](./DATABASE.md) - Database schema
+- [AUTHENTICATION.md](./AUTHENTICATION.md) - Auth implementation
+- [CREDIT_SYSTEM.md](./CREDIT_SYSTEM.md) - Credit mechanics

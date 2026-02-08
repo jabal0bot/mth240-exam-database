@@ -13,7 +13,7 @@ type Bindings = {
   ASSETS: Fetcher;
 };
 
-const app = new Hono<{ Bindings: Bindings }>();
+const app = new Hono<{ Bindings: Bindings, Variables: { userId: string } }>();
 
 // Middleware
 app.use('*', logger());
@@ -257,11 +257,13 @@ const isUnlimitedPlan = (user: any) => {
   return false;
 };
 
-const requireAuth = async (c: any, next: any) => {
+import { Context, Next } from 'hono';
+
+const requireAuth = async (c: Context<{ Bindings: Bindings, Variables: { userId: string } }>, next: Next) => {
   const token = getAuthToken(c);
   if (!token) return c.json({ error: 'Unauthorized' }, 401);
 
-  const session = await c.env.DB.prepare('SELECT * FROM sessions WHERE id = ?').bind(token).first<any>();
+  const session = await c.env.DB.prepare('SELECT * FROM sessions WHERE id = ?').bind(token).first<{ user_id: string, expires_at: number }>();
   if (!session) return c.json({ error: 'Unauthorized' }, 401);
   if (session.expires_at && session.expires_at < nowTs()) {
     return c.json({ error: 'Session expired' }, 401);
@@ -693,7 +695,7 @@ app.post('/api/auth/logout', requireAuth, async (c) => {
 });
 
 app.get('/api/auth/me', requireAuth, async (c) => {
-  const userId = c.get('userId');
+  const userId = c.get('userId') as string;
   const user = await ensureMonthlyCredits(c.env.DB, userId);
   if (!user) return c.json({ error: 'Not found' }, 404);
   return c.json({
@@ -711,8 +713,9 @@ app.get('/api/auth/me', requireAuth, async (c) => {
 });
 
 // Credits
+// Credits
 app.get('/api/credits/balance', requireAuth, async (c) => {
-  const userId = c.get('userId');
+  const userId = c.get('userId') as string;
   const user = await ensureMonthlyCredits(c.env.DB, userId);
   if (!user) return c.json({ error: 'Not found' }, 404);
   const unlimited = isUnlimitedPlan(user);
@@ -740,7 +743,7 @@ app.get('/api/courses', async (c) => {
 
 // Analysis (costs 2 credits) - Uses real DB-derived data
 app.get('/api/courses/:id/analysis', requireAuth, async (c) => {
-  const userId = c.get('userId');
+  const userId = c.get('userId') as string;
   const courseId = c.req.param('id');
   const db = c.env.DB;
   const user = await ensureMonthlyCredits(db, userId);
@@ -847,7 +850,7 @@ app.get('/api/courses/:id/analysis', requireAuth, async (c) => {
 
 // Detailed Analysis (unified topic analysis hub - costs 2 credits)
 app.get('/api/courses/:id/analysis-detailed', requireAuth, async (c) => {
-  const userId = c.get('userId');
+  const userId = c.get('userId') as string;
   const courseId = c.req.param('id');
   const db = c.env.DB;
 
@@ -1574,7 +1577,7 @@ app.post('/api/questions/bundle', requireAuth, async (c) => {
   const count = body.count ?? 3;
   if (!body.course_id) return c.json({ error: 'Missing course_id' }, 400);
 
-  const userId = c.get('userId');
+  const userId = c.get('userId') as string;
   const user = await ensureMonthlyCredits(c.env.DB, userId);
   if (!user) return c.json({ error: 'Not found' }, 404);
 
@@ -1606,7 +1609,7 @@ app.post('/api/questions/practice', requireAuth, async (c) => {
   const count = body.count ?? 3;
   if (!body.course_id) return c.json({ error: 'Missing course_id' }, 400);
 
-  const userId = c.get('userId');
+  const userId = c.get('userId') as string;
   const user = await ensureMonthlyCredits(c.env.DB, userId);
   if (!user) return c.json({ error: 'Not found' }, 404);
 
@@ -1754,7 +1757,7 @@ app.post('/api/midterm/generate', requireAuth, async (c) => {
   const creditCost = config?.creditCost || (body.difficulty === 'easy' ? 2 : body.difficulty === 'hard' ? 3 : 3);
   const questionCount = config?.questionCount || (body.difficulty === 'easy' ? 6 : body.difficulty === 'hard' ? 10 : 8);
 
-  const userId = c.get('userId');
+  const userId = c.get('userId') as string;
   const user = await ensureMonthlyCredits(c.env.DB, userId);
   if (!user) return c.json({ error: 'Not found' }, 404);
   if (!isUnlimitedPlan(user) && user.credits < creditCost) {
@@ -2054,15 +2057,39 @@ app.get('*', async (c) => {
     // Try to serve the requested file from ASSETS
     const assetResponse = await c.env.ASSETS.fetch(c.req.raw);
 
+    // If the file exists (200 OK), return it
     if (assetResponse.status === 200) {
       return assetResponse;
     }
 
-    // If file not found, serve index.html for SPA routing
-    const indexResponse = await c.env.ASSETS.fetch(new Request('/index.html'));
-    return indexResponse;
+    // If file not found (404), serve index.html for SPA routing
+    // This allows React Router to handle the route client-side
+    if (assetResponse.status === 404) {
+      const indexRequest = new Request(`${new URL(c.req.url).origin}/index.html`);
+      const indexResponse = await c.env.ASSETS.fetch(indexRequest);
+
+      // Return index.html with original status 200 so browser loads the SPA
+      if (indexResponse.status === 200) {
+        return indexResponse;
+      }
+    }
+
+    // For any other status, pass through the original response
+    return assetResponse;
   } catch (error) {
     console.error('Static file serving error:', error);
+
+    // Even on error, try to serve index.html for SPA fallback
+    try {
+      const indexRequest = new Request(`${new URL(c.req.url).origin}/index.html`);
+      const indexResponse = await c.env.ASSETS.fetch(indexRequest);
+      if (indexResponse.status === 200) {
+        return indexResponse;
+      }
+    } catch {
+      // If even index.html fails, return the error
+    }
+
     return c.json({ error: 'Not Found' }, 404);
   }
 });

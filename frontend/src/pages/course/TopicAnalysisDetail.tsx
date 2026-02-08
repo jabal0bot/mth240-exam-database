@@ -352,7 +352,7 @@ export default function TopicAnalysisDetail() {
                 {cross_topic_links.map((link: CrossTopicLink) => (
                   <Link
                     key={link.topic_id}
-                    to={`/course/${slug}/analysis/topic/${link.topic_id}`}
+                    to={`/course/${slug}/analysis/${link.topic_id}`}
                     className="topic-tag hover:bg-blueprint-navy hover:text-paper-cream transition-colors"
                   >
                     {link.topic_id.replace(/_/g, ' ')} ({Math.round(link.coappear_rate * 100)}%)

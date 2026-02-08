@@ -1,3 +1,4 @@
+ignore for now just for research purposes not applicable to mvp
 # Vibe Coding Analysis - Multi-Agent Workflow Implementation
 
 **Source:** @kloss_xyz comprehensive guide
