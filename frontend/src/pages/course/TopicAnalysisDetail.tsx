@@ -6,6 +6,11 @@ import {
 } from 'lucide-react';
 import { apiGet } from '../../lib/api';
 import LatexRenderer from '../../components/LatexRenderer';
+import { IBP_TYPES, IBPTypeId, IBPTypeContent } from '../../data/ibpTypes';
+import IBPTypeSelector from '../../components/IBPTypeSelector';
+import IBPTypeContent from '../../components/IBPTypeContent';
+import DecisionTree from '../../components/DecisionTree';
+import IBP_CONTENT_JSON from '../../../topic analysis data/ibp.json';
 
 interface Pattern {
   pattern_id: string;
@@ -81,6 +86,7 @@ export default function TopicAnalysisDetail() {
   const [error, setError] = useState<string | null>(null);
   const [briefing, setBriefing] = useState<TopicBriefing | null>(null);
   const [activeTab, setActiveTab] = useState<'overview' | 'patterns' | 'practice'>('overview');
+  const [ibpActiveType, setIbpActiveType] = useState<IBPTypeId>('type_1_reduction');
 
   useEffect(() => {
     const load = async () => {
@@ -502,6 +508,74 @@ export default function TopicAnalysisDetail() {
               ))}
             </ul>
           </div>
+
+          {/* IBP 3-Type System - only for integration_by_parts */}
+          {topicId === 'integration_by_parts' && activeTab === 'overview' && (
+            <div className="space-y-6 mb-10">
+              <div className="index-card p-6 border-l-4 border-blueprint-navy">
+                <div className="flex items-center gap-3 mb-4">
+                  <Zap className="w-5 h-5 text-blueprint-navy" />
+                  <h2 className="font-condensed text-ink-black text-xs uppercase tracking-widest">
+                    The 3-Type System
+                  </h2>
+                </div>
+
+                <IBPTypeSelector
+                  activeType={ibpActiveType}
+                  onTypeChange={setIbpActiveType}
+                />
+
+                <IBPTypeContent
+                  typeId={ibpActiveType}
+                  pattern={(IBP_CONTENT_JSON as IBPTypeContent).patterns.find(p => p.id === ibpActiveType)!}
+                />
+
+                <DecisionTree onResult={(typeId) => {
+                  setIbpActiveType(typeId);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }} />
+
+                {/* Study Strategy from JSON */}
+                <div className="index-card p-6 mt-6">
+                  <div className="flex items-center gap-3 mb-4">
+                    <Lightbulb className="w-4 h-4 text-blueprint-navy" />
+                    <h2 className="font-condensed text-ink-black text-xs uppercase tracking-widest">
+                      Study Strategy
+                    </h2>
+                  </div>
+                  <ul className="space-y-2">
+                    {(IBP_CONTENT_JSON as IBPTypeContent).study_strategy.map((tip: string, idx: number) => (
+                      <li key={idx} className="flex items-start gap-3">
+                        <span className="font-mono text-blueprint-navy text-xs mt-0.5">{String(idx + 1)}.</span>
+                        <span className="font-sans text-ink-black text-sm">{tip}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                {/* Confidence Checklist from JSON */}
+                <div className="index-card p-6">
+                  <div className="flex items-center gap-3 mb-4">
+                    <CheckCircle2 className="w-4 h-4 text-green-600" />
+                    <h2 className="font-condensed text-ink-black text-xs uppercase tracking-widest">
+                      Confidence Checklist
+                    </h2>
+                  </div>
+                  <p className="font-sans text-pencil-gray text-sm mb-4">
+                    Before moving on, verify you can:
+                  </p>
+                  <ul className="space-y-3">
+                    {(IBP_CONTENT_JSON as IBPTypeContent).confidence_checklist.map((item: string, idx: number) => (
+                      <li key={idx} className="flex items-start gap-3">
+                        <input type="checkbox" className="mt-1" />
+                        <span className="font-sans text-ink-black text-sm">{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* CTA Card */}
           <div className="index-card p-8 bg-blueprint-navy text-paper-cream">
