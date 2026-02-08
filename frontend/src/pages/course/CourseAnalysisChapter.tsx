@@ -313,7 +313,15 @@ export default function CourseAnalysisChapter() {
                         </div>
                       )}
 
-                      <div className="pt-6 border-t border-ink-black/10">
+                      <div className="pt-6 border-t border-ink-black/10 flex flex-wrap gap-4">
+                        <Link
+                          to={`/course/${slug}/analysis/topic/${activeSectionId}`}
+                          className="inline-flex items-center gap-3 bg-highlighter-yellow text-ink-black px-8 py-4 font-mono text-sm uppercase tracking-widest hover:bg-yellow-400 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-highlighter-yellow"
+                        >
+                          <BookOpen className="w-4 h-4" aria-hidden="true" />
+                          View Full Study Briefing
+                          <ChevronRight className="w-4 h-4" aria-hidden="true" />
+                        </Link>
                         <Link
                           to={`/course/${slug}/practice?section=${activeSectionId}`}
                           className="inline-flex items-center gap-3 bg-blueprint-navy text-paper-cream px-8 py-4 font-mono text-sm uppercase tracking-widest hover:bg-ink-black transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blueprint-navy"
