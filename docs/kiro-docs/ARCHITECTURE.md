@@ -148,6 +148,330 @@ Arkived is built on a serverless architecture using Cloudflare's edge platform. 
 - Checkout hosted pages
 - Subscription management
 - Webhook handling (planned)
+
+---
+
+## UI/UX Design System
+
+### Design Philosophy: "The Engineering Library"
+
+Arkived's visual identity is inspired by **technical drafting and university engineering libraries**. The aesthetic combines graph paper, blueprints, well-worn textbooks, and mechanical pencils on drafting tables.
+
+**Core Principles:**
+- Authentic, not polished corporate
+- Technical precision over decorative flourish
+- Information-dense but organized
+- Built by engineers, for engineers
+
+**NOT:**
+- Generic SaaS gradients
+- Purple/pink AI startup vibes
+- Floating cards with heavy shadows
+- Overly polished marketing templates
+
+---
+
+### Color Palette
+
+**Primary Colors:**
+```css
+--paper-cream: #F5F1E8;      /* Main background */
+--paper-aged: #EDE8DC;        /* Card backgrounds */
+--ink-black: #1A1A2E;         /* Primary text */
+--pencil-gray: #4A5568;       /* Secondary text, borders */
+--blueprint-navy: #1A365D;    /* Headlines, CTAs, primary accent */
+--stamp-red: #C53030;         /* Stamps, warnings, badges */
+--highlighter-yellow: #F4D03F; /* Highlights at 40% opacity */
+```
+
+**Usage Guidelines:**
+- Blueprint navy is the primary accent color (NOT bright yellow)
+- Highlighter yellow used sparingly at 40% opacity for subtle emphasis
+- Stamp red reserved for important badges and warnings
+- Graph paper grid uses `#D4CFC4` at 30% opacity
+
+---
+
+### Typography
+
+**Font Stack:**
+
+1. **Headlines:** Source Serif 4
+   - Weight: 600-700
+   - Use: Page titles, section headers
+   - Feel: Engineering textbook authority
+
+2. **Body Text:** Inter
+   - Weight: 400
+   - Line height: 1.6
+   - Use: Paragraphs, descriptions
+   - Feel: Clean, readable, modern
+
+3. **Technical/Data:** JetBrains Mono
+   - Use: Numbers, labels, metadata, code
+   - Feel: Monospace precision
+
+**Type Scale:**
+```css
+/* Headlines */
+h1: 2.5rem (40px) - Source Serif 4, 700
+h2: 2rem (32px) - Source Serif 4, 600
+h3: 1.5rem (24px) - Source Serif 4, 600
+
+/* Body */
+body: 1rem (16px) - Inter, 400
+small: 0.875rem (14px) - Inter, 400
+
+/* Technical */
+code: 0.875rem (14px) - JetBrains Mono, 400
+```
+
+---
+
+### Visual Elements
+
+**Graph Paper Grid:**
+- 20px squares on desktop, 10px on mobile
+- Subtle overlay on main background
+- Creates technical drafting feel
+
+**Index Card Containers:**
+```css
+background: var(--paper-aged);
+border: 1px solid var(--pencil-gray);
+border-radius: 2px; /* Sharp, technical corners */
+box-shadow: 1px 1px 0 rgba(0,0,0,0.1); /* Stacked paper effect */
+```
+
+**Library Date Stamps:**
+- Navy border with slight rotation (-2deg)
+- Monospace font (JetBrains Mono)
+- Used for metadata and timestamps
+
+**Exam Stamps (Red):**
+- Bold uppercase text
+- Red border with rotation (-8deg)
+- Used for "Actual Exam" badges
+
+**Technical Ruler Dividers:**
+- Horizontal lines with tick marks
+- Repeating linear gradient pattern
+- Separates major sections
+
+**Highlighter Accents:**
+- Yellow background at 40% opacity
+- Slight skew (-2deg)
+- Behind important text for emphasis
+
+---
+
+### Component Patterns
+
+**Buttons:**
+
+Primary (Blueprint):
+```css
+background: var(--blueprint-navy);
+color: var(--paper-cream);
+border-radius: 2px;
+font-family: JetBrains Mono;
+text-transform: uppercase;
+letter-spacing: 0.04em;
+padding: 12px 24px;
+
+/* Hover */
+background: var(--ink-black);
+```
+
+Secondary:
+```css
+background: transparent;
+border: 1.5px solid var(--pencil-gray);
+color: var(--ink-black);
+
+/* Hover */
+background: var(--paper-aged);
+```
+
+**Cards:**
+- Sharp corners (2px border-radius)
+- Pencil gray borders
+- Minimal shadow (stacked paper effect)
+- Cream or aged paper backgrounds
+
+**Navigation:**
+- Horizontal top bar (NO sideways text)
+- Sticky on scroll with subtle shadow
+- Logo left, links center, CTA right
+- Technical "Drawing No." label on scroll
+- Mobile: hamburger menu
+
+---
+
+### Animation System
+
+**GSAP ScrollTrigger:**
+- Scroll-triggered animations for sections
+- Timeline-based sequences
+- Smooth transitions between states
+- Performance-optimized
+
+**Animation Principles:**
+- Subtle, not flashy
+- Purposeful, not decorative
+- Enhances understanding, not distracts
+- Respects reduced motion preferences
+
+**Common Patterns:**
+- Fade in + slide up on scroll
+- Stagger animations for lists
+- Pin sections during scroll
+- Parallax for depth (minimal)
+
+---
+
+### Layout Patterns
+
+**"Engineer's Study Desk" Aesthetic:**
+- Scattered card layouts with rotation
+- Vertical offsets for depth
+- Overlapping elements (controlled chaos)
+- Massive scale contrast (huge numbers, small text)
+- Technical drawing elements (corner marks, stamps)
+
+**Course Analysis Pages:**
+- Chapter cards with dramatic rotation
+- Massive chapter numbers overlapping titles
+- Section tabs with active indicators
+- Stats grids with icon headers
+- Technical corner brackets on panels
+
+**Question Archive:**
+- Index card style question cards
+- Metadata stamps (year, points, difficulty)
+- Pencil-drawn borders
+- Stacked paper shadows
+
+---
+
+### Content Voice
+
+**Write Like a Human, Not AI:**
+
+❌ **Bad (AI-speak):**
+- "Ace your exam with our AI-powered platform"
+- "Revolutionary study tool leveraging cutting-edge technology"
+- "Transform your academic performance today"
+
+✅ **Good (human, authentic):**
+- "Questions from actual midterms. Not AI-generated practice."
+- "I recognized three problems on my exam from this archive."
+- "Built by someone who failed Calc 2 the first time."
+
+**Voice Characteristics:**
+- Direct, no fluff
+- Specific, not vague
+- Slightly irreverent (students hate corporate speak)
+- Evidence-based (show, don't tell)
+- Acknowledges skepticism
+
+---
+
+### Responsive Design
+
+**Breakpoints:**
+```css
+mobile: < 640px
+tablet: 640px - 1024px
+desktop: > 1024px
+```
+
+**Mobile Adaptations:**
+- Graph paper grid scales to 10px
+- Cards become full-width with 16px padding
+- Touch targets minimum 44px
+- Typography scales down one step
+- Bottom sticky CTA for important actions
+- Simplified animations
+
+---
+
+### Accessibility
+
+**Standards:**
+- WCAG 2.1 AA compliance
+- Semantic HTML structure
+- ARIA labels on interactive elements
+- Keyboard navigation support
+- Focus indicators visible
+- Color contrast ratios meet standards
+
+**Radix UI Benefits:**
+- Built-in accessibility
+- Keyboard navigation
+- Screen reader support
+- Focus management
+- ARIA attributes
+
+---
+
+### Design Tokens
+
+**Spacing Scale:**
+```css
+xs: 4px
+sm: 8px
+md: 16px
+lg: 24px
+xl: 32px
+2xl: 48px
+3xl: 64px
+```
+
+**Border Radius:**
+```css
+sharp: 2px (default for technical feel)
+rounded: 4px (rare, for softer elements)
+```
+
+**Shadows:**
+```css
+paper: 1px 1px 0 rgba(0,0,0,0.1)
+card: 2px 2px 0 rgba(0,0,0,0.1)
+elevated: 4px 4px 0 rgba(0,0,0,0.15)
+```
+
+---
+
+### Implementation Notes
+
+**Tailwind Configuration:**
+- Custom colors defined in `tailwind.config.js`
+- Custom fonts loaded via `@font-face`
+- Graph paper background as CSS pattern
+- Utility classes for common patterns
+
+**Component Library:**
+- Radix UI for accessible primitives
+- Custom styled wrappers
+- Consistent prop interfaces
+- TypeScript for type safety
+
+**Performance:**
+- Font subsetting for faster loads
+- Lazy loading for images
+- Code splitting by route
+- Optimized animations (GPU-accelerated)
+
+---
+
+### Design Priorities
+
+1. **Authentic feel over pixel perfection** - Built like a meticulous engineering student designed it
+2. **Information density** - Students want data, not decoration
+3. **Technical precision** - Every element serves a purpose
+4. **Trustworthy aesthetic** - Real exam questions deserve a serious presentation
+5. **Mobile-first** - Students study on their phones
 - PCI compliance
 
 ---

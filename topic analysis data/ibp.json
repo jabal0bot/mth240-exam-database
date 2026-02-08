@@ -1,0 +1,127 @@
+{
+    "topic_id": "integration_by_parts",
+    "meta": {
+      "display_name": "Integration by Parts (The 3 Types)",
+      "course_context": "Calculus 2 (MTH240)",
+      "professor_methodology": "Strict classification into 3 Types. Type 2 usually leads to 'Manipulation' (Section II of notes). Type 3 requires algebraic solving.",
+      "core_formula": "\\int u \\, dv = uv - \\int v \\, du",
+      "description": "Strategies for integrating products. Identify if it is a 'Reduction' (Type 1), 'Algebraic Swap' (Type 2), or 'Cyclic' (Type 3) problem."
+    },
+    "patterns": [
+      {
+        "id": "type_1_reduction",
+        "name": "Type 1: Power Reduction",
+        "recognition_signal": "Polynomial (x^n) × Exponential/Trig",
+        "canonical_forms": [
+          "\\int x^n e^{ax} \\, dx",
+          "\\int x^n \\sin(ax) \\, dx"
+        ],
+        "logic": "Differentiate x^n until it dies. Integrate the other term.",
+        "efficiency_trick": {
+          "name": "The Tabular (D.I.) Method",
+          "trigger": "Power n ≥ 2",
+          "steps": [
+            "Col 1 (Signs): Alternating (+, -, +, -).",
+            "Col 2 (D): Diff x^n to 0.",
+            "Col 3 (I): Integrate v repeatedy.",
+            "Multiply diagonals. Stop at 0."
+          ]
+        },
+        "pitfalls": [
+          {
+            "name": "Coefficient Drift",
+            "description": "Forgetting to divide by 'a' each time you integrate e^{ax}. (e.g. 1/2, then 1/4, then 1/8)."
+          }
+        ],
+        "worked_example": {
+          "title": "Tabular Method (Generalized)",
+          "problem_latex": "\\int x^2 e^{ax} \\, dx",
+          "solution_steps": [
+            { "action": "Setup Table", "latex": "\\begin{array}{c|c|c} (+) & x^2 & e^{ax} \\\\ (-) & 2x & \\frac{1}{a}e^{ax} \\\\ (+) & 2 & \\frac{1}{a^2}e^{ax} \\\\ (-) & 0 & \\frac{1}{a^3}e^{ax} \\end{array}" },
+            { "action": "Answer", "latex": "= \\frac{x^2}{a}e^{ax} - \\frac{2x}{a^2}e^{ax} + \\frac{2}{a^3}e^{ax} + C" }
+          ]
+        }
+      },
+      {
+        "id": "type_2_creation",
+        "name": "Type 2: Algebraic Creation (The 'Swap')",
+        "recognition_signal": "Logarithms (ln) or Inverse Trig (arctan, arcsin)",
+        "canonical_forms": [
+          "\\int x^n \\ln(ax) \\, dx",
+          "\\int \\arctan(ax) \\, dx"
+        ],
+        "logic": "These MUST be 'u'. Differentiating them creates algebraic fractions.",
+        "efficiency_trick": {
+          "name": "The Hidden 1 & Manipulation",
+          "trigger": "Inverse Trig alone (e.g. ∫ arctan x dx)",
+          "description": "Set dv = 1 dx. After IBP, use the 'Manipulation Toolbox' on the result.",
+          "manipulation_toolbox": [
+            "Separating Numerator: (A+B)/C -> A/C + B/C",
+            "Long Division: If degree top ≥ degree bottom",
+            "+1/-1 Trick: x^2/(1+x^2) -> (x^2+1-1)/(1+x^2)",
+            "Completing the Square: For roots like √(x^2-4x+5)"
+          ]
+        },
+        "pitfalls": [
+          {
+            "name": "The Dead End",
+            "description": "Choosing u=x makes the problem harder. Always prioritize Logs/InvTrig for 'u'."
+          }
+        ],
+        "worked_example": {
+          "title": "Hidden 1 + U-Sub",
+          "problem_latex": "\\int \\arctan(ax) \\, dx",
+          "solution_steps": [
+            { "action": "Setup", "latex": "u = \\arctan(ax), \\; dv = 1 dx \\implies du = \\frac{a}{1+a^2x^2}dx, \\; v=x" },
+            { "action": "Formula", "latex": "x \\arctan(ax) - \\int \\frac{ax}{1+a^2x^2} dx" },
+            { "action": "Manipulation", "latex": "\\text{U-Sub: } w = 1+a^2x^2 \\implies dw = 2a^2x dx" },
+            { "action": "Answer", "latex": "x \\arctan(ax) - \\frac{1}{2a}\\ln(1+a^2x^2) + C" }
+          ]
+        }
+      },
+      {
+        "id": "type_3_cyclic",
+        "name": "Type 3: The Phoenix (Cyclic)",
+        "recognition_signal": "Exponential (e^x) × Sine/Cosine",
+        "canonical_forms": [
+          "\\int e^{ax} \\cos(bx) \\, dx"
+        ],
+        "logic": "The integral never dies. It cycles. Solve algebraically.",
+        "efficiency_trick": {
+          "name": "The 'I' Method",
+          "trigger": "Exp * Trig",
+          "steps": [
+            "1. Let I = original integral.",
+            "2. IBP twice.",
+            "3. Solve linear equation: I = Terms - kI  ->  (1+k)I = Terms."
+          ]
+        },
+        "pitfalls": [
+          {
+            "name": "The Missing Divisor",
+            "description": "Forgetting to divide by (1+k) at the very end."
+          }
+        ],
+        "worked_example": {
+          "title": "Cyclic Solving",
+          "problem_latex": "\\int e^{ax} \\cos(bx) \\, dx",
+          "solution_steps": [
+            { "action": "IBP x2", "latex": "I = \\frac{e^{ax}}{a}\\cos(bx) + \\frac{b}{a^2}e^{ax}\\sin(bx) - \\frac{b^2}{a^2}I" },
+            { "action": "Solve for I", "latex": "I(1 + \\frac{b^2}{a^2}) = \\text{Terms} \\implies I(\\frac{a^2+b^2}{a^2}) = \\text{Terms}" },
+            { "action": "Answer", "latex": "I = \\frac{e^{ax}(a\\cos(bx) + b\\sin(bx))}{a^2+b^2} + C" }
+          ]
+        }
+      }
+    ],
+    "study_strategy": [
+      "1. CHECK: Is there a Log/InvTrig? -> Type 2 (Swap).",
+      "2. CHECK: Is there a Poly x^n (n≥2)? -> Type 1 (Tabular).",
+      "3. CHECK: Is it Exp*Trig? -> Type 3 (Cyclic 'I').",
+      "4. ALERT: If Type 2, prepare to use Long Division or +1/-1 on the next step."
+    ],
+    "confidence_checklist": [
+      "I can identify the 'Type' in <5 seconds.",
+      "I can use Tabular IBP without sign errors.",
+      "I remember the '+1 -1' trick for Type 2 integrals."
+    ]
+  }

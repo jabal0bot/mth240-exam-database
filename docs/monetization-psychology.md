@@ -1,3 +1,5 @@
+ignore for now just for research purposes not applicable to mvp
+
 # Credit-Based Monetization Psychology in Educational Apps
 ## Research Report for Calc 2 Exam Prep App
 
@@ -551,3 +553,4 @@ The recommended **hybrid pricing model** (credit packs + unlimited passes) captu
 ---
 
 *Report prepared for Calc 2 Exam Prep Platform. For questions or updates, contact the product team.*
+

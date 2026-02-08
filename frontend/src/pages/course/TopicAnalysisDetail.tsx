@@ -6,11 +6,11 @@ import {
 } from 'lucide-react';
 import { apiGet } from '../../lib/api';
 import LatexRenderer from '../../components/LatexRenderer';
-import { IBP_TYPES, IBPTypeId, IBPTypeContent } from '../../data/ibpTypes';
+import { type IBPTypeId, type IBPTypeContent as IBPTypeContentData } from '../../data/ibpTypes';
 import IBPTypeSelector from '../../components/IBPTypeSelector';
 import IBPTypeContent from '../../components/IBPTypeContent';
 import DecisionTree from '../../components/DecisionTree';
-import IBP_CONTENT_JSON from '../../../topic analysis data/ibp.json';
+import IBP_CONTENT_JSON from '../../../../topic analysis data/ibp.json' with { type: 'json' };
 
 interface Pattern {
   pattern_id: string;
@@ -510,7 +510,7 @@ export default function TopicAnalysisDetail() {
           </div>
 
           {/* IBP 3-Type System - only for integration_by_parts */}
-          {topicId === 'integration_by_parts' && activeTab === 'overview' && (
+          {topicId === 'integration_by_parts' && (
             <div className="space-y-6 mb-10">
               <div className="index-card p-6 border-l-4 border-blueprint-navy">
                 <div className="flex items-center gap-3 mb-4">
@@ -527,7 +527,7 @@ export default function TopicAnalysisDetail() {
 
                 <IBPTypeContent
                   typeId={ibpActiveType}
-                  pattern={(IBP_CONTENT_JSON as IBPTypeContent).patterns.find(p => p.id === ibpActiveType)!}
+                  pattern={(IBP_CONTENT_JSON as IBPTypeContentData).patterns.find(p => p.id === ibpActiveType)!}
                 />
 
                 <DecisionTree onResult={(typeId) => {
@@ -544,7 +544,7 @@ export default function TopicAnalysisDetail() {
                     </h2>
                   </div>
                   <ul className="space-y-2">
-                    {(IBP_CONTENT_JSON as IBPTypeContent).study_strategy.map((tip: string, idx: number) => (
+                    {(IBP_CONTENT_JSON as IBPTypeContentData).study_strategy.map((tip: string, idx: number) => (
                       <li key={idx} className="flex items-start gap-3">
                         <span className="font-mono text-blueprint-navy text-xs mt-0.5">{String(idx + 1)}.</span>
                         <span className="font-sans text-ink-black text-sm">{tip}</span>
@@ -565,7 +565,7 @@ export default function TopicAnalysisDetail() {
                     Before moving on, verify you can:
                   </p>
                   <ul className="space-y-3">
-                    {(IBP_CONTENT_JSON as IBPTypeContent).confidence_checklist.map((item: string, idx: number) => (
+                    {(IBP_CONTENT_JSON as IBPTypeContentData).confidence_checklist.map((item: string, idx: number) => (
                       <li key={idx} className="flex items-start gap-3">
                         <input type="checkbox" className="mt-1" />
                         <span className="font-sans text-ink-black text-sm">{item}</span>

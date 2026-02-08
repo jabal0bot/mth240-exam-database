@@ -1,20 +1,21 @@
 # Deployment Guide
 
-This document describes how to deploy Arkived to production using Cloudflare Workers and Cloudflare Pages.
+This document describes how to deploy Arkived to production using a single Cloudflare Worker that serves both the frontend and backend.
 
 ## Architecture Overview
 
 ```
 ┌─────────────────────┐
-│  Cloudflare Pages   │  Frontend (React SPA)
-│  arkived.org        │  Serves static files
+│  Cloudflare Worker  │  Full Stack (Frontend + Backend)
+│  arkived.org        │  - Serves static assets (React SPA)
+│                     │  - Handles API requests (/api/*)
 └──────────┬──────────┘
            │
-           │ /api/* requests
+           │ Database queries
            ▼
 ┌─────────────────────┐
-│ Cloudflare Workers  │  Backend API
-│ Hono + D1 Database  │  Handles all API logic
+│   Cloudflare D1     │  Database
+│   testament-db      │  SQLite at the edge
 └─────────────────────┘
 ```
 
@@ -121,33 +122,30 @@ wrangler secret put STRIPE_WEBHOOK_SECRET
 
 ### Frontend Environment Variables
 
-Set in Cloudflare Pages dashboard:
-
-```bash
-# Optional: Override API URL (defaults to same origin)
-VITE_API_URL=https://api.arkived.org
-```
+The frontend is served as static files from the Worker, so API calls use relative paths (e.g., `/api/health`). No separate API URL configuration is needed since everything is served from the same origin.
 
 ## Building for Production
 
-### Frontend Build
+### 1. Build Frontend
 
 ```bash
 cd frontend
 npm run build
 
-# Output: dist/
-# - index.html
-# - assets/
-#   - index-[hash].js
-#   - index-[hash].css
+# Copy built files to worker's public directory
+cp -r dist/* ../worker/public/
 ```
 
-### Worker Build
+### 2. Deploy Worker (includes frontend)
 
 ```bash
-cd worker
-npm run build
+cd ../worker
+wrangler deploy
+```
+
+The Worker now serves both:
+- Frontend static files at `/*`
+- API endpoints at `/api/*`
 
 # Output: dist/
 # - index.js (bundled worker code)
