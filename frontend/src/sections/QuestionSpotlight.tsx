@@ -5,6 +5,7 @@ import { Eye, Lightbulb, Loader2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { API_URL } from '../lib/api';
 import ErrorApology from '../components/ErrorApology';
+import LatexRenderer from '../components/LatexRenderer';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -211,27 +212,14 @@ export default function QuestionSpotlight({ className = '' }: QuestionSpotlightP
                 <div ref={mathContentRef} className="space-y-6">
                   <div className="math-line">
                     <p className="font-sans text-pencil-gray text-sm mb-4">
-                      {question.question_text?.includes('$') ? 'Evaluate:' : question.question_text?.split('.')[0] + '.'}
+                      Evaluate:
                     </p>
                   </div>
 
                   <div className="math-line flex justify-center py-8">
-                    <div
-                      className="font-mono text-2xl lg:text-3xl text-ink-black text-center leading-relaxed"
-                      dangerouslySetInnerHTML={{
-                        __html: question.question_text
-                          ?.replace(/\\int/g, '∫')
-                          ?.replace(/\\sin/g, 'sin')
-                          ?.replace(/\\cos/g, 'cos')
-                          ?.replace(/\\tan/g, 'tan')
-                          ?.replace(/\\ln/g, 'ln')
-                          ?.replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, '<sup>$1</sup>&frasl;<sub>$2</sub>')
-                          ?.replace(/\^\{([^}]+)\}/g, '<sup>$1</sup>')
-                          ?.replace(/_{([^}]+)}/g, '<sub>$1</sub>')
-                          ?.replace(/\$([^$]+)\$/g, '$1')
-                          || '∫ x² sin(2x) dx'
-                      }}
-                    />
+                    <div className="font-mono text-2xl lg:text-3xl text-ink-black text-center leading-relaxed">
+                      <LatexRenderer tex={question.question_text} />
+                    </div>
                   </div>
 
                   {showSolution && (

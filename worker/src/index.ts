@@ -168,19 +168,26 @@ const verifyPassword = async (password: string, stored: string) => {
 const ensureMonthlyCredits = async (db: D1Database, userId: string) => {
   const user = await db.prepare('SELECT * FROM users WHERE id = ?').bind(userId).first<any>();
   if (!user) return null;
-  if (user.has_unlimited) return user;
+  if (user.has_unlimited || user.plan === 'unlimited') return user;
 
   const resetAt = user.credits_reset_at ?? 0;
   if (resetAt && resetAt > nowTs()) return user;
 
   const nextReset = nowTs() + 30 * 24 * 3600;
-  const monthlyCredits = 5;
+  const monthlyCredits = user.monthly_credits ?? 5;
   await db
     .prepare('UPDATE users SET credits = ?, credits_reset_at = ? WHERE id = ?')
     .bind(monthlyCredits, nextReset, userId)
     .run();
 
   return { ...user, credits: monthlyCredits, credits_reset_at: nextReset };
+};
+
+const isUnlimitedPlan = (user: any) => {
+  if (!user) return false;
+  if (user.has_unlimited || user.plan === 'unlimited') return true;
+  if (user.unlimited_until && user.unlimited_until > nowTs()) return true;
+  return false;
 };
 
 const requireAuth = async (c: any, next: any) => {
@@ -195,6 +202,13 @@ const requireAuth = async (c: any, next: any) => {
 
   c.set('userId', session.user_id);
   await next();
+};
+
+const requireAdmin = (c: any) => {
+  if (c.env.ENVIRONMENT && c.env.ENVIRONMENT !== 'production') return true;
+  const header = c.req.header('x-admin-key');
+  if (!header) return false;
+  return header === c.env.JWT_SECRET;
 };
 
 // Initialize database endpoint (run once to create tables)
@@ -218,6 +232,10 @@ app.post('/init', async (c) => {
         email TEXT UNIQUE NOT NULL,
         password_hash TEXT NOT NULL,
         credits INTEGER DEFAULT 5,
+        plan TEXT DEFAULT 'free',
+        monthly_credits INTEGER DEFAULT 5,
+        has_unlimited INTEGER DEFAULT 0,
+        unlimited_until INTEGER,
         credits_reset_at INTEGER,
         stripe_customer_id TEXT,
         stripe_subscription_id TEXT,
@@ -313,6 +331,10 @@ app.post('/init', async (c) => {
     await addColumn('users', 'credits_reset_at INTEGER');
     await addColumn('users', 'stripe_customer_id TEXT');
     await addColumn('users', 'stripe_subscription_id TEXT');
+    await addColumn('users', 'plan TEXT DEFAULT "free"');
+    await addColumn('users', 'monthly_credits INTEGER DEFAULT 5');
+    await addColumn('users', 'has_unlimited INTEGER DEFAULT 0');
+    await addColumn('users', 'unlimited_until INTEGER');
 
     await addColumn('questions', 'exam_id TEXT');
     await addColumn('questions', 'pattern_id TEXT');
@@ -404,6 +426,7 @@ app.post('/init', async (c) => {
 // Seed MTH240 exam data (33 questions from 5 exams)
 app.post('/api/admin/seed-mth240', async (c) => {
   try {
+    if (!requireAdmin(c)) return c.json({ error: 'Unauthorized' }, 401);
     const db = c.env.DB;
 
     // Insert exams
@@ -487,33 +510,43 @@ app.post('/api/admin/seed-mth240', async (c) => {
 // Create test users for beta testing
 app.post('/api/admin/create-test-users', async (c) => {
   try {
+    if (!requireAdmin(c)) return c.json({ error: 'Unauthorized' }, 401);
     const db = c.env.DB;
+
+    const { saltHex, hashHex } = await hashPassword('test123');
+    const passwordHash = `${saltHex}:${hashHex}`;
 
     // Test user with free plan (5 credits)
     await db.prepare(`
       INSERT OR IGNORE INTO users
-      (id, email, password_hash, credits, has_unlimited, created_at, updated_at)
-      VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+      (id, email, password_hash, credits, plan, monthly_credits, has_unlimited, credits_reset_at, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
     `).bind(
       'test-user-free',
       'test@example.com',
-      '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', // 'test123'
+      passwordHash,
       5,
-      0
+      'free',
+      5,
+      0,
+      nowTs() + 30 * 24 * 3600
     ).run();
 
     // Test user with unlimited plan
     await db.prepare(`
       INSERT OR IGNORE INTO users
-      (id, email, password_hash, credits, has_unlimited, unlimited_until, created_at, updated_at)
-      VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+      (id, email, password_hash, credits, plan, monthly_credits, has_unlimited, unlimited_until, credits_reset_at, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
     `).bind(
       'test-user-unlimited',
       'unlimited@example.com',
-      '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', // 'test123'
+      passwordHash,
+      999,
+      'unlimited',
       999,
       1,
-      Math.floor(Date.now() / 1000) + 365 * 24 * 3600
+      nowTs() + 365 * 24 * 3600,
+      nowTs() + 30 * 24 * 3600
     ).run();
 
     return c.json({
@@ -545,9 +578,9 @@ app.post('/api/auth/register', async (c) => {
   const creditsResetAt = nowTs() + 30 * 24 * 3600;
 
   await c.env.DB.prepare(
-    'INSERT INTO users (id, email, password_hash, credits, has_unlimited, unlimited_until, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+    'INSERT INTO users (id, email, password_hash, credits, plan, monthly_credits, has_unlimited, unlimited_until, credits_reset_at, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
   )
-    .bind(userId, body.email, `${saltHex}:${hashHex}`, 5, 0, null, createdAt, createdAt)
+    .bind(userId, body.email, `${saltHex}:${hashHex}`, 5, 'free', 5, 0, null, creditsResetAt, createdAt, createdAt)
     .run();
 
   const sessionId = crypto.randomUUID();
@@ -558,7 +591,7 @@ app.post('/api/auth/register', async (c) => {
   return c.json({
     success: true,
     token: sessionId,
-    user: { id: userId, email: body.email, credits: 5, has_unlimited: 0 },
+    user: { id: userId, email: body.email, credits: 5, plan: 'free', has_unlimited: 0 },
   });
 });
 
@@ -580,7 +613,7 @@ app.post('/api/auth/login', async (c) => {
   return c.json({
     success: true,
     token: sessionId,
-    user: { id: user.id, email: user.email, credits: user.credits, has_unlimited: user.has_unlimited },
+    user: { id: user.id, email: user.email, credits: user.credits, plan: user.plan, has_unlimited: user.has_unlimited },
   });
 });
 
@@ -604,6 +637,8 @@ app.get('/api/auth/me', requireAuth, async (c) => {
       has_unlimited: user.has_unlimited,
       unlimited_until: user.unlimited_until,
       credits_reset_at: user.credits_reset_at,
+      plan: user.plan,
+      monthly_credits: user.monthly_credits,
     },
   });
 });
@@ -613,11 +648,14 @@ app.get('/api/credits/balance', requireAuth, async (c) => {
   const userId = c.get('userId');
   const user = await ensureMonthlyCredits(c.env.DB, userId);
   if (!user) return c.json({ error: 'Not found' }, 404);
+  const unlimited = isUnlimitedPlan(user);
   return c.json({
     credits: user.credits,
-    has_unlimited: user.has_unlimited,
+    has_unlimited: unlimited ? 1 : 0,
     unlimited_until: user.unlimited_until,
-    credits_reset_at: user.credits_reset_at
+    credits_reset_at: user.credits_reset_at,
+    plan: user.plan,
+    monthly_credits: user.monthly_credits,
   });
 });
 
@@ -641,11 +679,11 @@ app.get('/api/courses/:id/analysis', requireAuth, async (c) => {
   const user = await ensureMonthlyCredits(db, userId);
   if (!user) return c.json({ error: 'Not found' }, 404);
 
-  if (!user.has_unlimited && user.credits < 2) {
+  if (!isUnlimitedPlan(user) && user.credits < 2) {
     return c.json({ error: 'Insufficient credits', credits_needed: 2, credits_available: user.credits }, 402);
   }
 
-  if (!user.has_unlimited) {
+  if (!isUnlimitedPlan(user)) {
     await db.prepare('UPDATE users SET credits = credits - 2 WHERE id = ?').bind(userId).run();
     await db.prepare('INSERT INTO credit_transactions (id, user_id, amount, type, description, created_at) VALUES (?, ?, ?, ?, ?, ?)')
       .bind(crypto.randomUUID(), userId, -2, 'analysis_view', 'Exam analysis', nowTs())
@@ -719,8 +757,8 @@ app.get('/api/courses/:id/analysis', requireAuth, async (c) => {
     const mostFrequentTopic = topicDistributionWithPct.sort((a, b) => b.count - a.count)[0];
     const studyStrategy = `Focus on ${mostFrequentTopic?.name || 'key topics'} (${mostFrequentTopic?.count || 0} questions) and master ${hardestTopic?.name || 'challenging concepts'} (difficulty ${hardestTopic?.avg_difficulty || 3}/5).`;
 
-    return c.json({
-      credits_deducted: user.has_unlimited ? 0 : 2,
+  return c.json({
+    credits_deducted: isUnlimitedPlan(user) ? 0 : 2,
       analysis: {
         topic_distribution: topicDistributionWithPct.slice(0, 6),
         difficulty_distribution: difficultyDistribution,
@@ -750,12 +788,12 @@ app.get('/api/courses/:id/analysis-detailed', requireAuth, async (c) => {
   if (!user) return c.json({ error: 'Not found' }, 404);
 
   // Check credits
-  if (!user.has_unlimited && user.credits < 2) {
+  if (!isUnlimitedPlan(user) && user.credits < 2) {
     return c.json({ error: 'Insufficient credits', credits_needed: 2, credits_available: user.credits }, 402);
   }
 
   // Deduct credits (idempotent check would need session tracking - simplified here)
-  if (!user.has_unlimited) {
+  if (!isUnlimitedPlan(user)) {
     await db.prepare('UPDATE users SET credits = credits - 2 WHERE id = ?').bind(userId).run();
     await db.prepare('INSERT INTO credit_transactions (id, user_id, amount, type, description, created_at) VALUES (?, ?, ?, ?, ?, ?)')
       .bind(crypto.randomUUID(), userId, -2, 'analysis_detailed', 'Detailed topic analysis', nowTs())
@@ -925,7 +963,7 @@ app.get('/api/courses/:id/analysis-detailed', requireAuth, async (c) => {
     }
 
     return c.json({
-      credits_deducted: user.has_unlimited ? 0 : 2,
+      credits_deducted: isUnlimitedPlan(user) ? 0 : 2,
       chapters: chapters,
     });
   } catch (error) {
@@ -1484,11 +1522,11 @@ app.post('/api/questions/bundle', requireAuth, async (c) => {
   const user = await ensureMonthlyCredits(c.env.DB, userId);
   if (!user) return c.json({ error: 'Not found' }, 404);
 
-  if (!user.has_unlimited && user.credits < 1) {
+  if (!isUnlimitedPlan(user) && user.credits < 1) {
     return c.json({ error: 'Insufficient credits', credits_needed: 1, credits_available: user.credits }, 402);
   }
 
-  if (!user.has_unlimited) {
+  if (!isUnlimitedPlan(user)) {
     await c.env.DB.prepare('UPDATE users SET credits = credits - 1 WHERE id = ?').bind(userId).run();
     await c.env.DB.prepare('INSERT INTO credit_transactions (id, user_id, amount, type, description, created_at) VALUES (?, ?, ?, ?, ?, ?)')
       .bind(crypto.randomUUID(), userId, -1, 'question_view', 'Topic bundle', nowTs())
@@ -1516,11 +1554,11 @@ app.post('/api/questions/practice', requireAuth, async (c) => {
   const user = await ensureMonthlyCredits(c.env.DB, userId);
   if (!user) return c.json({ error: 'Not found' }, 404);
 
-  if (!user.has_unlimited && user.credits < count) {
+  if (!isUnlimitedPlan(user) && user.credits < count) {
     return c.json({ error: 'Insufficient credits', credits_needed: count, credits_available: user.credits }, 402);
   }
 
-  if (!user.has_unlimited) {
+  if (!isUnlimitedPlan(user)) {
     await c.env.DB.prepare('UPDATE users SET credits = credits - ? WHERE id = ?').bind(count, userId).run();
     await c.env.DB.prepare('INSERT INTO credit_transactions (id, user_id, amount, type, description, created_at) VALUES (?, ?, ?, ?, ?, ?)')
       .bind(crypto.randomUUID(), userId, -count, 'question_view', 'Practice questions', nowTs())

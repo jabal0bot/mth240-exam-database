@@ -237,13 +237,11 @@ export default function TopicDeepDive({ className = '' }: TopicDeepDiveProps) {
                   </div>
                 )}
 
-                <div className="flex items-center justify-between mt-4">
-                  <p className="font-sans text-pencil-gray text-xs">
-                    <span className="hand-highlight">Hint:</span> Apply integration by parts twice.
-                  </p>
+                <div className="flex items-center justify-end mt-4">
                   <button
                     onClick={() => setShowQuickSolution(!showQuickSolution)}
                     className="p-1 hover:bg-paper-aged rounded"
+                    aria-label={showQuickSolution ? 'Hide solution' : 'Show solution hint'}
                   >
                     <Lightbulb className="w-4 h-4 text-blueprint-navy" />
                   </button>
@@ -269,7 +267,7 @@ export default function TopicDeepDive({ className = '' }: TopicDeepDiveProps) {
                   <LatexRenderer tex={examQuestion?.question_text || 'Consider the region bounded by y = √x, y = 0, and x = 4.'} />
                 </p>
 
-                {examQuestion?.has_subparts && examQuestion?.subparts_json ? (
+                {examQuestion?.has_subparts && examQuestion?.subparts_json && (
                   <div className="space-y-4 font-sans text-ink-black text-sm">
                     {parseSubparts(examQuestion.subparts_json).map((sub: any, idx: number) => (
                       <p key={idx}>
@@ -279,12 +277,6 @@ export default function TopicDeepDive({ className = '' }: TopicDeepDiveProps) {
                         <span className="font-mono text-pencil-gray text-xs">({sub.points} pts)</span>
                       </p>
                     ))}
-                  </div>
-                ) : (
-                  <div className="space-y-4 font-sans text-ink-black text-sm">
-                    <p>(a) Find the area of the region. <span className="font-mono text-pencil-gray text-xs">(3 pts)</span></p>
-                    <p>(b) Find the volume when rotated about the x-axis. <span className="font-mono text-pencil-gray text-xs">(4 pts)</span></p>
-                    <p>(c) Find the volume when rotated about y = 2. <span className="font-mono text-pencil-gray text-xs">(3 pts)</span></p>
                   </div>
                 )}
 

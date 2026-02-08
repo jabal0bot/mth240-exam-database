@@ -69,11 +69,11 @@ export default function Navigation() {
           <div className="flex items-center gap-2 ml-4">
             <Link
               to="/login"
-              className="font-condensed text-xs uppercase tracking-widest text-pencil-gray hover:text-blueprint-navy transition-colors px-3 py-2 min-touch-target"
+              className="font-condensed text-xs uppercase tracking-widest text-pencil-gray hover:text-blueprint-navy transition-colors px-3 py-2"
             >
               Sign In
             </Link>
-            <Link to="/signup" className="btn-blueprint min-touch-target">
+            <Link to="/signup" className="btn-blueprint">
               Sign Up
             </Link>
           </div>
