@@ -385,31 +385,51 @@ app.post('/init', requireAdmin, async (c) => {
       )
     `);
 
-    // Create questions table
+    // Create exam_questions table (matches API queries)
     await db.exec(`
-      CREATE TABLE IF NOT EXISTS questions (
+      CREATE TABLE IF NOT EXISTS exam_questions (
         id TEXT PRIMARY KEY,
-        exam_id TEXT,
-        topic_id TEXT NOT NULL,
+        exam_id TEXT NOT NULL,
         course_id TEXT NOT NULL,
-        pattern_id TEXT,
-        techniques TEXT,
+        question_number TEXT NOT NULL,
+
+        -- Content
         question_text TEXT NOT NULL,
         solution_steps TEXT NOT NULL,
         answer TEXT NOT NULL,
-        difficulty INTEGER CHECK (difficulty BETWEEN 1 AND 5),
-        difficulty_reason TEXT,
-        frequency_score DECIMAL(3,2),
+
+        -- Categorization
+        topic_id TEXT NOT NULL,
+        section TEXT NOT NULL CHECK(section IN ('3.1', '3.2', '3.3', '3.4', '3.7', '4.1', '4.2', '4.5')),
+
+        -- Metadata
+        techniques TEXT NOT NULL,
+        points INTEGER NOT NULL,
+        difficulty INTEGER CHECK(difficulty BETWEEN 1 AND 5),
+        is_tricky INTEGER DEFAULT 0,
         estimated_time INTEGER,
-        source_exam_year INTEGER,
-        source_exam_type TEXT,
-        source_question_number INTEGER,
-        source_points INTEGER,
-        is_generated BOOLEAN DEFAULT FALSE,
+
+        -- Subparts (if question has a, b, c parts)
+        has_subparts INTEGER DEFAULT 0,
+        subparts_json TEXT,
+
+        -- Pattern matching
+        canonical_form TEXT,
+        similar_to_exams TEXT,
+
+        -- Source
+        source_exam_year INTEGER NOT NULL,
+        source_exam_type TEXT NOT NULL,
+        source_points INTEGER NOT NULL,
+        source_type TEXT DEFAULT 'exam_archive',
+        is_generated INTEGER DEFAULT 0,
+
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        FOREIGN KEY (topic_id) REFERENCES topics(id) ON DELETE CASCADE,
-        FOREIGN KEY (course_id) REFERENCES courses(id) ON DELETE CASCADE,
-        FOREIGN KEY (exam_id) REFERENCES exams(id) ON DELETE SET NULL
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+        FOREIGN KEY (exam_id) REFERENCES exams(id) ON DELETE CASCADE,
+        FOREIGN KEY (course_id) REFERENCES courses(id),
+        FOREIGN KEY (topic_id) REFERENCES topics(id)
       )
     `);
 
