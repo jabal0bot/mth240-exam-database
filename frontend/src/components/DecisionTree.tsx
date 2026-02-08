@@ -1,6 +1,6 @@
 // frontend/src/components/DecisionTree.tsx
 import { useState } from 'react';
-import { ChevronRight, Target, RotateCcw } from 'lucide-react';
+import { Target, RotateCcw } from 'lucide-react';
 
 interface DecisionTreeProps {
   onResult: (typeId: 'type_1_reduction' | 'type_2_creation' | 'type_3_cyclic') => void;
@@ -31,8 +31,6 @@ export default function DecisionTree({ onResult }: DecisionTreeProps) {
   ];
 
   const currentQuestion = questions[step];
-  const isLastQuestion = step === 2 && userPath[1] === 'no';
-  const showResult = result || (isLastQuestion && userPath[2] === 'no');
 
   const handleAnswer = (answer: 'yes' | 'no') => {
     const newPath = [...userPath, answer];

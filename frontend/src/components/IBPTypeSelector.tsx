@@ -1,5 +1,5 @@
 // frontend/src/components/IBPTypeSelector.tsx
-import { IBP_TYPES, IBPTypeId } from '../data/ibpTypes';
+import { IBP_TYPES, type IBPTypeId } from '../data/ibpTypes';
 
 interface IBPTypeSelectorProps {
   activeType: IBPTypeId;

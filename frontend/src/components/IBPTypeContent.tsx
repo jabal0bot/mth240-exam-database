@@ -1,6 +1,6 @@
 // frontend/src/components/IBPTypeContent.tsx
-import { IBPTypeId, IBP_TYPES, IBPTypePattern } from '../data/ibpTypes';
-import { LatexRenderer } from './LatexRenderer';
+import { type IBPTypeId, IBP_TYPES, type IBPTypePattern } from '../data/ibpTypes';
+import LatexRenderer from './LatexRenderer';
 import { AlertTriangle, Zap, ChevronDown, ChevronRight } from 'lucide-react';
 import { useState } from 'react';
 
