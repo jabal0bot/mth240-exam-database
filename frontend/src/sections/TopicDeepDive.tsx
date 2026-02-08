@@ -171,6 +171,31 @@ export default function TopicDeepDive({ className = '' }: TopicDeepDiveProps) {
     }
   };
 
+  /**
+   * Preprocess text to wrap LaTeX expressions in $ delimiters
+   * Handles cases where LaTeX syntax exists but isn't wrapped in $
+   */
+  const preprocessLatex = (text: string): string => {
+    if (!text) return '';
+
+    // If already has $ delimiters, return as-is
+    if (text.includes('$')) return text;
+
+    // Patterns that indicate LaTeX math:
+    // 1. \command (LaTeX commands like \int, \pi, etc.)
+    // 2. _{ or ^{ (subscripts/superscripts with braces)
+    // 3. ^ or _ followed by a single char (simple sub/superscripts)
+
+    // Wrap the entire text in $ if it contains LaTeX patterns
+    const hasLatexPatterns = /\\[a-zA-Z]+|[_^]\{/.test(text);
+
+    if (hasLatexPatterns) {
+      return `$${text}$`;
+    }
+
+    return text;
+  };
+
   return (
     <section
       ref={sectionRef}
@@ -271,8 +296,8 @@ export default function TopicDeepDive({ className = '' }: TopicDeepDiveProps) {
                   <div className="space-y-4 font-sans text-ink-black text-sm">
                     {parseSubparts(examQuestion.subparts_json).map((sub: any, idx: number) => (
                       <p key={idx}>
-                        ({sub.number.replace(/\D/g, '')}) {' '}
-                        <LatexRenderer tex={sub.text} />
+                        ({sub.number?.replace(/\D/g, '') || idx + 1}) {' '}
+                        <LatexRenderer tex={preprocessLatex(sub.text)} />
                         {' '}
                         <span className="font-mono text-pencil-gray text-xs">({sub.points} pts)</span>
                       </p>

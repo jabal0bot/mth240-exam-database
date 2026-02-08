@@ -22,8 +22,8 @@
 ### Authentication System
 | Feature | Status | Notes |
 |---------|--------|-------|
-| User registration | ✅ Complete | JWT-based |
-| User login | ✅ Complete | 7-day token expiry |
+| User registration | ✅ Complete | Session-based |
+| User login | ✅ Complete | 7-day session expiry |
 | Password reset | 🔴 Not Implemented | Needs email service |
 | Email verification | 🔴 Not Implemented | Nice-to-have for beta |
 
@@ -32,7 +32,7 @@
 ### Credit System
 | Feature | Status | Notes |
 |---------|--------|-------|
-| Free monthly credits (5) | ✅ Complete | Resets on 1st of month |
+| Free monthly credits (5) | ✅ Complete | Rolling 30‑day reset |
 | Credit deduction | ✅ Complete | All endpoints protected |
 | Credit transactions logging | ✅ Complete | Audit trail in DB |
 | Unlimited plan ($12) | 🟡 Partial | Stripe integration placeholder |
@@ -44,7 +44,7 @@
 | Feature | Status | Notes |
 |---------|--------|-------|
 | Browse questions | ✅ Complete | With search/filter |
-| View single question | ✅ Complete | 1 credit cost |
+| View single question | ✅ Complete | No extra credit cost |
 | Solution display | ✅ Complete | Step-by-step |
 | Topic bundles | ✅ Complete | 3 questions, 1 credit |
 | Practice mode | ✅ Complete | Technique filtering |
@@ -58,7 +58,7 @@
 | Exam Simulation preset | ✅ Complete | Covers all 8 midterm topics |
 | Session persistence | 🟡 Partial | Saved to user_midterms table |
 
-**Midterm Topic Coverage (8 sections):**
+**Midterm Topic Coverage (8 sections – Integration + Differential Equations only):**
 - 3.1 Integration by Parts ✅
 - 3.2 Trigonometric Integrals ✅
 - 3.3 Trigonometric Substitution ✅
@@ -142,6 +142,10 @@ return c.json({
 | Integration tests | 🔴 None | 0% |
 | E2E tests | 🔴 None | 0% |
 | Manual testing | 🟡 Partial | Core flows only |
+
+### Content Validation (Required)
+- Run `cd worker && npm run validate:solutions` to detect placeholder solutions like “Parent with subparts” or “See solution”.
+- Fix any flagged questions before beta to ensure step‑by‑step quality.
 
 **Critical User Flows to Test:**
 - [ ] Sign up → Get 5 credits → Browse questions

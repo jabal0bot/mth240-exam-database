@@ -3,6 +3,8 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Timer, Lightbulb, EyeOff, CheckCircle } from 'lucide-react';
 import { apiPost } from '../../lib/api';
 import LatexRenderer, { LatexDisplay } from '../../components/LatexRenderer';
+import { PRESETS } from '../../data/midtermPresets';
+import type { MidtermWeightingConfig } from '../../types/midterm';
 
 interface Question {
   id: string;
@@ -23,8 +25,12 @@ export default function CourseMidterm() {
   const [showSolution, setShowSolution] = useState(false);
   const [completed, setCompleted] = useState<Set<number>>(new Set());
   const [timeElapsed, setTimeElapsed] = useState(0);
+  const [configMeta, setConfigMeta] = useState<{ name: string; questionCount: number } | null>(null);
 
-  const totalQuestions = questions.length || (difficulty === 'easy' ? 6 : difficulty === 'hard' ? 10 : 8);
+  const totalQuestions =
+    questions.length ||
+    configMeta?.questionCount ||
+    (difficulty === 'easy' ? 6 : difficulty === 'hard' ? 10 : 8);
 
   // Load questions on mount
   useEffect(() => {
@@ -32,6 +38,17 @@ export default function CourseMidterm() {
     if (cached) {
       try {
         setQuestions(JSON.parse(cached));
+        const storedConfig = sessionStorage.getItem('midterm_config');
+        if (storedConfig) {
+          try {
+            const parsed = JSON.parse(storedConfig);
+            if (parsed?.name && parsed?.questionCount) {
+              setConfigMeta({ name: parsed.name, questionCount: parsed.questionCount });
+            }
+          } catch {
+            sessionStorage.removeItem('midterm_config');
+          }
+        }
         return;
       } catch {
         sessionStorage.removeItem('question_set');
@@ -40,12 +57,46 @@ export default function CourseMidterm() {
 
     const load = async () => {
       try {
-        const resp = await apiPost<{ questions: Question[] }>('/api/midterm/generate', {
-          course_id: slug,
-          difficulty,
-        });
+        let config: MidtermWeightingConfig | null = null;
+        const storedConfig = sessionStorage.getItem('midterm_config');
+
+        if (storedConfig) {
+          try {
+            const parsed = JSON.parse(storedConfig);
+            const matchesRoute = !difficulty || parsed?.id === difficulty;
+            if (matchesRoute) config = parsed;
+          } catch {
+            sessionStorage.removeItem('midterm_config');
+          }
+        }
+
+        if (!config && difficulty && PRESETS[difficulty]) {
+          config = PRESETS[difficulty];
+        }
+
+        if (!config && storedConfig) {
+          try {
+            config = JSON.parse(storedConfig);
+          } catch {
+            config = null;
+          }
+        }
+
+        if (!config && !['easy', 'medium', 'hard'].includes(difficulty || '')) {
+          config = PRESETS.balanced;
+        }
+
+        const requestBody = config
+          ? { course_id: slug, config }
+          : { course_id: slug, difficulty };
+
+        const resp = await apiPost<{ questions: Question[] }>('/api/midterm/generate', requestBody);
         setQuestions(resp.questions ?? []);
         sessionStorage.setItem('question_set', JSON.stringify(resp.questions ?? []));
+        if (config) {
+          sessionStorage.setItem('midterm_config', JSON.stringify(config));
+          setConfigMeta({ name: config.name, questionCount: config.questionCount });
+        }
       } catch (err) {
         console.error(err);
       }
@@ -102,7 +153,7 @@ export default function CourseMidterm() {
         <div>
           <div className="flex items-center gap-3 mb-2">
             <h1 className="font-serif font-semibold text-ink-black text-3xl capitalize">
-              {difficulty} Midterm
+              {configMeta?.name || `${difficulty} Midterm`}
             </h1>
             {completed.has(currentQuestion) && (
               <CheckCircle className="w-5 h-5 text-green-600" />

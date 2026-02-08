@@ -19,7 +19,7 @@ cd worker && npm install && npx wrangler dev
 # Initialize database
 curl -X POST http://localhost:8787/init
 
-# Seed MTH240 exam data
+# Seed MTH240 exam data (admin protected in production)
 curl -X POST http://localhost:8787/api/admin/seed-mth240
 ```
 
@@ -39,15 +39,14 @@ curl -X POST http://localhost:8787/api/admin/seed-mth240
   - Chapter 4: Differential Equations (Sections 4.1, 4.2, 4.5)
 - **Content:**
   - 25+ techniques with curated metadata
-  - Common traps from real MTH240 exams (2015-2025)
-  - Study strategies based on actual student performance
+  - Common traps + study strategies (MVP: curated / hardcoded)
   - Sample questions per technique
   - "Practice This Technique" direct links
 
 ### Credit System
-- Free trial: 5 credits
-- Unlimited: $12 one-time purchase
-- Value prop: Cheaper than 2 hours of tutoring
+- Free tier: 5 credits/month (rolling 30‑day reset)
+- Starter: $10/month → 15 credits
+- Unlimited: $20/month
 
 ### Practice Mode
 - Topic-based filtering
@@ -60,7 +59,7 @@ curl -X POST http://localhost:8787/api/admin/seed-mth240
 - `users` - accounts with credits/unlimited status
 - `sessions` - session token management
 - `courses` - calc2, calc3, etc.
-- `topics` - integration, series, etc. with frequency scores
+- `topics` - integration + differential equations (MVP scope)
 - `questions` - exam questions with solutions, techniques JSON, source attribution
 - `exams` - exam metadata (year, semester, type)
 - `credit_transactions` - payment history
@@ -74,11 +73,12 @@ curl -X POST http://localhost:8787/api/admin/seed-mth240
 - `GET /api/auth/me` - Get current user
 
 #### Courses
-- `GET /api/courses` - List courses
+- `GET /api/courses` - List courses (public)
 - `GET /api/courses/:id/stats` - Course stats
 - `GET /api/courses/:id/exams` - List exams for course
 - `GET /api/courses/:id/topics` - List topics for course
 - `GET /api/courses/:id/topics/public` - Public topics list
+- `GET /api/courses/:id/techniques/:techniqueId/count` - Public technique count
 
 #### Analysis (Premium)
 - `GET /api/courses/:id/analysis` - Basic analysis (2 credits)
@@ -90,10 +90,16 @@ curl -X POST http://localhost:8787/api/admin/seed-mth240
 - `POST /api/questions/practice` - Get practice questions (1 credit/question)
 - `POST /api/questions/bundle` - Get 3 questions (1 credit)
 - `POST /api/midterm/generate` - Generate practice midterm (2-4 credits, variable by preset)
+- `GET /api/questions/public` - Public sample questions
+- `GET /api/topics` - Public topic list
+- `GET /api/topics/:topicId/public` - Public topic preview
 
 #### Credits
 - `GET /api/credits/balance` - Get credit balance
 - `POST /api/credits/purchase` - Purchase credits
+
+#### Midterms
+- `GET /api/midterm/presets` - Preset configuration list
 
 ### Repository Structure
 ```
@@ -134,11 +140,11 @@ exam-prep-platform/
 
 ### Technique Metadata System
 - 25+ techniques with curated content
-- Based on analysis of 33 real MTH240 exam questions
+- Based on analysis of 33 real MTH240 exam questions (MVP: curated/hardcoded)
 - Each technique includes:
   - Display name and description
-  - 3-5 common traps (real student mistakes)
-  - 3-5 study strategies (proven approaches)
+  - 3-5 common traps (curated)
+  - 3-5 study strategies (curated)
   - Time estimates and difficulty indicators
 
 ### UI Patterns

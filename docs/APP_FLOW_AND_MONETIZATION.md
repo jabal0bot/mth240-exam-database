@@ -43,10 +43,10 @@ Arkived is a Calculus 2 exam preparation platform that provides students with re
 
 | Layer | Technology |
 |-------|------------|
-| Frontend | React 18, TypeScript, Vite, Tailwind CSS, Framer Motion |
+| Frontend | React 19, TypeScript, Vite 7, Tailwind CSS 4, GSAP + ScrollTrigger |
 | Backend | Cloudflare Workers (Hono framework) |
 | Database | Cloudflare D1 (SQLite) |
-| Auth | JWT tokens (stored in localStorage) |
+| Auth | Opaque session tokens (stored in localStorage as `session`) |
 | Styling | Custom design system (blueprint theme) |
 
 ---
@@ -61,7 +61,7 @@ Landing Page
     ├──► Hero: "Stop Guessing What's On The Exam"
     │    └── Value prop: Real exam questions from real universities
     │
-    ├──► Stats: 340+ problems, 6 years of exams
+    ├──► Stats: 33 questions, 5 exams (MVP scope)
     │
     ├──► Preview: Featured question showcase
     │
@@ -83,14 +83,14 @@ Landing Page
                                               │
 ┌─────────────┐     ┌─────────────┐          │
 │   Dashboard │◀────│   Login     │◀─────────┘
-│   (resume)  │     │   (JWT)     │
+│   (resume)  │     │ (session)   │
 └─────────────┘     └─────────────┘
 ```
 
 **Technical Details:**
-- JWT token stored in localStorage (`auth_token`)
-- Token includes: userId, email, plan type
-- Monthly credits reset on 1st of each month
+- Session token stored in localStorage (`session`)
+- Token is opaque (session id stored in D1)
+- Monthly credits reset on a rolling 30‑day window (`credits_reset_at`)
 
 ### 3. Dashboard → Course Selection
 
@@ -109,7 +109,7 @@ Dashboard (/dashboard)
     │        └── Question count (33 currently)
     │
     └──► Upgrade Prompt (if free plan)
-         └── "$12 Unlimited" CTA
+         └── "$20 Unlimited" CTA
 ```
 
 ### 4. Course Archive Page (Main Feature)
@@ -344,22 +344,21 @@ User Action
            └────────┘  └─────────────┘
 ```
 
-### Monthly Credit Reset Logic
+### Monthly Credit Reset Logic (Rolling 30‑Day Window)
 
 ```typescript
 async function ensureMonthlyCredits(db: D1Database, userId: string) {
   const user = await getUser(db, userId);
 
-  // Check if it's a new month since last reset
-  const now = new Date();
-  const lastReset = user.credits_reset_at ? new Date(user.credits_reset_at) : null;
+  const nowTs = Math.floor(Date.now() / 1000);
+  const resetAt = user.credits_reset_at ?? 0;
+  if (resetAt && resetAt > nowTs) return user;
 
-  if (!lastReset || now.getMonth() !== lastReset.getMonth() || now.getFullYear() !== lastReset.getFullYear()) {
-    // Reset to 5 free credits
-    await db.prepare('UPDATE users SET credits = 5, monthly_credits_used = 0, credits_reset_at = ? WHERE id = ?')
-      .bind(now.toISOString(), userId)
-      .run();
-  }
+  const monthlyCredits = user.monthly_credits ?? 5;
+  const nextReset = nowTs + 30 * 24 * 3600;
+  await db.prepare('UPDATE users SET credits = ?, credits_reset_at = ? WHERE id = ?')
+    .bind(monthlyCredits, nextReset, userId)
+    .run();
 
   return getUser(db, userId);
 }
@@ -508,45 +507,46 @@ Future optimization:
 | Method | Endpoint | Auth | Description |
 |--------|----------|------|-------------|
 | POST | `/api/auth/register` | No | Create account |
-| POST | `/api/auth/login` | No | Get JWT token |
-| POST | `/api/auth/logout` | Yes | Invalidate token |
+| POST | `/api/auth/login` | No | Get session token |
+| POST | `/api/auth/logout` | Yes | Invalidate session |
 | GET | `/api/auth/me` | Yes | Get current user |
 
 ### User & Credits
 
 | Method | Endpoint | Auth | Description |
 |--------|----------|------|-------------|
-| GET | `/api/user` | Yes | Get profile + credits |
-| POST | `/api/user/purchase` | Yes | Upgrade to unlimited |
-| GET | `/api/user/transactions` | Yes | Credit history |
+| GET | `/api/credits/balance` | Yes | Get credit balance |
+| POST | `/api/credits/purchase` | Yes | Stripe checkout (placeholder) |
 
 ### Questions
 
 | Method | Endpoint | Auth | Credits | Description |
 |--------|----------|------|---------|-------------|
 | GET | `/api/questions` | Yes | - | List questions (browse) |
-| GET | `/api/questions/:id` | Yes | 1 | View single question |
+| GET | `/api/questions/:id` | Yes | - | View single question |
 | POST | `/api/questions/bundle` | Yes | 1 | Get 3 topic questions |
 | POST | `/api/questions/practice` | Yes | per Q | Practice with filters |
 | GET | `/api/featured-question` | No | - | Public preview |
+| GET | `/api/questions/public` | No | - | Public sample questions |
 
 ### Midterms
 
 | Method | Endpoint | Auth | Credits | Description |
 |--------|----------|------|---------|-------------|
 | POST | `/api/midterm/generate` | Yes | 2-4 | Generate practice midterm |
-| GET | `/api/midterm/:id` | Yes | - | Get midterm by ID |
-| POST | `/api/midterm/:id/submit` | Yes | - | Submit answers |
+| GET | `/api/midterm/presets` | No | - | Preset configs (6) |
 
 ### Courses
 
 | Method | Endpoint | Auth | Description |
 |--------|----------|------|-------------|
-| GET | `/api/courses` | Yes | List courses |
-| GET | `/api/courses/:id` | Yes | Course details |
+| GET | `/api/courses` | No | List courses |
 | GET | `/api/courses/:id/topics` | Yes | Course sections |
 | GET | `/api/courses/:id/exams` | Yes | Past exams |
-| GET | `/api/courses/:id/analysis` | Yes | Technique analysis |
+| GET | `/api/courses/:id/analysis` | Yes | Topic frequency summary |
+| GET | `/api/courses/:id/analysis-detailed` | Yes | Chapter → section → technique hub |
+| GET | `/api/courses/:id/topics/public` | No | Public topics list |
+| GET | `/api/courses/:id/techniques/:techniqueId/count` | No | Technique count (practice UI) |
 
 ---
 
@@ -582,14 +582,19 @@ Future optimization:
 -- Users: Accounts and credit tracking
 CREATE TABLE users (
   id TEXT PRIMARY KEY,
+  name TEXT,
   email TEXT UNIQUE NOT NULL,
   password_hash TEXT NOT NULL,
-  plan TEXT DEFAULT 'free',
   credits INTEGER DEFAULT 5,
-  monthly_credits_used INTEGER DEFAULT 0,
-  credits_reset_at DATETIME,
-  purchased_at DATETIME,
-  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+  plan TEXT DEFAULT 'free',
+  monthly_credits INTEGER DEFAULT 5,
+  has_unlimited INTEGER DEFAULT 0,
+  unlimited_until INTEGER,
+  credits_reset_at INTEGER,
+  stripe_customer_id TEXT,
+  stripe_subscription_id TEXT,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 -- Courses: Course offerings
@@ -830,18 +835,18 @@ Return Question Set
 
 ## Security Considerations
 
-1. **Authentication**: JWT tokens expire after 7 days
+1. **Authentication**: Session tokens expire after 7 days
 2. **Credit Security**: All credit checks server-side
 3. **SQL Injection**: Parameterized queries throughout
 4. **XSS**: React handles escaping; no raw HTML insertion
-5. **CSRF**: Not applicable (JWT in header, not cookies)
+5. **CSRF**: Not applicable (Authorization header, not cookies)
 
 ---
 
 ## Future Enhancements
 
 ### Phase 1 (Immediate)
-- [ ] Add 4.3 Separable Equations (80% exam frequency)
+- [ ] Expand coverage beyond Integration + Differential Equations
 - [ ] Add more exam PDFs to database
 - [ ] Finals tab implementation
 

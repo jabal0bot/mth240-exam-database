@@ -11,7 +11,7 @@ export default function QuestionPage() {
   const [showSolution, setShowSolution] = useState(false);
   const [questions, setQuestions] = useState<any[]>([]);
   const [currentIndex, setCurrentIndex] = useState(Number(searchParams.get('i') ?? 0));
-  const [isLoggedIn] = useState(() => !!localStorage.getItem('token'));
+  const [isLoggedIn] = useState(() => !!localStorage.getItem('session'));
 
   useEffect(() => {
     const cached = sessionStorage.getItem('question_set');
@@ -47,7 +47,7 @@ export default function QuestionPage() {
           </h1>
           <p className="font-sans text-pencil-gray">{question.source_exam_type ?? 'Exam'} {question.source_exam_year ?? ''}</p>
         </div>
-        <span className="topic-tag">Integration</span>
+        <span className="topic-tag">{question.topic_name ?? question.topic ?? 'Topic'}</span>
       </div>
 
       <div className="index-card p-6 mb-8">
@@ -66,11 +66,32 @@ export default function QuestionPage() {
         {showSolution && (
           <div className="mt-6 p-4 bg-paper-aged border-l-2 border-blueprint-navy">
             {(() => {
-              const solutionText = question.solution_steps ?? question.solution ?? '';
-              const steps = solutionText
-                .split(/\n|\\n/)
-                .map((s: string) => s.trim())
-                .filter((s: string) => s.length > 0);
+              const rawSolution = question.solution_steps ?? question.solution ?? '';
+              const hasPlaceholder =
+                typeof rawSolution === 'string' &&
+                (rawSolution.toLowerCase().includes('parent with subparts') || rawSolution.toLowerCase().includes('see solution'));
+
+              let steps: string[] = [];
+
+              if (!hasPlaceholder && rawSolution) {
+                steps = rawSolution
+                  .split(/\n|\\n/)
+                  .map((s: string) => s.trim())
+                  .filter((s: string) => s.length > 0);
+              }
+
+              if ((steps.length === 0 || hasPlaceholder) && question.subparts_json) {
+                try {
+                  const subparts = JSON.parse(question.subparts_json);
+                  if (Array.isArray(subparts)) {
+                    steps = subparts.map((part: any) =>
+                      `Part ${part.number ?? ''}: ${part.solution ?? part.text ?? ''}`.trim()
+                    ).filter((s: string) => s.length > 0);
+                  }
+                } catch {
+                  // fallback to empty steps
+                }
+              }
 
               // Show first 2 steps as preview
               const previewSteps = steps.slice(0, 2);

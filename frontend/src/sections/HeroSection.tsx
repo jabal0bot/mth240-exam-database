@@ -1,4 +1,4 @@
-import { useRef, useLayoutEffect } from 'react';
+import { useRef, useLayoutEffect, useEffect, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowRight, UserPlus } from 'lucide-react';
@@ -10,6 +10,15 @@ interface HeroSectionProps {
   className?: string;
 }
 
+interface Stats {
+  total_questions: number;
+  exam_count: number;
+  year_range: { min: number; max: number };
+  topic_count: number;
+  difficulty_distribution: { easy: number; medium: number; hard: number };
+  top_topic: { name: string; count: number } | null;
+}
+
 export default function HeroSection({ className = '' }: HeroSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const headlineRef = useRef<HTMLDivElement>(null);
@@ -18,6 +27,24 @@ export default function HeroSection({ className = '' }: HeroSectionProps) {
   const imageRef = useRef<HTMLDivElement>(null);
   const captionRef = useRef<HTMLParagraphElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
+
+  const [stats, setStats] = useState<Stats | null>(null);
+
+  useEffect(() => {
+    const fetchStats = async () => {
+      try {
+        const API_URL = import.meta.env.VITE_API_URL || '';
+        const res = await fetch(`${API_URL}/api/stats`);
+        if (res.ok) {
+          const data = await res.json();
+          setStats(data);
+        }
+      } catch (err) {
+        console.error('Failed to fetch stats:', err);
+      }
+    };
+    fetchStats();
+  }, []);
 
   useLayoutEffect(() => {
     const section = sectionRef.current;
@@ -102,6 +129,20 @@ export default function HeroSection({ className = '' }: HeroSectionProps) {
     }
   };
 
+  // Dynamic date range or fallback
+  const dateRange = stats
+    ? `${stats.year_range.min}—${stats.year_range.max}`
+    : '2015—2025';
+
+  // Dynamic feature pills
+  const featurePills = stats
+    ? [
+      `${stats.total_questions} real questions`,
+      `${stats.exam_count} exams analyzed`,
+      `${stats.topic_count} core topics`,
+    ]
+    : ['Real exam questions', 'Step-by-step solutions', 'Pattern-matched'];
+
   return (
     <section
       ref={sectionRef}
@@ -135,9 +176,9 @@ export default function HeroSection({ className = '' }: HeroSectionProps) {
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-12 lg:gap-16">
           {/* Left content */}
           <div className="max-w-xl">
-            {/* Date stamp */}
+            {/* Date stamp - Dynamic from API */}
             <div className="mb-6">
-              <span className="date-stamp">2022—2024 Collection</span>
+              <span className="date-stamp">{dateRange} Collection</span>
             </div>
 
             {/* Headline - Single H1 for SEO/accessibility */}
@@ -165,9 +206,9 @@ export default function HeroSection({ className = '' }: HeroSectionProps) {
               differential equation that shows up every spring. Here's what they actually put on exams.
             </p>
 
-            {/* Feature pills */}
+            {/* Feature pills - Dynamic from API */}
             <div className="flex flex-wrap gap-2 mb-8">
-              {['Real exam questions', 'Step-by-step solutions', 'Pattern-matched'].map((item) => (
+              {featurePills.map((item) => (
                 <span key={item} className="topic-tag text-[10px]">
                   {item}
                 </span>

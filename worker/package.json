@@ -9,7 +9,8 @@
     "db:create": "wrangler d1 create arkived-db",
     "db:migrate": "wrangler d1 migrations apply arkived-db",
     "db:seed": "wrangler d1 execute arkived-db --file=./seed.sql",
-    "init": "curl -X POST http://localhost:8787/init"
+    "init": "curl -X POST http://localhost:8787/init",
+    "validate:solutions": "node ../scripts/validate-solution-steps.js"
   },
   "dependencies": {
     "hono": "^4.6.0"

@@ -286,7 +286,7 @@
   "architecture": {
     "database_schema": {
       "users": "id, email, password_hash, credits, has_unlimited, unlimited_until",
-      "sessions": "id, user_id, expires_at - JWT session management",
+      "sessions": "id, user_id, expires_at - session management",
       "courses": "id, name, description, exam_count - calc2, calc3, etc.",
       "topics": "id, course_id, name, slug, category, frequency_score",
       "questions": "id, topic_id, question_text, solution_steps, source attribution",

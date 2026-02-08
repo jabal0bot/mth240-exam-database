@@ -8,9 +8,9 @@
 
 **Product Name:** CalcPrep (working title)
 
-**Tagline:** "Ace your Calc 2 exam with AI-powered analysis of past exams"
+**Tagline:** "Ace your Calc 2 exam with analysis of real past exams"
 
-**Core Value Proposition:** Students upload past exams, our AI analyzes patterns across years, identifies high-probability topics, and generates targeted practice questions. Pay only for what you need with credits.
+**Core Value Proposition:** We provide an archive of real Calc 2 exam questions, analyze patterns across years, and guide targeted practice. Pay only for what you need with credits.
 
 ---
 
@@ -42,7 +42,7 @@
 
 3. **Targeted Practice Questions**
    - User selects weak topics
-   - AI generates practice questions based on past exam patterns
+   - Practice questions drawn from real past exams (AI generation deferred for MVP)
    - Shows solution with step-by-step explanation
    - References source exam (year, question number, points)
    - Cost: 1 credit per question
@@ -50,15 +50,15 @@
 4. **Exam Archive + Practice Midterms**
    - Browse real past exam questions by topic or section
    - Topic practice bundles: 3 questions for 1 credit
-   - Practice midterms (easy / sample / hard)
+   - Practice midterms (preset-based)
    - Midterm sessions emulate real exam length and difficulty
-   - Cost: 3 credits per midterm
+   - Cost: 2–4 credits per midterm
 
 5. **Credit System**
    - Free tier: 5 credits per month
    - $10/month: 15 credits per month
    - $20/month: Unlimited access
-   - Credit balance display and monthly reset
+   - Credit balance display and rolling 30‑day reset
 
 6. **Payment Integration**
    - Stripe Checkout for subscription purchase

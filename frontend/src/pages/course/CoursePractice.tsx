@@ -20,14 +20,13 @@ export default function CoursePractice() {
   const [selectedTechnique, setSelectedTechnique] = useState<string | null>(techniqueParam);
   const [userCredits, setUserCredits] = useState(0);
   const defaultTopics: Topic[] = [
-    { id: 'integration', name: 'Integration by Parts', questionCount: 12 },
-    { id: 'partials', name: 'Partial Fractions', questionCount: 8 },
-    { id: 'series', name: 'Series Convergence Tests', questionCount: 15 },
-    { id: 'power', name: 'Power Series', questionCount: 10 },
-    { id: 'taylor', name: 'Taylor Series', questionCount: 9 },
-    { id: 'volume', name: 'Volumes of Revolution', questionCount: 11 },
-    { id: 'arc', name: 'Arc Length', questionCount: 6 },
-    { id: 'parametric', name: 'Parametric Equations', questionCount: 8 },
+    { id: 'integration_by_parts', name: 'Integration by Parts', questionCount: 12 },
+    { id: 'trig_integrals', name: 'Trigonometric Integrals', questionCount: 8 },
+    { id: 'trig_substitution', name: 'Trigonometric Substitution', questionCount: 8 },
+    { id: 'partial_fractions', name: 'Partial Fractions', questionCount: 8 },
+    { id: 'improper_integrals', name: 'Improper Integrals', questionCount: 6 },
+    { id: 'separable_de', name: 'Separable Differential Equations', questionCount: 6 },
+    { id: 'first_order_linear_de', name: 'First-Order Linear DE', questionCount: 4 },
   ];
   const [topics, setTopics] = useState<Topic[]>(defaultTopics);
   const [techniqueQuestionCount, setTechniqueQuestionCount] = useState<number | null>(null);
@@ -45,21 +44,10 @@ export default function CoursePractice() {
         }));
         if (incoming.length > 0) setTopics(incoming);
 
-        // If technique param is present, fetch question count for that technique
+        // If technique param is present, fetch non-billing count endpoint
         if (techniqueParam) {
-          const analysisResp = await apiGet<{ chapters: any[] }>(`/api/courses/${slug}/analysis-detailed`);
-          let count = 0;
-          for (const chapter of analysisResp.chapters ?? []) {
-            for (const section of chapter.sections ?? []) {
-              for (const tech of section.techniques ?? []) {
-                if (tech.id === techniqueParam) {
-                  count = tech.count;
-                  break;
-                }
-              }
-            }
-          }
-          setTechniqueQuestionCount(count);
+          const countResp = await apiGet<{ count: number }>(`/api/courses/${slug}/techniques/${techniqueParam}/count`);
+          setTechniqueQuestionCount(countResp.count ?? 0);
         }
       } catch (err) {
         console.error(err);

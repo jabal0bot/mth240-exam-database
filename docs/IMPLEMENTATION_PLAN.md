@@ -1,5 +1,8 @@
 # Implementation Plan
 
+> **Status:** Legacy / Archived  
+> **Note:** This plan reflects an older stack (SvelteKit + session token). The current codebase uses **React 19 + Vite 7 + Tailwind 4** with **session tokens**. Use `docs/CODEX_IMPLEMENTATION_FRONTEND.md` and the live code as the source of truth.
+
 > **Last Updated:** 2026-02-06
 > **Timeline:** 14 days to MVP
 > **Status:** Landing built + backend skeleton in place
@@ -111,7 +114,7 @@ npm run dev
 ### Step 2.3: Auth Endpoints
 **Files:**
 - Create: `src/routes/auth.ts`
-- Create: `src/utils/jwt.ts`
+- Create: `src/utils/session.ts`
 - Create: `src/utils/password.ts`
 
 **Endpoints to implement:**
@@ -274,7 +277,7 @@ npm run dev
 **Features:**
 - Login form with email/password
 - Signup form with validation
-- JWT storage in localStorage
+- session token storage in localStorage
 - Redirect to dashboard on success
 
 **Validation:**
@@ -457,7 +460,7 @@ npm run dev
 4. **Edge Cases**
    - Try to view analysis with 1 credit (should redirect to upgrade)
    - Refresh during question (should preserve state)
-   - Expired JWT (should redirect to login)
+   - Expired session token (should redirect to login)
 
 **Validation:**
 - All flows complete successfully
@@ -542,7 +545,7 @@ exam-prep-platform/
 │   │   │   ├── credits.ts
 │   │   │   └── webhooks.ts
 │   │   ├── utils/
-│   │   │   ├── jwt.ts
+│   │   │   ├── session.ts
 │   │   │   ├── password.ts
 │   │   │   ├── credits.ts
 │   │   │   └── openai.ts

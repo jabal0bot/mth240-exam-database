@@ -63,45 +63,24 @@ Note: The repo contains ~18,977 files. Full line-by-line human review is infeasi
 **Impact:** Analysis value is partial/incorrect.
 
 ### 4) Midterm presets
-**Docs/flows:** 6 presets described.  
-**Frontend:** 6 presets in `midtermPresets.ts`.  
-**Backend:** only 4 presets returned by `/api/midterm/presets`.  
-**Impact:** UI/Backend mismatch; preset IDs not aligned.
+**Status:** Resolved — backend `/api/midterm/presets` now returns all 6 presets (aligned with frontend).
 
 ### 5) Auth/token handling
-**Docs:** JWT in localStorage, monthly reset on the 1st.  
-**Actual:** Opaque sessions stored in D1; rolling 30‑day reset.  
-**Impact:** Docs out of date; test flows may fail.
+**Status:** Resolved — docs updated to match session tokens + rolling 30‑day reset.
 
 ---
 
 ## Frontend ↔ Backend Mismatches
 
-1. **TopicAnalysisDetail uses public endpoint**  
-   - UI route: `/course/:slug/analysis/:topicId` (protected).  
-   - Fetches `/api/topics/:topicId/public` (no auth, no credit deduction).  
-   - Expected: use `/api/courses/:courseId/topics/:topicId` (auth, analysis-driven).  
+### Resolved
+- TopicAnalysisDetail now uses `/api/courses/:courseId/topics/:topicId` (auth).
+- Practice technique counts use new public count endpoint (no credit deduction).
+- QuestionPage uses `session` token consistently.
+- CourseArchive topic filtering now uses topic IDs.
+- Midterm presets aligned (6 presets backend + frontend).
 
-2. **Practice page triggers paid analysis call**  
-   - `CoursePractice` loads `/analysis-detailed` to count technique usage.  
-   - That endpoint **deducts 2 credits**, so visiting practice with `?technique=` costs credits.  
-   - Expected: use a non-billing endpoint for counts.
-
-3. **QuestionPage login check uses wrong token**  
-   - Checks `localStorage.getItem('token')`, while app stores `session`.  
-   - Result: logged-in users see locked steps.
-
-4. **CourseArchive topic filter mismatch**  
-   - `selectedTopic` stores **topic ID**, but filter compares to **topic name**.  
-   - Result: topic filtering often fails.
-
-5. **Midterm preset mismatch (UI vs API)**  
-   - UI assumes 6 presets; backend serves 4.  
-   - Result: config mismatch and inconsistent UX.
-
-6. **Technique filters ignored**  
-   - Frontend sends `config.filters` (includeSections, focusTechniques, minExamFrequency).  
-   - Backend ignores filters entirely.
+### Remaining
+- Technique filters and section filters in midterm configs are now supported in backend, but should be validated with seeded data to ensure coverage.
 
 ---
 
@@ -139,9 +118,7 @@ The product promise is “step‑by‑step solutions.” Placeholder or abbrevia
 - `credits_reset_at` uses rolling 30‑day reset, not month boundary.  
 
 **Docs mismatch:**
-- Monthly reset “1st of month” vs rolling.
-- JWT vs session token.
-- Stripe purchase path is placeholder.
+- Stripe purchase path is placeholder (docs note this).
 
 ---
 

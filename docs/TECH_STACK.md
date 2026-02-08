@@ -213,7 +213,7 @@ typescript: ~5.9.3
 const API_BASE = import.meta.env.VITE_API_URL || '/api';
 
 async function apiFetch(endpoint: string, options?: RequestInit) {
-  const token = localStorage.getItem('jwt');
+  const token = localStorage.getItem('session');
   const response = await fetch(`${API_BASE}${endpoint}`, {
     ...options,
     headers: {
@@ -242,10 +242,10 @@ async function apiFetch(endpoint: string, options?: RequestInit) {
 | `GET /api/auth/me` | Get current user | Free |
 | `GET /api/courses` | List courses | Free |
 | `GET /api/courses/:id/analysis` | Exam analysis | 2 credits |
-| `GET /api/questions` | List questions (preview) | Free |
-| `POST /api/questions/:id/reveal` | Full question + solution | 1 credit |
+| `GET /api/questions` | List questions (browse) | Auth |
+| `GET /api/questions/:id` | Single question | Auth |
 | `GET /api/credits/balance` | Check credits | Free |
-| `POST /api/credits/purchase` | Initiate Stripe checkout | Free |
+| `POST /api/credits/purchase` | Initiate Stripe checkout (placeholder) | Free |
 
 ---
 

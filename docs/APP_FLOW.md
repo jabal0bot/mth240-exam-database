@@ -46,7 +46,7 @@ LANDING PAGE (/)
             └── REDIRECT → DASHBOARD (/dashboard)
 ```
 
-**Credit Strategy:** 5 credits per month on free tier (refreshes monthly)
+**Credit Strategy:** 5 credits per month on free tier (rolling 30‑day reset)
 
 ---
 
@@ -289,10 +289,10 @@ Redirect to UPGRADE with message:
 "Payment couldn't be processed. Try again or different card."
 ```
 
-### Error 3: Question Generation Fails
+### Error 3: Question Fetch Fails
 ```
-OpenAI API error:
-"Sorry, couldn't generate question. [Retry] (no credit charged)"
+Question fetch or render error:
+"Sorry, couldn't load this question. [Retry]"
 ```
 
 ---

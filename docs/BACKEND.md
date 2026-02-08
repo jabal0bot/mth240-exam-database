@@ -22,6 +22,8 @@ CREATE TABLE IF NOT EXISTS users (
   credits INTEGER DEFAULT 5,
   plan TEXT DEFAULT 'free',      -- 'free' | 'starter' | 'unlimited'
   monthly_credits INTEGER DEFAULT 5,
+  has_unlimited INTEGER DEFAULT 0,
+  unlimited_until INTEGER,
   credits_reset_at INTEGER,
   stripe_customer_id TEXT,
   stripe_subscription_id TEXT,
@@ -176,11 +178,12 @@ CREATE INDEX IF NOT EXISTS idx_questions_course ON questions(course_id);
 - `POST /api/credits/purchase` (placeholder: returns checkout URL stub)
 
 **Courses**
-- `GET /api/courses`
+- `GET /api/courses` (public)
 - `GET /api/courses/:id/stats`
 - `GET /api/courses/:id/exams`
 - `GET /api/courses/:id/topics`
 - `GET /api/courses/:id/topics/public`
+- `GET /api/courses/:id/techniques/:techniqueId/count` (public)
 
 **Analysis**
 - `GET /api/courses/:id/analysis` (costs 2 credits)
@@ -191,15 +194,23 @@ CREATE INDEX IF NOT EXISTS idx_questions_course ON questions(course_id);
 - `GET /api/questions/:id` (single question)
 - `POST /api/questions/practice` (cost per question, supports technique filtering)
 - `POST /api/questions/bundle` (3 questions for 1 credit)
+- `GET /api/questions/public` (public samples)
 
 **Exams**
 - `GET /api/exams/:examId/questions`
 
 **Public**
 - `GET /api/featured-question` (no auth required)
+- `GET /api/topics` (public)
+- `GET /api/topics/:topicId/public` (public topic preview)
 
 **Midterm**
-- `POST /api/midterm/generate` (costs 3 credits)
+- `GET /api/midterm/presets` (public)
+- `POST /api/midterm/generate` (costs 2–4 credits)
+
+**Admin (protected)**
+- `POST /api/admin/seed-mth240` (requires admin key in production)
+- `POST /api/admin/create-test-users` (requires admin key in production)
 
 ---
 

@@ -10,7 +10,8 @@ import type { PresetConfig, MidtermWeightingConfig, SavedMidtermConfig } from '.
 interface Question {
   id: string;
   text: string;
-  topic: string;
+  topicId: string;
+  topicName: string;
   difficulty: 'Easy' | 'Medium' | 'Hard';
   source: string;
   year: number;
@@ -24,10 +25,13 @@ export default function CourseArchive() {
   const [mode, setMode] = useState<'browse' | 'topic' | 'midterm'>('browse');
   const [questions, setQuestions] = useState<Question[]>([]);
   const [topicOptions, setTopicOptions] = useState<{ id: string; name: string }[]>([
-    { id: 'integration', name: 'Integration by Parts' },
-    { id: 'series', name: 'Series Convergence' },
-    { id: 'power', name: 'Power Series' },
-    { id: 'taylor', name: 'Taylor Series' },
+    { id: 'integration_by_parts', name: 'Integration by Parts' },
+    { id: 'trig_integrals', name: 'Trigonometric Integrals' },
+    { id: 'trig_substitution', name: 'Trigonometric Substitution' },
+    { id: 'partial_fractions', name: 'Partial Fractions' },
+    { id: 'improper_integrals', name: 'Improper Integrals' },
+    { id: 'separable_de', name: 'Separable Differential Equations' },
+    { id: 'first_order_linear_de', name: 'First-Order Linear DE' },
   ]);
   const [examTab, setExamTab] = useState<'midterms' | 'finals'>('midterms');
   const [customizerOpen, setCustomizerOpen] = useState(false);
@@ -35,7 +39,7 @@ export default function CourseArchive() {
 
   const filteredQuestions = questions.filter(q => {
     const matchesSearch = q.text.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesTopic = selectedTopic === 'all' || q.topic === selectedTopic;
+    const matchesTopic = selectedTopic === 'all' || q.topicId === selectedTopic;
     return matchesSearch && matchesTopic;
   });
 
@@ -47,7 +51,8 @@ export default function CourseArchive() {
           (resp.questions ?? []).map((q) => ({
             id: q.id,
             text: q.question_text ?? q.text,
-            topic: q.topic ?? q.topic_name ?? 'Topic',
+            topicId: q.topic_id ?? q.topic ?? 'topic',
+            topicName: q.topic_name ?? q.topic ?? 'Topic',
             difficulty: q.difficulty >= 4 ? 'Hard' : q.difficulty <= 2 ? 'Easy' : 'Medium',
             source: q.source_exam_type ?? 'Exam',
             year: q.source_exam_year ?? 2023,
@@ -65,14 +70,20 @@ export default function CourseArchive() {
 
   const startTopicBundle = async () => {
     try {
-      const selected = topicOptions.find((t) => t.name === selectedTopic);
+      const selected = topicOptions.find((t) => t.id === selectedTopic);
       const resp = await apiPost<{ questions: any[] }>('/api/questions/bundle', {
         course_id: slug,
         topic_id: selectedTopic === 'all' ? undefined : selected?.id,
         count: 3,
       });
-      sessionStorage.setItem('question_set', JSON.stringify(resp.questions ?? []));
-      navigate(`/course/${slug}/question/1?i=0`);
+      const questionSet = resp.questions ?? [];
+      sessionStorage.setItem('question_set', JSON.stringify(questionSet));
+      const firstId = questionSet[0]?.id;
+      if (!firstId) {
+        navigate(`/course/${slug}/archive`);
+        return;
+      }
+      navigate(`/course/${slug}/question/${firstId}?i=0`);
     } catch (err) {
       console.error(err);
       navigate('/upgrade');
@@ -86,6 +97,7 @@ export default function CourseArchive() {
         config,
       });
       sessionStorage.setItem('question_set', JSON.stringify(resp.questions ?? []));
+      sessionStorage.setItem('midterm_config', JSON.stringify(config));
       if (resp.midterm_id) {
         sessionStorage.setItem('midterm_id', resp.midterm_id);
       }
@@ -220,9 +232,10 @@ export default function CourseArchive() {
               onChange={(e) => setSelectedTopic(e.target.value)}
               className="px-4 py-3 bg-paper-cream border border-pencil-gray/30 font-sans text-sm focus:outline-none focus:border-blueprint-navy"
             >
-            {['all', ...topicOptions.map((t) => t.name)].map((topic) => (
-              <option key={topic} value={topic}>
-                {topic === 'all' ? 'All Topics' : topic}
+            <option value="all">All Topics</option>
+            {topicOptions.map((topic) => (
+              <option key={topic.id} value={topic.id}>
+                {topic.name}
               </option>
             ))}
             </select>
@@ -240,7 +253,7 @@ export default function CourseArchive() {
               <div className="flex items-start justify-between gap-4">
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-2">
-                    <span className="topic-tag text-[10px]">{question.topic}</span>
+                    <span className="topic-tag text-[10px]">{question.topicName}</span>
                     <span
                       className={`date-stamp text-[9px] ${
                         question.difficulty === 'Easy'

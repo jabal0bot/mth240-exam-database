@@ -50,6 +50,73 @@ app.get('/api/topics', async (c) => {
   return c.json({ topics: topics.results ?? [] });
 });
 
+// Public stats for landing page (no auth required)
+app.get('/api/stats', async (c) => {
+  const db = c.env.DB;
+  const courseId = c.req.query('course_id') || 'calc2';
+
+  try {
+    // Get total questions count
+    const questionsCount = await db.prepare(
+      'SELECT COUNT(*) as count FROM questions WHERE course_id = ?'
+    ).bind(courseId).first<{ count: number }>();
+
+    // Get exam count and year range
+    const examStats = await db.prepare(`
+      SELECT 
+        COUNT(*) as exam_count,
+        MIN(year) as min_year,
+        MAX(year) as max_year
+      FROM exams WHERE course_id = ?
+    `).bind(courseId).first<{ exam_count: number; min_year: number; max_year: number }>();
+
+    // Get topic count (only topics with questions)
+    const topicCount = await db.prepare(`
+      SELECT COUNT(DISTINCT topic_id) as count 
+      FROM questions WHERE course_id = ? AND topic_id IS NOT NULL
+    `).bind(courseId).first<{ count: number }>();
+
+    // Get difficulty distribution
+    const difficultyDist = await db.prepare(`
+      SELECT 
+        SUM(CASE WHEN difficulty <= 2 THEN 1 ELSE 0 END) as easy,
+        SUM(CASE WHEN difficulty = 3 THEN 1 ELSE 0 END) as medium,
+        SUM(CASE WHEN difficulty >= 4 THEN 1 ELSE 0 END) as hard
+      FROM questions WHERE course_id = ?
+    `).bind(courseId).first<{ easy: number; medium: number; hard: number }>();
+
+    // Get most frequent topic
+    const topTopic = await db.prepare(`
+      SELECT t.name, COUNT(*) as count
+      FROM questions q
+      JOIN topics t ON q.topic_id = t.id
+      WHERE q.course_id = ?
+      GROUP BY q.topic_id
+      ORDER BY count DESC
+      LIMIT 1
+    `).bind(courseId).first<{ name: string; count: number }>();
+
+    return c.json({
+      total_questions: questionsCount?.count ?? 0,
+      exam_count: examStats?.exam_count ?? 0,
+      year_range: {
+        min: examStats?.min_year ?? 2015,
+        max: examStats?.max_year ?? 2025,
+      },
+      topic_count: topicCount?.count ?? 0,
+      difficulty_distribution: {
+        easy: difficultyDist?.easy ?? 0,
+        medium: difficultyDist?.medium ?? 0,
+        hard: difficultyDist?.hard ?? 0,
+      },
+      top_topic: topTopic ? { name: topTopic.name, count: topTopic.count } : null,
+    });
+  } catch (error) {
+    console.error('Stats error:', error);
+    return c.json({ error: 'Failed to fetch stats' }, 500);
+  }
+});
+
 // Public questions for landing page (no auth required)
 app.get('/api/questions/public', async (c) => {
   const limit = Number(c.req.query('limit') ?? 20);
@@ -757,8 +824,8 @@ app.get('/api/courses/:id/analysis', requireAuth, async (c) => {
     const mostFrequentTopic = topicDistributionWithPct.sort((a, b) => b.count - a.count)[0];
     const studyStrategy = `Focus on ${mostFrequentTopic?.name || 'key topics'} (${mostFrequentTopic?.count || 0} questions) and master ${hardestTopic?.name || 'challenging concepts'} (difficulty ${hardestTopic?.avg_difficulty || 3}/5).`;
 
-  return c.json({
-    credits_deducted: isUnlimitedPlan(user) ? 0 : 2,
+    return c.json({
+      credits_deducted: isUnlimitedPlan(user) ? 0 : 2,
       analysis: {
         topic_distribution: topicDistributionWithPct.slice(0, 6),
         difficulty_distribution: difficultyDistribution,
@@ -989,6 +1056,17 @@ app.get('/api/courses/:id/topics/public', async (c) => {
   return c.json({ topics: topics.results ?? [] });
 });
 
+// Public technique count (no auth) - used for practice UI estimates
+app.get('/api/courses/:id/techniques/:techniqueId/count', async (c) => {
+  const courseId = c.req.param('id');
+  const techniqueId = c.req.param('techniqueId');
+  const result = await c.env.DB.prepare(
+    'SELECT COUNT(*) as count FROM questions WHERE course_id = ? AND techniques LIKE ?'
+  ).bind(courseId, `%"${techniqueId}"%`).first<{ count: number }>();
+
+  return c.json({ count: result?.count ?? 0 });
+});
+
 // Topics (auth required)
 app.get('/api/courses/:id/topics', requireAuth, async (c) => {
   const courseId = c.req.param('id');
@@ -1137,47 +1215,47 @@ function detectPatterns(questions: any[], totalExams: number): Array<{
     count: number;
     examples: string[];
   }> = [
-    {
-      pattern_id: 'cyclic_ibp_exp_trig',
-      name: 'Cyclic IBP with exp/trig',
-      canonical_form: '∫ e^{ax} sin(bx) dx or ∫ e^{ax} cos(bx) dx',
-      regex: /e\^\{?[^}]*\}?.*\\sin|e\^\{?[^}]*\}?.*\\cos|\\sin.*e\^|\\cos.*e\^/i,
-      count: 0,
-      examples: [],
-    },
-    {
-      pattern_id: 'ibp_log_polynomial',
-      name: 'IBP with logarithmic',
-      canonical_form: '∫ x^n ln(x) dx',
-      regex: /\\ln|log.*x\^|x\^.*\\ln/i,
-      count: 0,
-      examples: [],
-    },
-    {
-      pattern_id: 'inverse_trig',
-      name: 'Inverse trigonometric',
-      canonical_form: '∫ involving arctan, arcsin, arccos',
-      regex: /\\arctan|\\arcsin|\\arccos|\\tan\^\{-1\}|\\sin\^\{-1\}|\\cos\^\{-1\}/i,
-      count: 0,
-      examples: [],
-    },
-    {
-      pattern_id: 'trig_identity',
-      name: 'Trigonometric identity',
-      canonical_form: 'sin²(x), cos²(x), tan²(x) using identities',
-      regex: /sin\^2|cos\^2|tan\^2|sin²|cos²|tan²/i,
-      count: 0,
-      examples: [],
-    },
-    {
-      pattern_id: 'partial_fractions',
-      name: 'Partial fraction decomposition',
-      canonical_form: '∫ P(x)/Q(x) dx with factoring',
-      regex: /frac\{[^}]+\}\{[^}]+\}|partial fraction|decompose/i,
-      count: 0,
-      examples: [],
-    },
-  ];
+      {
+        pattern_id: 'cyclic_ibp_exp_trig',
+        name: 'Cyclic IBP with exp/trig',
+        canonical_form: '∫ e^{ax} sin(bx) dx or ∫ e^{ax} cos(bx) dx',
+        regex: /e\^\{?[^}]*\}?.*\\sin|e\^\{?[^}]*\}?.*\\cos|\\sin.*e\^|\\cos.*e\^/i,
+        count: 0,
+        examples: [],
+      },
+      {
+        pattern_id: 'ibp_log_polynomial',
+        name: 'IBP with logarithmic',
+        canonical_form: '∫ x^n ln(x) dx',
+        regex: /\\ln|log.*x\^|x\^.*\\ln/i,
+        count: 0,
+        examples: [],
+      },
+      {
+        pattern_id: 'inverse_trig',
+        name: 'Inverse trigonometric',
+        canonical_form: '∫ involving arctan, arcsin, arccos',
+        regex: /\\arctan|\\arcsin|\\arccos|\\tan\^\{-1\}|\\sin\^\{-1\}|\\cos\^\{-1\}/i,
+        count: 0,
+        examples: [],
+      },
+      {
+        pattern_id: 'trig_identity',
+        name: 'Trigonometric identity',
+        canonical_form: 'sin²(x), cos²(x), tan²(x) using identities',
+        regex: /sin\^2|cos\^2|tan\^2|sin²|cos²|tan²/i,
+        count: 0,
+        examples: [],
+      },
+      {
+        pattern_id: 'partial_fractions',
+        name: 'Partial fraction decomposition',
+        canonical_form: '∫ P(x)/Q(x) dx with factoring',
+        regex: /frac\{[^}]+\}\{[^}]+\}|partial fraction|decompose/i,
+        count: 0,
+        examples: [],
+      },
+    ];
 
   questions.forEach(q => {
     const text = q.question_text || '';
@@ -1473,6 +1551,72 @@ function getTopicStaticContent(topicId: string): {
         'Can estimate error using remainder term',
       ],
     },
+    'directly_integrable_de': {
+      description: 'Directly integrable differential equations are the simplest type where dy/dx = f(x). Solve by direct integration: y = ∫f(x)dx. Often a quick point-gainer if you recognize the form.',
+      pitfalls: [
+        "Forgetting the +C constant of integration",
+        "Not recognizing the equation is directly integrable",
+        "Misreading dy/dx as a product instead of derivative notation",
+        "Algebra errors when simplifying the integrated result",
+      ],
+      study_strategy: [
+        "Recognize form: if RHS depends only on x, integrate directly",
+        "Always include +C and apply initial conditions if given",
+        "Practice converting from different notations (y', dy/dx, Dy)",
+        "Verify solution by differentiating back",
+      ],
+      confidence_checklist: [
+        "Can recognize directly integrable form immediately",
+        "Apply integration techniques from Ch 3 correctly",
+        "Always include constant of integration",
+        "Can apply initial conditions to find C",
+        "Can verify by substitution back into original equation",
+      ],
+    },
+    'separable_de': {
+      description: 'Separable DEs can be written as dy/dx = g(x)h(y), allowing separation of variables. Move all y terms to one side, all x terms to the other, then integrate both sides.',
+      pitfalls: [
+        "Missing solutions where h(y) = 0 (equilibrium solutions)",
+        "Algebra errors during separation",
+        "Forgetting absolute values in logarithms",
+        "Not checking if the equation is actually separable",
+      ],
+      study_strategy: [
+        "Always check: can I write as (1/h(y))dy = g(x)dx?",
+        "Factor carefully to identify separable form",
+        "Check for equilibrium solutions before separating",
+        "Practice verifying by substitution back into original DE",
+      ],
+      confidence_checklist: [
+        "Can identify separable form quickly",
+        "Remember to check for equilibrium solutions",
+        "Can handle absolute values in ln correctly",
+        "Can solve for y explicitly when possible",
+        "Can apply initial conditions to find C",
+      ],
+    },
+    'first_order_linear_de': {
+      description: 'First-order linear DEs have form dy/dx + P(x)y = Q(x). Solve using integrating factor μ(x) = e^∫P(x)dx. Multiplying through makes the left side a product rule derivative.',
+      pitfalls: [
+        "Forgetting to put equation in standard form first",
+        "Sign error in identifying P(x)",
+        "Not including the integrating factor on both sides",
+        "Forgetting +C when integrating the RHS",
+      ],
+      study_strategy: [
+        "Always rewrite in standard form: y' + P(x)y = Q(x)",
+        "Compute μ(x) = e^∫P(x)dx carefully (can drop +C here)",
+        "Recognize that (μy)' = μQ after multiplying through",
+        "Practice the full method until it's automatic",
+      ],
+      confidence_checklist: [
+        "Can identify first-order linear form",
+        "Can put equation in standard form correctly",
+        "Can compute integrating factor without errors",
+        "Can apply the product rule in reverse",
+        "Can solve for y and apply initial conditions",
+      ],
+    },
   };
 
   return contentMap[topicId] || {
@@ -1625,45 +1769,64 @@ app.get('/api/midterm/presets', async (c) => {
   return c.json({
     presets: [
       {
-        id: 'quick',
-        name: 'Quick Practice',
-        description: '5-6 questions, shorter time limits. Good for a quick study session.',
-        creditCost: 2,
-        questionCount: 6,
-        estimatedTime: 30,
-        difficultyDistribution: { easy: 50, medium: 40, hard: 10 },
-        color: 'emerald'
-      },
-      {
-        id: 'sample',
-        name: 'Sample Exam',
-        description: 'Matches real exam patterns from your professor\'s past exams.',
+        id: 'balanced',
+        name: 'Balanced Practice',
+        description: 'Well-rounded mix covering all areas equally. Great for regular practice sessions.',
         creditCost: 3,
-        questionCount: 8,
-        estimatedTime: 50,
+        questionCount: 7,
+        estimatedTime: 75,
         difficultyDistribution: { easy: 25, medium: 50, hard: 25 },
-        color: 'blue'
+        color: 'blueprint-navy'
       },
       {
-        id: 'hard',
-        name: 'Challenge Mode',
-        description: '7-8 harder questions with traps. For when you want to stress-test your knowledge.',
+        id: 'cram',
+        name: 'Cram Mode',
+        description: 'Quick review focusing on recent material. Shorter, more manageable session.',
+        creditCost: 2,
+        questionCount: 5,
+        estimatedTime: 45,
+        difficultyDistribution: { easy: 40, medium: 40, hard: 20 },
+        color: 'yellow-500'
+      },
+      {
+        id: 'weakness',
+        name: 'Weakness Drill',
+        description: 'Focus on sections where you need the most practice. More questions, deeper dive.',
+        creditCost: 3,
+        questionCount: 10,
+        estimatedTime: 90,
+        difficultyDistribution: { easy: 20, medium: 50, hard: 30 },
+        color: 'stamp-red'
+      },
+      {
+        id: 'technique',
+        name: 'Technique Mastery',
+        description: 'Drill specific techniques until mastered. Choose the techniques you want to focus on.',
         creditCost: 3,
         questionCount: 8,
         estimatedTime: 60,
-        difficultyDistribution: { easy: 10, medium: 40, hard: 50 },
-        color: 'amber'
+        difficultyDistribution: { easy: 30, medium: 50, hard: 20 },
+        color: 'purple-500'
       },
       {
-        id: 'custom',
-        name: 'Custom Mix',
-        description: 'Choose your sections and difficulty.',
-        creditCost: 4,
-        questionCount: 8,
-        estimatedTime: 50,
+        id: 'exam',
+        name: 'Exam Simulation',
+        description: 'Matches real exam structure across the midterm topics.',
+        creditCost: 3,
+        questionCount: 7,
+        estimatedTime: 90,
         difficultyDistribution: { easy: 20, medium: 50, hard: 30 },
-        color: 'purple',
-        customizable: true
+        color: 'green-600'
+      },
+      {
+        id: 'comprehensive',
+        name: 'Comprehensive Review',
+        description: 'Cover all topics thoroughly. Longer session for deep learning.',
+        creditCost: 4,
+        questionCount: 10,
+        estimatedTime: 120,
+        difficultyDistribution: { easy: 25, medium: 50, hard: 25 },
+        color: 'indigo-600'
       }
     ]
   });
@@ -1682,87 +1845,146 @@ app.post('/api/midterm/generate', requireAuth, async (c) => {
   const userId = c.get('userId');
   const user = await ensureMonthlyCredits(c.env.DB, userId);
   if (!user) return c.json({ error: 'Not found' }, 404);
-  if (!user.has_unlimited && user.credits < creditCost) {
+  if (!isUnlimitedPlan(user) && user.credits < creditCost) {
     return c.json({ error: 'Insufficient credits', credits_needed: creditCost, credits_available: user.credits }, 402);
   }
 
   // Deduct credits
-  if (!user.has_unlimited) {
+  if (!isUnlimitedPlan(user)) {
     await c.env.DB.prepare('UPDATE users SET credits = credits - ? WHERE id = ?').bind(creditCost, userId).run();
     await c.env.DB.prepare('INSERT INTO credit_transactions (id, user_id, amount, type, description, created_at) VALUES (?, ?, ?, ?, ?, ?)')
       .bind(crypto.randomUUID(), userId, -creditCost, 'midterm', config?.name || `Midterm ${body.difficulty || 'custom'}`, nowTs())
       .run();
   }
 
-  // Build difficulty range from distribution
-  let minDifficulty = 1, maxDifficulty = 5;
-  if (config?.difficultyDistribution) {
-    const { easy, medium, hard } = config.difficultyDistribution;
-    // Weighted selection based on distribution
-    const rand = Math.random() * 100;
-    if (rand < easy) { minDifficulty = 1; maxDifficulty = 2; }
-    else if (rand < easy + medium) { minDifficulty = 3; maxDifficulty = 3; }
-    else { minDifficulty = 4; maxDifficulty = 5; }
-  } else if (body.difficulty) {
-    if (body.difficulty === 'easy') { minDifficulty = 1; maxDifficulty = 3; }
-    else if (body.difficulty === 'hard') { minDifficulty = 4; maxDifficulty = 5; }
-    else { minDifficulty = 2; maxDifficulty = 4; }
-  }
+  // Determine difficulty distribution
+  const fallbackDist = body.difficulty === 'easy'
+    ? { easy: 70, medium: 30, hard: 0 }
+    : body.difficulty === 'hard'
+      ? { easy: 0, medium: 30, hard: 70 }
+      : { easy: 25, medium: 50, hard: 25 };
+  const difficultyDistribution = config?.difficultyDistribution || fallbackDist;
 
-  // Fetch questions with weighted selection
-  // Support section-based filtering if sections array provided in config
-  let query = 'SELECT q.*, t.name as topic_name FROM questions q LEFT JOIN topics t ON q.topic_id = t.id WHERE q.course_id = ? AND q.difficulty >= ? AND q.difficulty <= ?';
-  const queryParams: any[] = [courseId, minDifficulty, maxDifficulty];
+  const normalizeDist = (dist: any) => {
+    const easy = Math.max(0, dist.easy ?? 0);
+    const medium = Math.max(0, dist.medium ?? 0);
+    const hard = Math.max(0, dist.hard ?? 0);
+    const total = easy + medium + hard || 100;
+    return { easy, medium, hard, total };
+  };
 
-  // Add section filtering if specified
-  if (config?.sections && config.sections.length > 0) {
-    const sectionPlaceholders = config.sections.map(() => '?').join(',');
+  const allocateCounts = (total: number, dist: any) => {
+    const { easy, medium, hard, total: sum } = normalizeDist(dist);
+    const raw = {
+      easy: (total * easy) / sum,
+      medium: (total * medium) / sum,
+      hard: (total * hard) / sum,
+    };
+    const counts = {
+      easy: Math.floor(raw.easy),
+      medium: Math.floor(raw.medium),
+      hard: Math.floor(raw.hard),
+    };
+    let remaining = total - (counts.easy + counts.medium + counts.hard);
+    const remainders = [
+      { key: 'easy', value: raw.easy - counts.easy },
+      { key: 'medium', value: raw.medium - counts.medium },
+      { key: 'hard', value: raw.hard - counts.hard },
+    ].sort((a, b) => b.value - a.value);
+    for (let i = 0; i < remaining; i++) {
+      const key = remainders[i % remainders.length].key as 'easy' | 'medium' | 'hard';
+      counts[key] += 1;
+    }
+    return counts;
+  };
+
+  const parseTechniques = (raw: any): string[] => {
+    if (!raw) return [];
+    if (Array.isArray(raw)) return raw;
+    try {
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  };
+
+  // Fetch candidates with filters (no difficulty filter yet)
+  const filters = config?.filters || {};
+  const includeSections = config?.sections || filters.includeSections || [];
+  const focusTechniques = filters.focusTechniques || [];
+  const excludeTechniques = filters.excludeTechniques || [];
+  const minExamFrequency = filters.minExamFrequency ?? 0;
+
+  let query = 'SELECT q.*, t.name as topic_name FROM questions q LEFT JOIN topics t ON q.topic_id = t.id WHERE q.course_id = ?';
+  const queryParams: any[] = [courseId];
+
+  if (includeSections && includeSections.length > 0) {
+    const sectionPlaceholders = includeSections.map(() => '?').join(',');
     query += ` AND q.section IN (${sectionPlaceholders})`;
-    queryParams.push(...config.sections);
+    queryParams.push(...includeSections);
   }
 
-  query += ' ORDER BY RANDOM()';
+  if (minExamFrequency > 0) {
+    query += ' AND q.frequency_score >= ?';
+    queryParams.push(minExamFrequency);
+  }
 
-  const allQuestions = await c.env.DB
-    .prepare(query)
-    .bind(...queryParams)
-    .all();
+  const allQuestions = await c.env.DB.prepare(query).bind(...queryParams).all();
+  let candidates = (allQuestions.results || []) as any[];
 
-  // Apply weighted scoring if config provided
-  let selectedQuestions = (allQuestions.results || []) as any[];
-
-  if (config?.weights) {
-    // Calculate scores based on weights
-    const scored = selectedQuestions.map(q => {
-      let score = 0;
-      const year = q.source_exam_year || 2015;
-
-      // Recency score (0-100)
-      if (year >= 2024) score += config.weights.recency * 1.0;
-      else if (year >= 2020) score += config.weights.recency * 0.5;
-      else score += config.weights.recency * 0.25;
-
-      // Repetition score - questions with canonical forms that appear similar
-      if (q.canonical_form && q.canonical_form.length > 10) {
-        score += config.weights.repetition * 0.7;
-      }
-
-      // Coverage score - will be handled by section guarantee
-      score += config.weights.coverage * 0.5;
-
-      // Difficulty score - how close to target
-      const diffDiff = Math.abs(q.difficulty - (minDifficulty + maxDifficulty) / 2);
-      score += config.weights.difficulty * (1 - diffDiff / 5);
-
-      return { ...q, _score: score };
+  if (focusTechniques.length > 0) {
+    candidates = candidates.filter(q => {
+      const techs = parseTechniques(q.techniques);
+      return techs.some((t) => focusTechniques.includes(t));
     });
+  }
 
-    // Sort by score and select top questions
-    scored.sort((a, b) => b._score - a._score);
-    selectedQuestions = scored.slice(0, questionCount);
-  } else {
-    // Simple limit without scoring
-    selectedQuestions = selectedQuestions.slice(0, questionCount);
+  if (excludeTechniques.length > 0) {
+    candidates = candidates.filter(q => {
+      const techs = parseTechniques(q.techniques);
+      return !techs.some((t) => excludeTechniques.includes(t));
+    });
+  }
+
+  const computeScore = (q: any) => {
+    if (!config?.weights) return Math.random() * 0.01;
+    let score = 0;
+    const year = q.source_exam_year || 2015;
+    if (year >= 2024) score += config.weights.recency * 1.0;
+    else if (year >= 2020) score += config.weights.recency * 0.5;
+    else score += config.weights.recency * 0.25;
+    if (q.canonical_form && q.canonical_form.length > 10) score += config.weights.repetition * 0.7;
+    score += config.weights.coverage * 0.5;
+    score += config.weights.difficulty * (1 - Math.abs(q.difficulty - 3) / 5);
+    return score + Math.random() * 0.01;
+  };
+
+  const scored = candidates.map(q => ({ ...q, _score: computeScore(q) }));
+  const counts = allocateCounts(questionCount, difficultyDistribution);
+
+  const byBucket = {
+    easy: scored.filter(q => (q.difficulty ?? 3) <= 2),
+    medium: scored.filter(q => (q.difficulty ?? 3) === 3),
+    hard: scored.filter(q => (q.difficulty ?? 3) >= 4),
+  };
+
+  const selectedIds = new Set<string>();
+  const pickFrom = (list: any[], n: number) => {
+    const available = list.filter(q => !selectedIds.has(q.id)).sort((a, b) => b._score - a._score);
+    const chosen = available.slice(0, n);
+    chosen.forEach(q => selectedIds.add(q.id));
+    return chosen;
+  };
+
+  let selectedQuestions: any[] = [];
+  selectedQuestions = selectedQuestions.concat(pickFrom(byBucket.easy, counts.easy));
+  selectedQuestions = selectedQuestions.concat(pickFrom(byBucket.medium, counts.medium));
+  selectedQuestions = selectedQuestions.concat(pickFrom(byBucket.hard, counts.hard));
+
+  if (selectedQuestions.length < questionCount) {
+    const remaining = scored.filter(q => !selectedIds.has(q.id)).sort((a, b) => b._score - a._score);
+    selectedQuestions = selectedQuestions.concat(remaining.slice(0, questionCount - selectedQuestions.length));
   }
 
   // Generate midterm ID
@@ -1788,7 +2010,7 @@ app.post('/api/midterm/generate', requireAuth, async (c) => {
     midterm_id: midtermId,
     questions: selectedQuestions,
     config: config || { id: body.difficulty || 'custom', name: body.difficulty || 'Custom' },
-    credits_remaining: user.has_unlimited ? null : user.credits - creditCost,
+    credits_remaining: isUnlimitedPlan(user) ? null : user.credits - creditCost,
   });
 });
 
