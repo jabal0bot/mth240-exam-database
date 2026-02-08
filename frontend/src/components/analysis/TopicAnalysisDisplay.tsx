@@ -2,6 +2,7 @@ import React, { useEffect, useState, useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 import { TechnicalStamp } from './TechnicalStamp';
 import { API_URL } from '../../lib/api';
+import LatexRenderer from '../LatexRenderer';
 import type {
   Chapter,
   Section,
@@ -62,33 +63,6 @@ const truncateText = (text: string, maxLength: number = 150): string => {
   return text.substring(0, maxLength).trim() + '...';
 };
 
-/**
- * Render LaTeX content safely
- */
-const renderLatex = (content: string): string => {
-  // Basic LaTeX rendering - replace common patterns
-  let rendered = content
-    // Display math
-    .replace(/\$\$(.+?)\$\$/g, '<span class="latex-display">$1</span>')
-    // Inline math
-    .replace(/\$(.+?)\$/g, '<span class="latex-inline">$1</span>')
-    // Fractions
-    .replace(/\\frac\{(.+?)\}\{(.+?)\}/g, '<span class="latex-frac"><sup>$1</sup>&frasl;<sub>$2</sub></span>')
-    // Integrals
-    .replace(/\\int/g, '<span class="latex-int">&int;</span>')
-    // Limits
-    .replace(/\\lim_/g, '<span class="latex-lim">lim</span>')
-    // Infinity
-    .replace(/\\infty/g, '<span class="latex-infty">&infin;</span>')
-    // Square roots
-    .replace(/\\sqrt\{(.+?)\}/g, '<span class="latex-sqrt">&radic;<span class="latex-sqrt-content">$1</span></span>')
-    // Subscripts
-    .replace(/_(\w)/g, '<sub>$1</sub>')
-    // Superscripts
-    .replace(/\^(\w)/g, '<sup>$1</sup>');
-
-  return rendered;
-};
 
 // ============================================================================
 // Sub-Components
@@ -215,12 +189,9 @@ const QuestionPreview: React.FC<{
         {question.year && ` ${question.year}`}
       </span>
     </header>
-    <div
-      className="question-content"
-      dangerouslySetInnerHTML={{
-        __html: renderLatex(truncateText(question.question_text, 200)),
-      }}
-    />
+    <div className="question-content">
+      <LatexRenderer tex={truncateText(question.question_text, 200)} />
+    </div>
   </article>
 );
 
