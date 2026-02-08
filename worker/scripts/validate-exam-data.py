@@ -8,7 +8,7 @@ Validates:
 - Required fields are present
 - Section/topic combinations are valid
 - Question IDs will be unique
-- LaTeX formatting is consistent
+- LaTeX formatting is consistent (delimiters balanced, functions escaped)
 """
 
 import json
@@ -31,6 +31,126 @@ QUESTION_REQUIRED_FIELDS = ['exam', 'question_num', 'text', 'solution', 'answer'
 
 # Required fields for patterns
 PATTERN_REQUIRED_FIELDS = ['id', 'name', 'canonical_form_latex', 'description']
+
+# Math functions that should be escaped
+MATH_FUNCTIONS = [
+    'sin', 'cos', 'tan', 'sec', 'csc', 'cot',
+    'ln', 'log', 'exp', 'sinh', 'cosh', 'tanh',
+    'arcsin', 'arccos', 'arctan'
+]
+
+
+def check_balanced_delimiters(tex, context):
+    """Check if LaTeX has balanced braces, brackets, and parentheses."""
+    errors = []
+    stack = []
+    pairs = {'}': '{', ']': '[', ')': '('}
+
+    for i, char in enumerate(tex):
+        prev_char = tex[i-1] if i > 0 else ''
+
+        # Skip escaped characters
+        if prev_char == '\\':
+            continue
+
+        if char in '{[(':
+            stack.append((char, i))
+        elif char in '}])':
+            if not stack:
+                errors.append(f"{context}: Unmatched closing '{char}' at position {i}")
+            elif stack[-1][0] != pairs[char]:
+                errors.append(f"{context}: Mismatched delimiter at position {i}")
+            else:
+                stack.pop()
+
+    for char, pos in stack:
+        errors.append(f"{context}: Unmatched opening '{char}' at position {pos}")
+
+    return errors
+
+
+def check_math_functions(tex, context):
+    """Check for unescaped math functions. Returns list of errors."""
+    errors = []
+
+    for func in MATH_FUNCTIONS:
+        # Match function name not preceded by backslash or letter
+        pattern = rf'(?<!\\)(?<![a-zA-Z])\b{func}\b(?!\w)'
+        matches = list(re.finditer(pattern, tex))
+        if matches:
+            for match in matches:
+                errors.append(f"{context}: Unescaped '{func}' at position {match.start()} - should be '\\{func}'")
+
+    return errors
+
+
+def check_answer_delimiters(answer, context):
+    """Check if answer field has proper $ delimiters."""
+    errors = []
+
+    if not answer:
+        return errors
+
+    # Check if answer looks like LaTeX but lacks delimiters
+    has_latex_commands = bool(re.search(r'\\[a-zA-Z]+', answer))
+    has_fractions = '\\frac' in answer or ('/' in answer and '://' not in answer)
+    has_exponents = '^' in answer and not '^ ' in answer
+    has_integrals = '\\int' in answer or '\\sum' in answer
+
+    if has_latex_commands or has_fractions or has_exponents or has_integrals:
+        if not (answer.startswith('$') and answer.endswith('$')):
+            if not (answer.startswith('$$') and answer.endswith('$$')):
+                errors.append(f"{context}: Answer field has LaTeX content but missing $ delimiters: '{answer[:50]}...'")
+
+    return errors
+
+
+def validate_latex_in_question(q, index):
+    """Validate LaTeX in a single question. Returns (errors, warnings)."""
+    errors = []
+    warnings = []
+
+    exam_name = q.get('exam', 'unknown')
+    q_num = q.get('question_num', 'unknown')
+    context_base = f"Q{index} ({exam_name} #{q_num})"
+
+    # Validate text field
+    if 'text' in q and q['text']:
+        text = q['text']
+        errors.extend(check_balanced_delimiters(text, f"{context_base}.text"))
+        errors.extend(check_math_functions(text, f"{context_base}.text"))
+
+        # Check for unescaped backslashes without delimiters
+        if '\\' in text and '$' not in text:
+            warnings.append(f"{context_base}: Backslashes found but no LaTeX delimiters. Did you mean to use $...$?")
+
+    # Validate solution field
+    if 'solution' in q and q['solution']:
+        solution = q['solution']
+        errors.extend(check_balanced_delimiters(solution, f"{context_base}.solution"))
+        errors.extend(check_math_functions(solution, f"{context_base}.solution"))
+
+    # Validate answer field
+    if 'answer' in q and q['answer']:
+        answer = q['answer']
+        errors.extend(check_answer_delimiters(answer, f"{context_base}.answer"))
+        errors.extend(check_balanced_delimiters(answer, f"{context_base}.answer"))
+        errors.extend(check_math_functions(answer, f"{context_base}.answer"))
+
+    # Validate subparts
+    if 'subparts' in q and q['subparts']:
+        for i, subpart in enumerate(q['subparts']):
+            if 'text' in subpart and subpart['text']:
+                text = subpart['text']
+                errors.extend(check_balanced_delimiters(text, f"{context_base}.subpart[{i}].text"))
+                errors.extend(check_math_functions(text, f"{context_base}.subpart[{i}].text"))
+
+            if 'solution' in subpart and subpart['solution']:
+                solution = subpart['solution']
+                errors.extend(check_balanced_delimiters(solution, f"{context_base}.subpart[{i}].solution"))
+                errors.extend(check_math_functions(solution, f"{context_base}.subpart[{i}].solution"))
+
+    return errors, warnings
 
 
 def validate_json_structure(filepath, data_type='questions'):
@@ -68,12 +188,6 @@ def validate_question(q, index):
         if q['topic'] not in VALID_TOPICS:
             errors.append(f"Question {index}: Invalid topic '{q['topic']}'. Must be one of: {VALID_TOPICS}")
 
-    # Check LaTeX delimiters (should use $...$ or $$...$$)
-    if 'text' in q:
-        text = q['text']
-        # Check for unescaped backslashes that might cause issues
-        if '\\' in text and '$' not in text:
-            warnings.append(f"Question {index}: Backslashes found but no LaTeX delimiters. Did you mean to use $...$?")
 
     # Check difficulty range
     if 'difficulty' in q:
@@ -100,6 +214,11 @@ def validate_question(q, index):
                     errors.append(f"Question {index}, subpart {i}: Missing 'num' field")
                 if 'points' not in subpart:
                     errors.append(f"Question {index}, subpart {i}: Missing 'points' field")
+
+    # Validate LaTeX formatting
+    latex_errors, latex_warnings = validate_latex_in_question(q, index)
+    errors.extend(latex_errors)
+    warnings.extend(latex_warnings)
 
     return errors, warnings
 

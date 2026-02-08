@@ -1,6 +1,6 @@
 import 'katex/dist/katex.min.css';
 import { InlineMath, BlockMath } from 'react-katex';
-import { useState, Component, type ReactNode } from 'react';
+import { useState, useMemo, Component, type ReactNode } from 'react';
 
 interface LatexRendererProps {
   tex: string;
@@ -42,13 +42,87 @@ class LatexErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryStat
 }
 
 /**
- * Strip dollar sign delimiters from LaTeX string
+ * Preprocess LaTeX to fix common calculus notation issues
  */
-const stripDelimiters = (tex: string): string => {
-  return tex.replace(/^\$\$?|\$\$?$/g, '');
+const preprocessLatex = (tex: string): string => {
+  let processed = tex;
+
+  // Fix common function names (ensure they have backslashes)
+  const mathFunctions = [
+    'sin', 'cos', 'tan', 'sec', 'csc', 'cot',
+    'ln', 'log', 'exp', 'sinh', 'cosh', 'tanh',
+    'arcsin', 'arccos', 'arctan', 'sin^{-1}', 'cos^{-1}', 'tan^{-1}'
+  ];
+
+  // Replace unescaped function names with escaped versions
+  // But don't double-escape already escaped ones
+  mathFunctions.forEach(func => {
+    // Match function name not preceded by backslash
+    const regex = new RegExp(`(?<!\\\\)\\b${func}\\b`, 'g');
+    processed = processed.replace(regex, `\\${func}`);
+  });
+
+  // Fix spacing before differentials (ensure \, before dx, dy, du, dt, d\theta)
+  // But don't add if already has proper spacing
+  processed = processed.replace(/(?<!\\[,; ])(?<![\\\s])(dx|dy|du|dt|d\\theta|d\\phi|d\\alpha)\b/g, '\\,$1');
+
+  // Fix multiple spaces in math mode
+  processed = processed.replace(/\$\s+/g, '$');
+  processed = processed.replace(/\s+\$/g, '$');
+
+  // Fix common typos
+  processed = processed.replace(/\\implies\b/g, '\\Rightarrow');
+  processed = processed.replace(/\\therefore\b/g, '\\text{therefore}');
+  processed = processed.replace(/\\because\b/g, '\\text{because}');
+
+  // Ensure limits have braces
+  processed = processed.replace(/\\lim_(?!\{)([^\s{}]+)/g, '\\lim_{$1}');
+
+  // Fix improper fraction formatting with / instead of \frac
+  // Only fix simple cases like 1/2, x/y (not complex expressions)
+  // processed = processed.replace(/(?<!\\frac\{[^}]*)\b(\d+|\w)\/(\d+|\w)\b(?!\})/g, '\\frac{$1}{$2}');
+
+  return processed;
 };
 
-// Display math check is inlined in parseLatexText for efficiency
+/**
+ * Validate LaTeX has balanced braces and brackets
+ */
+const hasBalancedDelimiters = (tex: string): boolean => {
+  const stack: string[] = [];
+  const pairs: Record<string, string> = {
+    '}': '{',
+    ']': '[',
+    ')': '(',
+  };
+
+  // Skip escaped characters
+  for (let i = 0; i < tex.length; i++) {
+    const char = tex[i];
+    const prevChar = i > 0 ? tex[i - 1] : '';
+
+    if (prevChar === '\\') continue;
+
+    if (['{', '[', '('].includes(char)) {
+      stack.push(char);
+    } else if (['}', ']', ')'].includes(char)) {
+      if (stack.length === 0 || stack[stack.length - 1] !== pairs[char]) {
+        return false;
+      }
+      stack.pop();
+    }
+  }
+
+  return stack.length === 0;
+};
+
+/**
+ * Check if text is a standalone price/amount (not LaTeX)
+ */
+const isPrice = (text: string): boolean => {
+  // Patterns like $5, $10.50, $1,000
+  return /^\$\d{1,3}(,\d{3})*(\.\d{2})?$/.test(text) || /^\$\d+\.?\d*$/.test(text);
+};
 
 /**
  * Safe LaTeX component that handles errors
@@ -56,18 +130,50 @@ const stripDelimiters = (tex: string): string => {
 function SafeInlineMath({ math }: { math: string }) {
   const [error, setError] = useState(false);
 
-  if (error) {
-    return <span className="latex-error" title="Invalid LaTeX">${math}$</span>;
+  // Preprocess the math
+  const processedMath = useMemo(() => {
+    const preprocessed = preprocessLatex(math);
+    return preprocessed;
+  }, [math]);
+
+  // Check for balanced delimiters
+  const isValid = useMemo(() => hasBalancedDelimiters(processedMath), [processedMath]);
+
+  if (error || !isValid) {
+    return (
+      <span
+        className="font-mono text-sm text-stamp-red/70 bg-stamp-red/5 px-1.5 py-0.5 rounded"
+        title={!isValid ? 'Unbalanced delimiters' : 'Invalid LaTeX'}
+      >
+        ${math}$
+      </span>
+    );
   }
 
   return (
-    <LatexErrorBoundary fallback={<span className="latex-error" title="Invalid LaTeX">${math}$</span>}>
+    <LatexErrorBoundary
+      fallback={
+        <span
+          className="font-mono text-sm text-stamp-red/70 bg-stamp-red/5 px-1.5 py-0.5 rounded"
+          title="Invalid LaTeX"
+        >
+          ${math}$
+        </span>
+      }
+    >
       <InlineMath
-        math={math}
+        math={processedMath}
         renderError={(err) => {
-          console.warn('Inline math render error:', err);
+          console.warn('Inline math render error:', err, 'for:', processedMath);
           setError(true);
-          return <span className="latex-error" title="Invalid LaTeX">${math}$</span>;
+          return (
+            <span
+              className="font-mono text-sm text-stamp-red/70 bg-stamp-red/5 px-1.5 py-0.5 rounded"
+              title="Invalid LaTeX"
+            >
+              ${math}$
+            </span>
+          );
         }}
       />
     </LatexErrorBoundary>
@@ -80,18 +186,50 @@ function SafeInlineMath({ math }: { math: string }) {
 function SafeBlockMath({ math }: { math: string }) {
   const [error, setError] = useState(false);
 
-  if (error) {
-    return <div className="latex-error block" title="Invalid LaTeX">$${math}$$</div>;
+  // Preprocess the math
+  const processedMath = useMemo(() => {
+    const preprocessed = preprocessLatex(math);
+    return preprocessed;
+  }, [math]);
+
+  // Check for balanced delimiters
+  const isValid = useMemo(() => hasBalancedDelimiters(processedMath), [processedMath]);
+
+  if (error || !isValid) {
+    return (
+      <div
+        className="font-mono text-sm text-stamp-red/70 bg-stamp-red/5 px-2 py-1 rounded my-2"
+        title={!isValid ? 'Unbalanced delimiters' : 'Invalid LaTeX'}
+      >
+        $${math}$$
+      </div>
+    );
   }
 
   return (
-    <LatexErrorBoundary fallback={<div className="latex-error block" title="Invalid LaTeX">$${math}$$</div>}>
+    <LatexErrorBoundary
+      fallback={
+        <div
+          className="font-mono text-sm text-stamp-red/70 bg-stamp-red/5 px-2 py-1 rounded my-2"
+          title="Invalid LaTeX"
+        >
+          $${math}$$
+        </div>
+      }
+    >
       <BlockMath
-        math={math}
+        math={processedMath}
         renderError={(err) => {
-          console.warn('Block math render error:', err);
+          console.warn('Block math render error:', err, 'for:', processedMath);
           setError(true);
-          return <div className="latex-error block" title="Invalid LaTeX">$${math}$$</div>;
+          return (
+            <div
+              className="font-mono text-sm text-stamp-red/70 bg-stamp-red/5 px-2 py-1 rounded my-2"
+              title="Invalid LaTeX"
+            >
+              $${math}$$
+            </div>
+          );
         }}
       />
     </LatexErrorBoundary>
@@ -100,17 +238,18 @@ function SafeBlockMath({ math }: { math: string }) {
 
 /**
  * Split text into parts, separating LaTeX expressions
- * Properly handles $...$ (inline) and $$...$$ (display) math
+ * FIXED: Properly handles $...$ with whitespace inside
  */
 const parseLatexText = (text: string): Array<{ type: 'text' | 'latex' | 'display'; content: string }> => {
   const parts: Array<{ type: 'text' | 'latex' | 'display'; content: string }> = [];
   let currentIndex = 0;
 
   // Match $$...$$ (display math) first, then $...$ (inline math)
-  // Uses non-greedy matching to handle multiple expressions
-  const regex = /\$\$[\s\S]*?\$\$|\$[^\$\s][^$]*?\$/g;
-  let match;
+  // FIXED: Allow whitespace after opening $ and before closing $
+  // FIXED: Use negative lookbehind to avoid escaped dollars \$
+  const regex = /\$\$\s*([\s\S]*?)\s*\$\$|(?<!\\)\$\s*([^$]+?)\s*(?<!\\)\$/g;
 
+  let match;
   while ((match = regex.exec(text)) !== null) {
     // Add text before the match
     if (match.index > currentIndex) {
@@ -120,16 +259,39 @@ const parseLatexText = (text: string): Array<{ type: 'text' | 'latex' | 'display
       });
     }
 
-    const matchedText = match[0];
-    const isBlock = matchedText.startsWith('$$') && matchedText.endsWith('$$');
+    const fullMatch = match[0];
+    const displayContent = match[1];
+    const inlineContent = match[2];
 
-    // Add the LaTeX match (without delimiters)
-    parts.push({
-      type: isBlock ? 'display' : 'latex',
-      content: stripDelimiters(matchedText),
-    });
+    // Skip if it looks like a price (e.g., $5, $10.50)
+    if (isPrice(fullMatch)) {
+      parts.push({
+        type: 'text',
+        content: fullMatch,
+      });
+    } else if (displayContent !== undefined) {
+      parts.push({
+        type: 'display',
+        content: displayContent.trim(),
+      });
+    } else if (inlineContent !== undefined) {
+      // Additional check for price-like patterns
+      const trimmed = inlineContent.trim();
+      if (/^\d+\.?\d*$/.test(trimmed)) {
+        // It's likely a price, treat as text
+        parts.push({
+          type: 'text',
+          content: fullMatch,
+        });
+      } else {
+        parts.push({
+          type: 'latex',
+          content: inlineContent.trim(),
+        });
+      }
+    }
 
-    currentIndex = match.index + matchedText.length;
+    currentIndex = match.index + fullMatch.length;
   }
 
   // Add remaining text
@@ -151,7 +313,7 @@ export default function LatexRenderer({ tex, className = '' }: LatexRendererProp
     return <span className={className}>{tex}</span>;
   }
 
-  const parts = parseLatexText(tex);
+  const parts = useMemo(() => parseLatexText(tex), [tex]);
 
   return (
     <span className={className}>
@@ -178,13 +340,13 @@ export function LatexDisplay({ tex, className = '' }: LatexRendererProps) {
   if (!tex) return null;
 
   // Check if it's a block equation (wrapped in $$)
-  const isBlock = tex.startsWith('$$') && tex.endsWith('$$');
+  const isBlock = tex.trim().startsWith('$$') && tex.trim().endsWith('$$');
 
   if (!tex.includes('$')) {
     return <span className={className}>{tex}</span>;
   }
 
-  const parts = parseLatexText(tex);
+  const parts = useMemo(() => parseLatexText(tex), [tex]);
 
   // If it's a single display math block, render with BlockMath
   if (isBlock && parts.length === 1 && parts[0].type === 'display') {

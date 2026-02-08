@@ -10,12 +10,76 @@ import json
 import sys
 import os
 import argparse
+import re
+
+# Math functions that should be escaped in LaTeX
+MATH_FUNCTIONS = [
+    'sin', 'cos', 'tan', 'sec', 'csc', 'cot',
+    'ln', 'log', 'exp', 'sinh', 'cosh', 'tanh',
+    'arcsin', 'arccos', 'arctan'
+]
+
 
 def escape_sql(s):
     """Escape string for SQL - double single quotes"""
     if s is None:
         return 'NULL'
     return "'" + str(s).replace("'", "''") + "'"
+
+
+def fix_answer_delimiters(answer):
+    """Add $ delimiters to answer field if it contains LaTeX."""
+    if not answer:
+        return answer
+
+    # Check if it looks like LaTeX
+    has_latex = bool(re.search(r'\\[a-zA-Z]+', answer))
+    has_math = '^' in answer or '_' in answer or ('/' in answer and '://' not in answer)
+
+    if (has_latex or has_math) and not answer.startswith('$'):
+        return f'${answer}$'
+
+    return answer
+
+
+def fix_math_functions(text):
+    """Escape unescaped math functions in LaTeX content."""
+    if not text:
+        return text
+
+    result = text
+    for func in MATH_FUNCTIONS:
+        # Match function name not preceded by backslash
+        pattern = rf'(?<!\\)(?<![a-zA-Z])\b{func}\b(?!\w)'
+        result = re.sub(pattern, rf'\\{func}', result)
+
+    return result
+
+
+def preprocess_question_latex(q):
+    """Apply LaTeX fixes to a question before SQL generation."""
+    # Fix answer field
+    if 'answer' in q and q['answer']:
+        q['answer'] = fix_answer_delimiters(q['answer'])
+        q['answer'] = fix_math_functions(q['answer'])
+
+    # Fix text field - unescaped functions
+    if 'text' in q and q['text']:
+        q['text'] = fix_math_functions(q['text'])
+
+    # Fix solution field - unescaped functions
+    if 'solution' in q and q['solution']:
+        q['solution'] = fix_math_functions(q['solution'])
+
+    # Fix subparts
+    if 'subparts' in q and q['subparts']:
+        for subpart in q['subparts']:
+            if 'text' in subpart and subpart['text']:
+                subpart['text'] = fix_math_functions(subpart['text'])
+            if 'solution' in subpart and subpart['solution']:
+                subpart['solution'] = fix_math_functions(subpart['solution'])
+
+    return q
 
 def json_to_sql(obj):
     """Convert Python object to SQL JSON string"""
@@ -56,6 +120,17 @@ def process_questions(json_path, output_path=None):
 
     with open(json_path, 'r') as f:
         questions = json.load(f)
+
+    # Apply LaTeX fixes to all questions
+    print("Applying LaTeX auto-fixes...")
+    fixed_count = 0
+    for q in questions:
+        original = json.dumps(q)
+        preprocess_question_latex(q)
+        if json.dumps(q) != original:
+            fixed_count += 1
+    if fixed_count > 0:
+        print(f"  Fixed LaTeX in {fixed_count} questions")
 
     # Build exam mapping
     exam_mapping = {}

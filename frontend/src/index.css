@@ -270,6 +270,11 @@
   
   /* Grain overlay for paper texture */
   .paper-texture {
+    position: relative;
+  }
+
+  .paper-texture::before {
+    content: '';
     position: fixed;
     top: 0;
     left: 0;

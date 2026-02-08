@@ -2,7 +2,7 @@
 import { IBP_TYPES, type IBPTypeId, type IBPTypeContent, type IBPTypePattern } from '../../data/ibpTypes';
 import TypeIcon from './components/TypeIcon';
 import Checklist from './components/Checklist';
-import { Lightbulb, ArrowRight, Layers } from 'lucide-react';
+import { Target, ArrowRight, Layers, Zap } from 'lucide-react';
 
 interface IBPOverviewTabProps {
   content: IBPTypeContent;
@@ -98,29 +98,66 @@ function TypeCard({
 export default function IBPOverviewTab({ content, onTypeSelect }: IBPOverviewTabProps) {
   return (
     <div className="space-y-10 tab-content">
-      {/* Study Strategy */}
-      <div className="bg-white border border-pencil-gray/20 rounded-sm p-6 relative overflow-hidden">
-        {/* Left accent */}
-        <div className="absolute left-0 top-0 bottom-0 w-1 bg-blueprint-navy" />
+      {/* Study Strategy - Engineering Checklist Card */}
+      <div className="relative">
+        {/* Card shadow layers for depth */}
+        <div className="absolute inset-0 bg-ink-black/5 translate-x-1.5 translate-y-1.5 rounded-sm" />
+        <div className="absolute inset-0 bg-ink-black/10 translate-x-3 translate-y-3 rounded-sm" />
 
-        <div className="flex items-start gap-4">
-          <div className="w-12 h-12 rounded-lg bg-blueprint-navy/10 flex items-center justify-center flex-shrink-0">
-            <Lightbulb className="w-6 h-6 text-blueprint-navy" />
+        <div className="relative bg-paper-cream border-2 border-blueprint-navy rounded-sm p-6">
+          {/* Corner marks - technical drawing style */}
+          <div className="absolute top-2 left-2 w-3 h-3 border-t-2 border-l-2 border-blueprint-navy/40" />
+          <div className="absolute top-2 right-2 w-3 h-3 border-t-2 border-r-2 border-blueprint-navy/40" />
+          <div className="absolute bottom-2 left-2 w-3 h-3 border-b-2 border-l-2 border-blueprint-navy/40" />
+          <div className="absolute bottom-2 right-2 w-3 h-3 border-b-2 border-r-2 border-blueprint-navy/40" />
+
+          {/* Header with stamp-like styling */}
+          <div className="flex items-center gap-3 mb-6 pb-4 border-b-2 border-blueprint-navy/10">
+            <div className="w-10 h-10 rounded-sm bg-blueprint-navy flex items-center justify-center flex-shrink-0">
+              <Target className="w-5 h-5 text-paper-cream" />
+            </div>
+            <div>
+              <p className="font-mono text-xs text-blueprint-navy/60 uppercase tracking-wider">PROCEDURE</p>
+              <h2 className="font-serif font-bold text-xl text-ink-black">
+                Study Strategy
+              </h2>
+            </div>
+            <div className="ml-auto hidden sm:block">
+              <span className="font-mono text-xs text-stamp-red border border-stamp-red/30 px-2 py-1 rounded-sm">
+                PRIORITY
+              </span>
+            </div>
           </div>
-          <div className="flex-1">
-            <h2 className="font-serif font-semibold text-xl text-ink-black mb-4">
-              Study Strategy
-            </h2>
-            <ol className="space-y-3">
-              {content.study_strategy.map((tip, idx) => (
-                <li key={idx} className="flex items-start gap-3">
-                  <span className="flex-shrink-0 w-6 h-6 rounded-full bg-blueprint-navy text-white font-mono text-xs flex items-center justify-center">
-                    {idx + 1}
-                  </span>
-                  <span className="font-sans text-sm text-ink-black leading-relaxed pt-0.5">{tip}</span>
+
+          {/* Strategy steps - checkbox style */}
+          <ol className="space-y-4">
+            {content.study_strategy.map((tip, idx) => {
+              // Strip the number prefix (e.g., "1. CHECK:" -> "CHECK:")
+              const cleanTip = tip.replace(/^\d+\.\s*/, '');
+              return (
+                <li
+                  key={idx}
+                  className="flex items-start gap-4 p-4 bg-white/60 border border-pencil-gray/10 rounded-sm hover:bg-white/80 transition-colors"
+                >
+                  <div className="flex-shrink-0 w-8 h-8 rounded-sm bg-blueprint-navy/10 border-2 border-blueprint-navy/20 flex items-center justify-center">
+                    <span className="font-mono text-sm font-bold text-blueprint-navy">
+                      {String(idx + 1).padStart(2, '0')}
+                    </span>
+                  </div>
+                  <div className="flex-1 pt-0.5">
+                    <p className="font-sans text-sm text-ink-black leading-relaxed">{cleanTip}</p>
+                  </div>
                 </li>
-              ))}
-            </ol>
+              );
+            })}
+          </ol>
+
+          {/* Footer note */}
+          <div className="mt-6 pt-4 border-t border-blueprint-navy/10 flex items-center gap-2">
+            <Zap className="w-4 h-4 text-yellow-600" />
+            <p className="font-mono text-xs text-pencil-gray">
+              Master this sequence for exam efficiency
+            </p>
           </div>
         </div>
       </div>
@@ -155,16 +192,16 @@ export default function IBPOverviewTab({ content, onTypeSelect }: IBPOverviewTab
             return (
               <div
                 key={pattern.id}
-                className="flex items-center gap-3 p-3 bg-white rounded-sm border border-pencil-gray/20"
+                className="flex items-start gap-3 p-3 bg-white rounded-sm border border-pencil-gray/20"
               >
-                <div className={`w-8 h-8 rounded flex items-center justify-center ${type.bgLight}`}>
+                <div className={`w-8 h-8 rounded flex items-center justify-center flex-shrink-0 ${type.bgLight}`}>
                   <TypeIcon typeId={pattern.id as IBPTypeId} size="sm" className={type.iconColor} />
                 </div>
-                <div className="flex-1 min-w-0">
+                <div className="flex-1 min-w-0 overflow-hidden">
                   <p className="font-condensed text-xs uppercase tracking-wide text-pencil-gray">
                     {type.shortName}
                   </p>
-                  <p className="font-sans text-sm text-ink-black truncate">
+                  <p className="font-sans text-sm text-ink-black leading-snug break-words">
                     {pattern.recognition_signal}
                   </p>
                 </div>

@@ -52,12 +52,19 @@ export default function CoursePractice() {
         const balance = await apiGet<{ credits: number }>('/api/credits/balance');
         setUserCredits(balance.credits);
         const resp = await apiGet<{ topics: any[] }>(`/api/courses/${slug}/topics`);
-        const incoming = (resp.topics ?? []).map((t) => ({
+        let incoming = (resp.topics ?? []).map((t) => ({
           id: t.id,
           name: t.name,
           questionCount: t.total_appearances ?? 0,
           section: t.section,
         }));
+
+        // Filter out integral_test completely
+        incoming = incoming.filter(t => t.id !== 'integral_test');
+
+        // Filter out topics with 0 questions (except directly_integrable_de which we handle specially)
+        incoming = incoming.filter(t => t.questionCount > 0 || t.id === 'directly_integrable_de');
+
         if (incoming.length > 0) setTopics(incoming);
 
         if (techniqueParam) {
@@ -254,6 +261,44 @@ export default function CoursePractice() {
               {topics.map((topic, index) => {
                 const isSelected = selectedTopics.includes(topic.id);
                 const isHovered = hoveredTopic === topic.id;
+
+                // Special handling for directly_integrable_de
+                if (topic.id === 'directly_integrable_de') {
+                  return (
+                    <div
+                      key={topic.id}
+                      className="relative group text-left"
+                      style={{ transform: `rotate(${index % 2 === 0 ? -0.5 : 0.5}deg)` }}
+                    >
+                      <div className="relative p-5 bg-paper-aged border-2 border-pencil-gray/20 opacity-60">
+                        {/* Card Header */}
+                        <div className="flex items-start justify-between mb-3">
+                          <div className="w-10 h-10 rounded-lg flex items-center justify-center bg-paper-cream text-pencil-gray">
+                            <BookOpen className="w-5 h-5" />
+                          </div>
+                          {topic.section && (
+                            <span className="font-mono text-xs text-pencil-gray/60">§{topic.section}</span>
+                          )}
+                        </div>
+
+                        {/* Crossed out Topic Name */}
+                        <h3 className="font-serif text-lg mb-2 text-pencil-gray line-through decoration-stamp-red decoration-2">
+                          {topic.name}
+                        </h3>
+
+                        {/* Note */}
+                        <p className="font-sans text-xs text-stamp-red/70">
+                          Practice integration first
+                        </p>
+
+                        {/* Disabled Stamp */}
+                        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 border-2 border-stamp-red/30 px-3 py-1 rotate-[-12deg]">
+                          <span className="font-mono text-[10px] text-stamp-red/50 uppercase tracking-widest">Disabled</span>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                }
 
                 return (
                   <button
