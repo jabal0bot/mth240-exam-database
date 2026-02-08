@@ -516,6 +516,8 @@ app.post('/init', requireAdmin, async (c) => {
     await db.exec(`CREATE INDEX IF NOT EXISTS idx_topics_category ON topics(category)`);
     await db.exec(`CREATE INDEX IF NOT EXISTS idx_questions_topic ON questions(topic_id)`);
     await db.exec(`CREATE INDEX IF NOT EXISTS idx_questions_course ON questions(course_id)`);
+    await db.exec(`CREATE INDEX IF NOT EXISTS idx_transactions_user_type ON credit_transactions(user_id, type)`);
+    await db.exec(`CREATE INDEX IF NOT EXISTS idx_transactions_user_created ON credit_transactions(user_id, created_at)`);
 
     // Seed initial course data
     await db.exec(`
@@ -698,7 +700,7 @@ app.post('/api/auth/register', async (c) => {
   return c.json({
     success: true,
     token: sessionId,
-    user: { id: userId, email: body.email, credits: 5, plan: 'free', has_unlimited: 0 },
+    user: { id: userId, email: body.email, credits: 5, plan: 'free', has_unlimited: 0, created_at: createdAt },
   });
 });
 
@@ -720,7 +722,7 @@ app.post('/api/auth/login', async (c) => {
   return c.json({
     success: true,
     token: sessionId,
-    user: { id: user.id, email: user.email, credits: user.credits, plan: user.plan, has_unlimited: user.has_unlimited },
+    user: { id: user.id, email: user.email, credits: user.credits, plan: user.plan, has_unlimited: user.has_unlimited, created_at: user.created_at },
   });
 });
 
@@ -746,6 +748,7 @@ app.get('/api/auth/me', requireAuth, async (c) => {
       credits_reset_at: user.credits_reset_at,
       plan: user.plan,
       monthly_credits: user.monthly_credits,
+      created_at: user.created_at,
     },
   });
 });
@@ -764,6 +767,62 @@ app.get('/api/credits/balance', requireAuth, async (c) => {
     credits_reset_at: user.credits_reset_at,
     plan: user.plan,
     monthly_credits: user.monthly_credits,
+  });
+});
+
+app.get('/api/credits/transactions', requireAuth, async (c) => {
+  const userId = c.get('userId') as string;
+  const db = c.env.DB;
+
+  const url = new URL(c.req.url);
+  const limitParam = url.searchParams.get('limit');
+  const offsetParam = url.searchParams.get('offset');
+
+  const limit = Math.min(parseInt(limitParam || '20', 10), 50);
+  const offset = parseInt(offsetParam || '0', 10);
+
+  const transactions = await db
+    .prepare('SELECT id, amount, type, description, created_at FROM credit_transactions WHERE user_id = ? ORDER BY created_at DESC LIMIT ? OFFSET ?')
+    .bind(userId, limit, offset)
+    .all();
+
+  return c.json({ transactions: transactions.results ?? [] });
+});
+
+// User stats endpoint - aggregated statistics from credit_transactions
+app.get('/api/user/stats', requireAuth, async (c) => {
+  const userId = c.get('userId') as string;
+  const db = c.env.DB;
+
+  // Questions viewed: count of transactions where type = 'question_view'
+  const questionsResult = await db
+    .prepare("SELECT COUNT(*) as count FROM credit_transactions WHERE user_id = ? AND type = 'question_view'")
+    .bind(userId)
+    .first<{ count: number }>();
+
+  // Analyses run: count of transactions where type = 'analysis_view' OR 'analysis_detailed'
+  const analysesResult = await db
+    .prepare("SELECT COUNT(*) as count FROM credit_transactions WHERE user_id = ? AND type IN ('analysis_view', 'analysis_detailed')")
+    .bind(userId)
+    .first<{ count: number }>();
+
+  // Midterms generated: count of transactions where type = 'midterm'
+  const midtermsResult = await db
+    .prepare("SELECT COUNT(*) as count FROM credit_transactions WHERE user_id = ? AND type = 'midterm'")
+    .bind(userId)
+    .first<{ count: number }>();
+
+  // Total credits used: sum of ABS(amount) where amount < 0 (only deductions)
+  const creditsResult = await db
+    .prepare("SELECT SUM(ABS(amount)) as total FROM credit_transactions WHERE user_id = ? AND amount < 0")
+    .bind(userId)
+    .first<{ total: number }>();
+
+  return c.json({
+    questions_viewed: questionsResult?.count ?? 0,
+    analyses_run: analysesResult?.count ?? 0,
+    midterms_generated: midtermsResult?.count ?? 0,
+    total_credits_used: creditsResult?.total ?? 0
   });
 });
 
