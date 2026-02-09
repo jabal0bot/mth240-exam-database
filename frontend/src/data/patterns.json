@@ -19,7 +19,8 @@
         "exam_references": [
           "Winter 2025 Midterm, Q1",
           "Winter 2015 Midterm 1, Q3"
-        ]
+        ],
+        "related_techniques": ["integration_by_parts", "cyclic_integration", "u_substitution"]
       },
       {
         "id": "pattern_improper_log_power",
@@ -36,7 +37,8 @@
         "exam_references": [
           "Spring 2024 Midterm, Q1",
           "Summer 2025 Midterm, Q1"
-        ]
+        ],
+        "related_techniques": ["improper_integral_limit", "integration_by_parts", "l_hopitals_rule"]
       },
       {
         "id": "pattern_pfd_form_only",
@@ -54,7 +56,8 @@
           "Spring 2024 Midterm, Q4",
           "Summer 2025 Midterm, Q4",
           "Winter 2015 Midterm 1, Q2"
-        ]
+        ],
+        "related_techniques": ["partial_fractions", "repeated_roots", "irreducible_quadratics"]
       },
       {
         "id": "pattern_de_hidden_linear",

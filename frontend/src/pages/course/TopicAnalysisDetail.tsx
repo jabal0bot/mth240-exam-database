@@ -20,14 +20,21 @@ import PARTIAL_FRACTIONS_JSON from '../../../../topic analysis data/partial_frac
 import SEPARABLE_DE_JSON from '../../../../topic analysis data/separable_DE.json' with { type: 'json' };
 import LINEAR_DE_JSON from '../../../../topic analysis data/linear_DE.json' with { type: 'json' };
 
-// Debug JSON imports
-console.log('[TopicAnalysisDetail] JSON imports:');
-console.log('  IMPROPER_INTEGRALS_JSON:', IMPROPER_INTEGRALS_JSON ? 'loaded' : 'undefined');
-console.log('  TRIG_INTEGRALS_JSON:', TRIG_INTEGRALS_JSON ? 'loaded' : 'undefined');
-console.log('  TRIG_SUB_JSON:', TRIG_SUB_JSON ? 'loaded' : 'undefined');
-console.log('  PARTIAL_FRACTIONS_JSON:', PARTIAL_FRACTIONS_JSON ? 'loaded' : 'undefined');
-console.log('  SEPARABLE_DE_JSON:', SEPARABLE_DE_JSON ? 'loaded' : 'undefined');
-console.log('  LINEAR_DE_JSON:', LINEAR_DE_JSON ? 'loaded' : 'undefined');
+// URL topic ID to database topic ID mapping
+const URL_TO_DB_TOPIC_MAP: Record<string, string> = {
+  'trigonometric_substitution': 'trig_substitution',
+  'trigonometric_integrals': 'trig_integrals',
+  'separable_differential_equations': 'separable_de',
+  'first_order_linear_differential_equations': 'first_order_linear_de',
+  // Add reverse mappings too
+  'trig_substitution': 'trig_substitution',
+  'trig_integrals': 'trig_integrals',
+  'separable_de': 'separable_de',
+  'first_order_linear_de': 'first_order_linear_de',
+  'improper_integrals': 'improper_integrals',
+  'partial_fractions': 'partial_fractions',
+  'integration_by_parts': 'integration_by_parts',
+};
 
 // Map topic IDs to their JSON content
 const TOPIC_CONTENT_MAP: Record<string, TopicContent> = {
@@ -107,15 +114,23 @@ interface TopicBriefing {
 }
 
 export default function TopicAnalysisDetail() {
-  const { slug, topicId } = useParams<{ slug: string; topicId: string }>();
+  const { slug, topicId: urlTopicId } = useParams<{ slug: string; topicId: string }>();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [briefing, setBriefing] = useState<TopicBriefing | null>(null);
   const [activeTab, setActiveTab] = useState<'overview' | 'patterns' | 'practice'>('overview');
 
+  // Convert URL topic ID to database topic ID
+  const topicId = urlTopicId ? (URL_TO_DB_TOPIC_MAP[urlTopicId] || urlTopicId) : undefined;
+
   useEffect(() => {
     const load = async () => {
+      if (!topicId) {
+        setError('load');
+        setLoading(false);
+        return;
+      }
       try {
         setLoading(true);
         const data = await apiGet<TopicBriefing>(`/api/courses/${slug}/topics/${topicId}`);
@@ -189,11 +204,6 @@ export default function TopicAnalysisDetail() {
       />
     );
   }
-
-  // Debug logging
-  console.log('[TopicAnalysisDetail] topicId:', topicId);
-  console.log('[TopicAnalysisDetail] TOPIC_CONTENT_MAP keys:', Object.keys(TOPIC_CONTENT_MAP));
-  console.log('[TopicAnalysisDetail] Has content:', topicId ? !!TOPIC_CONTENT_MAP[topicId] : false);
 
   // Use TopicBriefingPage for topics with JSON content
   if (topicId && TOPIC_CONTENT_MAP[topicId]) {
