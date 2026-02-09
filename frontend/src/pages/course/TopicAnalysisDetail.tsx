@@ -27,7 +27,7 @@ const TOPIC_CONTENT_MAP: Record<string, TopicContent> = {
   'trig_substitution': TRIG_SUB_JSON as unknown as TopicContent,
   'partial_fractions': PARTIAL_FRACTIONS_JSON as unknown as TopicContent,
   'separable_de': SEPARABLE_DE_JSON as unknown as TopicContent,
-  'linear_de': LINEAR_DE_JSON as unknown as TopicContent,
+  'first_order_linear_de': LINEAR_DE_JSON as unknown as TopicContent,
 };
 
 interface Pattern {
