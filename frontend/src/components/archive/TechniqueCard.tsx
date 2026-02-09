@@ -193,7 +193,7 @@ export function TechniqueCard({ technique, progress, onClick }: TechniqueCardPro
           <div className="mt-4 pt-3 border-t border-pencil-gray/10 opacity-0 translate-y-2 transition-all duration-250 group-hover:opacity-100 group-hover:translate-y-0">
             <div className="flex items-center justify-between">
               <span className="font-mono text-xs text-blueprint-navy uppercase tracking-wider">
-                Click to Practice
+                View Patterns
               </span>
               <ArrowRight className="w-4 h-4 text-blueprint-navy transition-transform duration-250 group-hover:translate-x-1" />
             </div>

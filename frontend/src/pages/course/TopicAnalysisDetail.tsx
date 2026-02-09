@@ -17,8 +17,17 @@ import IMPROPER_INTEGRALS_JSON from '../../../../topic analysis data/improper_in
 import TRIG_INTEGRALS_JSON from '../../../../topic analysis data/trig_integration.json' with { type: 'json' };
 import TRIG_SUB_JSON from '../../../../topic analysis data/trig_sub.json' with { type: 'json' };
 import PARTIAL_FRACTIONS_JSON from '../../../../topic analysis data/partial_fractions.json' with { type: 'json' };
-import SEPARABLE_DE_JSON from '../../../../topic analysis data/separable_de.json' with { type: 'json' };
-import LINEAR_DE_JSON from '../../../../topic analysis data/linear_de.json' with { type: 'json' };
+import SEPARABLE_DE_JSON from '../../../../topic analysis data/separable_DE.json' with { type: 'json' };
+import LINEAR_DE_JSON from '../../../../topic analysis data/linear_DE.json' with { type: 'json' };
+
+// Debug JSON imports
+console.log('[TopicAnalysisDetail] JSON imports:');
+console.log('  IMPROPER_INTEGRALS_JSON:', IMPROPER_INTEGRALS_JSON ? 'loaded' : 'undefined');
+console.log('  TRIG_INTEGRALS_JSON:', TRIG_INTEGRALS_JSON ? 'loaded' : 'undefined');
+console.log('  TRIG_SUB_JSON:', TRIG_SUB_JSON ? 'loaded' : 'undefined');
+console.log('  PARTIAL_FRACTIONS_JSON:', PARTIAL_FRACTIONS_JSON ? 'loaded' : 'undefined');
+console.log('  SEPARABLE_DE_JSON:', SEPARABLE_DE_JSON ? 'loaded' : 'undefined');
+console.log('  LINEAR_DE_JSON:', LINEAR_DE_JSON ? 'loaded' : 'undefined');
 
 // Map topic IDs to their JSON content
 const TOPIC_CONTENT_MAP: Record<string, TopicContent> = {
@@ -180,6 +189,11 @@ export default function TopicAnalysisDetail() {
       />
     );
   }
+
+  // Debug logging
+  console.log('[TopicAnalysisDetail] topicId:', topicId);
+  console.log('[TopicAnalysisDetail] TOPIC_CONTENT_MAP keys:', Object.keys(TOPIC_CONTENT_MAP));
+  console.log('[TopicAnalysisDetail] Has content:', topicId ? !!TOPIC_CONTENT_MAP[topicId] : false);
 
   // Use TopicBriefingPage for topics with JSON content
   if (topicId && TOPIC_CONTENT_MAP[topicId]) {

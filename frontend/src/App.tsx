@@ -22,6 +22,7 @@ import TopicAnalysisDetail from './pages/course/TopicAnalysisDetail';
 import CourseArchive from './pages/course/CourseArchive';
 import CourseMidterm from './pages/course/CourseMidterm';
 import QuestionPage from './pages/course/QuestionPage';
+import PatternWorkbench from './pages/course/PatternWorkbench';
 import UpgradePage from './pages/UpgradePage';
 import SuccessPage from './pages/SuccessPage';
 import ProfilePage from './pages/ProfilePage';
@@ -108,6 +109,7 @@ function App() {
           <Route path="practice" element={<PracticeRedirect />} />
           <Route path="archive" element={<CourseArchive />} />
           <Route path="archive/midterm/:difficulty" element={<CourseMidterm />} />
+          <Route path="pattern/:patternId" element={<PatternWorkbench />} />
           <Route path="question/:id" element={<QuestionPage />} />
         </Route>
 

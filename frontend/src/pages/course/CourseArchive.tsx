@@ -18,6 +18,7 @@ import { TechniqueGrid } from '../../components/archive/TechniqueGrid';
 import ExamOptionCard from '../../components/archive/ExamOptionCard';
 import { SavedConfigDropdown } from '../../components/archive/SavedConfigDropdown';
 import { QuestionLibrary } from '../../components/archive/QuestionLibrary';
+import { PatternGrid } from '../../components/patterns/PatternGrid';
 import { ArchivePageSkeleton } from '../../components/archive/ArchiveSkeleton';
 import { ArchiveErrorBoundary } from '../../components/archive/ArchiveErrorBoundary';
 import { MidtermCustomizer } from '../../components/MidtermCustomizer';
@@ -131,6 +132,7 @@ export default function CourseArchive() {
   const [activeMode, setActiveMode] = useState<ModeId>('technique');
   const [isLoading, setIsLoading] = useState(true);
   const [userCredits, setUserCredits] = useState(0);
+  const [selectedTechnique, setSelectedTechnique] = useState<{ id: string; name: string } | null>(null);
 
   // Load saved mode preference and user data
   useEffect(() => {
@@ -192,9 +194,18 @@ export default function CourseArchive() {
   };
 
   // Handle technique selection
-  const handleSelectTechnique = (techniqueId: string) => {
-    // Navigate to technique briefing page
-    navigate(`/course/${slug}/analysis/${techniqueId}`);
+  const handleSelectTechnique = (techniqueId: string, techniqueName: string) => {
+    setSelectedTechnique({ id: techniqueId, name: techniqueName });
+  };
+
+  // Handle pattern selection
+  const handleSelectPattern = (patternId: string) => {
+    navigate(`/course/${slug}/pattern/${patternId}`);
+  };
+
+  // Handle back to techniques
+  const handleBackToTechniques = () => {
+    setSelectedTechnique(null);
   };
 
   // Handle question selection
@@ -255,7 +266,16 @@ export default function CourseArchive() {
           {/* Mode Content */}
           <main className="animate-mode-enter">
             {activeMode === 'technique' && (
-              <TechniqueGrid onSelectTechnique={handleSelectTechnique} />
+              selectedTechnique ? (
+                <PatternGrid
+                  techniqueId={selectedTechnique.id}
+                  techniqueName={selectedTechnique.name}
+                  onSelectPattern={handleSelectPattern}
+                  onBack={handleBackToTechniques}
+                />
+              ) : (
+                <TechniqueGrid onSelectTechnique={handleSelectTechnique} />
+              )
             )}
 
             {activeMode === 'exam' && (

@@ -20,7 +20,7 @@ import {
 // =============================================================================
 
 export interface TechniqueGridProps {
-  onSelectTechnique: (techniqueId: string) => void;
+  onSelectTechnique: (techniqueId: string, techniqueName: string) => void;
 }
 
 // =============================================================================
@@ -62,8 +62,8 @@ export function TechniqueGrid({ onSelectTechnique }: TechniqueGridProps) {
   }, [isLoading, techniques]);
 
   // Handle technique selection
-  const handleTechniqueClick = (techniqueId: string) => {
-    onSelectTechnique(techniqueId);
+  const handleTechniqueClick = (techniqueId: string, techniqueName: string) => {
+    onSelectTechnique(techniqueId, techniqueName);
   };
 
   // Loading skeleton
@@ -140,7 +140,7 @@ export function TechniqueGrid({ onSelectTechnique }: TechniqueGridProps) {
               <TechniqueCard
                 technique={techniqueMetadata}
                 progress={technique.masteryProgress}
-                onClick={() => handleTechniqueClick(technique.id)}
+                onClick={() => handleTechniqueClick(technique.id, technique.name)}
               />
             </div>
           );
