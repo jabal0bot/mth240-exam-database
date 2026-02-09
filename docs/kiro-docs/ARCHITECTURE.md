@@ -1,6 +1,6 @@
 # System Architecture
 
-> **Last Updated:** February 8, 2026  
+> **Last Updated:** February 9, 2026  
 > **Status:** Current Implementation
 
 ---
@@ -72,31 +72,45 @@ Arkived is built on a serverless architecture using Cloudflare's edge platform. 
 ### Frontend Layer
 
 **Framework: React 19**
-- Latest React with improved performance
+- Latest React with improved performance (19.2.0)
 - Hooks-based architecture
 - TypeScript for type safety
 - Functional components only
 
 **Build Tool: Vite 7**
-- Fast HMR (Hot Module Replacement)
+- Fast HMR (Hot Module Replacement) (7.2.4)
 - Optimized production builds
 - Native TypeScript support
 - Plugin ecosystem
 
 **Routing: React Router v7**
-- Client-side routing
+- Client-side routing (v7.9.1)
 - Protected route wrapper
 - Nested routes for course pages
 - Query parameter support
+- NEW: `/course/:slug/technique/:techniqueId` route
 
 **Styling: Tailwind CSS 4**
-- Utility-first CSS
+- Utility-first CSS (4.0.0)
 - Custom design tokens (paper-cream, blueprint-navy, etc.)
 - Vite integration via @tailwindcss/vite
 - Responsive design utilities
 
+**Math Rendering:**
+- KaTeX 0.16.28 - Core LaTeX rendering
+- React KaTeX 3.1.0 - React integration
+- Auto-correction system for common LaTeX errors
+
+**Forms & Validation:**
+- React Hook Form 7.70.0 - Form state management
+- Zod 4.3.5 - Schema validation
+
+**Charts & Visualization:**
+- Recharts 2.15.4 - Data visualization
+- DecisionTree component for technique selection
+
 **Animations: GSAP**
-- Scroll-triggered animations
+- GSAP 3.14.2 - Scroll-triggered animations
 - Timeline-based sequences
 - Smooth transitions
 - Performance-optimized
@@ -110,8 +124,20 @@ Arkived is built on a serverless architecture using Cloudflare's edge platform. 
 **State Management:**
 - React Context for global state (Auth)
 - useState/useEffect for local state
-- localStorage for session persistence
+- localStorage for session persistence and technique progress
 - sessionStorage for temporary data
+
+**Technique Mastery System (NEW):**
+- 27 technique JSON files in `frontend/src/data/techniques/`
+- Central loader with caching (`index.ts`)
+- TechniqueMastery page (1123 lines)
+- Progress tracking via localStorage
+- Mastery level calculation (not-started → learning → practicing → mastered)
+
+**Topic Analysis Data (NEW):**
+- 7 JSON files in `topic analysis data/`
+- Pattern recognition content
+- Curated examples and efficiency tricks
 
 ---
 

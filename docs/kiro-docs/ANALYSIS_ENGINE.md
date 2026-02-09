@@ -1,6 +1,6 @@
 # Analysis Engine Documentation
 
-> **Last Updated:** February 8, 2026  
+> **Last Updated:** February 9, 2026  
 > **Cost:** 2 credits  
 > **Status:** Implemented
 
@@ -9,6 +9,8 @@
 ## Overview
 
 The Analysis Engine is the core feature that analyzes real past exam questions to identify patterns, frequency, and difficulty distributions. It provides students with data-driven insights to optimize their study strategy.
+
+The engine integrates with the Topic Analysis Data system (7 JSON files) to provide curated pattern recognition content and efficiency tricks for major topics.
 
 ---
 
@@ -514,6 +516,116 @@ export const techniqueMetadata = {
 ```
 
 ---
+
+## Topic Analysis Data Integration
+
+### Overview
+
+The Analysis Engine integrates with the Topic Analysis Data system to provide curated pattern recognition content for 7 major topics. These JSON files contain meta information, patterns, recognition signals, efficiency tricks, and worked examples.
+
+**Location:** `topic analysis data/` (root directory)
+
+**7 Topic Files:**
+1. **ibp.json** - Integration by Parts (3 types)
+2. **trig_integration.json** - Trigonometric Integrals
+3. **trig_sub.json** - Trigonometric Substitution
+4. **partial_fractions.json** - Partial Fractions
+5. **separable_DE.json** - Separable Differential Equations
+6. **linear_DE.json** - Linear First-Order DEs
+7. **improper_integrals.json** - Improper Integrals
+
+### Data Structure
+
+```typescript
+interface TopicAnalysis {
+  meta: {
+    displayName: string;
+    courseContext: string;
+    professorMethodology: string;
+    coreFormula: string;
+  };
+  patterns: Pattern[];
+}
+
+interface Pattern {
+  patternName: string;
+  recognitionSignals: string[];
+  canonicalForm: string;
+  efficiencyTricks: string[];
+  commonPitfalls: string[];
+  workedExamples: WorkedExample[];
+}
+```
+
+### Integration with Analysis Engine
+
+When generating topic briefings, the Analysis Engine:
+
+1. **Loads topic analysis data** from JSON files
+2. **Merges with database statistics** (frequency, difficulty, recency)
+3. **Enriches patterns** with exam-specific examples
+4. **Generates study strategies** based on pattern frequency
+5. **Provides efficiency tricks** from curated content
+
+**Example Integration:**
+
+```typescript
+async function generateTopicBriefing(topicId: string) {
+  // Load database statistics
+  const stats = await getTopicStats(topicId);
+  
+  // Load curated analysis data
+  const analysisData = await loadTopicAnalysis(topicId);
+  
+  // Merge data
+  const briefing = {
+    topic: stats.topic,
+    stats: stats,
+    patterns: analysisData.patterns.map(pattern => ({
+      ...pattern,
+      examExamples: findExamExamples(pattern.canonicalForm),
+      frequency: calculatePatternFrequency(pattern.canonicalForm)
+    })),
+    studyStrategy: generateStrategy(stats, analysisData),
+    efficiencyTricks: analysisData.patterns.flatMap(p => p.efficiencyTricks)
+  };
+  
+  return briefing;
+}
+```
+
+### Pattern Recognition Using Topic Analysis
+
+The topic analysis files provide canonical forms and recognition signals that help students identify which technique to use:
+
+**Example from ibp.json:**
+
+```json
+{
+  "patterns": [
+    {
+      "patternName": "Type 1: Polynomial × Exponential",
+      "recognitionSignals": [
+        "Product of polynomial and e^x",
+        "Polynomial degree decreases with each application",
+        "Exponential stays constant"
+      ],
+      "canonicalForm": "∫ x^n e^x dx",
+      "efficiencyTricks": [
+        "Use tabular method for n ≥ 2",
+        "Always choose polynomial as u",
+        "Factor out e^x at the end"
+      ]
+    }
+  ]
+}
+```
+
+This pattern data is displayed in the CODEX briefing alongside database-derived statistics.
+
+---
+
+## Technique Metadata
 
 ## Pattern Detection
 

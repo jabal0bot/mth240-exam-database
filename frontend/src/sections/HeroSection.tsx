@@ -242,6 +242,12 @@ export default function HeroSection({ className = '' }: HeroSectionProps) {
             >
               <img
                 src="/hero-exam.jpg"
+                srcSet="/hero-exam-400w.jpg 400w, /hero-exam-800w.jpg 800w, /hero-exam.jpg 1200w"
+                sizes="(max-width: 800px) 100vw, 50vw"
+                width="1200"
+                height="800"
+                loading="eager"
+                decoding="async"
                 alt="Exam booklet and drafting tools"
                 className="w-full h-full object-cover"
               />

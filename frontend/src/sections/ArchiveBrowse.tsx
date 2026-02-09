@@ -1,4 +1,4 @@
-import { useRef, useLayoutEffect, useState, useEffect } from 'react';
+import { useRef, useLayoutEffect, useState, useEffect, useCallback, useMemo } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ExternalLink, FileText, Loader2 } from 'lucide-react';
@@ -27,7 +27,7 @@ interface Topic {
   name: string;
 }
 
-const filters = ['All', 'Integration', 'DiffEq'];
+const FILTERS = ['All', 'Integration', 'DiffEq'];
 
 // Topic categories for filtering
 const integrationTopics = [
@@ -88,6 +88,17 @@ export default function ArchiveBrowse({ className = '' }: ArchiveBrowseProps) {
   const [questions, setQuestions] = useState<Question[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  // Memoized filter handler
+  const handleFilterClick = useCallback((filter: string) => {
+    setActiveFilter(filter);
+  }, []);
+
+  // Memoized navigation handler
+  const handleSeeHowItWorks = useCallback(() => {
+    const el = document.getElementById('about');
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  }, []);
 
   // Fetch questions and topics on mount
   useEffect(() => {
@@ -265,10 +276,10 @@ export default function ArchiveBrowse({ className = '' }: ArchiveBrowseProps) {
             scanned and solved step-by-step. Filter by what you're weak on.
           </p>
           <div className="flex flex-wrap gap-2">
-            {filters.map((filter) => (
+            {FILTERS.map((filter) => (
               <button
                 key={filter}
-                onClick={() => setActiveFilter(filter)}
+                onClick={() => handleFilterClick(filter)}
                 className={`font-condensed text-[11px] uppercase tracking-widest px-3 py-1.5 border transition-all ${
                   activeFilter === filter
                     ? 'bg-blueprint-navy text-paper-cream border-blueprint-navy'
@@ -407,10 +418,7 @@ export default function ArchiveBrowse({ className = '' }: ArchiveBrowseProps) {
                 See Full Solutions
               </Link>
               <button
-                onClick={() => {
-                  const el = document.getElementById('about');
-                  if (el) el.scrollIntoView({ behavior: 'smooth' });
-                }}
+                onClick={handleSeeHowItWorks}
                 className="inline-flex items-center justify-center gap-2 px-5 py-3 font-condensed text-xs uppercase tracking-widest text-blueprint-navy border border-blueprint-navy hover:bg-blueprint-navy hover:text-paper-cream transition-colors"
               >
                 See How It Works

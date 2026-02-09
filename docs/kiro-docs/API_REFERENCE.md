@@ -10,6 +10,8 @@
 
 The Arkived API is a REST API built on Cloudflare Workers using the Hono framework. All responses are JSON-formatted. Authentication uses Bearer tokens in the Authorization header.
 
+**Note on Technique Content:** The Technique Mastery System (27 techniques) is implemented entirely client-side with JSON files in `frontend/src/data/techniques/`. No API endpoints are needed for technique content loading.
+
 ---
 
 ## Authentication

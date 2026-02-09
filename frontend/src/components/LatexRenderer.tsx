@@ -1,6 +1,6 @@
 import 'katex/dist/katex.min.css';
 import { InlineMath, BlockMath } from 'react-katex';
-import { useState, useMemo, Component, type ReactNode } from 'react';
+import React, { useState, useMemo, Component, type ReactNode } from 'react';
 
 // Utility to render text with line breaks
 const renderTextWithLineBreaks = (text: string): ReactNode => {
@@ -321,7 +321,7 @@ const parseLatexText = (text: string): Array<{ type: 'text' | 'latex' | 'display
 };
 
 
-export default function LatexRenderer({ tex, className = '' }: LatexRendererProps) {
+const LatexRenderer = React.memo(function LatexRenderer({ tex, className = '' }: LatexRendererProps) {
   if (!tex) return null;
 
   // Normalize literal \n to actual newlines for processing
@@ -353,7 +353,9 @@ export default function LatexRenderer({ tex, className = '' }: LatexRendererProp
       })}
     </span>
   );
-}
+});
+
+export default LatexRenderer;
 
 // For display math (centered, larger)
 export function LatexDisplay({ tex, className = '' }: LatexRendererProps) {

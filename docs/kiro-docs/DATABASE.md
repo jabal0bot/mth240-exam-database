@@ -1,6 +1,6 @@
 # Database Schema Documentation
 
-> **Last Updated:** February 8, 2026  
+> **Last Updated:** February 9, 2026  
 > **Database:** Cloudflare D1 (SQLite)  
 > **Database Name:** testament-db
 
@@ -9,6 +9,10 @@
 ## Overview
 
 The Arkived platform uses Cloudflare D1, a SQLite database replicated globally at the edge. The schema supports user authentication, course content, exam analysis, and credit-based monetization.
+
+**Note on Technique Data:** The Technique Mastery System (27 techniques) stores content in frontend JSON files (`frontend/src/data/techniques/`) rather than the database. This allows for rich, structured content without database overhead.
+
+**Note on Topic Analysis Data:** Topic analysis patterns (7 topics) are stored in JSON files (`topic analysis data/`) for curated pattern recognition content.
 
 ---
 
@@ -488,6 +492,47 @@ CREATE INDEX idx_contact_created ON contact_submissions(created_at);
   "created_at": "2026-02-08T14:00:00Z"
 }
 ```
+
+---
+
+### password_change_codes
+
+Stores password reset codes for account recovery.
+
+```sql
+CREATE TABLE password_change_codes (
+  id TEXT PRIMARY KEY,                    -- UUID
+  user_id TEXT NOT NULL,                  -- Foreign key to users
+  code TEXT NOT NULL,                     -- 6-digit reset code
+  expires_at TIMESTAMP NOT NULL,          -- Expiration time (15 minutes)
+  used INTEGER DEFAULT 0,                 -- 1 if code has been used
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE INDEX idx_password_codes_user ON password_change_codes(user_id);
+CREATE INDEX idx_password_codes_code ON password_change_codes(code);
+CREATE INDEX idx_password_codes_expires ON password_change_codes(expires_at);
+```
+
+**Example Row:**
+```json
+{
+  "id": "code_001",
+  "user_id": "usr_abc123",
+  "code": "123456",
+  "expires_at": "2026-02-09T12:15:00Z",
+  "used": 0,
+  "created_at": "2026-02-09T12:00:00Z"
+}
+```
+
+**Usage:**
+- User requests password reset
+- System generates 6-digit code
+- Code expires after 15 minutes
+- Code can only be used once
+- Old codes are cleaned up automatically
 
 ---
 

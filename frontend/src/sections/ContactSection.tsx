@@ -294,13 +294,16 @@ export default function ContactSection({ className = '' }: ContactSectionProps) 
             <span className="px-2 py-0.5 border border-slate-600 text-slate-400 font-mono text-[10px]">v1.0</span>
           </div>
           <div className="flex items-center gap-6">
+            <Link to="/terms" className="font-condensed text-slate-400 text-[10px] uppercase tracking-widest hover:text-white transition-colors">
+              Terms of Service
+            </Link>
             <Link to="/privacy" className="font-condensed text-slate-400 text-[10px] uppercase tracking-widest hover:text-white transition-colors">
               Privacy Policy
             </Link>
-            <p className="font-condensed text-slate-500 text-[10px] uppercase tracking-widest text-center sm:text-right">
-              Real exam questions from real universities. 2022–2024.
-            </p>
           </div>
+          <p className="font-condensed text-slate-500 text-[10px] uppercase tracking-widest text-center sm:text-right">
+            Real exam questions from real universities. 2022–2024.
+          </p>
         </div>
 
         {/* Technical drawing footer */}

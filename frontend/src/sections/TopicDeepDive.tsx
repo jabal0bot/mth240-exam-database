@@ -51,18 +51,12 @@ export default function TopicDeepDive({ className = '' }: TopicDeepDiveProps) {
   useEffect(() => {
     const fetchQuestions = async () => {
       try {
-        // Fetch a quick practice question (easy/medium)
-        const quickRes = await fetch(`${API_URL}/api/featured-question`);
-        if (quickRes.ok) {
-          const quickData = await quickRes.json();
-          setQuickQuestion(quickData.question);
-        }
-
-        // Fetch an exam question with subparts or higher difficulty
-        const examRes = await fetch(`${API_URL}/api/featured-question`);
-        if (examRes.ok) {
-          const examData = await examRes.json();
-          setExamQuestion(examData.question);
+        // Fetch a single featured question and use for both cards
+        const res = await fetch(`${API_URL}/api/featured-question`);
+        if (res.ok) {
+          const data = await res.json();
+          setQuickQuestion(data.question);
+          setExamQuestion(data.question);
         }
       } catch (err) {
         console.error('Failed to load questions:', err);

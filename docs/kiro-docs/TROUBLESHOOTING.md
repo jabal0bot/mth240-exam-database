@@ -15,6 +15,9 @@ This document provides solutions to common issues encountered when developing or
 9. [LaTeX Rendering Issues](#latex-rendering-issues)
 10. [Admin Authentication Errors](#admin-authentication-errors)
 11. [IBP Content Loading Issues](#ibp-content-loading-issues)
+12. [Technique Content Loading Issues](#technique-content-loading-issues)
+13. [JSON Parsing Errors](#json-parsing-errors)
+14. [Progress Tracking Issues](#progress-tracking-issues)
 
 ---
 
@@ -960,6 +963,422 @@ import { motion } from 'framer-motion';
 
 // Check for CSS conflicts
 // Ensure no `transition: none` in global styles
+```
+
+---
+
+## Technique Content Loading Issues
+
+### Issue: Technique Not Loading
+
+**Symptom:** TechniqueMastery page shows loading spinner indefinitely or displays error
+
+**Possible Causes:**
+1. Technique JSON file missing
+2. Invalid technique ID
+3. JSON parsing error
+4. Import path incorrect
+
+**Solutions:**
+
+```bash
+# Check if technique file exists
+ls frontend/src/data/techniques/technique-integration_by_parts.json
+
+# Verify all 27 technique files are present
+ls frontend/src/data/techniques/ | grep technique- | wc -l
+# Should output: 27
+
+# Check technique ID matches filename
+# URL: /course/calc2/technique/integration_by_parts
+# File: technique-integration_by_parts.json
+```
+
+```typescript
+// Check loader implementation
+import { loadTechnique } from '@/data/techniques';
+
+try {
+  const technique = await loadTechnique('integration_by_parts');
+  console.log('Loaded technique:', technique);
+} catch (error) {
+  console.error('Failed to load technique:', error);
+}
+
+// Verify technique ID is valid
+const validTechniqueIds = [
+  'integration_by_parts', 'cyclic_integration', 'tabular_integration',
+  'trig_identity', 'power_reduction', 'half_angle', 'product_to_sum',
+  'trigonometric_substitution', 'inverse_trig',
+  'partial_fractions_linear', 'linear_factors', 'irreducible_quadratics',
+  'repeated_roots', 'polynomial_long_division',
+  'improper_integral_limit', 'comparison_test', 'limit_comparison', 'p_integrals',
+  'direct_integration', 'initial_value_problem',
+  'separation_of_variables', 'implicit_solution', 'explicit_solution',
+  'integrating_factor', 'standard_form', 'variation_of_parameters'
+];
+
+if (!validTechniqueIds.includes(techniqueId)) {
+  console.error('Invalid technique ID:', techniqueId);
+}
+```
+
+### Issue: Technique Cache Not Working
+
+**Symptom:** Technique loads slowly on repeated visits
+
+**Cause:** Cache not persisting or being cleared
+
+**Solutions:**
+
+```typescript
+// Check cache implementation in index.ts
+const techniqueCache = new Map<string, Technique>();
+
+export async function loadTechnique(techniqueId: string): Promise<Technique> {
+  // Check cache first
+  if (techniqueCache.has(techniqueId)) {
+    console.log('Loading from cache:', techniqueId);
+    return techniqueCache.get(techniqueId)!;
+  }
+
+  console.log('Loading from file:', techniqueId);
+  const module = await import(`./technique-${techniqueId}.json`);
+  const technique = module.default;
+  
+  // Cache for future use
+  techniqueCache.set(techniqueId, technique);
+  
+  return technique;
+}
+
+// Clear cache if needed
+techniqueCache.clear();
+```
+
+### Issue: Technique Tabs Not Switching
+
+**Symptom:** Clicking tabs doesn't change content
+
+**Cause:** State not updating or event handlers not attached
+
+**Solutions:**
+
+```typescript
+// Check tab state management
+const [activeTab, setActiveTab] = useState<'overview' | 'algorithm' | 'examples' | 'practice' | 'errors' | 'cheat'>('overview');
+
+// Verify tab click handler
+<button onClick={() => setActiveTab('algorithm')}>
+  Algorithm
+</button>
+
+// Check conditional rendering
+{activeTab === 'algorithm' && <AlgorithmTab technique={technique} />}
+
+// Debug state changes
+useEffect(() => {
+  console.log('Active tab changed to:', activeTab);
+}, [activeTab]);
+```
+
+---
+
+## JSON Parsing Errors
+
+### Issue: Invalid JSON in Technique Files
+
+**Symptom:** "Unexpected token" or "JSON parse error" when loading technique
+
+**Possible Causes:**
+1. Malformed JSON syntax
+2. Missing commas or brackets
+3. Trailing commas (not allowed in JSON)
+4. Unescaped special characters
+
+**Solutions:**
+
+```bash
+# Validate JSON syntax
+cat frontend/src/data/techniques/technique-integration_by_parts.json | jq .
+
+# Check for common errors
+# - Missing commas between array elements
+# - Trailing commas before closing brackets
+# - Unescaped quotes in strings
+# - Missing closing brackets
+
+# Use JSON validator
+npx jsonlint frontend/src/data/techniques/technique-integration_by_parts.json
+```
+
+```typescript
+// Add error handling to loader
+export async function loadTechnique(techniqueId: string): Promise<Technique> {
+  try {
+    const module = await import(`./technique-${techniqueId}.json`);
+    const technique = module.default;
+    
+    // Validate structure
+    if (!technique.id || !technique.name || !technique.section) {
+      throw new Error('Invalid technique structure');
+    }
+    
+    return technique;
+  } catch (error) {
+    console.error(`Failed to load technique ${techniqueId}:`, error);
+    throw new Error(`Technique ${techniqueId} not found or invalid`);
+  }
+}
+```
+
+### Issue: Topic Analysis Data Not Parsing
+
+**Symptom:** Error loading topic analysis JSON files
+
+**Cause:** Invalid JSON or incorrect file path
+
+**Solutions:**
+
+```bash
+# Validate topic analysis JSON files
+cd "topic analysis data"
+for file in *.json; do
+  echo "Validating $file..."
+  cat "$file" | jq . > /dev/null && echo "✓ Valid" || echo "✗ Invalid"
+done
+
+# Check file names match expected format
+ls -1 "topic analysis data/"
+# Should show:
+# ibp.json
+# trig_integration.json
+# trig_sub.json
+# partial_fractions.json
+# separable_DE.json
+# linear_DE.json
+# improper_integrals.json
+```
+
+```typescript
+// Load topic analysis with error handling
+async function loadTopicAnalysis(topicId: string) {
+  try {
+    const response = await fetch(`/topic analysis data/${topicId}.json`);
+    
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+    }
+    
+    const data = await response.json();
+    
+    // Validate structure
+    if (!data.meta || !data.patterns) {
+      throw new Error('Invalid topic analysis structure');
+    }
+    
+    return data;
+  } catch (error) {
+    console.error(`Failed to load topic analysis for ${topicId}:`, error);
+    return null;
+  }
+}
+```
+
+---
+
+## Progress Tracking Issues
+
+### Issue: Progress Not Saving
+
+**Symptom:** Technique progress resets on page reload
+
+**Cause:** localStorage not working or being cleared
+
+**Solutions:**
+
+```typescript
+// Check localStorage availability
+function isLocalStorageAvailable() {
+  try {
+    const test = '__localStorage_test__';
+    localStorage.setItem(test, test);
+    localStorage.removeItem(test);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+if (!isLocalStorageAvailable()) {
+  console.error('localStorage is not available');
+  // Fall back to in-memory storage
+}
+
+// Save progress
+function saveProgress(techniqueId: string, progress: TechniqueProgress) {
+  try {
+    const key = `technique-progress-${techniqueId}`;
+    localStorage.setItem(key, JSON.stringify(progress));
+    console.log('Progress saved:', key, progress);
+  } catch (error) {
+    console.error('Failed to save progress:', error);
+  }
+}
+
+// Load progress
+function loadProgress(techniqueId: string): TechniqueProgress | null {
+  try {
+    const key = `technique-progress-${techniqueId}`;
+    const stored = localStorage.getItem(key);
+    
+    if (!stored) {
+      console.log('No progress found for:', techniqueId);
+      return null;
+    }
+    
+    const progress = JSON.parse(stored);
+    console.log('Progress loaded:', key, progress);
+    return progress;
+  } catch (error) {
+    console.error('Failed to load progress:', error);
+    return null;
+  }
+}
+```
+
+### Issue: Mastery Level Not Updating
+
+**Symptom:** Mastery level stays at "not-started" despite completing drills
+
+**Cause:** Calculation logic not running or thresholds not met
+
+**Solutions:**
+
+```typescript
+// Debug mastery level calculation
+function calculateMasteryLevel(progress: TechniqueProgress): MasteryLevel {
+  const { completedDrills, recognitionScore, executionScore, timeSpent } = progress;
+  const totalDrills = 10; // Adjust based on technique
+  
+  console.log('Calculating mastery level:', {
+    completedDrills: completedDrills.length,
+    totalDrills,
+    recognitionScore,
+    executionScore,
+    timeSpent
+  });
+  
+  // Not started
+  if (completedDrills.length === 0 && timeSpent < 60) {
+    console.log('→ not-started');
+    return 'not-started';
+  }
+  
+  // Learning (< 50% drills, < 60% scores)
+  if (completedDrills.length < totalDrills * 0.5 || 
+      recognitionScore < 60 || 
+      executionScore < 60) {
+    console.log('→ learning');
+    return 'learning';
+  }
+  
+  // Practicing (50-80% drills, 60-80% scores)
+  if (completedDrills.length < totalDrills * 0.8 || 
+      recognitionScore < 80 || 
+      executionScore < 80) {
+    console.log('→ practicing');
+    return 'practicing';
+  }
+  
+  // Mastered (>80% drills, >80% scores, >30 min practice)
+  if (completedDrills.length >= totalDrills * 0.8 && 
+      recognitionScore >= 80 && 
+      executionScore >= 80 && 
+      timeSpent >= 1800) {
+    console.log('→ mastered');
+    return 'mastered';
+  }
+  
+  console.log('→ practicing (default)');
+  return 'practicing';
+}
+
+// Update mastery level after completing drill
+function completeDrill(drillId: string) {
+  const progress = loadProgress(techniqueId);
+  
+  if (!progress.completedDrills.includes(drillId)) {
+    progress.completedDrills.push(drillId);
+  }
+  
+  // Recalculate mastery level
+  progress.masteryLevel = calculateMasteryLevel(progress);
+  
+  saveProgress(techniqueId, progress);
+}
+```
+
+### Issue: Progress Lost After Browser Clear
+
+**Symptom:** All progress disappears after clearing browser data
+
+**Cause:** localStorage is cleared with browser data
+
+**Solutions:**
+
+```typescript
+// Implement export/import functionality
+function exportProgress(): string {
+  const allProgress: Record<string, TechniqueProgress> = {};
+  
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (key?.startsWith('technique-progress-')) {
+      const techniqueId = key.replace('technique-progress-', '');
+      const progress = loadProgress(techniqueId);
+      if (progress) {
+        allProgress[techniqueId] = progress;
+      }
+    }
+  }
+  
+  return JSON.stringify(allProgress, null, 2);
+}
+
+function importProgress(jsonString: string) {
+  try {
+    const allProgress = JSON.parse(jsonString);
+    
+    for (const [techniqueId, progress] of Object.entries(allProgress)) {
+      saveProgress(techniqueId, progress as TechniqueProgress);
+    }
+    
+    console.log('Progress imported successfully');
+  } catch (error) {
+    console.error('Failed to import progress:', error);
+  }
+}
+
+// Add export/import buttons to UI
+<button onClick={() => {
+  const json = exportProgress();
+  const blob = new Blob([json], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'technique-progress.json';
+  a.click();
+}}>
+  Export Progress
+</button>
+
+<input type="file" accept=".json" onChange={(e) => {
+  const file = e.target.files?.[0];
+  if (file) {
+    file.text().then(importProgress);
+  }
+}} />
 ```
 
 ---
