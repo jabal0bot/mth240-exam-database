@@ -27,10 +27,23 @@ export default function CourseMidterm() {
   const [timeElapsed, setTimeElapsed] = useState(0);
   const [configMeta, setConfigMeta] = useState<{ name: string; questionCount: number } | null>(null);
 
+  // Get question count from config, presets, or default
+  const getDefaultQuestionCount = () => {
+    // Handle old difficulty-based presets
+    if (difficulty === 'easy') return 6;
+    if (difficulty === 'hard') return 10;
+    if (difficulty === 'medium') return 8;
+    // Handle new preset IDs
+    if (difficulty === 'quick') return 5;
+    if (difficulty === 'deep') return 10;
+    // Default for 'standard' or any other
+    return 7;
+  };
+
   const totalQuestions =
     questions.length ||
     configMeta?.questionCount ||
-    (difficulty === 'easy' ? 6 : difficulty === 'hard' ? 10 : 8);
+    getDefaultQuestionCount();
 
   // Load questions on mount
   useEffect(() => {
@@ -153,7 +166,7 @@ export default function CourseMidterm() {
         <div>
           <div className="flex items-center gap-3 mb-2">
             <h1 className="font-serif font-semibold text-ink-black text-3xl capitalize">
-              {configMeta?.name || `${difficulty} Midterm`}
+              {configMeta?.name || (difficulty === 'quick' ? 'Quick Review' : difficulty === 'deep' ? 'Deep Dive' : difficulty === 'standard' ? 'Standard Exam' : `${difficulty} Midterm`)}
             </h1>
             {completed.has(currentQuestion) && (
               <CheckCircle className="w-5 h-5 text-green-600" />
