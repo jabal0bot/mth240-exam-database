@@ -56,10 +56,12 @@ Comprehensive topic briefings with:
 ### MTH240 Exam Archive
 - **Years:** 2015-2025
 - **Exams:** 5 midterms
-- **Questions:** 33 total
+- **Questions:** 36 total
 - **Topics:** 8 midterm topics (Ch 3: 3.1-3.4, 3.7 + Ch 4: 4.1, 4.2, 4.5)
 - **Techniques:** 25+ specific techniques
+- **Patterns:** 8 identified patterns in question_patterns table
 - **Scope:** Midterm topics only (series Ch 5-7 excluded, expandable later)
+- **Note:** Section 4.1 has 0 questions (acceptable)
 
 ### Question Metadata
 Each question includes:
@@ -260,7 +262,7 @@ Users can access CODEX briefings from the Course Analysis page via "View Full St
 const frequencyScore = (topicQuestionCount / totalQuestions);
 
 // Example:
-// Integration by Parts: 8 questions / 33 total = 0.24 (24%)
+// Integration by Parts: 8 questions / 36 total = 0.22 (22%)
 ```
 
 ### Difficulty Distribution

@@ -12,6 +12,8 @@ This document describes the frontend architecture, structure, and development pr
 - **Math Rendering**: KaTeX 0.16.28
 - **Icons**: Lucide React 0.562.0
 - **UI Components**: Radix UI primitives
+- **Animations**: Framer Motion (for IBP Premium)
+- **Dependencies**: 30+ packages total
 
 ## Project Structure
 
@@ -21,12 +23,20 @@ frontend/
 │   ├── components/       # Reusable UI components
 │   │   ├── analysis/     # Analysis-specific components
 │   │   ├── auth/         # Authentication components
+│   │   ├── ibp/          # IBP Premium components (6 files)
+│   │   │   ├── IBPBriefingPage.tsx
+│   │   │   ├── IBPOverview.tsx
+│   │   │   ├── IBPType1.tsx
+│   │   │   ├── IBPType2.tsx
+│   │   │   ├── IBPType3.tsx
+│   │   │   └── IBPFinder.tsx
 │   │   └── ui/           # Base UI components (Radix)
 │   ├── contexts/         # React Context providers
 │   │   └── AuthContext.tsx
 │   ├── data/             # Static data and presets
 │   │   ├── midtermPresets.ts
-│   │   └── techniqueMetadata.ts
+│   │   ├── techniqueMetadata.ts (894 lines)
+│   │   └── ibpTypes.ts   # IBP 3-Type metadata
 │   ├── hooks/            # Custom React hooks
 │   │   ├── use-mobile.ts
 │   │   └── useApi.ts
@@ -38,6 +48,8 @@ frontend/
 │   │   └── utils.ts
 │   ├── pages/            # Page components
 │   │   ├── course/       # Course-related pages
+│   │   │   ├── CoursePractice.tsx  # Index card UI
+│   │   │   └── ...
 │   │   ├── DashboardPage.tsx
 │   │   ├── LandingPage.tsx
 │   │   ├── LoginPage.tsx
@@ -361,9 +373,22 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 
 ### Practice (`/course/:slug/practice`)
 
+- Index card UI with topic selection cards
+- Engineering Library aesthetic
+- Credit deduction per question (1 credit each)
 - Technique-based practice
-- Question bundles (1 credit)
+- Question bundles (1 credit per question)
 - Customizable filters
+
+### IBP Premium (`/course/:slug/ibp/:topicId`) - NEW
+
+- Premium briefing system with 3-Type classification
+- Engineering Binder aesthetic with tab navigation
+- Tabs: Overview, Type 1, Type 2, Type 3, Finder
+- Curated content from `worker/src/data/ibp-content.json`
+- Type metadata from `frontend/src/data/ibpTypes.ts`
+- Animated transitions with Framer Motion
+- 6 components in `frontend/src/components/ibp/`
 
 ### Midterm Generator (`/course/:slug/archive/midterm/:difficulty`)
 

@@ -135,40 +135,58 @@ This folder contains comprehensive documentation for the Arkived exam prep platf
 
 ### Recent Changes (Feb 8, 2026)
 
+✅ **IBP Premium Briefing System**
+- 3-Type classification (Type 1, Type 2, Type 3, Finder)
+- Engineering Binder aesthetic with tab navigation
+- 6 new components in frontend/src/components/ibp/
+- Curated content in worker/src/data/ibp-content.json
+- API endpoint: GET /api/courses/:courseId/topics/:topicId/ibp-types
+
+✅ **Practice System Redesign**
+- Index card UI with Engineering Library aesthetic
+- CoursePractice.tsx with topic selection cards
+- Credit deduction per question (1 credit each)
+- POST /api/questions/practice endpoint
+- POST /api/questions/bundle endpoint
+
+✅ **Question Database Expansion**
+- 36 exam questions (not 33)
+- 8 identified patterns in question_patterns table
+- Techniques stored as JSON arrays
+- Canonical forms and similar_to_exams tracking
+- Section column added to questions table
+- Section 4.1 has 0 questions (acceptable)
+
+✅ **Admin System**
+- requireAdmin middleware with x-admin-key header
+- POST /init - Initialize database
+- POST /api/admin/seed-mth240 - Seed sample questions (36 questions)
+- POST /api/admin/create-test-users - Create test users
+
+✅ **Featured Question**
+- GET /api/featured-question endpoint
+- Random question display on landing page
+
+✅ **Midterm Presets Expansion**
+- 6 configurations (not 4): Balanced, Cram, Weakness, Technique, Exam, Comprehensive
+- Credit costs: 2-4 credits depending on preset
+- Section and technique filtering support
+
+✅ **LaTeX Pipeline**
+- LatexRenderer with auto-correction system
+- Auto-fixes for common LaTeX errors
+- Error handling and fallback to raw text
+- Documented in docs/LATEX_PIPELINE.md
+
+✅ **Data Files**
+- worker/src/data/ibp-content.json (IBP 3-Type content)
+- frontend/src/data/ibpTypes.ts (type metadata)
+- frontend/src/data/techniqueMetadata.ts (894 lines of technique data)
+
 ✅ **8 Midterm Topics Only**
 - Ch 3: Integration (3.1-3.4, 3.7)
 - Ch 4: Differential Equations (4.1, 4.2, 4.5)
 - Series topics (Ch 5-7) excluded but expandable later
-
-✅ **14-Element CODEX Study Briefings**
-- Comprehensive topic analysis with:
-  - Exam frequency and recency
-  - Pattern clusters
-  - Common pitfalls
-  - Study strategies
-  - Practice recommendations
-  - Confidence checklists
-  - Cross-topic links
-
-✅ **Real DB-Derived Analysis**
-- Topic distribution from actual questions
-- Difficulty stats calculated from database
-- High-value topics based on points + frequency
-- Dynamic study strategy generation
-
-✅ **Section Filtering**
-- Midterm generator supports section-based filtering
-- Custom exams by specific sections (e.g., ["4.1", "4.2", "4.5"])
-
-✅ **Dynamic Stats Endpoint**
-- `/api/stats` returns real database statistics
-- Landing page uses dynamic data instead of hardcoded values
-
-✅ **"Engineer's Study Desk" Aesthetic**
-- Course Analysis pages redesigned
-- Scattered cards with technical drawing elements
-- Graph paper backgrounds
-- Physical depth with shadow layers
 
 ---
 

@@ -169,7 +169,7 @@ Get public statistics for a course (now dynamic, fetched from database).
 **Response:** `200 OK`
 ```json
 {
-  "total_questions": 33,
+  "total_questions": 36,
   "exam_count": 5,
   "year_range": {
     "min": 2015,
@@ -177,9 +177,9 @@ Get public statistics for a course (now dynamic, fetched from database).
   },
   "topic_count": 8,
   "difficulty_distribution": {
-    "easy": 8,
-    "medium": 15,
-    "hard": 10
+    "easy": 9,
+    "medium": 16,
+    "hard": 11
   },
   "top_topic": {
     "name": "Integration by Parts",
@@ -315,6 +315,27 @@ Get a random featured question for homepage.
     "source_exam_type": "midterm",
     "source_points": 12
   }
+}
+```
+
+---
+
+### Get Technique Question Count
+
+Get count of questions for a specific technique.
+
+**Endpoint:** `GET /api/courses/:id/techniques/:techniqueId/count`
+
+**Headers:**
+```
+Authorization: Bearer sess_abc123xyz
+```
+
+**Response:** `200 OK`
+```json
+{
+  "count": 8,
+  "technique_id": "integration_by_parts"
 }
 ```
 
@@ -658,6 +679,57 @@ Authorization: Bearer sess_abc123xyz
 
 ---
 
+### Get IBP Premium Briefing (NEW - Premium Feature)
+
+Get comprehensive IBP (Integrated Briefing Package) Premium content with 3-Type classification system.
+
+**Endpoint:** `GET /api/courses/:courseId/topics/:topicId/ibp-types`
+
+**Headers:**
+```
+Authorization: Bearer sess_abc123xyz
+```
+
+**Response:** `200 OK`
+```json
+{
+  "topic": {
+    "id": "integration_by_parts",
+    "name": "Integration by Parts",
+    "section": "3.1"
+  },
+  "types": {
+    "type1": {
+      "title": "Core Mechanics",
+      "description": "Fundamental integration by parts formula and LIATE rule",
+      "content": "...",
+      "examples": [...]
+    },
+    "type2": {
+      "title": "Pattern Recognition",
+      "description": "Common patterns: polynomial×exponential, trig×polynomial",
+      "content": "...",
+      "patterns": [...]
+    },
+    "type3": {
+      "title": "Advanced Applications",
+      "description": "Cyclic integration, tabular method, reduction formulas",
+      "content": "...",
+      "techniques": [...]
+    }
+  },
+  "finder": {
+    "quick_reference": "...",
+    "formula_sheet": "...",
+    "common_mistakes": [...]
+  }
+}
+```
+
+**Note:** IBP Premium features an Engineering Binder aesthetic with tab navigation (Overview, Type 1, Type 2, Type 3, Finder) and curated content from `worker/src/data/ibp-content.json`.
+
+---
+
 ### Get Course Exams
 
 Get list of exams for a course.
@@ -692,7 +764,7 @@ Authorization: Bearer sess_abc123xyz
 
 ### Get Practice Questions (1 Credit Each)
 
-Get practice questions based on selected topics.
+Get practice questions based on selected topics (index card UI).
 
 **Endpoint:** `POST /api/questions/practice`
 
@@ -738,6 +810,39 @@ Authorization: Bearer sess_abc123xyz
 **Errors:**
 - `401` - Unauthorized
 - `402` - Insufficient credits
+
+**Note:** Frontend displays questions in index card UI with Engineering Library aesthetic. Credit is deducted per question selected.
+
+---
+
+### Get Question Bundle (NEW)
+
+Get a bundle of practice questions for a specific topic.
+
+**Endpoint:** `POST /api/questions/bundle`
+
+**Headers:**
+```
+Authorization: Bearer sess_abc123xyz
+```
+
+**Request Body:**
+```json
+{
+  "topic_id": "integration_by_parts",
+  "count": 5
+}
+```
+
+**Cost:** 1 credit per question (5 credits for 5 questions)
+
+**Response:** `200 OK`
+```json
+{
+  "questions": [...],
+  "credits_remaining": 0
+}
+```
 
 ---
 
@@ -809,7 +914,7 @@ Authorization: Bearer sess_abc123xyz
       "source_points": 12
     }
   ],
-  "total": 33
+  "total": 36
 }
 ```
 
@@ -819,7 +924,7 @@ Authorization: Bearer sess_abc123xyz
 
 ### Get Midterm Presets
 
-Get available midterm preset configurations.
+Get available midterm preset configurations (6 presets).
 
 **Endpoint:** `GET /api/midterm/presets`
 
@@ -833,44 +938,82 @@ Authorization: Bearer sess_abc123xyz
 {
   "presets": [
     {
-      "id": "easy",
-      "name": "Easy Midterm",
-      "description": "Shorter exam with easier questions",
+      "id": "balanced",
+      "name": "Balanced Midterm",
+      "description": "Well-rounded exam covering all topics evenly",
       "credits": 2,
-      "questionCount": 5,
+      "questionCount": 6,
       "difficultyDistribution": {
-        "easy": 0.6,
-        "medium": 0.3,
-        "hard": 0.1
+        "easy": 0.33,
+        "medium": 0.34,
+        "hard": 0.33
       }
     },
     {
-      "id": "sample",
-      "name": "Sample Midterm",
-      "description": "Realistic exam simulation",
-      "credits": 3,
-      "questionCount": 8,
+      "id": "cram",
+      "name": "Cram Session",
+      "description": "Quick practice with high-frequency questions",
+      "credits": 2,
+      "questionCount": 5,
       "difficultyDistribution": {
-        "easy": 0.3,
-        "medium": 0.5,
+        "easy": 0.4,
+        "medium": 0.4,
         "hard": 0.2
       }
     },
     {
-      "id": "hard",
-      "name": "Hard Midterm",
-      "description": "Challenging exam with harder questions",
+      "id": "weakness",
+      "name": "Weakness Targeting",
+      "description": "Focus on difficult topics you struggle with",
+      "credits": 3,
+      "questionCount": 7,
+      "difficultyDistribution": {
+        "easy": 0.2,
+        "medium": 0.3,
+        "hard": 0.5
+      }
+    },
+    {
+      "id": "technique",
+      "name": "Technique Mastery",
+      "description": "Deep dive into specific techniques",
+      "credits": 3,
+      "questionCount": 8,
+      "difficultyDistribution": {
+        "easy": 0.25,
+        "medium": 0.5,
+        "hard": 0.25
+      }
+    },
+    {
+      "id": "exam",
+      "name": "Exam Simulation",
+      "description": "Realistic full-length exam experience",
       "credits": 4,
       "questionCount": 10,
       "difficultyDistribution": {
-        "easy": 0.1,
+        "easy": 0.3,
         "medium": 0.4,
-        "hard": 0.5
+        "hard": 0.3
+      }
+    },
+    {
+      "id": "comprehensive",
+      "name": "Comprehensive Review",
+      "description": "Exhaustive coverage of all material",
+      "credits": 4,
+      "questionCount": 12,
+      "difficultyDistribution": {
+        "easy": 0.25,
+        "medium": 0.5,
+        "hard": 0.25
       }
     }
   ]
 }
 ```
+
+**Note:** Credit costs range from 2-4 credits depending on preset complexity and question count.
 
 ---
 
@@ -1029,13 +1172,13 @@ x-admin-key: <admin_key>
 }
 ```
 
-**Note:** Only available in development environment or with admin key.
+**Note:** Requires admin authentication via `x-admin-key` header. Only available with valid admin key.
 
 ---
 
 ### Seed MTH240 Data
 
-Seed database with MTH240 exam questions.
+Seed database with MTH240 exam questions (36 questions).
 
 **Endpoint:** `POST /api/admin/seed-mth240`
 
@@ -1049,9 +1192,11 @@ x-admin-key: <admin_key>
 {
   "success": true,
   "message": "MTH240 data seeded",
-  "count": 33
+  "count": 36
 }
 ```
+
+**Note:** Seeds 36 exam questions across 8 topics with 8 identified patterns.
 
 ---
 
@@ -1086,6 +1231,8 @@ x-admin-key: <admin_key>
   ]
 }
 ```
+
+**Note:** Admin endpoints use `requireAdmin` middleware that checks for `x-admin-key` header.
 
 ---
 

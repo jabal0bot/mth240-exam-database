@@ -12,6 +12,9 @@ This document provides solutions to common issues encountered when developing or
 6. [Runtime Errors](#runtime-errors)
 7. [Performance Issues](#performance-issues)
 8. [Deployment Issues](#deployment-issues)
+9. [LaTeX Rendering Issues](#latex-rendering-issues)
+10. [Admin Authentication Errors](#admin-authentication-errors)
+11. [IBP Content Loading Issues](#ibp-content-loading-issues)
 
 ---
 
@@ -744,6 +747,219 @@ wrangler d1 execute testament-db --file=schema.sql
 
 # 4. Check database has data
 wrangler d1 execute testament-db --command="SELECT COUNT(*) FROM users"
+```
+
+---
+
+## LaTeX Rendering Issues
+
+### Issue: LaTeX Not Rendering
+
+**Symptom**: Math formulas display as raw LaTeX code
+
+**Possible Causes**:
+1. KaTeX not loaded
+2. Missing `$` delimiters
+3. Invalid LaTeX syntax
+
+**Solutions**:
+
+```typescript
+// Check if KaTeX is loaded
+import 'katex/dist/katex.min.css';
+
+// Use LatexRenderer component
+import LatexRenderer from '@/components/LatexRenderer';
+
+<LatexRenderer latex="$\int x e^x \, dx$" />
+
+// Auto-correction is built-in
+// Handles common errors automatically
+```
+
+### Issue: LaTeX Syntax Errors
+
+**Symptom**: "KaTeX parse error" in console
+
+**Cause**: Invalid LaTeX commands or syntax
+
+**Solutions**:
+
+```typescript
+// Common fixes applied automatically by LatexRenderer:
+// 1. Add missing $ delimiters
+// 2. Escape special characters
+// 3. Fix malformed fractions
+// 4. Correct command syntax
+
+// Manual debugging:
+console.log('LaTeX input:', latexString);
+
+// Test in KaTeX playground:
+// https://katex.org/
+```
+
+### Issue: Rendering Performance
+
+**Symptom**: Slow page load with many equations
+
+**Solutions**:
+
+```typescript
+// 1. Use React.memo for LatexRenderer
+const LatexRenderer = React.memo(({ latex }) => {
+  // Rendering logic
+});
+
+// 2. Lazy load questions
+const [questions, setQuestions] = useState([]);
+useEffect(() => {
+  // Load questions on demand
+}, []);
+
+// 3. Limit visible equations
+// Use virtualization for long lists
+```
+
+---
+
+## Admin Authentication Errors
+
+### Error 401: Admin Unauthorized
+
+**Symptom**: Admin endpoints return 401 status
+
+**Cause**: Missing or invalid `x-admin-key` header
+
+**Solutions**:
+
+```bash
+# Set admin key secret
+wrangler secret put ADMIN_KEY
+
+# Use in requests
+curl -X POST https://arkived.clawdbotinstaller.workers.dev/init \
+  -H "x-admin-key: your-admin-key-here"
+
+# Verify key is set
+wrangler secret list
+```
+
+### Error: Admin Key Not Working
+
+**Symptom**: Admin endpoints still return 401 after setting key
+
+**Possible Causes**:
+1. Key not deployed
+2. Wrong header name
+3. Key mismatch
+
+**Solutions**:
+
+```typescript
+// Check middleware implementation
+const requireAdmin = async (c, next) => {
+  const adminKey = c.req.header('x-admin-key');
+  const expectedKey = c.env.ADMIN_KEY;
+  
+  if (!adminKey || adminKey !== expectedKey) {
+    return c.json({ error: 'Unauthorized' }, 401);
+  }
+  
+  await next();
+};
+
+// Verify header name is correct
+// Must be 'x-admin-key' (lowercase)
+
+// Redeploy after setting secret
+wrangler deploy
+```
+
+---
+
+## IBP Content Loading Issues
+
+### Issue: IBP Content Not Loading
+
+**Symptom**: IBP Premium page shows empty or error
+
+**Possible Causes**:
+1. `ibp-content.json` not deployed
+2. API endpoint not returning data
+3. Frontend data files missing
+
+**Solutions**:
+
+```bash
+# Check if backend data file exists
+ls worker/src/data/ibp-content.json
+
+# Check if frontend data files exist
+ls frontend/src/data/ibpTypes.ts
+ls frontend/src/data/techniqueMetadata.ts
+
+# Test API endpoint
+curl https://arkived.clawdbotinstaller.workers.dev/api/courses/calc2/topics/integration_by_parts/ibp-types \
+  -H "Authorization: Bearer <token>"
+
+# Rebuild and redeploy
+cd frontend && npm run build
+cd ../worker && wrangler deploy
+```
+
+### Issue: IBP Types Not Displaying
+
+**Symptom**: IBP tabs show but content is empty
+
+**Cause**: Data structure mismatch or missing content
+
+**Solutions**:
+
+```typescript
+// Check data structure in ibp-content.json
+{
+  "integration_by_parts": {
+    "type1": { "title": "...", "content": "..." },
+    "type2": { "title": "...", "content": "..." },
+    "type3": { "title": "...", "content": "..." },
+    "finder": { "quick_reference": "..." }
+  }
+}
+
+// Verify API response matches expected structure
+const response = await apiGet(`/api/courses/calc2/topics/${topicId}/ibp-types`);
+console.log('IBP data:', response);
+
+// Check component props
+<IBPBriefingPage topicId={topicId} data={ibpData} />
+```
+
+### Issue: IBP Animations Not Working
+
+**Symptom**: Tab transitions are instant, no animations
+
+**Cause**: Framer Motion not loaded or CSS conflicts
+
+**Solutions**:
+
+```typescript
+// Verify Framer Motion is installed
+npm list framer-motion
+
+// Check animation configuration
+import { motion } from 'framer-motion';
+
+<motion.div
+  initial={{ opacity: 0, y: 20 }}
+  animate={{ opacity: 1, y: 0 }}
+  transition={{ duration: 0.3 }}
+>
+  {content}
+</motion.div>
+
+// Check for CSS conflicts
+// Ensure no `transition: none` in global styles
 ```
 
 ---

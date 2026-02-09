@@ -111,14 +111,19 @@ npx wrangler d1 create testament-db-local
 npx wrangler dev
 
 # In another terminal, initialize database
-curl -X POST http://localhost:8787/init
+curl -X POST http://localhost:8787/init \
+  -H "x-admin-key: dev-admin-key"
 
-# Seed with MTH240 exam data
-curl -X POST http://localhost:8787/api/admin/seed-mth240
+# Seed with MTH240 exam data (36 questions)
+curl -X POST http://localhost:8787/api/admin/seed-mth240 \
+  -H "x-admin-key: dev-admin-key"
 
 # Create test users
-curl -X POST http://localhost:8787/api/admin/create-test-users
+curl -X POST http://localhost:8787/api/admin/create-test-users \
+  -H "x-admin-key: dev-admin-key"
 ```
+
+**Note:** Admin endpoints require `x-admin-key` header. Use `dev-admin-key` for local development.
 
 ---
 
@@ -174,9 +179,13 @@ Navigate to `http://localhost:5173`
 
 **Topic Analysis** (2 credits) → View exam patterns
 
-**Practice Questions** (1 credit each) → Practice problems
+**IBP Premium** → 3-Type classification briefings (Engineering Binder aesthetic)
 
-**Practice Midterm** (2-4 credits) → Generate exam
+**Practice Questions** (1 credit each) → Index card UI with topic selection
+
+**Practice Midterm** (2-4 credits) → Generate exam (6 presets available)
+
+**Note:** Database contains 36 questions across 8 topics with 8 identified patterns.
 
 ---
 
@@ -244,15 +253,19 @@ npx wrangler d1 execute testament-db --file seed-data.sql
 | `src/lib/api.ts` | API client with auth headers |
 | `src/pages/DashboardPage.tsx` | User dashboard |
 | `src/pages/course/CourseAnalysis.tsx` | Topic analysis |
-| `src/pages/course/CoursePractice.tsx` | Practice questions |
+| `src/pages/course/CoursePractice.tsx` | Practice questions (index card UI) |
+| `src/components/ibp/IBPBriefingPage.tsx` | IBP Premium (3-Type system) |
+| `src/data/techniqueMetadata.ts` | 894 lines of technique data |
+| `src/data/ibpTypes.ts` | IBP type metadata |
 
 ### Worker
 
 | File | Purpose |
 |------|---------|
 | `src/index.ts` | Main API (all endpoints) |
+| `src/data/ibp-content.json` | IBP Premium curated content |
 | `wrangler.toml` | Cloudflare configuration |
-| `scripts/seed-mth240.sql` | Sample exam data |
+| `scripts/seed-mth240.sql` | Sample exam data (36 questions) |
 
 ---
 
@@ -271,8 +284,16 @@ npx wrangler d1 execute testament-db --file seed-data.sql
 
 ### Protected
 - `GET /api/courses/:id/analysis-detailed` - Topic analysis (2 credits)
+- `GET /api/courses/:courseId/topics/:topicId/ibp-types` - IBP Premium briefing
+- `GET /api/courses/:id/techniques/:techniqueId/count` - Technique question count
 - `POST /api/questions/practice` - Practice questions (1 credit each)
-- `POST /api/midterm/generate` - Generate midterm (2-4 credits)
+- `POST /api/questions/bundle` - Question bundle
+- `POST /api/midterm/generate` - Generate midterm (2-4 credits, 6 presets)
+
+### Admin
+- `POST /init` - Initialize database (requires x-admin-key)
+- `POST /api/admin/seed-mth240` - Seed 36 questions (requires x-admin-key)
+- `POST /api/admin/create-test-users` - Create test users (requires x-admin-key)
 
 See [API_REFERENCE.md](./API_REFERENCE.md) for complete documentation.
 

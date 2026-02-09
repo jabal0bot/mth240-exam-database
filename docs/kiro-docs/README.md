@@ -96,26 +96,52 @@ STRIPE_WEBHOOK_SECRET = "whsec_..."
 
 ## Key Features
 
-### 1. Exam Analysis (2 credits)
+### 1. IBP Premium Briefing System (NEW)
+- 3-Type classification system (Type 1, Type 2, Type 3, Finder)
+- Engineering Binder aesthetic with tab navigation
+- Curated content from `worker/src/data/ibp-content.json`
+- 6 components in `frontend/src/components/ibp/`
+- Animated transitions with Framer Motion
+
+### 2. Practice System Redesign
+- Index card UI with Engineering Library aesthetic
+- Topic selection cards
+- Credit deduction per question (1 credit each)
+- Question bundles
+- Technique-specific drilling
+
+### 3. Exam Analysis (2 credits)
 - Topic frequency distribution
 - Difficulty breakdown
 - High-value topic identification
 - Chapter/section/technique organization
 - Study strategy recommendations
+- 36 questions analyzed across 8 topics
 
-### 2. Practice Questions (1 credit each)
-- Topic-based filtering
-- Technique-specific drilling
-- Step-by-step solutions
-- Source exam citations
-
-### 3. Practice Midterms (2-4 credits)
-- Configurable difficulty distribution
+### 4. Practice Midterms (2-4 credits)
+- 6 configurable presets (Balanced, Cram, Weakness, Technique, Exam, Comprehensive)
 - Weighted question selection
 - Realistic exam simulation
-- Preset configurations (Easy, Sample, Hard)
+- Section and technique filtering
 
-### 4. Credit System
+### 5. Question Database
+- 36 exam questions with solutions
+- 8 identified patterns in question_patterns table
+- Techniques stored as JSON arrays
+- Canonical forms and similar_to_exams tracking
+- Section 4.1 has 0 questions (acceptable)
+
+### 6. Admin System
+- requireAdmin middleware with x-admin-key header
+- POST /init - Initialize database
+- POST /api/admin/seed-mth240 - Seed sample questions
+- POST /api/admin/create-test-users - Create test users
+
+### 7. Featured Question
+- GET /api/featured-question endpoint
+- Random question display on landing page
+
+### 8. Credit System
 - Free tier: 5 credits/month
 - Starter plan: $10/month, 15 credits
 - Unlimited plan: $20/month, unlimited access
@@ -156,16 +182,18 @@ exam-prep-platform/
 - **Courses** - Calculus 2 (extensible to other courses)
 - **Exams** - Real past exams (2015-2025, 5 midterms)
 - **Topics** - 8 midterm topics (Ch 3: 3.1-3.4, 3.7 + Ch 4: 4.1, 4.2, 4.5)
-- **Questions** - 33 individual exam questions with solutions
+- **Questions** - 36 individual exam questions with solutions
+- **Question Patterns** - 8 identified patterns
 - **Sessions** - User authentication tokens
 - **Contact Submissions** - Contact form messages
 
 **Key Relationships:**
 - Courses → Exams → Questions
 - Topics → Questions
+- Questions → Question Patterns (via canonical_form)
 - Users → Sessions, Credit Transactions
 
-**Note:** Series topics (Ch 5-7) are excluded from current midterm scope but can be added later.
+**Note:** Series topics (Ch 5-7) are excluded from current midterm scope but can be added later. Section 4.1 has 0 questions (acceptable).
 
 ---
 
@@ -198,19 +226,24 @@ See [API_REFERENCE.md](./API_REFERENCE.md) for complete documentation.
 ### ✅ Implemented
 - User authentication and session management
 - Credit system with monthly reset
+- **IBP Premium Briefing System** - 3-Type classification with Engineering Binder aesthetic
+- **Practice System Redesign** - Index card UI with Engineering Library aesthetic
 - Exam analysis with chapter/section/technique breakdown (midterm topics only)
 - 14-element CODEX study briefings for each topic
 - Practice question selection with filtering
-- Midterm generation with configurable weights and section filtering
+- **Midterm generation** - 6 presets (Balanced, Cram, Weakness, Technique, Exam, Comprehensive)
 - Topic frequency and difficulty analysis (real DB-derived data)
 - Responsive UI with Tailwind CSS and "Engineer's Study Desk" aesthetic
 - Landing page with dynamic stats and featured questions
 - Contact form with backend submission
+- **Question Database** - 36 questions with 8 identified patterns
+- **Admin System** - requireAdmin middleware with x-admin-key header
+- **LaTeX Pipeline** - Auto-correction system with error handling
+- **Data Files** - ibp-content.json, techniqueMetadata.ts (894 lines), ibpTypes.ts
 - 8 midterm topics (Ch 3: 3.1-3.4, 3.7 + Ch 4: 4.1, 4.2, 4.5)
 
 ### 🚧 In Progress
 - Stripe payment integration (configured but incomplete)
-- Admin authentication
 - Comprehensive error handling
 - Solution regeneration with structured JSON format (user-led with Kimi)
 

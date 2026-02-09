@@ -100,6 +100,7 @@ compatibility_date = "2025-02-05"
 
 [vars]
 ENVIRONMENT = "production"
+ADMIN_KEY = "your-admin-key-here"  # For admin endpoints
 
 [[d1_databases]]
 binding = "DB"
@@ -118,7 +119,14 @@ Secrets (set via Wrangler CLI):
 wrangler secret put JWT_SECRET
 wrangler secret put STRIPE_SECRET_KEY
 wrangler secret put STRIPE_WEBHOOK_SECRET
+wrangler secret put ADMIN_KEY  # For admin authentication
 ```
+
+**Admin API Key Setup:**
+- Admin endpoints require `x-admin-key` header
+- Used for database initialization and seeding
+- POST /init, POST /api/admin/seed-mth240, POST /api/admin/create-test-users
+- Set via `wrangler secret put ADMIN_KEY`
 
 ### Frontend Environment Variables
 
@@ -190,7 +198,12 @@ wrangler secret put STRIPE_SECRET_KEY
 
 wrangler secret put STRIPE_WEBHOOK_SECRET
 # Enter: whsec_...
+
+wrangler secret put ADMIN_KEY
+# Enter: <admin-key-for-admin-endpoints>
 ```
+
+**Note:** Admin key is required for admin endpoints (POST /init, POST /api/admin/*). Store securely.
 
 ### 5. Deploy Worker
 
@@ -585,14 +598,67 @@ wrangler d1 execute testament-db --file=backups/backup-20250101.sql
 - [ ] Frontend deployed successfully
 - [ ] Custom domains configured
 - [ ] SSL certificates active
-- [ ] Database initialized and seeded
+- [ ] Database initialized and seeded (36 questions)
 - [ ] Environment variables set
+- [ ] Admin key configured
+- [ ] Data files deployed (ibp-content.json, techniqueMetadata.ts, ibpTypes.ts)
 - [ ] Health checks passing
 - [ ] CORS configured correctly
 - [ ] Error tracking enabled
 - [ ] Monitoring dashboards set up
 - [ ] Backup strategy in place
+- [ ] LaTeX rendering tested
 - [ ] Documentation updated
+
+---
+
+## Data Files Deployment
+
+### IBP Content Data
+
+The IBP Premium feature requires curated content files:
+
+**Backend:**
+- `worker/src/data/ibp-content.json` - 3-Type classification content
+- Deployed automatically with worker
+
+**Frontend:**
+- `frontend/src/data/ibpTypes.ts` - Type metadata
+- `frontend/src/data/techniqueMetadata.ts` - 894 lines of technique data
+- Bundled with frontend build
+
+**Verification:**
+```bash
+# Check if IBP content is accessible
+curl https://arkived.clawdbotinstaller.workers.dev/api/courses/calc2/topics/integration_by_parts/ibp-types \
+  -H "Authorization: Bearer <token>"
+```
+
+---
+
+## LaTeX Pipeline Notes
+
+### Auto-Correction System
+
+The frontend includes a LaTeX auto-correction system in `LatexRenderer` component:
+
+**Common Auto-Fixes:**
+- Missing `$` delimiters
+- Unescaped special characters
+- Malformed fractions
+- Invalid command syntax
+
+**Documentation:**
+- See `docs/LATEX_PIPELINE.md` for complete details
+- Error handling logs to console in development
+- Fallback to raw text if rendering fails
+
+**Testing LaTeX:**
+```bash
+# Test question rendering
+curl https://arkived.clawdbotinstaller.workers.dev/api/featured-question
+# Check question_text field for LaTeX
+```
 
 ## Support and Resources
 

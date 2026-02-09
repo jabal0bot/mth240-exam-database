@@ -276,6 +276,7 @@ CREATE TABLE questions (
   exam_id TEXT NOT NULL,                  -- Foreign key to exams
   topic_id TEXT,                          -- Foreign key to topics (nullable)
   course_id TEXT NOT NULL,                -- Foreign key to courses
+  section TEXT,                           -- Section number (e.g., '3.1', '4.2')
   question_text TEXT NOT NULL,            -- LaTeX-formatted question
   solution_steps TEXT,                    -- JSON array of solution steps
   answer TEXT,                            -- Final answer
@@ -298,7 +299,10 @@ CREATE INDEX idx_questions_exam ON questions(exam_id);
 CREATE INDEX idx_questions_topic ON questions(topic_id);
 CREATE INDEX idx_questions_course ON questions(course_id);
 CREATE INDEX idx_questions_difficulty ON questions(difficulty);
+CREATE INDEX idx_questions_section ON questions(section);
 ```
+
+**Note:** Total of 36 questions in database. Section 4.1 has 0 questions (acceptable).
 
 **solution_steps Format:**
 ```json
@@ -348,7 +352,7 @@ CREATE INDEX idx_questions_difficulty ON questions(difficulty);
 
 ### question_patterns
 
-Stores recurring question patterns across exams.
+Stores recurring question patterns across exams (8 identified patterns).
 
 ```sql
 CREATE TABLE question_patterns (
@@ -373,6 +377,8 @@ CREATE TABLE question_patterns (
 CREATE INDEX idx_patterns_course ON question_patterns(course_id);
 CREATE INDEX idx_patterns_topic ON question_patterns(topic_id);
 ```
+
+**Note:** 8 patterns identified across 36 questions. Techniques stored as JSON arrays.
 
 **Example Row:**
 ```json

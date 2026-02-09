@@ -36,88 +36,154 @@ Mimics actual exam format, length, and point distribution.
 
 ## Preset Configurations
 
-### Easy Midterm (2 credits)
+### Balanced Midterm (2 credits)
 
 ```typescript
 {
-  id: 'easy',
-  name: 'Easy Midterm',
-  description: 'Shorter exam with easier questions',
+  id: 'balanced',
+  name: 'Balanced Midterm',
+  description: 'Well-rounded exam covering all topics evenly',
   credits: 2,
-  questionCount: 5,
-  estimatedTime: 30,
+  questionCount: 6,
+  estimatedTime: 40,
   difficultyDistribution: {
-    easy: 0.6,    // 60% easy (difficulty 1-2)
-    medium: 0.3,  // 30% medium (difficulty 3)
-    hard: 0.1     // 10% hard (difficulty 4-5)
+    easy: 0.33,    // 33% easy (difficulty 1-2)
+    medium: 0.34,  // 34% medium (difficulty 3)
+    hard: 0.33     // 33% hard (difficulty 4-5)
   },
   weights: {
-    recency: 0.3,
-    repetition: 0.2,
-    coverage: 0.3,
-    difficulty: 0.2
+    recency: 0.25,
+    repetition: 0.25,
+    coverage: 0.25,
+    difficulty: 0.25
   }
 }
 ```
 
 **Typical Output:**
-- 3 easy questions (difficulty 1-2)
+- 2 easy questions (difficulty 1-2)
 - 2 medium questions (difficulty 3)
-- 0 hard questions
+- 2 hard questions (difficulty 4-5)
+- Total: ~50 points
+- Time: 40 minutes
+
+---
+
+### Cram Session (2 credits)
+
+```typescript
+{
+  id: 'cram',
+  name: 'Cram Session',
+  description: 'Quick practice with high-frequency questions',
+  credits: 2,
+  questionCount: 5,
+  estimatedTime: 30,
+  difficultyDistribution: {
+    easy: 0.4,    // 40% easy
+    medium: 0.4,  // 40% medium
+    hard: 0.2     // 20% hard
+  },
+  weights: {
+    recency: 0.4,
+    repetition: 0.3,
+    coverage: 0.2,
+    difficulty: 0.1
+  }
+}
+```
+
+**Typical Output:**
+- 2 easy questions
+- 2 medium questions
+- 1 hard question
 - Total: ~40 points
 - Time: 30 minutes
 
 ---
 
-### Sample Midterm (3 credits)
+### Weakness Targeting (3 credits)
 
 ```typescript
 {
-  id: 'sample',
-  name: 'Sample Midterm',
-  description: 'Realistic exam simulation',
+  id: 'weakness',
+  name: 'Weakness Targeting',
+  description: 'Focus on difficult topics you struggle with',
   credits: 3,
-  questionCount: 8,
-  estimatedTime: 60,
+  questionCount: 7,
+  estimatedTime: 50,
   difficultyDistribution: {
-    easy: 0.3,    // 30% easy
-    medium: 0.5,  // 50% medium
-    hard: 0.2     // 20% hard
-  },
-  weights: {
-    recency: 0.3,
-    repetition: 0.2,
-    coverage: 0.3,
-    difficulty: 0.2
-  }
-}
-```
-
-**Typical Output:**
-- 2-3 easy questions
-- 4 medium questions
-- 1-2 hard questions
-- Total: ~80 points
-- Time: 60 minutes
-
----
-
-### Hard Midterm (4 credits)
-
-```typescript
-{
-  id: 'hard',
-  name: 'Hard Midterm',
-  description: 'Challenging exam with harder questions',
-  credits: 4,
-  questionCount: 10,
-  estimatedTime: 75,
-  difficultyDistribution: {
-    easy: 0.1,    // 10% easy
-    medium: 0.4,  // 40% medium
+    easy: 0.2,    // 20% easy
+    medium: 0.3,  // 30% medium
     hard: 0.5     // 50% hard
   },
   weights: {
+    recency: 0.2,
+    repetition: 0.2,
+    coverage: 0.2,
+    difficulty: 0.4
+  }
+}
+```
+
+**Typical Output:**
+- 1-2 easy questions
+- 2 medium questions
+- 3-4 hard questions
+- Total: ~70 points
+- Time: 50 minutes
+
+---
+
+### Technique Mastery (3 credits)
+
+```typescript
+{
+  id: 'technique',
+  name: 'Technique Mastery',
+  description: 'Deep dive into specific techniques',
+  credits: 3,
+  questionCount: 8,
+  estimatedTime: 55,
+  difficultyDistribution: {
+    easy: 0.25,   // 25% easy
+    medium: 0.5,  // 50% medium
+    hard: 0.25    // 25% hard
+  },
+  weights: {
+    recency: 0.2,
+    repetition: 0.4,
+    coverage: 0.2,
+    difficulty: 0.2
+  }
+}
+```
+
+**Typical Output:**
+- 2 easy questions
+- 4 medium questions
+- 2 hard questions
+- Total: ~75 points
+- Time: 55 minutes
+
+---
+
+### Exam Simulation (4 credits)
+
+```typescript
+{
+  id: 'exam',
+  name: 'Exam Simulation',
+  description: 'Realistic full-length exam experience',
+  credits: 4,
+  questionCount: 10,
+  estimatedTime: 70,
+  difficultyDistribution: {
+    easy: 0.3,    // 30% easy
+    medium: 0.4,  // 40% medium
+    hard: 0.3     // 30% hard
+  },
+  weights: {
     recency: 0.3,
     repetition: 0.2,
     coverage: 0.3,
@@ -127,11 +193,44 @@ Mimics actual exam format, length, and point distribution.
 ```
 
 **Typical Output:**
-- 1 easy question
+- 3 easy questions
 - 4 medium questions
-- 5 hard questions
-- Total: ~100 points
-- Time: 75 minutes
+- 3 hard questions
+- Total: ~95 points
+- Time: 70 minutes
+
+---
+
+### Comprehensive Review (4 credits)
+
+```typescript
+{
+  id: 'comprehensive',
+  name: 'Comprehensive Review',
+  description: 'Exhaustive coverage of all material',
+  credits: 4,
+  questionCount: 12,
+  estimatedTime: 85,
+  difficultyDistribution: {
+    easy: 0.25,   // 25% easy
+    medium: 0.5,  // 50% medium
+    hard: 0.25    // 25% hard
+  },
+  weights: {
+    recency: 0.2,
+    repetition: 0.2,
+    coverage: 0.4,
+    difficulty: 0.2
+  }
+}
+```
+
+**Typical Output:**
+- 3 easy questions
+- 6 medium questions
+- 3 hard questions
+- Total: ~110 points
+- Time: 85 minutes
 
 ---
 

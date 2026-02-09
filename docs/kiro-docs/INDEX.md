@@ -150,15 +150,21 @@
 ### Implemented Features ✅
 - User authentication (PBKDF2)
 - Credit system with plans
+- **IBP Premium Briefing System** - 3-Type classification with Engineering Binder aesthetic
+- **Practice System Redesign** - Index card UI with Engineering Library aesthetic
 - 8 midterm topics (Ch 3 + 4)
-- 33 exam questions
+- **36 exam questions** (not 33)
+- **8 identified patterns** in question_patterns table
 - Topic analysis with CODEX briefings
-- Practice midterm generation
+- **Practice midterm generation** - 6 presets (Balanced, Cram, Weakness, Technique, Exam, Comprehensive)
 - Section filtering
 - Dynamic stats endpoint
 - Course analysis pages
 - Question archive
 - Contact form
+- **Admin system** - requireAdmin middleware with x-admin-key header
+- **LaTeX pipeline** - Auto-correction system with error handling
+- **Data files** - ibp-content.json, techniqueMetadata.ts (894 lines), ibpTypes.ts
 
 ### In Progress 🚧
 - Stripe payment integration
@@ -329,6 +335,14 @@ A: See [ANALYSIS_ENGINE](./ANALYSIS_ENGINE.md)
 - ✅ Documented section filtering feature
 - ✅ Added dynamic stats endpoint
 - ✅ Created this INDEX file
+- ✅ **Added IBP Premium Briefing System** - 3-Type classification
+- ✅ **Added Practice System Redesign** - Index card UI
+- ✅ **Updated question count to 36** (from 33)
+- ✅ **Added 6 midterm presets** (from 3)
+- ✅ **Added admin system documentation** - requireAdmin middleware
+- ✅ **Added LaTeX pipeline documentation** - Auto-correction system
+- ✅ **Added data files documentation** - ibp-content.json, techniqueMetadata.ts, ibpTypes.ts
+- ✅ **Added 8 identified patterns** in question_patterns table
 
 ---
 
