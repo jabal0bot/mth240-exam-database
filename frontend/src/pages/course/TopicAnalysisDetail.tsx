@@ -14,7 +14,7 @@ import IBP_CONTENT_JSON from '../../../../topic analysis data/ibp.json' with { t
 
 // Import topic JSON content files
 import IMPROPER_INTEGRALS_JSON from '../../../../topic analysis data/improper_integrals.json' with { type: 'json' };
-import TRIG_INTEGRATION_JSON from '../../../../topic analysis data/trig_integration.json' with { type: 'json' };
+import TRIG_INTEGRALS_JSON from '../../../../topic analysis data/trig_integration.json' with { type: 'json' };
 import TRIG_SUB_JSON from '../../../../topic analysis data/trig_sub.json' with { type: 'json' };
 import PARTIAL_FRACTIONS_JSON from '../../../../topic analysis data/partial_fractions.json' with { type: 'json' };
 import SEPARABLE_DE_JSON from '../../../../topic analysis data/separable_de.json' with { type: 'json' };
@@ -23,7 +23,7 @@ import LINEAR_DE_JSON from '../../../../topic analysis data/linear_de.json' with
 // Map topic IDs to their JSON content
 const TOPIC_CONTENT_MAP: Record<string, TopicContent> = {
   'improper_integrals': IMPROPER_INTEGRALS_JSON as unknown as TopicContent,
-  'trig_integration': TRIG_INTEGRATION_JSON as unknown as TopicContent,
+  'trig_integrals': TRIG_INTEGRALS_JSON as unknown as TopicContent,
   'trig_sub': TRIG_SUB_JSON as unknown as TopicContent,
   'partial_fractions': PARTIAL_FRACTIONS_JSON as unknown as TopicContent,
   'separable_de': SEPARABLE_DE_JSON as unknown as TopicContent,
