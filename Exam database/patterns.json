@@ -19,7 +19,8 @@
         "exam_references": [
           "Winter 2025 Midterm, Q1",
           "Winter 2015 Midterm 1, Q3"
-        ]
+        ],
+        "related_techniques": ["integration_by_parts", "cyclic_integration", "u_substitution"]
       },
       {
         "id": "pattern_improper_log_power",
@@ -36,7 +37,8 @@
         "exam_references": [
           "Spring 2024 Midterm, Q1",
           "Summer 2025 Midterm, Q1"
-        ]
+        ],
+        "related_techniques": ["improper_integral_limit", "integration_by_parts", "l_hopitals_rule"]
       },
       {
         "id": "pattern_pfd_form_only",
@@ -54,7 +56,8 @@
           "Spring 2024 Midterm, Q4",
           "Summer 2025 Midterm, Q4",
           "Winter 2015 Midterm 1, Q2"
-        ]
+        ],
+        "related_techniques": ["partial_fractions", "repeated_roots", "irreducible_quadratics"]
       },
       {
         "id": "pattern_de_hidden_linear",
@@ -73,7 +76,8 @@
           "Winter 2025 Midterm, Q7",
           "Summer 2025 Midterm, Q3",
           "Winter 2015 Midterm 2, Q6"
-        ]
+        ],
+        "related_techniques": ["integrating_factor", "standard_form", "first_order_linear_de"]
       },
       {
         "id": "pattern_improper_stealth",
@@ -91,7 +95,8 @@
           "Spring 2024 Midterm, Q6",
           "Summer 2025 Midterm, Q6",
           "Winter 2015 Midterm 1, Q6"
-        ]
+        ],
+        "related_techniques": ["improper_integral_limit", "limit_evaluation"]
       },
       {
         "id": "pattern_trig_reduction",
@@ -108,7 +113,8 @@
         "exam_references": [
           "Winter 2016 Midterm 1, Q1",
           "Winter 2025 Midterm, Q2"
-        ]
+        ],
+        "related_techniques": ["trig_identity", "power_reduction", "u_substitution"]
       },
       {
         "id": "pattern_improper_comparison",
@@ -125,7 +131,8 @@
         "exam_references": [
           "Spring 2024 Midterm, Q5",
           "Summer 2025 Midterm, Q5"
-        ]
+        ],
+        "related_techniques": ["comparison_test", "p_integrals", "sine_bounds"]
       },
       {
         "id": "pattern_trig_sub_complete_square",
@@ -141,7 +148,8 @@
         },
         "exam_references": [
           "Winter 2016 Midterm 1, Q2"
-        ]
+        ],
+        "related_techniques": ["completing_the_square", "trig_substitution", "u_substitution"]
       }
     ]
   }
