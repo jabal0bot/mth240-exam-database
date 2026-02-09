@@ -57,7 +57,7 @@
           "Summer 2025 Midterm, Q4",
           "Winter 2015 Midterm 1, Q2"
         ],
-        "related_techniques": ["partial_fractions", "repeated_roots", "irreducible_quadratics"]
+        "related_techniques": ["partial_fractions_linear", "repeated_roots", "irreducible_quadratics"]
       },
       {
         "id": "pattern_de_hidden_linear",
@@ -149,7 +149,7 @@
         "exam_references": [
           "Winter 2016 Midterm 1, Q2"
         ],
-        "related_techniques": ["completing_the_square", "trig_substitution", "u_substitution"]
+        "related_techniques": ["completing_the_square", "trigonometric_substitution", "u_substitution"]
       }
     ]
   }

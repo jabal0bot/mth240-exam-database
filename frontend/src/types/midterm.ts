@@ -178,8 +178,8 @@ export function getSectionFromTopic(topicId: string): string | null {
   const sectionMap: Record<string, string> = {
     integration_by_parts: '3.1',
     trig_integrals: '3.2',
-    trig_substitution: '3.3',
-    partial_fractions: '3.4',
+    trigonometric_substitution: '3.3',
+    partial_fractions_linear: '3.4',
     improper_integrals: '3.7',
     directly_integrable_de: '4.1',
     separable_de: '4.2',

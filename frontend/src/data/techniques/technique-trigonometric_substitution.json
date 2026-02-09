@@ -3,67 +3,67 @@
   "displayName": "Trigonometric Substitution",
   "recognition": {
     "visualSignals": [
-      "Square roots containing quadratic terms: \\sqrt{a^2-x^2}, \\sqrt{a^2+x^2}, \\sqrt{x^2-a^2}",
-      "Expressions like (a^2+x^2)^2 or (a^2-x^2)^{3/2}",
-      "Quadratic terms inside roots where standard u-sub fails (no 2x factor outside)"
+      "Square roots of quadratics: \\sqrt{a^2-x^2}, \\sqrt{a^2+x^2}, \\sqrt{x^2-a^2}",
+      "Integer powers of these forms, e.g., (4-x^2)^{3/2}",
+      "Standard u-substitution fails (no 2x term outside)"
     ],
     "verbalTriggers": [
-      "Remove the root",
-      "Reference triangle",
-      "Pythagorean identities"
+      "Eliminate the radical",
+      "Use a reference triangle",
+      "Substitute x = a trig(theta)"
     ],
     "nonExamples": [
-      "\\int \\frac{2x}{\\sqrt{x^2+9}} \\, dx (Use u-sub)",
-      "\\int \\frac{1}{\\sqrt{x}} \\, dx (Power rule)"
+      "\\int \\frac{x}{\\sqrt{9-x^2}} \\, dx (Use u-substitution: u=9-x^2)",
+      "\\int \\sqrt{x} \\, dx (Power rule)"
     ]
   },
   "algorithm": {
     "decisionTree": [
       {
-        "question": "Does standard u-substitution work?",
-        "ifYes": "Use u-sub (it's faster)",
-        "ifNo": "Check the form of the quadratic"
+        "question": "Can I use u-substitution?",
+        "ifYes": "Do it. Trig sub is the 'Nuclear Option'.",
+        "ifNo": "Identify the quadratic form"
       },
       {
-        "question": "Is it difference or sum of squares?",
-        "ifYes": "Match to sin (a²-x²), tan (a²+x²), or sec (x²-a²)",
-        "ifNo": "Consider completing the square"
+        "question": "Is it Difference or Sum of squares?",
+        "ifYes": "Match: a²-x² (sin), a²+x² (tan), x²-a² (sec)",
+        "ifNo": "Complete the square first"
       }
     ],
     "steps": [
       {
         "stepNumber": 1,
-        "instruction": "Identify form: a²-x² -> x=asin(t), a²+x² -> x=atan(t), x²-a² -> x=asec(t).",
-        "pitfall": "Confusing forms (e.g. using tan for x²-a²).",
-        "check": "Substitute mentally: does the identity 1-sin²=cos² work?"
+        "instruction": "Identify form and substitute. a²-x² -> x=a\\sin(\\theta); a²+x² -> x=a\\tan(\\theta); x²-a² -> x=a\\sec(\\theta).",
+        "pitfall": "Mixing up the forms (e.g. using tan for difference of squares).",
+        "check": "Does the identity simplify the root to a single trig term?"
       },
       {
         "stepNumber": 2,
-        "instruction": "Calculate dx. This is critical.",
-        "pitfall": "Replacing dx with dt instead of the derivative term.",
-        "check": "Did you write dx = a*func'(t) dt?"
+        "instruction": "Calculate dx immediately.",
+        "pitfall": "Replacing dx with d\\theta without the derivative factor.",
+        "check": "dx must be replaced by a\\cos(\\theta)d\\theta (for sine case)."
       },
       {
         "stepNumber": 3,
-        "instruction": "Substitute x and dx, simplify trig, integrate, draw reference triangle for back-sub.",
+        "instruction": "Draw Reference Triangle to convert back to x.",
         "pitfall": "Leaving answer in terms of theta.",
-        "check": "Final answer should be in terms of x."
+        "check": "Use SOH CAH TOA on the triangle sides."
       }
     ],
     "timeEstimate": "8-12 min"
   },
   "commonErrors": [
     {
-      "symptom": "Answer missing terms or incorrect coefficients",
-      "diagnosis": "Forgot to substitute the dx expression",
-      "fix": "Always write dx = ... dt immediately after defining x.",
-      "example": "For x=3sin(t), using dt instead of 3cos(t)dt"
+      "symptom": "Integral becomes unsolvable",
+      "diagnosis": "Forgot to substitute the dx term",
+      "fix": "Always write dx = f'(\\theta) d\\theta next to your x substitution.",
+      "example": "\\int \\frac{1}{\\sqrt{1-x^2}} d\\theta \\text{ (Wrong units)}"
     },
     {
-      "symptom": "Difficulty converting theta back to x",
-      "diagnosis": "Missing reference triangle",
-      "fix": "Draw a right triangle, label sides based on x/a = trig(t), use Pythagoras for 3rd side.",
-      "example": "If tan(t) = x/3, opp=x, adj=3, hyp=\\sqrt{x^2+9}"
+      "symptom": "Final answer has mixed variables or incorrect inverse trig",
+      "diagnosis": "Skipped the reference triangle step",
+      "fix": "Draw triangle: if x = a\\sin(\\theta), then \\sin(\\theta) = x/a. Label Opp=x, Hyp=a.",
+      "example": "\\text{Answering } \\theta \\text{ instead of } \\arcsin(x/a)"
     }
   ],
   "workedExamples": [
@@ -74,47 +74,47 @@
         {
           "step": 1,
           "math": "x = 2\\sin(\\theta), \\quad dx = 2\\cos(\\theta) \\, d\\theta",
-          "explanation": "Form a²-x² matches sine."
+          "explanation": "Match form a^2-x^2 (a=2). Use Sine."
         },
         {
           "step": 2,
           "math": "\\sqrt{4-4\\sin^2(\\theta)} = \\sqrt{4\\cos^2(\\theta)} = 2\\cos(\\theta)",
-          "explanation": "Simplify the root."
+          "explanation": "Simplify the radical using identity."
         },
         {
           "step": 3,
           "math": "\\int \\frac{2\\cos(\\theta) \\, d\\theta}{(2\\sin(\\theta))^2 (2\\cos(\\theta))}",
-          "explanation": "Substitute parts into integral."
+          "explanation": "Substitute everything into integral."
         },
         {
           "step": 4,
           "math": "\\int \\frac{1}{4\\sin^2(\\theta)} \\, d\\theta = \\frac{1}{4} \\int \\csc^2(\\theta) \\, d\\theta",
-          "explanation": "Simplify terms."
+          "explanation": "Simplify and recognize standard trig integral."
         },
         {
           "step": 5,
           "math": "-\\frac{1}{4}\\cot(\\theta) + C",
-          "explanation": "Integrate csc squared."
+          "explanation": "Integrate."
         },
         {
           "step": 6,
           "math": "-\\frac{1}{4} \\frac{\\sqrt{4-x^2}}{x} + C",
-          "explanation": "Triangle: sin(t)=x/2 -> opp=x, hyp=2, adj=root(4-x²). Cot = adj/opp."
+          "explanation": "Triangle: sin(t)=x/2 -> Opp=x, Hyp=2, Adj=sqrt(4-x^2). Cot=Adj/Opp."
         }
       ],
-      "keyInsight": "The cos terms canceled out nicely.",
+      "keyInsight": "The 2cos(theta) terms canceled out, leaving a simple CSC integral.",
       "timeEstimate": "6-8 min"
     }
   ],
   "drillSets": {
     "recognitionDrill": {
-      "title": "Select Substitution",
+      "title": "Select the Substitution",
       "questions": [
         {
-          "integral": "\\int \\sqrt{x^2 + 16} \\, dx",
-          "options": ["x = 4sin(t)", "x = 4tan(t)", "x = 4sec(t)", "x = 16tan(t)"],
+          "integral": "\\sqrt{x^2 + 25}",
+          "options": ["x = 5sin(t)", "x = 5tan(t)", "x = 5sec(t)", "x = 25tan(t)"],
           "correctAnswer": 1,
-          "explanation": "Sum of squares matches tangent. a=4."
+          "explanation": "Sum of squares matches Tangent. a=5."
         }
       ]
     },
@@ -122,36 +122,36 @@
       "title": "Setup Practice",
       "problems": [
         {
-          "problem": "Set up x and dx for \\int \\sqrt{25-x^2} dx",
-          "answer": "x=5sin(t), dx=5cos(t)dt",
-          "hint": "Identify 'a' first.",
+          "problem": "Determine x and dx for \\int \\sqrt{9-x^2} dx",
+          "answer": "x=3\\sin(\\theta), dx=3\\cos(\\theta)d\\theta",
+          "hint": "a=3, sine case",
           "difficulty": "Easy"
         }
       ]
     },
     "examStyleDrill": {
-      "title": "Area Problems",
+      "title": "Exam Problem",
       "problems": [
         {
-          "problem": "Find the area of the ellipse defined by \\frac{x^2}{a^2} + \\frac{y^2}{b^2} = 1 using integration.",
-          "context": "Geometric application",
+          "problem": "Evaluate \\int \\frac{dx}{(x^2+1)^{3/2}}",
+          "context": "Standard Trig Sub problem",
           "primaryTechnique": "trigonometric_substitution",
-          "secondaryTechnique": "trigonometric_integrals"
+          "secondaryTechnique": "trig_integrals"
         }
       ]
     }
   },
   "cheatSheet": {
-    "oneLiner": "Use trig identities to turn square roots of sums/diffs into single squared trig terms.",
-    "whenToUse": ["Radicals of quadratics", "Integration of 1/(x^2+a^2)^n"],
-    "formula": "sin^2+cos^2=1, tan^2+1=sec^2",
-    "quickCheck": "Does the radical simplify to a single term without roots?"
+    "oneLiner": "Swap x for a trig function to turn two terms under a root into one.",
+    "whenToUse": ["Quadratic radicals where u-sub fails"],
+    "formula": "sin: 1-s²=c² | tan: 1+t²=s² | sec: s²-1=t²",
+    "quickCheck": "Did I return to x-variable using the triangle?"
   },
-  "patternConnections": ["Trig Substitution Setup", "Completing the Square", "Trig Integrals"],
+  "patternConnections": ["Trig Substitution Setup", "Completing the Square"],
   "masteryCriteria": {
-    "recognitionSpeed": "Identify form in 5 sec",
-    "executionSpeed": "Complete in 10-12 mins",
-    "accuracyTarget": "3/4 correct",
-    "selfCheckQuestions": ["Did I calculate dx?", "Did I draw the triangle?"]
+    "recognitionSpeed": "Identify form in 5 seconds",
+    "executionSpeed": "Complete in under 10 minutes",
+    "accuracyTarget": "8/10 correct",
+    "selfCheckQuestions": ["Did I identify 'a' correctly?", "Did I swap dx properly?"]
   }
 }

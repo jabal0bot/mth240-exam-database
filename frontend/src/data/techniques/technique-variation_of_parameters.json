@@ -1,0 +1,146 @@
+{
+  "id": "variation_of_parameters",
+  "displayName": "Variation of Parameters (1st Order)",
+  "recognition": {
+    "visualSignals": [
+      "Linear DE: y' + P(x)y = Q(x)",
+      "Solving by deriving the particular solution from homogeneous solution",
+      "Form y = u(x) y_h(x)"
+    ],
+    "verbalTriggers": [
+      "Variation of parameters",
+      "Find u(x)",
+      "Alternative to integrating factor formula"
+    ],
+    "nonExamples": [
+      "Undetermined coefficients (Guessing y_p)",
+      "Second order VoP (Wronskian)"
+    ]
+  },
+  "algorithm": {
+    "decisionTree": [
+      {
+        "question": "Use Formula or VoP?",
+        "ifYes": "Formula is faster",
+        "ifNo": "VoP provides derivation"
+      }
+    ],
+    "steps": [
+      {
+        "stepNumber": 1,
+        "instruction": "Find homogeneous solution y_h (Solve y' + Py = 0).",
+        "pitfall": "Including Q(x) in this step.",
+        "check": "y_h = C e^{-\\int P}."
+      },
+      {
+        "stepNumber": 2,
+        "instruction": "Set y = u(x) y_h. Differentiate and substitute into original DE.",
+        "pitfall": "Product rule errors.",
+        "check": "Terms with u (not u') should cancel out."
+      },
+      {
+        "stepNumber": 3,
+        "instruction": "Solve for u'(x), integrate to find u(x), then y = u(x)y_h.",
+        "pitfall": "Forgetting to multiply u(x) by y_h at the end.",
+        "check": "Final answer matches Integrating Factor formula."
+      }
+    ],
+    "timeEstimate": "8-10 min"
+  },
+  "commonErrors": [
+    {
+      "symptom": "Terms don't cancel",
+      "diagnosis": "Differentiation error or wrong y_h",
+      "fix": "Check y_h satisfies homogeneous eq. Check product rule.",
+      "example": "(u y_h)' = u' y_h + u y_h'"
+    }
+  ],
+  "workedExamples": [
+    {
+      "difficulty": "Medium",
+      "problem": "y' + y = e^x",
+      "solution": [
+        {
+          "step": 1,
+          "math": "y_h' + y_h = 0 \\implies y_h = e^{-x}",
+          "explanation": "Homogeneous solution."
+        },
+        {
+          "step": 2,
+          "math": "y = u e^{-x} \\implies y' = u' e^{-x} - u e^{-x}",
+          "explanation": "Set y = u y_h."
+        },
+        {
+          "step": 3,
+          "math": "(u' e^{-x} - u e^{-x}) + u e^{-x} = e^x",
+          "explanation": "Substitute into DE."
+        },
+        {
+          "step": 4,
+          "math": "u' e^{-x} = e^x \\implies u' = e^{2x}",
+          "explanation": "Simplify."
+        },
+        {
+          "step": 5,
+          "math": "u = \\frac{1}{2}e^{2x} + C",
+          "explanation": "Integrate u'."
+        },
+        {
+          "step": 6,
+          "math": "y = (\\frac{1}{2}e^{2x} + C)e^{-x} = \\frac{1}{2}e^x + Ce^{-x}",
+          "explanation": "Final solution."
+        }
+      ],
+      "keyInsight": "If y_h is correct, u terms cancel.",
+      "timeEstimate": "6-8 min"
+    }
+  ],
+  "drillSets": {
+    "recognitionDrill": {
+      "title": "Start VoP",
+      "questions": [
+        {
+          "integral": "y' + 2y = x",
+          "options": ["y_h = e^{-2x}", "y_h = e^{2x}"],
+          "correctAnswer": 0,
+          "explanation": "Homogeneous is y' = -2y."
+        }
+      ]
+    },
+    "executionDrill": {
+      "title": "Find u'",
+      "problems": [
+        {
+          "problem": "If y_h = x and DE is standard, isolate u'",
+          "answer": "u' = Q(x)/x",
+          "hint": "Divide Q by y_h",
+          "difficulty": "Medium"
+        }
+      ]
+    },
+    "examStyleDrill": {
+      "title": "VoP Derivation",
+      "problems": [
+        {
+          "problem": "Use variation of parameters to solve y' - y = e^{2x}",
+          "context": "Method constraint problem",
+          "primaryTechnique": "variation_of_parameters",
+          "secondaryTechnique": "integration_by_parts"
+        }
+      ]
+    }
+  },
+  "cheatSheet": {
+    "oneLiner": "Assume y = u(x)y_h, solve for u.",
+    "whenToUse": ["Method requested", "Deriving formula"],
+    "formula": "y = y_h \\int (Q/y_h) dx",
+    "quickCheck": "Does it match IF result?"
+  },
+  "patternConnections": ["First-Order Linear Setup"],
+  "masteryCriteria": {
+    "recognitionSpeed": "5 seconds",
+    "executionSpeed": "10 minutes",
+    "accuracyTarget": "100%",
+    "selfCheckQuestions": ["Did u terms cancel?", "Did I use homogeneous solution?"]
+  }
+}

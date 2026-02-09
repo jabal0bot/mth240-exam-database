@@ -1,0 +1,136 @@
+{
+  "id": "initial_value_problem",
+  "displayName": "Initial Value Problems (IVP)",
+  "recognition": {
+    "visualSignals": [
+      "Differential equation + a condition like y(0)=1",
+      "Phrase 'Find the particular solution'",
+      "Phrase 'Find the unique solution'"
+    ],
+    "verbalTriggers": [
+      "Initial condition",
+      "Particular solution",
+      "Solve for C"
+    ],
+    "nonExamples": [
+      "Find the general solution (Stop at +C)"
+    ]
+  },
+  "algorithm": {
+    "decisionTree": [
+      {
+        "question": "Have I found the general solution?",
+        "ifYes": "Plug in x and y to find C",
+        "ifNo": "Solve the DE first (Separable or Linear)"
+      }
+    ],
+    "steps": [
+      {
+        "stepNumber": 1,
+        "instruction": "Solve the DE to get the General Solution with +C.",
+        "pitfall": "Forgetting +C means you can't solve the IVP.",
+        "check": "Does your equation have a constant?"
+      },
+      {
+        "stepNumber": 2,
+        "instruction": "Substitute the given x and y values (from y(x0)=y0).",
+        "pitfall": "Swapping x and y.",
+        "check": "y(0)=3 means x=0, y=3."
+      },
+      {
+        "stepNumber": 3,
+        "instruction": "Solve for C and rewrite the final equation.",
+        "pitfall": "Leaving the answer as C=... instead of rewriting the function.",
+        "check": "Final answer should have no arbitrary constants."
+      }
+    ],
+    "timeEstimate": "2-4 min (after solving DE)"
+  },
+  "commonErrors": [
+    {
+      "symptom": "Impossible to solve for C",
+      "diagnosis": "Applied initial condition too early or incorrectly",
+      "fix": "Only apply IC after integration is complete.",
+      "example": "\\int y dy = \\int x dx \\implies y^2/2 = x^2/2 + C. Now plug in."
+    },
+    {
+      "symptom": "Wrong C value",
+      "diagnosis": "Algebra error with logs/exponents",
+      "fix": "Be careful: ln(C) vs +C.",
+      "example": "ln y = x + C -> y = Ae^x (A = e^C). Find A, not C."
+    }
+  ],
+  "workedExamples": [
+    {
+      "difficulty": "Easy",
+      "problem": "y' = 2x, y(0) = 3",
+      "solution": [
+        {
+          "step": 1,
+          "math": "y = x^2 + C",
+          "explanation": "General solution."
+        },
+        {
+          "step": 2,
+          "math": "3 = (0)^2 + C \\implies C = 3",
+          "explanation": "Plug in values."
+        },
+        {
+          "step": 3,
+          "math": "y = x^2 + 3",
+          "explanation": "Final unique solution."
+        }
+      ],
+      "keyInsight": "The initial value pins down the specific curve.",
+      "timeEstimate": "2 min"
+    }
+  ],
+  "drillSets": {
+    "recognitionDrill": {
+      "title": "Identify IVP",
+      "questions": [
+        {
+          "integral": "y' = y, y(1)=2",
+          "options": ["General Solution", "Particular Solution"],
+          "correctAnswer": 1,
+          "explanation": "Has a condition y(1)=2."
+        }
+      ]
+    },
+    "executionDrill": {
+      "title": "Find C",
+      "problems": [
+        {
+          "problem": "y = Ce^x, y(0)=5. Find C.",
+          "answer": "5",
+          "hint": "e^0 = 1",
+          "difficulty": "Easy"
+        }
+      ]
+    },
+    "examStyleDrill": {
+      "title": "Separable IVP",
+      "problems": [
+        {
+          "problem": "Solve y' = -y, y(0)=100",
+          "context": "Radioactive decay",
+          "primaryTechnique": "initial_value_problem",
+          "secondaryTechnique": "separation_of_variables"
+        }
+      ]
+    }
+  },
+  "cheatSheet": {
+    "oneLiner": "Plug (x,y) into General Solution to find C.",
+    "whenToUse": ["When y(a)=b is given"],
+    "formula": "y = f(x) + C -> b = f(a) + C",
+    "quickCheck": "Does your final equation satisfy the initial point?"
+  },
+  "patternConnections": ["Spring-Mass Initial Value", "Mixing Problem Setup"],
+  "masteryCriteria": {
+    "recognitionSpeed": "2 seconds",
+    "executionSpeed": "3 minutes",
+    "accuracyTarget": "100% C calculation",
+    "selfCheckQuestions": ["Did I substitute correctly?", "Did I rewrite the final function?"]
+  }
+}

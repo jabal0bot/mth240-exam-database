@@ -1,0 +1,154 @@
+{
+  "id": "separation_of_variables",
+  "displayName": "Separable Differential Equations",
+  "recognition": {
+    "visualSignals": [
+      "First order DE: dy/dx = ...",
+      "RHS can be factored into f(x) * g(y)",
+      "Form: N(y) dy = M(x) dx",
+      "Terms are multiplied/divided, not added (e.g. no x+y term that can't be split)"
+    ],
+    "verbalTriggers": [
+      "Find the general solution",
+      "Solve the differential equation",
+      "Cross-multiply"
+    ],
+    "nonExamples": [
+      "y' = x + y (Linear/Exact, not separable)",
+      "y' = \\sin(x+y) (Argument cannot be split)",
+      "xy' + y = e^x (Linear form)"
+    ]
+  },
+  "algorithm": {
+    "decisionTree": [
+      {
+        "question": "Can I write it as y' = f(x)g(y)?",
+        "ifYes": "Proceed to separation",
+        "ifNo": "Check if Linear (Integrating Factor)"
+      },
+      {
+        "question": "Are there initial conditions y(x0)=y0?",
+        "ifYes": "Find +C immediately after integrating, then solve for C",
+        "ifNo": "Leave as general solution"
+      }
+    ],
+    "steps": [
+      {
+        "stepNumber": 1,
+        "instruction": "Algebraically move all y terms to dy side and x terms to dx side.",
+        "pitfall": "Leaving a constant or negative sign on the wrong side (usually safer on x side).",
+        "check": "LHS should be only y, RHS only x."
+      },
+      {
+        "stepNumber": 2,
+        "instruction": "Integrate both sides: \\int N(y) dy = \\int M(x) dx.",
+        "pitfall": "Forgetting the +C immediately.",
+        "check": "Did you add +C to the x side?"
+      },
+      {
+        "stepNumber": 3,
+        "instruction": "Solve for y explicitly if possible (y = ...).",
+        "pitfall": "Algebra errors with logs/exponents when isolating y.",
+        "check": "If implicit solution is allowed, you can stop earlier."
+      }
+    ],
+    "timeEstimate": "5-8 min"
+  },
+  "commonErrors": [
+    {
+      "symptom": "Loss of singular solution",
+      "diagnosis": "Dividing by y (assuming y != 0)",
+      "fix": "Check if y=0 is a solution at the start.",
+      "example": "y' = y => 1/y dy = dx. We missed y=0."
+    },
+    {
+      "symptom": "Integration constant error",
+      "diagnosis": "Adding +C at the very end of algebraic manipulation",
+      "fix": "Add +C the moment the integral sign disappears.",
+      "example": "\\ln y = x \\implies y = e^x + C \\text{ (WRONG, should be } Ce^x\\text{)}"
+    }
+  ],
+  "workedExamples": [
+    {
+      "difficulty": "Easy",
+      "problem": "\\frac{dy}{dx} = -2xy^2",
+      "solution": [
+        {
+          "step": 1,
+          "math": "\\frac{1}{y^2} \\, dy = -2x \\, dx",
+          "explanation": "Separate variables. Divide by y^2."
+        },
+        {
+          "step": 2,
+          "math": "\\int y^{-2} \\, dy = \\int -2x \\, dx",
+          "explanation": "Set up integrals."
+        },
+        {
+          "step": 3,
+          "math": "-y^{-1} = -x^2 + C",
+          "explanation": "Integrate power rule. Add C now."
+        },
+        {
+          "step": 4,
+          "math": "\\frac{1}{y} = x^2 - C",
+          "explanation": "Multiply by -1 (C absorbs the sign)."
+        },
+        {
+          "step": 5,
+          "math": "y = \\frac{1}{x^2 + C_1}",
+          "explanation": "Invert to solve for y."
+        }
+      ],
+      "keyInsight": "Treat C as an arbitrary constant; -C is still just a constant.",
+      "timeEstimate": "4-5 min"
+    }
+  ],
+  "drillSets": {
+    "recognitionDrill": {
+      "title": "Is it Separable?",
+      "questions": [
+        {
+          "integral": "y' = e^{x+y}",
+          "options": ["Separable", "Linear", "Neither"],
+          "correctAnswer": 0,
+          "explanation": "e^{x+y} = e^x * e^y. It factors, so it is separable."
+        }
+      ]
+    },
+    "executionDrill": {
+      "title": "General Solutions",
+      "problems": [
+        {
+          "problem": "y' = ky",
+          "answer": "y = Ce^{kx}",
+          "hint": "Exponential growth model",
+          "difficulty": "Easy"
+        }
+      ]
+    },
+    "examStyleDrill": {
+      "title": "IVP Application",
+      "problems": [
+        {
+          "problem": "Solve \\frac{dy}{dx} = \\frac{x}{y}, y(0)=-3",
+          "context": "Geometry/Circle problem",
+          "primaryTechnique": "separation_of_variables",
+          "secondaryTechnique": "initial_value_problem"
+        }
+      ]
+    }
+  },
+  "cheatSheet": {
+    "oneLiner": "Group y's on left, x's on right, integrate both.",
+    "whenToUse": ["Differential equations that factor"],
+    "formula": "\\int g(y) dy = \\int f(x) dx + C",
+    "quickCheck": "Differentiate result to match original DE."
+  },
+  "patternConnections": ["Mixing Problem Setup", "Exponential Growth"],
+  "masteryCriteria": {
+    "recognitionSpeed": "5 seconds",
+    "executionSpeed": "6 minutes",
+    "accuracyTarget": "90% algebra",
+    "selfCheckQuestions": ["Did I split e^(x+y) correctly?", "Did I handle the constant C?"]
+  }
+}

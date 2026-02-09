@@ -194,7 +194,7 @@ export default function CourseArchive() {
 
   // Handle technique selection - navigate to technique mastery page
   const handleSelectTechnique = (techniqueId: string) => {
-    navigate(`/course/${slug}/analysis/${techniqueId}`);
+    navigate(`/course/${slug}/technique/${techniqueId}`);
   };
 
   // Handle pattern selection from Pattern Workbench tab

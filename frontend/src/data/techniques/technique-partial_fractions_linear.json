@@ -1,161 +1,163 @@
 {
   "id": "partial_fractions_linear",
-  "displayName": "Partial Fractions (Linear Factors)",
+  "displayName": "Partial Fractions (General)",
   "recognition": {
     "visualSignals": [
       "Rational function P(x)/Q(x)",
-      "Degree of numerator < Degree of denominator",
-      "Denominator factors into linear terms (x-a)(x-b)"
+      "Polynomials in numerator and denominator",
+      "Denominator can be factored"
     ],
     "verbalTriggers": [
-      "Decompose the fraction",
-      "Method of partial fractions"
+      "Decompose the rational function",
+      "Use partial fractions",
+      "Integrate the rational expression"
     ],
     "nonExamples": [
-      "\\int \\frac{x}{x^2+1} \\, dx (U-sub or Arctan)",
-      "\\int \\frac{x^3}{x-1} \\, dx (Improper - use long division)"
+      "\\int \\frac{x}{x^2+1} \\, dx (Use u-substitution)",
+      "\\int \\frac{1}{\\sqrt{x^2-1}} \\, dx (Trig sub - not rational)",
+      "\\int \\frac{x^3}{x-1} \\, dx (Improper - requires long division)"
     ]
   },
   "algorithm": {
     "decisionTree": [
       {
-        "question": "Is the degree of top >= bottom?",
-        "ifYes": "Perform polynomial long division first",
-        "ifNo": "Factor denominator"
+        "question": "Is degree(Numerator) >= degree(Denominator)?",
+        "ifYes": "Perform Polynomial Long Division",
+        "ifNo": "Proceed to factoring"
       },
       {
-        "question": "Are factors linear or quadratic?",
-        "ifYes": "Use A/(x-c) for linear",
-        "ifNo": "Use complex decomposition"
+        "question": "Does the denominator factor?",
+        "ifYes": "Identify factors (Linear vs Quadratic)",
+        "ifNo": "Complete square (Arctan/Log form)"
       }
     ],
     "steps": [
       {
         "stepNumber": 1,
-        "instruction": "Factor denominator completely.",
-        "pitfall": "Incorrect factoring.",
-        "check": "Expand factors to verify."
+        "instruction": "Check degrees. If Top >= Bottom, divide first.",
+        "pitfall": "Skipping division leads to completely wrong answer.",
+        "check": "Remainder degree must be less than denominator degree."
       },
       {
         "stepNumber": 2,
-        "instruction": "Set up decomposition: \\frac{A}{x-a} + \\frac{B}{x-b} ...",
-        "pitfall": "For repeated factors (x-a)^2, forgetting the linear term A/(x-a) + B/(x-a)^2.",
-        "check": "Number of constants should match degree of denominator."
+        "instruction": "Factor denominator completely into linear and irreducible quadratic factors.",
+        "pitfall": "Incorrect factoring (check signs).",
+        "check": "Multiply factors back to verify."
       },
       {
         "stepNumber": 3,
-        "instruction": "Clear denominator and solve for A, B, C.",
-        "pitfall": "Algebra errors in system of equations.",
-        "check": "Pick a test value for x to verify equality."
+        "instruction": "Set up the decomposition template.",
+        "pitfall": "Using just 'A' for quadratic denom instead of 'Ax+B'.",
+        "check": "Number of constants = Degree of denominator."
       }
     ],
-    "timeEstimate": "5-10 min"
+    "timeEstimate": "5-8 min"
   },
   "commonErrors": [
     {
-      "symptom": "Wrong constants found",
-      "diagnosis": "Algebra mistake when clearing denominators",
-      "fix": "Use the 'Heaviside Cover-up' method for distinct linear factors.",
-      "example": "For A(x-2)+B(x+1)=1, checking x=2 and x=-1 separately"
+      "symptom": "Missing terms in decomposition",
+      "diagnosis": "Forgot repeated factors",
+      "fix": "For (x-a)^2, include both A/(x-a) and B/(x-a)^2.",
+      "example": "\\frac{1}{(x-1)^2} = \\frac{A}{x-1} + \\frac{B}{(x-1)^2}"
     },
     {
-      "symptom": "Missing terms in integration",
-      "diagnosis": "Forgetting repeated factor terms",
-      "fix": "If denom is (x-1)^2, you need A/(x-1) AND B/(x-1)^2.",
-      "example": "Writing only A/(x-1)^2"
+      "symptom": "Cannot solve for constants",
+      "diagnosis": "Wrong template for quadratic factors",
+      "fix": "Use Ax+B for denominators like x^2+1.",
+      "example": "\\frac{1}{x(x^2+1)} = \\frac{A}{x} + \\frac{Bx+C}{x^2+1}"
     }
   ],
   "workedExamples": [
     {
       "difficulty": "Medium",
-      "problem": "\\int \\frac{5x-3}{(x+1)(x-3)} \\, dx",
+      "problem": "\\int \\frac{1}{x^2-4} \\, dx",
       "solution": [
         {
           "step": 1,
-          "math": "\\frac{5x-3}{(x+1)(x-3)} = \\frac{A}{x+1} + \\frac{B}{x-3}",
-          "explanation": "Distinct linear setup."
+          "math": "x^2-4 = (x-2)(x+2)",
+          "explanation": "Factor difference of squares."
         },
         {
           "step": 2,
-          "math": "5x-3 = A(x-3) + B(x+1)",
-          "explanation": "Clear denominator."
+          "math": "\\frac{1}{(x-2)(x+2)} = \\frac{A}{x-2} + \\frac{B}{x+2}",
+          "explanation": "Setup decomposition."
         },
         {
           "step": 3,
-          "math": "Let x = -1: -8 = A(-4) \\implies A = 2",
-          "explanation": "Heaviside method (kill B)."
+          "math": "1 = A(x+2) + B(x-2)",
+          "explanation": "Clear denominators."
         },
         {
           "step": 4,
-          "math": "Let x = 3: 12 = B(4) \\implies B = 3",
-          "explanation": "Heaviside method (kill A)."
+          "math": "x=2 \\implies 1=4A \\implies A=1/4",
+          "explanation": "Solve for A using cover-up."
         },
         {
           "step": 5,
-          "math": "\\int \\left( \\frac{2}{x+1} + \\frac{3}{x-3} \\right) \\, dx",
-          "explanation": "Rewrite integral."
+          "math": "x=-2 \\implies 1=-4B \\implies B=-1/4",
+          "explanation": "Solve for B."
         },
         {
           "step": 6,
-          "math": "2\\ln|x+1| + 3\\ln|x-3| + C",
-          "explanation": "Integrate log terms."
+          "math": "\\frac{1}{4}\\ln|x-2| - \\frac{1}{4}\\ln|x+2| + C",
+          "explanation": "Integrate."
         }
       ],
-      "keyInsight": "Picking x values that make factors zero is faster than expanding.",
-      "timeEstimate": "5-6 min"
+      "keyInsight": "Factoring the denominator reveals the structure.",
+      "timeEstimate": "4-5 min"
     }
   ],
   "drillSets": {
     "recognitionDrill": {
-      "title": "Setup Format",
+      "title": "Decomposition Setup",
       "questions": [
         {
-          "integral": "\\frac{1}{(x-2)^2(x+1)}",
+          "integral": "\\frac{x}{(x-1)(x^2+1)}",
           "options": [
-            "A/(x-2) + B/(x+1)",
-            "A/(x-2)^2 + B/(x+1)",
-            "A/(x-2) + B/(x-2)^2 + C/(x+1)",
-            "Ax+B/(x-2)^2 + C/(x+1)"
+            "A/(x-1) + B/(x^2+1)",
+            "A/(x-1) + (Bx+C)/(x^2+1)",
+            "A/(x-1) + B/(x+1)(x-1)",
+            "Ax/(x-1) + B/(x^2+1)"
           ],
-          "correctAnswer": 2,
-          "explanation": "Repeated linear factors require a term for every power 1 to n."
+          "correctAnswer": 1,
+          "explanation": "Quadratic factor x^2+1 requires linear numerator Bx+C."
         }
       ]
     },
     "executionDrill": {
-      "title": "Find Constants",
+      "title": "Degree Check",
       "problems": [
         {
-          "problem": "Find A and B for \\frac{1}{(x-1)(x+1)} = \\frac{A}{x-1} + \\frac{B}{x+1}",
-          "answer": "A=1/2, B=-1/2",
-          "hint": "Use cover up method.",
+          "problem": "Is division needed for \\frac{x^3}{x^2+1}?",
+          "answer": "Yes",
+          "hint": "Degree 3 >= Degree 2",
           "difficulty": "Easy"
         }
       ]
     },
     "examStyleDrill": {
-      "title": "Exam Context",
+      "title": "Full Problem",
       "problems": [
         {
-          "problem": "Calculate \\int \\frac{dx}{x^2-5x+6}",
-          "context": "Standard exam question",
+          "problem": "Evaluate \\int \\frac{x^2+1}{x(x-1)} \\, dx",
+          "context": "Improper rational function",
           "primaryTechnique": "partial_fractions_linear",
-          "secondaryTechnique": "factoring"
+          "secondaryTechnique": "polynomial_long_division"
         }
       ]
     }
   },
   "cheatSheet": {
-    "oneLiner": "Split complicated fractions into simple A/(x-c) terms.",
-    "whenToUse": ["Rational functions where denom factors", "Degree top < bottom"],
-    "formula": "P/Q = A/L1 + B/L2...",
-    "quickCheck": "Re-combine fractions to see if you get original numerator."
+    "oneLiner": "Break big fractions into small ones. Divide first if improper.",
+    "whenToUse": ["Rational functions"],
+    "formula": "P/Q = A/L + (Bx+C)/Q",
+    "quickCheck": "Combine your fractions to check if they equal the original."
   },
-  "patternConnections": ["Form-Only Partial Fractions", "Long Division (Improper)"],
+  "patternConnections": ["Form-Only Partial Fractions", "Polynomial Long Division"],
   "masteryCriteria": {
-    "recognitionSpeed": "10 sec",
-    "executionSpeed": "5-8 min",
-    "accuracyTarget": "100% on constants",
-    "selfCheckQuestions": ["Did I check degrees?", "Did I use log rules for the answer?"]
+    "recognitionSpeed": "5 seconds",
+    "executionSpeed": "6 minutes",
+    "accuracyTarget": "100% setup",
+    "selfCheckQuestions": ["Did I check degrees?", "Did I factor completely?"]
   }
 }

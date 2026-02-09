@@ -173,7 +173,7 @@ export const TECHNIQUE_METADATA: Record<string, TechniqueMetadata> = {
       'The resulting integral is often a standard partial fractions problem',
       'Back-substitute t = tan(x/2) at the end'
     ],
-    prerequisites: ['trig_identity', 'partial_fractions'],
+    prerequisites: ['trig_identity', 'partial_fractions_linear'],
     difficultyIndicators: ['Rational function of sin and cos', 'Other methods fail'],
     timeEstimate: '12-18 minutes',
     sectionId: 'trig_integrals',
@@ -213,8 +213,8 @@ export const TECHNIQUE_METADATA: Record<string, TechniqueMetadata> = {
   // Section 3.3: Trigonometric Substitution
   // ===========================================================================
 
-  trig_substitution: {
-    id: 'trig_substitution',
+  trigonometric_substitution: {
+    id: 'trigonometric_substitution',
     displayName: 'Trigonometric Substitution',
     description: 'Substituting x = a·sin(θ), x = a·tan(θ), or x = a·sec(θ) to eliminate radicals',
     commonTraps: [
@@ -234,7 +234,7 @@ export const TECHNIQUE_METADATA: Record<string, TechniqueMetadata> = {
     prerequisites: ['trig_identity', 'power_reduction'],
     difficultyIndicators: ['√(quadratic) form', 'Coefficient ≠ 1 inside radical'],
     timeEstimate: '10-15 minutes',
-    sectionId: 'trig_substitution',
+    sectionId: 'trigonometric_substitution',
     icon: 'ArrowRight',
     questionCount: 5,
     masteryProgress: 0
@@ -258,10 +258,10 @@ export const TECHNIQUE_METADATA: Record<string, TechniqueMetadata> = {
       'After completing the square, substitute u = x + b/2',
       'The result often becomes a standard trig substitution form'
     ],
-    prerequisites: ['algebra_manipulation', 'trig_substitution'],
+    prerequisites: ['algebra_manipulation', 'trigonometric_substitution'],
     difficultyIndicators: ['Irreducible quadratic', 'Radical with linear term'],
     timeEstimate: '8-12 minutes',
-    sectionId: 'trig_substitution',
+    sectionId: 'trigonometric_substitution',
     icon: 'ArrowRight',
     questionCount: 3,
     masteryProgress: 0
@@ -285,10 +285,10 @@ export const TECHNIQUE_METADATA: Record<string, TechniqueMetadata> = {
       'Check if u-substitution reduces to one of these basic forms',
       'Verify by differentiating — inverse trig derivatives are distinctive'
     ],
-    prerequisites: ['basic_integration', 'trig_substitution'],
+    prerequisites: ['basic_integration', 'trigonometric_substitution'],
     difficultyIndicators: ['1/√(quadratic) or 1/(quadratic) forms'],
     timeEstimate: '4-6 minutes',
-    sectionId: 'trig_substitution',
+    sectionId: 'trigonometric_substitution',
     icon: 'ArrowRight',
     questionCount: 4,
     masteryProgress: 0
@@ -298,8 +298,8 @@ export const TECHNIQUE_METADATA: Record<string, TechniqueMetadata> = {
   // Section 3.4: Partial Fractions
   // ===========================================================================
 
-  partial_fractions: {
-    id: 'partial_fractions',
+  partial_fractions_linear: {
+    id: 'partial_fractions_linear',
     displayName: 'Partial Fraction Decomposition',
     description: 'Decomposing rational functions into simpler fractions for term-by-term integration',
     commonTraps: [
@@ -320,7 +320,7 @@ export const TECHNIQUE_METADATA: Record<string, TechniqueMetadata> = {
     prerequisites: ['polynomial_long_division', 'algebra_manipulation'],
     difficultyIndicators: ['Repeated roots', 'Irreducible quadratics', 'Many unknowns'],
     timeEstimate: '10-18 minutes',
-    sectionId: 'partial_fractions',
+    sectionId: 'partial_fractions_linear',
     icon: 'BookOpen',
     questionCount: 6,
     masteryProgress: 0
@@ -344,10 +344,10 @@ export const TECHNIQUE_METADATA: Record<string, TechniqueMetadata> = {
       'Always verify by recombining — the original numerator should match',
       'After decomposition, integrate term-by-term to get natural logs'
     ],
-    prerequisites: ['partial_fractions'],
+    prerequisites: ['partial_fractions_linear'],
     difficultyIndicators: ['Many distinct linear factors'],
     timeEstimate: '6-10 minutes',
-    sectionId: 'partial_fractions',
+    sectionId: 'partial_fractions_linear',
     icon: 'BookOpen',
     questionCount: 4,
     masteryProgress: 0
@@ -372,10 +372,10 @@ export const TECHNIQUE_METADATA: Record<string, TechniqueMetadata> = {
       'Second term: complete the square, then arctan form',
       'The result involves ln|quadratic| and arctan terms'
     ],
-    prerequisites: ['partial_fractions', 'completing_the_square'],
+    prerequisites: ['partial_fractions_linear', 'completing_the_square'],
     difficultyIndicators: ['Quadratic in denominator', 'Negative discriminant'],
     timeEstimate: '12-18 minutes',
-    sectionId: 'partial_fractions',
+    sectionId: 'partial_fractions_linear',
     icon: 'BookOpen',
     questionCount: 3,
     masteryProgress: 0
@@ -400,10 +400,10 @@ export const TECHNIQUE_METADATA: Record<string, TechniqueMetadata> = {
       'Integrate term-by-term: powers > 1 give rational functions, power = 1 gives ln',
       'When question says "write form only" — do NOT solve for coefficients!'
     ],
-    prerequisites: ['partial_fractions', 'linear_factors'],
+    prerequisites: ['partial_fractions_linear', 'linear_factors'],
     difficultyIndicators: ['(quadratic)² or higher', 'Many repeated factors'],
     timeEstimate: '15-20 minutes',
-    sectionId: 'partial_fractions',
+    sectionId: 'partial_fractions_linear',
     icon: 'BookOpen',
     questionCount: 3,
     masteryProgress: 0
@@ -431,7 +431,7 @@ export const TECHNIQUE_METADATA: Record<string, TechniqueMetadata> = {
     prerequisites: ['algebra_manipulation'],
     difficultyIndicators: ['Equal degrees', 'Missing terms in numerator'],
     timeEstimate: '6-10 minutes',
-    sectionId: 'partial_fractions',
+    sectionId: 'partial_fractions_linear',
     icon: 'BookOpen',
     questionCount: 2,
     masteryProgress: 0
@@ -635,7 +635,7 @@ export const TECHNIQUE_METADATA: Record<string, TechniqueMetadata> = {
       'Often requires partial fractions on the y side',
       'Add constant to one side only (conventionally the x side)'
     ],
-    prerequisites: ['basic_integration', 'partial_fractions'],
+    prerequisites: ['basic_integration', 'partial_fractions_linear'],
     difficultyIndicators: ['Product of x and y functions', 'Rational functions'],
     timeEstimate: '10-18 minutes',
     sectionId: 'separable_de',
@@ -799,7 +799,7 @@ export const CHAPTER_METADATA: ChapterMetadata[] = [
     name: 'Integration',
     chapterNum: '3',
     description: 'Advanced integration techniques for complex functions',
-    sectionIds: ['integration_by_parts', 'trig_integrals', 'trig_substitution', 'partial_fractions', 'improper_integrals']
+    sectionIds: ['integration_by_parts', 'trig_integrals', 'trigonometric_substitution', 'partial_fractions_linear', 'improper_integrals']
   },
   {
     id: 'differential_equations',
@@ -825,19 +825,19 @@ export const SECTION_METADATA: Record<string, SectionMetadata> = {
     description: 'Integrating powers and products of trigonometric functions',
     techniqueIds: ['trig_identity', 'power_reduction', 'half_angle', 'product_to_sum']
   },
-  trig_substitution: {
-    id: 'trig_substitution',
+  trigonometric_substitution: {
+    id: 'trigonometric_substitution',
     name: 'Trigonometric Substitution',
     sectionNum: '3.3',
     description: 'Eliminating radicals using trigonometric substitutions',
-    techniqueIds: ['trig_substitution', 'completing_the_square', 'inverse_trig']
+    techniqueIds: ['trigonometric_substitution', 'completing_the_square', 'inverse_trig']
   },
-  partial_fractions: {
-    id: 'partial_fractions',
+  partial_fractions_linear: {
+    id: 'partial_fractions_linear',
     name: 'Partial Fractions',
     sectionNum: '3.4',
     description: 'Decomposing rational functions for integration',
-    techniqueIds: ['partial_fractions', 'linear_factors', 'irreducible_quadratics', 'repeated_roots', 'polynomial_long_division']
+    techniqueIds: ['partial_fractions_linear', 'linear_factors', 'irreducible_quadratics', 'repeated_roots', 'polynomial_long_division']
   },
   improper_integrals: {
     id: 'improper_integrals',

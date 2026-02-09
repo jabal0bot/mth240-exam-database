@@ -1,0 +1,132 @@
+{
+  "id": "inverse_trig",
+  "displayName": "Inverse Trig Integrals",
+  "recognition": {
+    "visualSignals": [
+      "Forms like \\frac{1}{a^2+x^2} or \\frac{1}{\\sqrt{a^2-x^2}}",
+      "Completing the square in denominator leads to these forms",
+      "Often appears as the result of Partial Fractions (Irreducible Quadratic)"
+    ],
+    "verbalTriggers": [
+      "Arctan form",
+      "Arcsin form",
+      "Standard integrals"
+    ],
+    "nonExamples": [
+      "\\int \\frac{x}{1+x^2} \\, dx (Logarithm)",
+      "\\int \\frac{1}{x^2-1} \\, dx (Partial Fractions/Argth)"
+    ]
+  },
+  "algorithm": {
+    "decisionTree": [
+      {
+        "question": "Is there a square root?",
+        "ifYes": "Check 1/sqrt(a^2-x^2) -> Arcsin",
+        "ifNo": "Check 1/(a^2+x^2) -> Arctan"
+      }
+    ],
+    "steps": [
+      {
+        "stepNumber": 1,
+        "instruction": "Identify 'a' and 'u'.",
+        "pitfall": "Confusing a^2 with a (e.g. 9 means a=3).",
+        "check": "Write u=... and a=..."
+      },
+      {
+        "stepNumber": 2,
+        "instruction": "Apply formula.",
+        "pitfall": "Forgetting the 1/a coefficient for Arctan.",
+        "check": "Arctan has 1/a. Arcsin does NOT."
+      },
+      {
+        "stepNumber": 3,
+        "instruction": "Substitute back u.",
+        "pitfall": "Leaving answer in terms of u.",
+        "check": "Is it a function of x?"
+      }
+    ],
+    "timeEstimate": "1-2 min"
+  },
+  "commonErrors": [
+    {
+      "symptom": "Wrong coefficient",
+      "diagnosis": "Forgot 1/a rule",
+      "fix": "\\int \\frac{1}{a^2+u^2} = \\frac{1}{a}\\arctan(\\frac{u}{a})",
+      "example": "\\int \\frac{1}{9+x^2} = \\arctan(x/3) \\text{ (Missing 1/3)}"
+    },
+    {
+      "symptom": "Used wrong function",
+      "diagnosis": "Confused Arcsin and Arctan",
+      "fix": "Root -> Arcsin. No Root -> Arctan.",
+      "example": "\\int \\frac{1}{\\sqrt{1-x^2}} = \\arctan x \\text{ (WRONG)}"
+    }
+  ],
+  "workedExamples": [
+    {
+      "difficulty": "Easy",
+      "problem": "\\int \\frac{1}{4+x^2} \\, dx",
+      "solution": [
+        {
+          "step": 1,
+          "math": "a^2 = 4 \\implies a = 2",
+          "explanation": "Identify a."
+        },
+        {
+          "step": 2,
+          "math": "\\frac{1}{2} \\arctan(\\frac{x}{2}) + C",
+          "explanation": "Apply formula."
+        }
+      ],
+      "keyInsight": "Standard form recognition.",
+      "timeEstimate": "1 min"
+    }
+  ],
+  "drillSets": {
+    "recognitionDrill": {
+      "title": "Match Form",
+      "questions": [
+        {
+          "integral": "\\frac{1}{\\sqrt{1-x^2}}",
+          "options": ["Arcsin", "Arctan", "Arccos", "Log"],
+          "correctAnswer": 0,
+          "explanation": "Root with difference matches Arcsin."
+        }
+      ]
+    },
+    "executionDrill": {
+      "title": "Apply Formula",
+      "problems": [
+        {
+          "problem": "\\int \\frac{dx}{x^2+3}",
+          "answer": "\\frac{1}{\\sqrt{3}}\\arctan(\\frac{x}{\\sqrt{3}})",
+          "hint": "a = sqrt(3)",
+          "difficulty": "Medium"
+        }
+      ]
+    },
+    "examStyleDrill": {
+      "title": "Hidden Inverse Trig",
+      "problems": [
+        {
+          "problem": "\\int \\frac{e^x}{1+e^{2x}} \\, dx",
+          "context": "Substitution required first",
+          "primaryTechnique": "inverse_trig",
+          "secondaryTechnique": "u_substitution_basic"
+        }
+      ]
+    }
+  },
+  "cheatSheet": {
+    "oneLiner": "1/(a²+u²) -> (1/a)tan⁻¹(u/a). 1/√(a²-u²) -> sin⁻¹(u/a).",
+    "whenToUse": ["Sum of squares in denom", "Diff of squares in root denom"],
+    "formula": "See above",
+    "quickCheck": "Derivative of arctan(x/a) brings out 1/a?"
+  },
+  "patternConnections": ["Completing the Square", "Irreducible Quadratics"],
+  "masteryCriteria": {
+    "recognitionSpeed": "2 seconds",
+    "executionSpeed": "2 minutes",
+    "accuracyTarget": "100%",
+    "selfCheckQuestions": ["Did I include 1/a?", "Did I identify u correctly?"]
+  }
+}

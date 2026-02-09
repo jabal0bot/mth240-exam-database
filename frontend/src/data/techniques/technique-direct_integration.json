@@ -1,0 +1,119 @@
+{
+  "id": "direct_integration",
+  "displayName": "Direct Integration (DE)",
+  "recognition": {
+    "visualSignals": [
+      "DE form: dy/dx = f(x)",
+      "RHS contains only independent variable x",
+      "Simplest form of differential equation"
+    ],
+    "verbalTriggers": [
+      "Integrate directly",
+      "Find antiderivative"
+    ],
+    "nonExamples": [
+      "dy/dx = y (Separable, not direct)",
+      "dy/dx = x + y (Linear)"
+    ]
+  },
+  "algorithm": {
+    "decisionTree": [
+      {
+        "question": "Is y present on the RHS?",
+        "ifYes": "Use Separation or Linear methods",
+        "ifNo": "Integrate RHS w.r.t x"
+      }
+    ],
+    "steps": [
+      {
+        "stepNumber": 1,
+        "instruction": "Identify that RHS is pure function of x.",
+        "pitfall": "Missing hidden y terms.",
+        "check": "No 'y' on the right."
+      },
+      {
+        "stepNumber": 2,
+        "instruction": "Integrate: y = \\int f(x) \\, dx.",
+        "pitfall": "Forgetting +C.",
+        "check": "Add C immediately."
+      }
+    ],
+    "timeEstimate": "1-2 min"
+  },
+  "commonErrors": [
+    {
+      "symptom": "Variable confusion",
+      "diagnosis": "Trying to separate variables when not needed",
+      "fix": "Just integrate.",
+      "example": "dy/dx = x -> dy = x dx (This is fine, but direct integration is faster conceptually)"
+    }
+  ],
+  "workedExamples": [
+    {
+      "difficulty": "Easy",
+      "problem": "y' = 3x^2 - 1",
+      "solution": [
+        {
+          "step": 1,
+          "math": "y = \\int (3x^2 - 1) \\, dx",
+          "explanation": "Integrate."
+        },
+        {
+          "step": 2,
+          "math": "y = x^3 - x + C",
+          "explanation": "Result."
+        }
+      ],
+      "keyInsight": "It's just Calc 1 integration.",
+      "timeEstimate": "1 min"
+    }
+  ],
+  "drillSets": {
+    "recognitionDrill": {
+      "title": "Can Direct Integrate?",
+      "questions": [
+        {
+          "integral": "y' = x + y",
+          "options": ["Yes", "No"],
+          "correctAnswer": 1,
+          "explanation": "Has y on RHS."
+        }
+      ]
+    },
+    "executionDrill": {
+      "title": "Solve",
+      "problems": [
+        {
+          "problem": "y' = e^x",
+          "answer": "y = e^x + C",
+          "hint": "Antiderivative",
+          "difficulty": "Easy"
+        }
+      ]
+    },
+    "examStyleDrill": {
+      "title": "Motion",
+      "problems": [
+        {
+          "problem": "v(t) = t, x(0)=0. Find x(t).",
+          "context": "Physics application",
+          "primaryTechnique": "direct_integration",
+          "secondaryTechnique": "initial_value_problem"
+        }
+      ]
+    }
+  },
+  "cheatSheet": {
+    "oneLiner": "If RHS has no y, just integrate x.",
+    "whenToUse": ["y' = f(x)"],
+    "formula": "y = F(x) + C",
+    "quickCheck": "Derivative matches RHS?"
+  },
+  "patternConnections": ["Initial Value Problem"],
+  "masteryCriteria": {
+    "recognitionSpeed": "1 second",
+    "executionSpeed": "2 minutes",
+    "accuracyTarget": "100%",
+    "selfCheckQuestions": ["Did I add C?"]
+  }
+}

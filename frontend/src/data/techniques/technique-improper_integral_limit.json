@@ -1,0 +1,148 @@
+{
+  "id": "improper_integral_limit",
+  "displayName": "Improper Integrals (Limits)",
+  "recognition": {
+    "visualSignals": [
+      "Bounds contain infinity: \\int_1^\\infty, \\int_{-\\infty}^\\infty",
+      "Bounds contain a point of discontinuity: \\int_0^1 \\frac{1}{\\sqrt{x}} \\, dx (undefined at 0)",
+      "Vertical asymptote inside the interval: \\int_{-1}^1 \\frac{1}{x^2} \\, dx"
+    ],
+    "verbalTriggers": [
+      "Evaluate the improper integral",
+      "Determine convergence or divergence",
+      "Infinite interval",
+      "Discontinuous integrand"
+    ],
+    "nonExamples": [
+      "\\int_0^1 x^2 \\, dx (Standard definite integral)",
+      "\\int_1^\\infty \\sin(x) \\, dx (Oscillates, but handled by limit definition)"
+    ]
+  },
+  "algorithm": {
+    "decisionTree": [
+      {
+        "question": "Is the interval infinite?",
+        "ifYes": "Type 1: Replace infinity with t, limit t->inf",
+        "ifNo": "Check for discontinuities (Type 2)"
+      },
+      {
+        "question": "Is the function undefined at a bound?",
+        "ifYes": "Type 2: Replace bad bound with t, limit t->bound",
+        "ifNo": "Check interior points (e.g. 1/x on [-1, 1])"
+      }
+    ],
+    "steps": [
+      {
+        "stepNumber": 1,
+        "instruction": "Identify the 'bad' point (infinity or discontinuity).",
+        "pitfall": "Integrating across a discontinuity without splitting (e.g. -1 to 1 for 1/x^2).",
+        "check": "Is the function defined everywhere in [a,b]?"
+      },
+      {
+        "stepNumber": 2,
+        "instruction": "Replace the bad point with a variable 't' and set up the limit.",
+        "pitfall": "Writing infinity in the calculation steps (notation error).",
+        "check": "Did you write \\lim_{t \\to \\infty}?"
+      },
+      {
+        "stepNumber": 3,
+        "instruction": "Integrate and then evaluate the limit.",
+        "pitfall": "Forgetting L'Hopital's rule for indeterminate limits.",
+        "check": "Does the limit exist (Converge) or go to infinity (Diverge)?"
+      }
+    ],
+    "timeEstimate": "4-6 min"
+  },
+  "commonErrors": [
+    {
+      "symptom": "Getting a finite number for a divergent integral",
+      "diagnosis": "Fundamental Theorem of Calculus applied blindly across an asymptote",
+      "fix": "Split the integral at the discontinuity.",
+      "example": "\\int_{-1}^1 \\frac{1}{x^2} dx = -2 \\text{ (WRONG, actually Diverges)}"
+    },
+    {
+      "symptom": "Limit evaluation stuck",
+      "diagnosis": "Not using L'Hopital's rule for \\infty/\\infty forms",
+      "fix": "Differentiate top and bottom if form is indeterminate.",
+      "example": "\\lim_{t \\to \\infty} \\frac{\\ln t}{t} = \\lim \\frac{1/t}{1} = 0"
+    }
+  ],
+  "workedExamples": [
+    {
+      "difficulty": "Easy",
+      "problem": "\\int_1^\\infty \\frac{1}{x^2} \\, dx",
+      "solution": [
+        {
+          "step": 1,
+          "math": "\\lim_{t \\to \\infty} \\int_1^t x^{-2} \\, dx",
+          "explanation": "Replace infinity with t."
+        },
+        {
+          "step": 2,
+          "math": "\\lim_{t \\to \\infty} \\left[ -\\frac{1}{x} \\right]_1^t",
+          "explanation": "Integrate power rule."
+        },
+        {
+          "step": 3,
+          "math": "\\lim_{t \\to \\infty} \\left( -\\frac{1}{t} - (-1) \\right)",
+          "explanation": "Apply bounds."
+        },
+        {
+          "step": 4,
+          "math": "0 + 1 = 1",
+          "explanation": "Evaluate limit. 1/t goes to 0."
+        }
+      ],
+      "keyInsight": "P-test rule: p=2 > 1, so it converges.",
+      "timeEstimate": "3-4 min"
+    }
+  ],
+  "drillSets": {
+    "recognitionDrill": {
+      "title": "Spot the Improper Integral",
+      "questions": [
+        {
+          "integral": "\\int_0^1 \\frac{1}{x} \\, dx",
+          "options": ["Proper", "Improper (Infinite Interval)", "Improper (Discontinuity at 0)", "Improper (Discontinuity at 1)"],
+          "correctAnswer": 2,
+          "explanation": "1/x is undefined at x=0."
+        }
+      ]
+    },
+    "executionDrill": {
+      "title": "Limit Evaluation",
+      "problems": [
+        {
+          "problem": "Evaluate \\int_1^\\infty e^{-x} \\, dx",
+          "answer": "1",
+          "hint": "Limit of -e^-t is 0.",
+          "difficulty": "Easy"
+        }
+      ]
+    },
+    "examStyleDrill": {
+      "title": "Stealth Problem",
+      "problems": [
+        {
+          "problem": "\\int_{-2}^2 \\frac{1}{x^3} \\, dx",
+          "context": "Hidden discontinuity check",
+          "primaryTechnique": "improper_integral_limit",
+          "secondaryTechnique": "splitting_integrals"
+        }
+      ]
+    }
+  },
+  "cheatSheet": {
+    "oneLiner": "Replace problem bounds with t, integrate, then take limit t->bound.",
+    "whenToUse": ["Infinite bounds", "Vertical asymptotes"],
+    "formula": "\\lim_{t \\to \\infty} F(t) - F(a)",
+    "quickCheck": "P-test: 1/x^p (Inf: p>1 good) vs (Zero: p<1 good)."
+  },
+  "patternConnections": ["Stealth Improper Integral"],
+  "masteryCriteria": {
+    "recognitionSpeed": "5 seconds",
+    "executionSpeed": "5 minutes",
+    "accuracyTarget": "100% on limit notation",
+    "selfCheckQuestions": ["Did I check for division by zero?", "Did I write lim on every line?"]
+  }
+}

@@ -1,0 +1,147 @@
+{
+  "id": "half_angle",
+  "displayName": "Half-Angle Substitution (Weierstrass)",
+  "recognition": {
+    "visualSignals": [
+      "Rational functions of sin(x) and cos(x) like \\int \\frac{1}{1+\\sin x + \\cos x} \\, dx",
+      "No obvious u-substitution works",
+      "Power reduction fails because terms are in the denominator"
+    ],
+    "verbalTriggers": [
+      "Weierstrass substitution",
+      "Tangent half-angle",
+      "Rationalize the trig"
+    ],
+    "nonExamples": [
+      "\\int \\sin^2(x) \\, dx (Use Power Reduction)",
+      "\\int \\frac{\\sin x}{1+\\cos^2 x} \\, dx (Use u = cos x)"
+    ]
+  },
+  "algorithm": {
+    "decisionTree": [
+      {
+        "question": "Is it a rational function of sin/cos?",
+        "ifYes": "Use t = tan(x/2)",
+        "ifNo": "Check other trig methods"
+      }
+    ],
+    "steps": [
+      {
+        "stepNumber": 1,
+        "instruction": "Substitute t = \\tan(x/2).",
+        "pitfall": "Forgetting the domain restriction (-pi < x < pi).",
+        "check": "This transforms trig to algebraic."
+      },
+      {
+        "stepNumber": 2,
+        "instruction": "Replace dx, sin(x), cos(x) with t-formulas.",
+        "pitfall": "Mixing up the formulas.",
+        "check": "dx = \\frac{2}{1+t^2} dt, \\sin x = \\frac{2t}{1+t^2}, \\cos x = \\frac{1-t^2}{1+t^2}."
+      },
+      {
+        "stepNumber": 3,
+        "instruction": "Simplify the rational function and integrate (usually requires Partial Fractions).",
+        "pitfall": "Algebraic errors in simplification.",
+        "check": "Result should be a polynomial or rational function in t."
+      }
+    ],
+    "timeEstimate": "10-15 min"
+  },
+  "commonErrors": [
+    {
+      "symptom": "Integral becomes messier",
+      "diagnosis": "Used substitution on a simple integral",
+      "fix": "Only use this as a last resort for 1/(sin+cos) type problems.",
+      "example": "Using t=tan(x/2) for \\int \\sin x dx is overkill."
+    },
+    {
+      "symptom": "Wrong dx term",
+      "diagnosis": "Forgot the factor of 2 or the denominator",
+      "fix": "Memorize dx = 2/(1+t^2) dt.",
+      "example": "dx = dt (WRONG)"
+    }
+  ],
+  "workedExamples": [
+    {
+      "difficulty": "Hard",
+      "problem": "\\int \\frac{1}{1+\\sin x} \\, dx",
+      "solution": [
+        {
+          "step": 1,
+          "math": "t = \\tan(x/2) \\implies dx = \\frac{2}{1+t^2}dt, \\sin x = \\frac{2t}{1+t^2}",
+          "explanation": "Standard substitution."
+        },
+        {
+          "step": 2,
+          "math": "\\int \\frac{1}{1 + \\frac{2t}{1+t^2}} \\cdot \\frac{2}{1+t^2} \\, dt",
+          "explanation": "Substitute."
+        },
+        {
+          "step": 3,
+          "math": "\\int \\frac{2}{1+t^2+2t} \\, dt = \\int \\frac{2}{(t+1)^2} \\, dt",
+          "explanation": "Simplify denominator (perfect square)."
+        },
+        {
+          "step": 4,
+          "math": "2 \\int (t+1)^{-2} dt = -\\frac{2}{t+1} + C",
+          "explanation": "Integrate."
+        },
+        {
+          "step": 5,
+          "math": "-\\frac{2}{\\tan(x/2) + 1} + C",
+          "explanation": "Back substitute."
+        }
+      ],
+      "keyInsight": "Algebraic simplification is the hardest part.",
+      "timeEstimate": "8-10 min"
+    }
+  ],
+  "drillSets": {
+    "recognitionDrill": {
+      "title": "Use Weierstrass?",
+      "questions": [
+        {
+          "integral": "\\int \\frac{dx}{2+\\cos x}",
+          "options": ["Yes", "No"],
+          "correctAnswer": 0,
+          "explanation": "Rational trig function with no easy u-sub."
+        }
+      ]
+    },
+    "executionDrill": {
+      "title": "Formula Recall",
+      "problems": [
+        {
+          "problem": "Expression for cos(x) in terms of t=tan(x/2)",
+          "answer": "\\frac{1-t^2}{1+t^2}",
+          "hint": "Denominator is always 1+t^2",
+          "difficulty": "Medium"
+        }
+      ]
+    },
+    "examStyleDrill": {
+      "title": "Rational Trig",
+      "problems": [
+        {
+          "problem": "\\int \\frac{1}{\\sin x + \\cos x} \\, dx",
+          "context": "Complex trig integral",
+          "primaryTechnique": "half_angle",
+          "secondaryTechnique": "partial_fractions_linear"
+        }
+      ]
+    }
+  },
+  "cheatSheet": {
+    "oneLiner": "The 'Universal Substitution' for rational sin/cos integrals.",
+    "whenToUse": ["1/(A sin x + B cos x + C)"],
+    "formula": "t=tan(x/2), dx=2dt/(1+t^2)",
+    "quickCheck": "Did the trig disappear completely?"
+  },
+  "patternConnections": ["Partial Fractions"],
+  "masteryCriteria": {
+    "recognitionSpeed": "10 seconds",
+    "executionSpeed": "12 minutes",
+    "accuracyTarget": "80%",
+    "selfCheckQuestions": ["Did I memorize the 3 formulas?", "Did I back-substitute t?"]
+  }
+}

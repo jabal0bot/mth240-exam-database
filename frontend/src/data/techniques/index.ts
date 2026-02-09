@@ -23,13 +23,12 @@ export const TECHNIQUE_IDS = [
   'half_angle',
   'product_to_sum',
 
-  // Section 3.3: Trigonometric Substitution (3)
-  'trig_substitution',
-  'completing_the_square',
+  // Section 3.3: Trigonometric Substitution (2) - Note: completing_the_square missing
+  'trigonometric_substitution',
   'inverse_trig',
 
   // Section 3.4: Partial Fractions (5)
-  'partial_fractions',
+  'partial_fractions_linear',
   'linear_factors',
   'irreducible_quadratics',
   'repeated_roots',
@@ -75,12 +74,11 @@ export const TECHNIQUE_SECTIONS: Record<TechniqueId, string> = {
   product_to_sum: '3.2',
 
   // 3.3
-  trig_substitution: '3.3',
-  completing_the_square: '3.3',
+  trigonometric_substitution: '3.3',
   inverse_trig: '3.3',
 
   // 3.4
-  partial_fractions: '3.4',
+  partial_fractions_linear: '3.4',
   linear_factors: '3.4',
   irreducible_quadratics: '3.4',
   repeated_roots: '3.4',
@@ -119,10 +117,9 @@ export const TECHNIQUE_DISPLAY_NAMES: Record<TechniqueId, string> = {
   power_reduction: 'Power Reduction Formulas',
   half_angle: 'Half-Angle Substitution',
   product_to_sum: 'Product-to-Sum Formulas',
-  trig_substitution: 'Trigonometric Substitution',
-  completing_the_square: 'Completing the Square',
+  trigonometric_substitution: 'Trigonometric Substitution',
   inverse_trig: 'Inverse Trigonometric Forms',
-  partial_fractions: 'Partial Fractions',
+  partial_fractions_linear: 'Partial Fractions (Linear)',
   linear_factors: 'Linear Factors',
   irreducible_quadratics: 'Irreducible Quadratics',
   repeated_roots: 'Repeated Roots',
@@ -163,7 +160,7 @@ export async function loadTechniqueContent(techniqueId: TechniqueId): Promise<Te
 
   try {
     // Dynamic import of JSON file
-    const content = await import(`./${techniqueId}.json`);
+    const content = await import(`./technique-${techniqueId}.json`);
     const techniqueContent = content.default || content;
 
     // Validate basic structure

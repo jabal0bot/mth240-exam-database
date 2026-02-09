@@ -1,0 +1,130 @@
+{
+  "id": "product_to_sum",
+  "displayName": "Product-to-Sum Formulas",
+  "recognition": {
+    "visualSignals": [
+      "Product of sin(Ax) and cos(Bx) with different arguments",
+      "sin(mx)sin(nx)",
+      "cos(mx)cos(nx)"
+    ],
+    "verbalTriggers": [
+      "Split the product",
+      "Use product-to-sum identities"
+    ],
+    "nonExamples": [
+      "\\int \\sin(x)\\cos(x) \\, dx (u-sub or double angle)",
+      "\\int \\sin^2(x) \\, dx (Power reduction)"
+    ]
+  },
+  "algorithm": {
+    "decisionTree": [
+      {
+        "question": "Are the angles different (mx vs nx)?",
+        "ifYes": "Use Product-to-Sum",
+        "ifNo": "Use u-sub or power reduction"
+      }
+    ],
+    "steps": [
+      {
+        "stepNumber": 1,
+        "instruction": "Identify the type: S*C, S*S, or C*C.",
+        "pitfall": "Using the wrong formula signs.",
+        "check": "S*C -> Sin Sum. C*C/S*S -> Cos Sum/Diff."
+      },
+      {
+        "stepNumber": 2,
+        "instruction": "Apply formula: \\sin A \\cos B = \\frac{1}{2}[\\sin(A-B) + \\sin(A+B)].",
+        "pitfall": "Forgetting the 1/2 factor.",
+        "check": "You should now have a sum of two simple trig functions."
+      },
+      {
+        "stepNumber": 3,
+        "instruction": "Integrate each term individually.",
+        "pitfall": "Chain rule errors (dividing by the new coefficient).",
+        "check": "Integral of sin(kx) is -1/k cos(kx)."
+      }
+    ],
+    "timeEstimate": "3-5 min"
+  },
+  "commonErrors": [
+    {
+      "symptom": "Wrong coefficients",
+      "diagnosis": "Forgot to divide by the new angle coefficient",
+      "fix": "Int sin(5x) -> -1/5 cos(5x).",
+      "example": "cos(5x) (WRONG)"
+    }
+  ],
+  "workedExamples": [
+    {
+      "difficulty": "Medium",
+      "problem": "\\int \\sin(3x)\\cos(2x) \\, dx",
+      "solution": [
+        {
+          "step": 1,
+          "math": "\\frac{1}{2}[\\sin(3x-2x) + \\sin(3x+2x)]",
+          "explanation": "Apply identity."
+        },
+        {
+          "step": 2,
+          "math": "\\frac{1}{2} \\int (\\sin(x) + \\sin(5x)) \\, dx",
+          "explanation": "Simplify arguments."
+        },
+        {
+          "step": 3,
+          "math": "\\frac{1}{2} (-\\cos(x) - \\frac{1}{5}\\cos(5x)) + C",
+          "explanation": "Integrate."
+        }
+      ],
+      "keyInsight": "Turns a hard product into two easy sums.",
+      "timeEstimate": "3-4 min"
+    }
+  ],
+  "drillSets": {
+    "recognitionDrill": {
+      "title": "Identify Case",
+      "questions": [
+        {
+          "integral": "\\int \\sin(4x)\\sin(x) \\, dx",
+          "options": ["Product to Sum", "Half Angle", "U-Sub"],
+          "correctAnswer": 0,
+          "explanation": "Different angles (4x vs x)."
+        }
+      ]
+    },
+    "executionDrill": {
+      "title": "Apply Formula",
+      "problems": [
+        {
+          "problem": "Rewrite \\cos(3x)\\cos(x)",
+          "answer": "\\frac{1}{2}(\\cos(2x) + \\cos(4x))",
+          "hint": "Cos sum plus Cos diff",
+          "difficulty": "Easy"
+        }
+      ]
+    },
+    "examStyleDrill": {
+      "title": "Orthogonality",
+      "problems": [
+        {
+          "problem": "\\int_0^{2\\pi} \\sin(mx)\\cos(nx) \\, dx",
+          "context": "Fourier series basis",
+          "primaryTechnique": "product_to_sum",
+          "secondaryTechnique": "definite_integral"
+        }
+      ]
+    }
+  },
+  "cheatSheet": {
+    "oneLiner": "S*C -> Sin sum. C*C -> Cos sum. S*S -> Cos diff.",
+    "whenToUse": ["Trig products with different angles"],
+    "formula": "SC = 1/2(S- + S+)",
+    "quickCheck": "Did I get rid of the product?"
+  },
+  "patternConnections": ["Trig Integrals"],
+  "masteryCriteria": {
+    "recognitionSpeed": "5 seconds",
+    "executionSpeed": "5 minutes",
+    "accuracyTarget": "100% formula use",
+    "selfCheckQuestions": ["Did I split the angles correctly?", "Did I include the 1/2?"]
+  }
+}
