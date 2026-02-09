@@ -3,8 +3,8 @@
   "displayName": "Direct Integration (DE)",
   "recognition": {
     "visualSignals": [
-      "DE form: dy/dx = f(x)",
-      "RHS contains only independent variable x",
+      "DE form: $\\frac{dy}{dx} = f(x)$",
+      "RHS contains only independent variable $x$",
       "Simplest form of differential equation"
     ],
     "verbalTriggers": [
@@ -12,8 +12,8 @@
       "Find antiderivative"
     ],
     "nonExamples": [
-      "dy/dx = y (Separable, not direct)",
-      "dy/dx = x + y (Linear)"
+      "$\\frac{dy}{dx} = y$ (Separable, not direct)",
+      "$\\frac{dy}{dx} = x + y$ (Linear)"
     ]
   },
   "algorithm": {
@@ -45,7 +45,7 @@
       "symptom": "Variable confusion",
       "diagnosis": "Trying to separate variables when not needed",
       "fix": "Just integrate.",
-      "example": "dy/dx = x -> dy = x dx (This is fine, but direct integration is faster conceptually)"
+      "example": "$\\frac{dy}{dx} = x \\implies dy = x \\, dx$ (This is fine, but direct integration is faster conceptually)"
     }
   ],
   "workedExamples": [

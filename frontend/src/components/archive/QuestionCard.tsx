@@ -44,12 +44,40 @@ export function QuestionCard({ question, onClick }: QuestionCardProps) {
 
   const colors = difficultyColors[question.difficulty];
 
-  // Truncate LaTeX text for preview (remove display math markers)
+  // Smart truncate that preserves LaTeX expression boundaries
   const truncateText = (text: string, maxLength: number = 80): string => {
-    // Remove $$ for display preview
+    // Remove display math markers for preview
     const cleanText = text.replace(/\$\$/g, '').trim();
     if (cleanText.length <= maxLength) return cleanText;
-    return cleanText.substring(0, maxLength) + '...';
+
+    // Find a safe truncation point that doesn't break LaTeX
+    let truncateAt = maxLength;
+    const textToCheck = cleanText.substring(0, maxLength + 20); // Look ahead a bit
+
+    // Check if we're inside a LaTeX expression ($...$)
+    const dollarMatches = textToCheck.match(/\$/g);
+    const inLatex = dollarMatches && dollarMatches.length % 2 === 1;
+
+    if (inLatex) {
+      // Find the last complete LaTeX expression
+      const lastDollarIndex = cleanText.lastIndexOf('$', maxLength - 1);
+      if (lastDollarIndex > 0) {
+        truncateAt = lastDollarIndex;
+      }
+    }
+
+    // Also check for incomplete commands like \frac{... or \sqrt{...
+    const lastBraceOpen = cleanText.lastIndexOf('{', truncateAt - 1);
+    const lastBraceClose = cleanText.lastIndexOf('}', truncateAt - 1);
+    if (lastBraceOpen > lastBraceClose) {
+      // We're inside braces, truncate before the command
+      const lastBackslash = cleanText.lastIndexOf('\\', lastBraceOpen);
+      if (lastBackslash > 0 && lastBackslash < truncateAt) {
+        truncateAt = lastBackslash;
+      }
+    }
+
+    return cleanText.substring(0, truncateAt).trim() + '...';
   };
 
   return (

@@ -3,10 +3,10 @@
   "displayName": "Separable Differential Equations",
   "recognition": {
     "visualSignals": [
-      "First order DE: dy/dx = ...",
+      "First order DE: $\\frac{dy}{dx}$ = ...",
       "RHS can be factored into f(x) * g(y)",
       "Form: N(y) dy = M(x) dx",
-      "Terms are multiplied/divided, not added (e.g. no x+y term that can't be split)"
+      "Terms are multiplied/divided, not added (e.g. no $x+y$ term that can't be split)"
     ],
     "verbalTriggers": [
       "Find the general solution",
@@ -14,9 +14,9 @@
       "Cross-multiply"
     ],
     "nonExamples": [
-      "y' = x + y (Linear/Exact, not separable)",
-      "y' = \\sin(x+y) (Argument cannot be split)",
-      "xy' + y = e^x (Linear form)"
+      "$y' = x + y$ (Linear/Exact, not separable)",
+      "$y' = \\sin(x+y)$ (Argument cannot be split)",
+      "$xy' + y = e^x$ (Linear form)"
     ]
   },
   "algorithm": {
