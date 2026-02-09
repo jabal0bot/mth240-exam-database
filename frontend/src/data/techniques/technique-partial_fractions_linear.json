@@ -1,0 +1,161 @@
+{
+  "id": "partial_fractions_linear",
+  "displayName": "Partial Fractions (Linear Factors)",
+  "recognition": {
+    "visualSignals": [
+      "Rational function P(x)/Q(x)",
+      "Degree of numerator < Degree of denominator",
+      "Denominator factors into linear terms (x-a)(x-b)"
+    ],
+    "verbalTriggers": [
+      "Decompose the fraction",
+      "Method of partial fractions"
+    ],
+    "nonExamples": [
+      "\\int \\frac{x}{x^2+1} \\, dx (U-sub or Arctan)",
+      "\\int \\frac{x^3}{x-1} \\, dx (Improper - use long division)"
+    ]
+  },
+  "algorithm": {
+    "decisionTree": [
+      {
+        "question": "Is the degree of top >= bottom?",
+        "ifYes": "Perform polynomial long division first",
+        "ifNo": "Factor denominator"
+      },
+      {
+        "question": "Are factors linear or quadratic?",
+        "ifYes": "Use A/(x-c) for linear",
+        "ifNo": "Use complex decomposition"
+      }
+    ],
+    "steps": [
+      {
+        "stepNumber": 1,
+        "instruction": "Factor denominator completely.",
+        "pitfall": "Incorrect factoring.",
+        "check": "Expand factors to verify."
+      },
+      {
+        "stepNumber": 2,
+        "instruction": "Set up decomposition: \\frac{A}{x-a} + \\frac{B}{x-b} ...",
+        "pitfall": "For repeated factors (x-a)^2, forgetting the linear term A/(x-a) + B/(x-a)^2.",
+        "check": "Number of constants should match degree of denominator."
+      },
+      {
+        "stepNumber": 3,
+        "instruction": "Clear denominator and solve for A, B, C.",
+        "pitfall": "Algebra errors in system of equations.",
+        "check": "Pick a test value for x to verify equality."
+      }
+    ],
+    "timeEstimate": "5-10 min"
+  },
+  "commonErrors": [
+    {
+      "symptom": "Wrong constants found",
+      "diagnosis": "Algebra mistake when clearing denominators",
+      "fix": "Use the 'Heaviside Cover-up' method for distinct linear factors.",
+      "example": "For A(x-2)+B(x+1)=1, checking x=2 and x=-1 separately"
+    },
+    {
+      "symptom": "Missing terms in integration",
+      "diagnosis": "Forgetting repeated factor terms",
+      "fix": "If denom is (x-1)^2, you need A/(x-1) AND B/(x-1)^2.",
+      "example": "Writing only A/(x-1)^2"
+    }
+  ],
+  "workedExamples": [
+    {
+      "difficulty": "Medium",
+      "problem": "\\int \\frac{5x-3}{(x+1)(x-3)} \\, dx",
+      "solution": [
+        {
+          "step": 1,
+          "math": "\\frac{5x-3}{(x+1)(x-3)} = \\frac{A}{x+1} + \\frac{B}{x-3}",
+          "explanation": "Distinct linear setup."
+        },
+        {
+          "step": 2,
+          "math": "5x-3 = A(x-3) + B(x+1)",
+          "explanation": "Clear denominator."
+        },
+        {
+          "step": 3,
+          "math": "Let x = -1: -8 = A(-4) \\implies A = 2",
+          "explanation": "Heaviside method (kill B)."
+        },
+        {
+          "step": 4,
+          "math": "Let x = 3: 12 = B(4) \\implies B = 3",
+          "explanation": "Heaviside method (kill A)."
+        },
+        {
+          "step": 5,
+          "math": "\\int \\left( \\frac{2}{x+1} + \\frac{3}{x-3} \\right) \\, dx",
+          "explanation": "Rewrite integral."
+        },
+        {
+          "step": 6,
+          "math": "2\\ln|x+1| + 3\\ln|x-3| + C",
+          "explanation": "Integrate log terms."
+        }
+      ],
+      "keyInsight": "Picking x values that make factors zero is faster than expanding.",
+      "timeEstimate": "5-6 min"
+    }
+  ],
+  "drillSets": {
+    "recognitionDrill": {
+      "title": "Setup Format",
+      "questions": [
+        {
+          "integral": "\\frac{1}{(x-2)^2(x+1)}",
+          "options": [
+            "A/(x-2) + B/(x+1)",
+            "A/(x-2)^2 + B/(x+1)",
+            "A/(x-2) + B/(x-2)^2 + C/(x+1)",
+            "Ax+B/(x-2)^2 + C/(x+1)"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Repeated linear factors require a term for every power 1 to n."
+        }
+      ]
+    },
+    "executionDrill": {
+      "title": "Find Constants",
+      "problems": [
+        {
+          "problem": "Find A and B for \\frac{1}{(x-1)(x+1)} = \\frac{A}{x-1} + \\frac{B}{x+1}",
+          "answer": "A=1/2, B=-1/2",
+          "hint": "Use cover up method.",
+          "difficulty": "Easy"
+        }
+      ]
+    },
+    "examStyleDrill": {
+      "title": "Exam Context",
+      "problems": [
+        {
+          "problem": "Calculate \\int \\frac{dx}{x^2-5x+6}",
+          "context": "Standard exam question",
+          "primaryTechnique": "partial_fractions_linear",
+          "secondaryTechnique": "factoring"
+        }
+      ]
+    }
+  },
+  "cheatSheet": {
+    "oneLiner": "Split complicated fractions into simple A/(x-c) terms.",
+    "whenToUse": ["Rational functions where denom factors", "Degree top < bottom"],
+    "formula": "P/Q = A/L1 + B/L2...",
+    "quickCheck": "Re-combine fractions to see if you get original numerator."
+  },
+  "patternConnections": ["Form-Only Partial Fractions", "Long Division (Improper)"],
+  "masteryCriteria": {
+    "recognitionSpeed": "10 sec",
+    "executionSpeed": "5-8 min",
+    "accuracyTarget": "100% on constants",
+    "selfCheckQuestions": ["Did I check degrees?", "Did I use log rules for the answer?"]
+  }
+}

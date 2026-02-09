@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, BookOpen } from 'lucide-react';
 import type { TopicMeta } from './types';
 import { LatexDisplay } from '../LatexRenderer';
+import Stamp from '../IBP/components/Stamp';
 
 interface TopicHeroProps {
   meta: TopicMeta;
@@ -35,11 +36,10 @@ export default function TopicHero({ meta, courseId, topicId }: TopicHeroProps) {
             </span>
           </div>
 
-          {/* Status Badge */}
+          {/* Stamps */}
           <div className="flex items-center gap-3">
-            <span className="font-mono text-xs text-green-700 border border-green-600/30 px-2 py-1 rounded-sm bg-green-50">
-              ACTIVE
-            </span>
+            <Stamp variant="reviewed" size="sm" rotation={-2} />
+            <Stamp variant="critical" size="sm" rotation={2} />
           </div>
         </div>
 

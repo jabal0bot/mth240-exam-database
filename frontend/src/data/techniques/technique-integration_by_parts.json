@@ -1,0 +1,248 @@
+{
+  "id": "integration_by_parts",
+  "displayName": "Integration by Parts",
+  "recognition": {
+    "visualSignals": [
+      "Product of algebraic function (x, x²) and transcendental function (eˣ, sin x, cos x)",
+      "Single logarithmic function (ln x)",
+      "Single inverse trigonometric function (arctan x, arcsin x)",
+      "Integrals where u-substitution fails because the derivative isn't present"
+    ],
+    "verbalTriggers": [
+      "Product rule in reverse",
+      "LIATE rule",
+      "Reduce the power of x"
+    ],
+    "nonExamples": [
+      "\\int x \\cos(x^2) \\, dx (Use u-substitution)",
+      "\\int e^{2x} \\, dx (Basic integration)",
+      "\\int \\frac{\\ln x}{x} \\, dx (Use u-substitution)"
+    ]
+  },
+  "algorithm": {
+    "decisionTree": [
+      {
+        "question": "Is it a standard u-substitution?",
+        "ifYes": "Use u-sub",
+        "ifNo": "Check for product of dissimilar functions"
+      },
+      {
+        "question": "Is there a factor that simplifies when differentiated?",
+        "ifYes": "Set that as u (following LIATE)",
+        "ifNo": "Consider other techniques"
+      }
+    ],
+    "steps": [
+      {
+        "stepNumber": 1,
+        "instruction": "Identify u and dv using LIATE (Log, InvTrig, Alg, Trig, Exp).",
+        "pitfall": "Choosing dv that you cannot integrate easily.",
+        "check": "u should appear first in LIATE order."
+      },
+      {
+        "stepNumber": 2,
+        "instruction": "Calculate du (differentiate u) and v (integrate dv).",
+        "pitfall": "Forgetting the dx in du.",
+        "check": "Differentiation makes u simpler or cyclic."
+      },
+      {
+        "stepNumber": 3,
+        "instruction": "Apply formula: \\int u \\, dv = uv - \\int v \\, du.",
+        "pitfall": "Sign errors, especially subtracting the integral.",
+        "check": "The new integral \\int v \\, du should be simpler than the original."
+      }
+    ],
+    "timeEstimate": "3-8 min"
+  },
+  "commonErrors": [
+    {
+      "symptom": "The new integral is more complex than the original",
+      "diagnosis": "Wrong choice of u and dv",
+      "fix": "Swap u and dv choices. Follow LIATE strictly.",
+      "example": "For \\int x e^x dx, choosing u=e^x, dv=x dx leads to \\int x^2 e^x dx"
+    },
+    {
+      "symptom": "Sign error in result",
+      "diagnosis": "Forgot to subtract the integral term",
+      "fix": "Use brackets: uv - [ \\int v du ]",
+      "example": "Writing uv + \\int v du"
+    },
+    {
+      "symptom": "Term simplification failure",
+      "diagnosis": "Forgetting chain rule in dv integration",
+      "fix": "Check coefficients when integrating functions like e^{3x} (v = 1/3 e^{3x})",
+      "example": "For dv=e^{2x}dx, writing v=e^{2x} instead of v=\\frac{1}{2}e^{2x}"
+    }
+  ],
+  "workedExamples": [
+    {
+      "difficulty": "Easy",
+      "problem": "\\int x \\cos(x) \\, dx",
+      "solution": [
+        {
+          "step": 1,
+          "math": "u = x, \\quad dv = \\cos(x) \\, dx",
+          "explanation": "Algebraic (x) comes before Trig (cos x) in LIATE."
+        },
+        {
+          "step": 2,
+          "math": "du = dx, \\quad v = \\sin(x)",
+          "explanation": "Differentiate u, integrate dv."
+        },
+        {
+          "step": 3,
+          "math": "x \\sin(x) - \\int \\sin(x) \\, dx",
+          "explanation": "Apply uv - \\int v du."
+        },
+        {
+          "step": 4,
+          "math": "x \\sin(x) - (-\\cos(x)) + C",
+          "explanation": "Integrate sin(x)."
+        },
+        {
+          "step": 5,
+          "math": "x \\sin(x) + \\cos(x) + C",
+          "explanation": "Simplify signs."
+        }
+      ],
+      "keyInsight": "The x term disappears after differentiation, leaving a simple trig integral.",
+      "timeEstimate": "3-4 min"
+    },
+    {
+      "difficulty": "Medium",
+      "problem": "\\int \\ln(x) \\, dx",
+      "solution": [
+        {
+          "step": 1,
+          "math": "u = \\ln(x), \\quad dv = 1 \\, dx",
+          "explanation": "Treat ln(x) as product ln(x) * 1. Log is highest priority u."
+        },
+        {
+          "step": 2,
+          "math": "du = \\frac{1}{x} \\, dx, \\quad v = x",
+          "explanation": "Differentiate u, integrate dv."
+        },
+        {
+          "step": 3,
+          "math": "x \\ln(x) - \\int x \\cdot \\frac{1}{x} \\, dx",
+          "explanation": "Apply formula."
+        },
+        {
+          "step": 4,
+          "math": "x \\ln(x) - \\int 1 \\, dx",
+          "explanation": "Simplify integrand."
+        },
+        {
+          "step": 5,
+          "math": "x \\ln(x) - x + C",
+          "explanation": "Final integration."
+        }
+      ],
+      "keyInsight": "Sometimes dv is just 'dx' (implied 1).",
+      "timeEstimate": "4-5 min"
+    },
+    {
+      "difficulty": "Hard",
+      "problem": "\\int x^2 e^{3x} \\, dx",
+      "solution": [
+        {
+          "step": 1,
+          "math": "u = x^2, \\quad dv = e^{3x} \\, dx",
+          "explanation": "Algebraic before Exponential."
+        },
+        {
+          "step": 2,
+          "math": "du = 2x \\, dx, \\quad v = \\frac{1}{3}e^{3x}",
+          "explanation": "First IBP setup."
+        },
+        {
+          "step": 3,
+          "math": "\\frac{1}{3}x^2 e^{3x} - \\frac{2}{3} \\int x e^{3x} \\, dx",
+          "explanation": "Apply formula. Notice the new integral still requires IBP."
+        },
+        {
+          "step": 4,
+          "math": "u_2 = x, \\quad dv_2 = e^{3x} \\, dx",
+          "explanation": "Setup second IBP."
+        },
+        {
+          "step": 5,
+          "math": "du_2 = dx, \\quad v_2 = \\frac{1}{3}e^{3x}",
+          "explanation": "Second derivation."
+        },
+        {
+          "step": 6,
+          "math": "\\frac{1}{3}x^2 e^{3x} - \\frac{2}{3} \\left( \\frac{1}{3}x e^{3x} - \\int \\frac{1}{3}e^{3x} \\, dx \\right)",
+          "explanation": "Substitute result of second IBP carefully with brackets."
+        },
+        {
+          "step": 7,
+          "math": "\\frac{1}{3}x^2 e^{3x} - \\frac{2}{9}x e^{3x} + \\frac{2}{27}e^{3x} + C",
+          "explanation": "Distribute constants and perform final integration."
+        }
+      ],
+      "keyInsight": "Repeated IBP is needed when the algebraic power n > 1.",
+      "timeEstimate": "6-8 min"
+    }
+  ],
+  "drillSets": {
+    "recognitionDrill": {
+      "title": "When to use IBP?",
+      "questions": [
+        {
+          "integral": "\\int x \\sin(x^2) \\, dx",
+          "options": ["Integration by Parts", "U-Substitution", "Partial Fractions", "Trig Sub"],
+          "correctAnswer": 1,
+          "explanation": "Derivative of x^2 is 2x, which is present. Use u-sub."
+        },
+        {
+          "integral": "\\int x^3 \\ln(x) \\, dx",
+          "options": ["Integration by Parts", "U-Substitution", "Power Rule", "Trig Sub"],
+          "correctAnswer": 0,
+          "explanation": "Product of algebraic and log functions. Classic IBP."
+        }
+      ]
+    },
+    "executionDrill": {
+      "title": "Basic IBP Practice",
+      "problems": [
+        {
+          "problem": "\\int x e^{-x} \\, dx",
+          "answer": "-xe^{-x} - e^{-x} + C",
+          "hint": "Be careful with the negative signs from v.",
+          "difficulty": "Easy"
+        },
+        {
+          "problem": "\\int \\arcsin(x) \\, dx",
+          "answer": "x\\arcsin(x) + \\sqrt{1-x^2} + C",
+          "hint": "Set u=arcsin(x), dv=dx.",
+          "difficulty": "Medium"
+        }
+      ]
+    },
+    "examStyleDrill": {
+      "title": "Exam Context Problems",
+      "problems": [
+        {
+          "problem": "Evaluate \\int_0^1 (t+1)e^{2t} \\, dt",
+          "context": "Velocity integration problem",
+          "primaryTechnique": "integration_by_parts",
+          "secondaryTechnique": "definite_integral_evaluation"
+        }
+      ]
+    }
+  },
+  "cheatSheet": {
+    "oneLiner": "The product rule in reverse. Breaks products into simpler integrals.",
+    "whenToUse": ["Product of x^n and e^x/sin/cos", "Inverse trig alone", "Logs alone"],
+    "formula": "\\int u \\, dv = uv - \\int v \\, du",
+    "quickCheck": "Differentiate result using Product Rule to match integrand."
+  },
+  "patternConnections": ["Pre-Substitution IBP", "Tabular Integration", "Cyclic Integration"],
+  "masteryCriteria": {
+    "recognitionSpeed": "Identify within 10 seconds",
+    "executionSpeed": "Complete standard problems in under 5 minutes",
+    "accuracyTarget": "4/5 correct",
+    "selfCheckQuestions": ["Can I identify LIATE correctly?", "Do I manage signs when distributing negatives?"]
+  }
+}

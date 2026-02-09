@@ -1,0 +1,228 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Technique Mastery Content",
+  "description": "Comprehensive learning content for a single integration/DE technique",
+  "type": "object",
+  "required": ["id", "displayName", "recognition", "algorithm", "commonErrors", "workedExamples", "drillSets", "cheatSheet", "patternConnections", "masteryCriteria"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique identifier (snake_case)"
+    },
+    "displayName": {
+      "type": "string",
+      "description": "Human-readable name"
+    },
+    "recognition": {
+      "type": "object",
+      "required": ["visualSignals", "verbalTriggers", "nonExamples"],
+      "properties": {
+        "visualSignals": {
+          "type": "array",
+          "description": "What the integral looks like",
+          "items": {"type": "string"},
+          "minItems": 3,
+          "maxItems": 5
+        },
+        "verbalTriggers": {
+          "type": "array",
+          "description": "Phrases in the problem that hint at this technique",
+          "items": {"type": "string"},
+          "minItems": 2,
+          "maxItems": 4
+        },
+        "nonExamples": {
+          "type": "array",
+          "description": "What this technique is NOT for (common confusions)",
+          "items": {"type": "string"},
+          "minItems": 2,
+          "maxItems": 3
+        }
+      }
+    },
+    "algorithm": {
+      "type": "object",
+      "required": ["decisionTree", "steps", "timeEstimate"],
+      "properties": {
+        "decisionTree": {
+          "type": "array",
+          "description": "Yes/no questions to decide if this technique applies",
+          "items": {
+            "type": "object",
+            "properties": {
+              "question": {"type": "string"},
+              "ifYes": {"type": "string"},
+              "ifNo": {"type": "string"}
+            }
+          },
+          "minItems": 2,
+          "maxItems": 4
+        },
+        "steps": {
+          "type": "array",
+          "description": "Numbered algorithm steps",
+          "items": {
+            "type": "object",
+            "properties": {
+              "stepNumber": {"type": "integer"},
+              "instruction": {"type": "string"},
+              "pitfall": {"type": "string"},
+              "check": {"type": "string"}
+            }
+          },
+          "minItems": 3,
+          "maxItems": 7
+        },
+        "timeEstimate": {
+          "type": "string",
+          "description": "Expected time for exam conditions",
+          "enum": ["3-5 min", "5-8 min", "8-12 min", "12-18 min"]
+        }
+      }
+    },
+    "commonErrors": {
+      "type": "array",
+      "description": "Frequent mistakes with diagnosis and fix",
+      "minItems": 4,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "required": ["symptom", "diagnosis", "fix", "example"],
+        "properties": {
+          "symptom": {"type": "string", "description": "What goes wrong (wrong answer, stuck, etc.)"},
+          "diagnosis": {"type": "string", "description": "Why it happens"},
+          "fix": {"type": "string", "description": "How to correct it"},
+          "example": {"type": "string", "description": "Specific LaTeX example showing the error"}
+        }
+      }
+    },
+    "workedExamples": {
+      "type": "array",
+      "description": "3 examples: easy, medium, hard",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "required": ["difficulty", "problem", "solution", "keyInsight", "timeEstimate"],
+        "properties": {
+          "difficulty": {"enum": ["Easy", "Medium", "Hard"]},
+          "problem": {"type": "string", "description": "LaTeX formatted problem"},
+          "solution": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "step": {"type": "integer"},
+                "math": {"type": "string", "description": "LaTeX for this step"},
+                "explanation": {"type": "string"}
+              }
+            }
+          },
+          "keyInsight": {"type": "string", "description": "The 'aha' moment for this problem"},
+          "timeEstimate": {"type": "string"}
+        }
+      }
+    },
+    "drillSets": {
+      "type": "object",
+      "required": ["recognitionDrill", "executionDrill", "examStyleDrill"],
+      "properties": {
+        "recognitionDrill": {
+          "type": "object",
+          "description": "Multiple choice: which technique to use?",
+          "properties": {
+            "title": {"type": "string"},
+            "questions": {
+              "type": "array",
+              "minItems": 5,
+              "maxItems": 8,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "integral": {"type": "string", "description": "LaTeX"},
+                  "options": {"type": "array", "items": {"type": "string"}, "minItems": 4, "maxItems": 4},
+                  "correctAnswer": {"type": "integer", "minimum": 0, "maximum": 3},
+                  "explanation": {"type": "string"}
+                }
+              }
+            }
+          }
+        },
+        "executionDrill": {
+          "type": "object",
+          "description": "Practice problems for this technique",
+          "properties": {
+            "title": {"type": "string"},
+            "problems": {
+              "type": "array",
+              "minItems": 5,
+              "maxItems": 8,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "problem": {"type": "string", "description": "LaTeX"},
+                  "answer": {"type": "string", "description": "LaTeX final answer"},
+                  "hint": {"type": "string"},
+                  "difficulty": {"enum": ["Easy", "Medium", "Hard"]}
+                }
+              }
+            }
+          }
+        },
+        "examStyleDrill": {
+          "type": "object",
+          "description": "Problems in exam context (may need other techniques)",
+          "properties": {
+            "title": {"type": "string"},
+            "problems": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 5,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "problem": {"type": "string", "description": "LaTeX"},
+                  "context": {"type": "string", "description": "Exam scenario context"},
+                  "primaryTechnique": {"type": "string"},
+                  "secondaryTechniques": {"type": "array", "items": {"type": "string"}}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "cheatSheet": {
+      "type": "object",
+      "required": ["oneLiner", "whenToUse", "formula", "quickCheck"],
+      "properties": {
+        "oneLiner": {"type": "string", "maxLength": 120},
+        "whenToUse": {"type": "array", "items": {"type": "string"}, "minItems": 2, "maxItems": 4},
+        "formula": {"type": "string", "description": "LaTeX formula to memorize"},
+        "quickCheck": {"type": "string", "description": "How to verify your answer is correct"}
+      }
+    },
+    "patternConnections": {
+      "type": "array",
+      "description": "Which exam patterns use this technique",
+      "items": {"type": "string"},
+      "minItems": 1,
+      "maxItems": 3
+    },
+    "masteryCriteria": {
+      "type": "object",
+      "required": ["recognitionSpeed", "executionSpeed", "accuracyTarget", "selfCheckQuestions"],
+      "properties": {
+        "recognitionSpeed": {"type": "string", "description": "Time to identify technique"},
+        "executionSpeed": {"type": "string", "description": "Time to complete problem"},
+        "accuracyTarget": {"type": "string", "description": "Success rate target"},
+        "selfCheckQuestions": {
+          "type": "array",
+          "items": {"type": "string"},
+          "minItems": 3,
+          "maxItems": 5
+        }
+      }
+    }
+  }
+}
