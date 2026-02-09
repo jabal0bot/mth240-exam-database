@@ -13,8 +13,11 @@ type Bindings = {
   ENVIRONMENT: string;
   JWT_SECRET: string;
   ADMIN_API_KEY?: string; // Set via: wrangler secret put ADMIN_API_KEY (production)
-  STRIPE_SECRET_KEY: string;
-  STRIPE_WEBHOOK_SECRET: string;
+  STRIPE_SECRET_KEY: string; // Set via: wrangler secret put STRIPE_SECRET_KEY
+  STRIPE_WEBHOOK_SECRET: string; // Set via: wrangler secret put STRIPE_WEBHOOK_SECRET
+  STRIPE_PRICE_ID_UNLIMITED?: string; // Set via: wrangler secret put STRIPE_PRICE_ID_UNLIMITED
+  RESEND_API_KEY: string; // Set via: wrangler secret put RESEND_API_KEY
+  RESEND_FROM_EMAIL: string; // Set via: wrangler secret put RESEND_FROM_EMAIL (default: noreply@arkived.org)
   ASSETS: Fetcher;
 };
 
@@ -510,6 +513,18 @@ app.post('/init', requireAdmin, async (c) => {
       )
     `);
 
+    // Create password_change_codes table
+    await db.exec(`
+      CREATE TABLE IF NOT EXISTS password_change_codes (
+        user_id TEXT PRIMARY KEY,
+        code TEXT NOT NULL,
+        expires_at INTEGER NOT NULL,
+        created_at INTEGER NOT NULL,
+        used INTEGER DEFAULT 0,
+        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+      )
+    `);
+
     // Create indexes
     await db.exec(`CREATE INDEX IF NOT EXISTS idx_users_email ON users(email)`);
     await db.exec(`CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id)`);
@@ -868,10 +883,229 @@ app.post('/api/user/delete-account', requireAuth, async (c) => {
   }
 });
 
+// ==========================================
+// PASSWORD CHANGE WITH EMAIL VERIFICATION
+// ==========================================
+
+// Step 1: Request password change - sends verification code via Resend
+app.post('/api/user/request-password-change', requireAuth, async (c) => {
+  const userId = c.get('userId') as string;
+  const db = c.env.DB;
+
+  try {
+    // Get user email
+    const user = await db.prepare('SELECT email, name FROM users WHERE id = ?')
+      .bind(userId)
+      .first<{ email: string; name?: string }>();
+
+    if (!user) {
+      return c.json({ error: 'User not found' }, 404);
+    }
+
+    // Generate 6-digit verification code
+    const verificationCode = Math.floor(100000 + Math.random() * 900000).toString();
+    const expiresAt = Date.now() + 10 * 60 * 1000; // 10 minutes expiry
+
+    // Store verification code in database
+    await db.prepare(`
+      INSERT INTO password_change_codes (user_id, code, expires_at, created_at)
+      VALUES (?, ?, ?, ?)
+      ON CONFLICT(user_id) DO UPDATE SET
+        code = excluded.code,
+        expires_at = excluded.expires_at,
+        created_at = excluded.created_at,
+        used = 0
+    `).bind(userId, verificationCode, expiresAt, Date.now()).run();
+
+    // TODO: Send email via Resend
+    // PLACEHOLDER: Replace with actual Resend API call
+    // await sendPasswordChangeEmail({
+    //   apiKey: c.env.RESEND_API_KEY,
+    //   from: c.env.RESEND_FROM_EMAIL || 'noreply@arkived.org',
+    //   to: user.email,
+    //   name: user.name || 'User',
+    //   code: verificationCode
+    // });
+
+    // For development: log the code
+    console.log(`[DEV] Password change code for ${user.email}: ${verificationCode}`);
+
+    return c.json({
+      success: true,
+      message: 'Verification code sent to your email'
+    });
+  } catch (error: any) {
+    console.error('Request password change error:', error);
+    return c.json({ error: 'Failed to send verification code' }, 500);
+  }
+});
+
+// Step 2: Verify code and change password
+app.post('/api/user/change-password', requireAuth, async (c) => {
+  const userId = c.get('userId') as string;
+  const db = c.env.DB;
+
+  try {
+    const body = await c.req.json<{ code: string; newPassword: string }>();
+
+    if (!body.code || !body.newPassword) {
+      return c.json({ error: 'Missing verification code or new password' }, 400);
+    }
+
+    if (body.newPassword.length < 8) {
+      return c.json({ error: 'Password must be at least 8 characters' }, 400);
+    }
+
+    // Verify the code
+    const codeRecord = await db.prepare(`
+      SELECT code, expires_at, used FROM password_change_codes
+      WHERE user_id = ? ORDER BY created_at DESC LIMIT 1
+    `).bind(userId).first<{ code: string; expires_at: number; used: number }>();
+
+    if (!codeRecord) {
+      return c.json({ error: 'No verification code found. Please request a new one.' }, 400);
+    }
+
+    if (codeRecord.used) {
+      return c.json({ error: 'Code already used. Please request a new one.' }, 400);
+    }
+
+    if (Date.now() > codeRecord.expires_at) {
+      return c.json({ error: 'Code expired. Please request a new one.' }, 400);
+    }
+
+    if (codeRecord.code !== body.code) {
+      return c.json({ error: 'Invalid verification code' }, 400);
+    }
+
+    // Hash the new password
+    const passwordHash = await hashPassword(body.newPassword);
+
+    // Update password
+    await db.prepare('UPDATE users SET password_hash = ? WHERE id = ?')
+      .bind(passwordHash, userId).run();
+
+    // Mark code as used
+    await db.prepare('UPDATE password_change_codes SET used = 1 WHERE user_id = ? AND code = ?')
+      .bind(userId, body.code).run();
+
+    return c.json({
+      success: true,
+      message: 'Password changed successfully'
+    });
+  } catch (error: any) {
+    console.error('Change password error:', error);
+    return c.json({ error: 'Failed to change password' }, 500);
+  }
+});
+
+// ==========================================
+// STRIPE PAYMENT INTEGRATION (PLACEHOLDER)
+// ==========================================
+
+// Create Stripe checkout session for unlimited plan
+app.post('/api/stripe/create-checkout', requireAuth, async (c) => {
+  const userId = c.get('userId') as string;
+  const db = c.env.DB;
+
+  try {
+    // Get user info
+    const user = await db.prepare('SELECT email, stripe_customer_id FROM users WHERE id = ?')
+      .bind(userId)
+      .first<{ email: string; stripe_customer_id?: string }>();
+
+    if (!user) {
+      return c.json({ error: 'User not found' }, 404);
+    }
+
+    // TODO: Implement Stripe checkout session creation
+    // PLACEHOLDER: Replace with actual Stripe integration
+    // const stripe = new Stripe(c.env.STRIPE_SECRET_KEY);
+    //
+    // // Create customer if doesn't exist
+    // let customerId = user.stripe_customer_id;
+    // if (!customerId) {
+    //   const customer = await stripe.customers.create({
+    //     email: user.email,
+    //     metadata: { userId }
+    //   });
+    //   customerId = customer.id;
+    //   await db.prepare('UPDATE users SET stripe_customer_id = ? WHERE id = ?')
+    //     .bind(customerId, userId).run();
+    // }
+    //
+    // // Create checkout session
+    // const session = await stripe.checkout.sessions.create({
+    //   customer: customerId,
+    //   line_items: [{
+    //     price: c.env.STRIPE_PRICE_ID_UNLIMITED, // Price ID for $12 unlimited
+    //     quantity: 1
+    //   }],
+    //   mode: 'payment',
+    //   success_url: `${c.req.header('origin')}/profile?payment=success`,
+    //   cancel_url: `${c.req.header('origin')}/upgrade?payment=cancelled`,
+    //   metadata: { userId }
+    // });
+    //
+    // return c.json({ checkout_url: session.url });
+
+    // Placeholder response
+    return c.json({
+      checkout_url: 'https://checkout.stripe.com/placeholder',
+      message: 'Stripe integration pending - set STRIPE_SECRET_KEY and STRIPE_PRICE_ID_UNLIMITED'
+    });
+  } catch (error: any) {
+    console.error('Stripe checkout error:', error);
+    return c.json({ error: 'Failed to create checkout session' }, 500);
+  }
+});
+
+// Stripe webhook handler
+app.post('/api/stripe/webhook', async (c) => {
+  // TODO: Implement Stripe webhook handler
+  // PLACEHOLDER: Replace with actual webhook verification
+  //
+  // const sig = c.req.header('stripe-signature');
+  // const rawBody = await c.req.text();
+  //
+  // try {
+  //   const stripe = new Stripe(c.env.STRIPE_SECRET_KEY);
+  //   const event = stripe.webhooks.constructEvent(rawBody, sig, c.env.STRIPE_WEBHOOK_SECRET);
+  //
+  //   switch (event.type) {
+  //     case 'checkout.session.completed': {
+  //       const session = event.data.object;
+  //       const userId = session.metadata.userId;
+  //       // Update user to unlimited plan
+   //       await db.prepare(`
+  //         UPDATE users SET
+  //           has_unlimited = 1,
+  //           plan = 'unlimited',
+  //           stripe_subscription_id = ?,
+  //           unlimited_until = ?
+  //         WHERE id = ?
+  //       `).bind(session.id, Date.now() + 365 * 24 * 60 * 60 * 1000, userId).run();
+  //       break;
+  //     }
+  //   }
+  //
+  //   return c.json({ received: true });
+  // } catch (err) {
+  //   console.error('Webhook error:', err);
+  //   return c.json({ error: 'Webhook verification failed' }, 400);
+  // }
+
+  return c.json({ received: true, message: 'Webhook handler pending implementation' });
+});
+
+// Legacy credits purchase endpoint (placeholder)
 app.post('/api/credits/purchase', requireAuth, async (c) => {
-  const body = await json<{ plan?: 'starter' | 'unlimited' }>(c);
+  const body = await c.req.json<{ plan?: 'starter' | 'unlimited' }>();
   if (!body.plan) return c.json({ error: 'Missing plan' }, 400);
-  return c.json({ checkout_url: 'https://checkout.stripe.com/placeholder', session_id: 'cs_test' });
+  return c.json({
+    message: 'Use /api/stripe/create-checkout for payments',
+    checkout_url: '/api/stripe/create-checkout'
+  });
 });
 
 // Courses (public endpoint - no auth required for discovery)

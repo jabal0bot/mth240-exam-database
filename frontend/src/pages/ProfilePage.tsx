@@ -16,6 +16,7 @@ import { ActivityHistory } from '../components/profile/ActivityHistory';
 import { UpgradeCard } from '../components/profile/UpgradeCard';
 import { AccountSettings } from '../components/profile/AccountSettings';
 import { DeleteAccountModal } from '../components/profile/DeleteAccountModal';
+import { ChangePasswordModal } from '../components/profile/ChangePasswordModal';
 import ErrorApology from '../components/ErrorApology';
 
 interface UserData {
@@ -45,6 +46,7 @@ export default function ProfilePage() {
     error: null
   });
   const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [showChangePasswordModal, setShowChangePasswordModal] = useState(false);
 
   const handleDeleteAccount = async () => {
     try {
@@ -142,8 +144,14 @@ export default function ProfilePage() {
         )}
 
         <AccountSettings
-          onChangePassword={() => navigate('/change-password')}
+          onChangePassword={() => setShowChangePasswordModal(true)}
           onDeleteAccount={() => setShowDeleteModal(true)}
+        />
+
+        <ChangePasswordModal
+          isOpen={showChangePasswordModal}
+          onClose={() => setShowChangePasswordModal(false)}
+          userEmail={state.user?.email || ''}
         />
 
         <DeleteAccountModal

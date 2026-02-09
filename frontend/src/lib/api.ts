@@ -13,7 +13,10 @@ export async function apiGet<T>(path: string): Promise<T> {
     headers: { 'Content-Type': 'application/json', ...authHeaders() } as HeadersInit,
     credentials: 'include',
   });
-  if (!res.ok) throw new Error(`Request failed: ${res.status}`);
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(data.error || `Request failed: ${res.status}`);
+  }
   return res.json() as Promise<T>;
 }
 
