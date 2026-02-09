@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { Eye, Brain, ArrowRight, Zap } from 'lucide-react';
 import type { Pattern } from '../../types/pattern';
 import { getPatternProgress, getFrequencyBadgeColor } from '../../data/patternsData';
-import { LatexRenderer } from '../LatexRenderer';
+import LatexRenderer from '../LatexRenderer';
 
 export interface PatternCardProps {
   pattern: Pattern;
