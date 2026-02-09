@@ -2,6 +2,17 @@ import 'katex/dist/katex.min.css';
 import { InlineMath, BlockMath } from 'react-katex';
 import { useState, useMemo, Component, type ReactNode } from 'react';
 
+// Utility to render text with line breaks
+const renderTextWithLineBreaks = (text: string): ReactNode => {
+  const lines = text.split('\n');
+  return lines.map((line, i) => (
+    <span key={i}>
+      {line}
+      {i < lines.length - 1 && <br />}
+    </span>
+  ));
+};
+
 interface LatexRendererProps {
   tex: string;
   className?: string;
@@ -305,15 +316,19 @@ const parseLatexText = (text: string): Array<{ type: 'text' | 'latex' | 'display
   return parts;
 };
 
+
 export default function LatexRenderer({ tex, className = '' }: LatexRendererProps) {
   if (!tex) return null;
 
+  // Normalize literal \n to actual newlines for processing
+  const normalizedTex = tex.replace(/\\n/g, '\n');
+
   // Check if the text contains LaTeX delimiters
-  if (!tex.includes('$')) {
-    return <span className={className}>{tex}</span>;
+  if (!normalizedTex.includes('$')) {
+    return <span className={className}>{renderTextWithLineBreaks(normalizedTex)}</span>;
   }
 
-  const parts = useMemo(() => parseLatexText(tex), [tex]);
+  const parts = useMemo(() => parseLatexText(normalizedTex), [normalizedTex]);
 
   return (
     <span className={className}>
@@ -329,7 +344,8 @@ export default function LatexRenderer({ tex, className = '' }: LatexRendererProp
             </span>
           );
         }
-        return <span key={index}>{part.content}</span>;
+        // Handle text parts with line breaks
+        return <span key={index}>{renderTextWithLineBreaks(part.content)}</span>;
       })}
     </span>
   );
@@ -339,14 +355,22 @@ export default function LatexRenderer({ tex, className = '' }: LatexRendererProp
 export function LatexDisplay({ tex, className = '' }: LatexRendererProps) {
   if (!tex) return null;
 
-  // Check if it's a block equation (wrapped in $$)
-  const isBlock = tex.trim().startsWith('$$') && tex.trim().endsWith('$$');
+  // Normalize literal \n to actual newlines
+  const normalizedTex = tex.replace(/\\n/g, '\n');
 
-  if (!tex.includes('$')) {
-    return <span className={className}>{tex}</span>;
+  // Check if it's a block equation (wrapped in $$)
+  const isBlock = normalizedTex.trim().startsWith('$$') && normalizedTex.trim().endsWith('$$');
+
+  if (!normalizedTex.includes('$')) {
+    // No LaTeX - just render with line breaks
+    return (
+      <div className={className}>
+        {renderTextWithLineBreaks(normalizedTex)}
+      </div>
+    );
   }
 
-  const parts = useMemo(() => parseLatexText(tex), [tex]);
+  const parts = useMemo(() => parseLatexText(normalizedTex), [normalizedTex]);
 
   // If it's a single display math block, render with BlockMath
   if (isBlock && parts.length === 1 && parts[0].type === 'display') {
@@ -371,7 +395,12 @@ export function LatexDisplay({ tex, className = '' }: LatexRendererProps) {
             </div>
           );
         }
-        return <span key={index}>{part.content}</span>;
+        // Handle text parts with line breaks
+        return (
+          <span key={index}>
+            {renderTextWithLineBreaks(part.content)}
+          </span>
+        );
       })}
     </div>
   );
