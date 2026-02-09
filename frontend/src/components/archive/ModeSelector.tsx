@@ -69,8 +69,8 @@ export default function ModeSelector({ activeMode, onModeChange }: ModeSelectorP
                 transition-all duration-300 ease-out
                 border-2
                 ${isActive
-                  ? `${mode.bgColor} text-white border-transparent shadow-md`
-                  : 'bg-transparent text-ink-black border-pencil-gray/30 hover:border-pencil-gray/60 hover:bg-paper-aged/30'
+                  ? 'bg-amber-500 text-ink-black border-transparent shadow-md'
+                  : 'bg-transparent text-pencil-gray border-pencil-gray/30 hover:border-pencil-gray/60 hover:bg-paper-aged/30'
                 }
                 ${mode.id === 'technique' ? 'sm:rounded-l-lg' : ''}
                 ${mode.id === 'library' ? 'sm:rounded-r-lg' : ''}
@@ -80,16 +80,18 @@ export default function ModeSelector({ activeMode, onModeChange }: ModeSelectorP
               }}
             >
               {/* Icon */}
-              <span className={isActive ? 'opacity-100' : 'opacity-70'}>
+              <span className={isActive ? 'opacity-100' : 'opacity-50'}>
                 {mode.icon}
               </span>
 
               {/* Label */}
-              <span className="whitespace-nowrap">{mode.label}</span>
+              <span className={`whitespace-nowrap ${isActive ? 'opacity-100' : 'opacity-50'}`}>
+                {mode.label}
+              </span>
 
               {/* Active indicator dot */}
               {isActive && (
-                <span className="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-white/50" />
+                <span className="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-ink-black/30" />
               )}
 
               {/* Bottom accent line for active mode (mobile only) */}

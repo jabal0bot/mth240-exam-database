@@ -7,7 +7,7 @@
         "id": "pattern_ibp_presub",
         "name": "The 'Pre-Sub' Integration by Parts",
         "description": "An integral that looks like IBP but requires a u-substitution first to remove a radical.",
-        "canonical_form_latex": "\\int \\frac{e^{a\\sqrt{x}} \\cdot \\text{trig}(b\\sqrt{x})}{\\sqrt{x}} \\, dx",
+        "canonical_form_latex": "$\\int \\frac{e^{a\\sqrt{x}} \\cdot \\text{trig}(b\\sqrt{x})}{\\sqrt{x}} \\, dx$",
         "identification_signal": "A transcendental function (exponential or trig) with \\sqrt{x} inside, explicitly divided by \\sqrt{x}.",
         "frequency": "High",
         "strategy": {
@@ -26,7 +26,7 @@
         "id": "pattern_improper_log_power",
         "name": "The 'Log-Power' Improper Integral",
         "description": "A specific convergence test combining Improper Integrals, IBP, and L'Hopital's Rule.",
-        "canonical_form_latex": "\\int_1^{\\infty} \\frac{\\ln(x)}{x^p} \\, dx \\quad \\text{(where } p > 1 \\text{)}",
+        "canonical_form_latex": "$\\int_1^{\\infty} \\frac{\\ln(x)}{x^p} \\, dx \\quad \\text{(where } p > 1 \\text{)}$",
         "identification_signal": "Infinite upper bound, ln(x) in numerator, power of x in denominator.",
         "frequency": "Very High (Exact Duplicate)",
         "strategy": {
@@ -44,7 +44,7 @@
         "id": "pattern_pfd_form_only",
         "name": "The 'Form-Only' Partial Fraction",
         "description": "A massive rational function decomposition where solving for constants is explicitly forbidden.",
-        "canonical_form_latex": "\\frac{P(x)}{(x-a)^n (x^2+bx+c)^m}",
+        "canonical_form_latex": "$\\frac{P(x)}{(x-a)^n (x^2+bx+c)^m}$",
         "identification_signal": "Denominator has high powers (e.g., cubed terms). Question text says 'Do NOT evaluate constants'.",
         "frequency": "High",
         "strategy": {
@@ -63,7 +63,7 @@
         "id": "pattern_de_hidden_linear",
         "name": "The 'Hidden' First-Order Linear DE",
         "description": "A Linear Differential Equation disguised by a leading coefficient that must be divided out.",
-        "canonical_form_latex": "x^n y' + a x^{n-1} y = f(x)",
+        "canonical_form_latex": "$x^n y' + a x^{n-1} y = f(x)$",
         "identification_signal": "y' is multiplied by x or x^2. It is NOT in the standard form y' + P(x)y = Q(x).",
         "frequency": "High",
         "strategy": {
@@ -83,7 +83,7 @@
         "id": "pattern_improper_stealth",
         "name": "The 'Stealth' Improper Integral",
         "description": "A definite integral with finite bounds where one bound (or a middle point) causes division by zero.",
-        "canonical_form_latex": "\\int_a^b \\frac{1}{(x-c)^p} \\, dx \\quad \\text{(where } a \\le c \\le b \\text{)}",
+        "canonical_form_latex": "$\\int_a^b \\frac{1}{(x-c)^p} \\, dx \\quad \\text{(where } a \\le c \\le b \\text{)}$",
         "identification_signal": "Finite bounds (e.g., 0 to 2). Function is undefined at a bound or in between.",
         "frequency": "Medium",
         "strategy": {
@@ -102,7 +102,7 @@
         "id": "pattern_trig_reduction",
         "name": "The 'Reduction' Trig Integral",
         "description": "Integrals of high powers of tangent or secant requiring identity manipulation.",
-        "canonical_form_latex": "\\int \\tan^4(x) \\, dx",
+        "canonical_form_latex": "$\\int \\tan^4(x) \\, dx$",
         "identification_signal": "Even power of tangent (tan^4) or odd tangent with secant.",
         "frequency": "Medium",
         "strategy": {
@@ -120,7 +120,7 @@
         "id": "pattern_improper_comparison",
         "name": "Comparison Test with Sine Squared",
         "description": "An improper integral testing convergence using the bounds of sine.",
-        "canonical_form_latex": "\\int_1^{\\infty} \\frac{\\dots + \\sin^2(x)}{x^p} \\, dx",
+        "canonical_form_latex": "$\\int_1^{\\infty} \\frac{\\dots + \\sin^2(x)}{x^p} \\, dx$",
         "identification_signal": "Improper integral with sin^2(x) or cos^2(x) added to a polynomial.",
         "frequency": "Medium",
         "strategy": {
@@ -138,7 +138,7 @@
         "id": "pattern_trig_sub_complete_square",
         "name": "Completing the Square Trig Sub",
         "description": "Trig substitution required on a quadratic that is not a standard difference of squares.",
-        "canonical_form_latex": "\\int \\frac{1}{\\sqrt{Ax^2+Bx+C}} \\, dx",
+        "canonical_form_latex": "$\\int \\frac{1}{\\sqrt{Ax^2+Bx+C}} \\, dx$",
         "identification_signal": "Radical contains a quadratic with a middle 'x' term (e.g., 4x^2 + 4x + 5).",
         "frequency": "Low (but tricky)",
         "strategy": {

@@ -165,7 +165,7 @@ export function PatternWorkbenchTab({ onSelectPattern }: PatternWorkbenchTabProp
               Study Strategy
             </h4>
             <p className="text-sm text-pencil-gray leading-relaxed">
-              Start with <strong>★ Very High</strong> frequency patterns first - these are guaranteed to appear on exams.
+              Start with <strong>★ Very High</strong> frequency patterns first - these have appeared repeatedly on past exams.
               Practice recognition until you can identify the pattern within 5 seconds of reading the question.
             </p>
           </div>

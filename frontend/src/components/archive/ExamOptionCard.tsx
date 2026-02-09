@@ -70,7 +70,7 @@ export default function ExamOptionCard({
           <div
             className={`
               w-12 h-12 rounded flex items-center justify-center flex-shrink-0
-              ${preset.color} text-white shadow-sm
+              ${preset.color} shadow-sm
             `}
           >
             {Icon}
