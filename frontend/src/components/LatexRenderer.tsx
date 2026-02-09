@@ -83,8 +83,12 @@ const preprocessLatex = (tex: string): string => {
 
   // Fix common typos
   processed = processed.replace(/\\implies\b/g, '\\Rightarrow');
-  processed = processed.replace(/\\therefore\b/g, '\\text{therefore}');
-  processed = processed.replace(/\\because\b/g, '\\text{because}');
+  processed = processed.replace(/\\therefore\b/g, '\\mathrm{therefore}');
+  processed = processed.replace(/\\because\b/g, '\\mathrm{because}');
+
+  // Replace \text{...} with \mathrm{...} since KaTeX text extension isn't loaded
+  // This handles the common case of text in math mode
+  processed = processed.replace(/\\text\{/g, '\\mathrm{');
 
   // Ensure limits have braces
   processed = processed.replace(/\\lim_(?!\{)([^\s{}]+)/g, '\\lim_{$1}');
