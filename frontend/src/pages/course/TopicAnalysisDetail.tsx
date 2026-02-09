@@ -8,7 +8,25 @@ import { apiGet } from '../../lib/api';
 import LatexRenderer from '../../components/LatexRenderer';
 import { type IBPTypeContent as IBPTypeContentData } from '../../data/ibpTypes';
 import IBPBriefingPage from '../../components/IBP/IBPBriefingPage';
+import TopicBriefingPage from '../../components/TopicBriefing/TopicBriefingPage';
+import type { TopicContent } from '../../components/TopicBriefing/types';
 import IBP_CONTENT_JSON from '../../../../topic analysis data/ibp.json' with { type: 'json' };
+
+// Import topic JSON content files
+import IMPROPER_INTEGRALS_JSON from '../../../../topic analysis data/improper_integrals.json' with { type: 'json' };
+import TRIG_SUB_JSON from '../../../../topic analysis data/trig_sub.json' with { type: 'json' };
+import PARTIAL_FRACTIONS_JSON from '../../../../topic analysis data/partial_fractions.json' with { type: 'json' };
+import SEPARABLE_DE_JSON from '../../../../topic analysis data/separable_de.json' with { type: 'json' };
+import LINEAR_DE_JSON from '../../../../topic analysis data/linear_de.json' with { type: 'json' };
+
+// Map topic IDs to their JSON content
+const TOPIC_CONTENT_MAP: Record<string, TopicContent> = {
+  'improper_integrals': IMPROPER_INTEGRALS_JSON as unknown as TopicContent,
+  'trig_sub': TRIG_SUB_JSON as unknown as TopicContent,
+  'partial_fractions': PARTIAL_FRACTIONS_JSON as unknown as TopicContent,
+  'separable_de': SEPARABLE_DE_JSON as unknown as TopicContent,
+  'linear_de': LINEAR_DE_JSON as unknown as TopicContent,
+};
 
 interface Pattern {
   pattern_id: string;
@@ -151,11 +169,21 @@ export default function TopicAnalysisDetail() {
   const frequencyPercentage = Math.round(stats.appearance_rate * 100);
   const recency = getRecencyLabel(stats.recency_score);
 
-  // Special handling for Integration by Parts - use premium IBP Briefing Page
+  // Special handling for Integration by Parts - use premium IBP Briefing Page (golden reference)
   if (topicId === 'integration_by_parts') {
     return (
       <IBPBriefingPage
         content={IBP_CONTENT_JSON as IBPTypeContentData}
+        courseId={slug || 'calc2'}
+      />
+    );
+  }
+
+  // Use TopicBriefingPage for topics with JSON content
+  if (topicId && TOPIC_CONTENT_MAP[topicId]) {
+    return (
+      <TopicBriefingPage
+        content={TOPIC_CONTENT_MAP[topicId]}
         courseId={slug || 'calc2'}
       />
     );
