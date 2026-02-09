@@ -560,7 +560,7 @@ export const TECHNIQUE_METADATA: Record<string, TechniqueMetadata> = {
   direct_integration: {
     id: 'direct_integration',
     displayName: 'Direct Integration',
-    description: 'Solving DEs of form dy/dx = f(x) by direct integration: y = ∫f(x)dx + C',
+    description: 'Solving DEs of form $\frac{dy}{dx} = f(x)$ by direct integration: $y = \int f(x) \, dx + C$',
     commonTraps: [
       'Not recognizing when a DE is directly integrable (no y on right side)',
       'Forgetting the constant of integration +C',
@@ -569,7 +569,7 @@ export const TECHNIQUE_METADATA: Record<string, TechniqueMetadata> = {
       'Not expressing final answer as y = explicit function of x'
     ],
     studyStrategies: [
-      'Check: if DE has form dy/dx = f(x) with no y terms, integrate directly',
+      'Check: if DE has form $\frac{dy}{dx} = f(x)$ with no $y$ terms, integrate directly',
       'Integrate both sides: y = ∫f(x)dx + C',
       'If initial condition given, substitute to find C',
       'Express final answer as y = ... (explicit solution)',
@@ -619,7 +619,7 @@ export const TECHNIQUE_METADATA: Record<string, TechniqueMetadata> = {
   separation_of_variables: {
     id: 'separation_of_variables',
     displayName: 'Separation of Variables',
-    description: 'Rewriting dy/dx = f(x)g(y) as dy/g(y) = f(x)dx and integrating both sides',
+    description: 'Rewriting $\frac{dy}{dx} = f(x)g(y)$ as $\frac{dy}{g(y)} = f(x) \, dx$ and integrating both sides',
     commonTraps: [
       'Not recognizing separable form — missing that terms can be factored',
       'Division by zero: losing solutions when dividing by g(y)',
