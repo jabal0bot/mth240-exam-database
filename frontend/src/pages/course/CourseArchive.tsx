@@ -18,7 +18,7 @@ import { TechniqueGrid } from '../../components/archive/TechniqueGrid';
 import ExamOptionCard from '../../components/archive/ExamOptionCard';
 import { SavedConfigDropdown } from '../../components/archive/SavedConfigDropdown';
 import { QuestionLibrary } from '../../components/archive/QuestionLibrary';
-import { PatternGrid } from '../../components/patterns/PatternGrid';
+import { PatternWorkbenchTab } from '../../components/patterns/PatternWorkbenchTab';
 import { ArchivePageSkeleton } from '../../components/archive/ArchiveSkeleton';
 import { ArchiveErrorBoundary } from '../../components/archive/ArchiveErrorBoundary';
 import { MidtermCustomizer } from '../../components/MidtermCustomizer';
@@ -132,7 +132,6 @@ export default function CourseArchive() {
   const [activeMode, setActiveMode] = useState<ModeId>('technique');
   const [isLoading, setIsLoading] = useState(true);
   const [userCredits, setUserCredits] = useState(0);
-  const [selectedTechnique, setSelectedTechnique] = useState<{ id: string; name: string } | null>(null);
 
   // Load saved mode preference and user data
   useEffect(() => {
@@ -141,7 +140,7 @@ export default function CourseArchive() {
 
       // Load saved mode from localStorage
       const savedMode = localStorage.getItem(MODE_STORAGE_KEY) as ModeId | null;
-      if (savedMode && ['technique', 'exam', 'library'].includes(savedMode)) {
+      if (savedMode && ['technique', 'exam', 'library', 'patterns'].includes(savedMode)) {
         setActiveMode(savedMode);
       }
 
@@ -193,19 +192,14 @@ export default function CourseArchive() {
     }
   };
 
-  // Handle technique selection
-  const handleSelectTechnique = (techniqueId: string, techniqueName: string) => {
-    setSelectedTechnique({ id: techniqueId, name: techniqueName });
+  // Handle technique selection - navigate to technique mastery page
+  const handleSelectTechnique = (techniqueId: string) => {
+    navigate(`/course/${slug}/analysis/${techniqueId}`);
   };
 
-  // Handle pattern selection
+  // Handle pattern selection from Pattern Workbench tab
   const handleSelectPattern = (patternId: string) => {
     navigate(`/course/${slug}/pattern/${patternId}`);
-  };
-
-  // Handle back to techniques
-  const handleBackToTechniques = () => {
-    setSelectedTechnique(null);
   };
 
   // Handle question selection
@@ -266,16 +260,11 @@ export default function CourseArchive() {
           {/* Mode Content */}
           <main className="animate-mode-enter">
             {activeMode === 'technique' && (
-              selectedTechnique ? (
-                <PatternGrid
-                  techniqueId={selectedTechnique.id}
-                  techniqueName={selectedTechnique.name}
-                  onSelectPattern={handleSelectPattern}
-                  onBack={handleBackToTechniques}
-                />
-              ) : (
-                <TechniqueGrid onSelectTechnique={handleSelectTechnique} />
-              )
+              <TechniqueGrid onSelectTechnique={handleSelectTechnique} />
+            )}
+
+            {activeMode === 'patterns' && (
+              <PatternWorkbenchTab onSelectPattern={handleSelectPattern} />
             )}
 
             {activeMode === 'exam' && (

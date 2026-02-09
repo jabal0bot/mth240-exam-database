@@ -1,7 +1,7 @@
 // ModeSelector.tsx - Archive view mode selector with Engineering Library aesthetic
-import { Target, ClipboardList, BookOpen } from 'lucide-react';
+import { Target, ClipboardList, BookOpen, Sparkles } from 'lucide-react';
 
-type ModeId = 'technique' | 'exam' | 'library';
+type ModeId = 'technique' | 'exam' | 'library' | 'patterns';
 
 interface ModeSelectorProps {
   activeMode: ModeId;
@@ -26,6 +26,14 @@ export default function ModeSelector({ activeMode, onModeChange }: ModeSelectorP
       icon: <Target className="w-5 h-5" />,
       accentColor: '#1E3A5F', // blueprint-navy
       bgColor: 'bg-blueprint-navy',
+    },
+    {
+      id: 'patterns',
+      label: 'Pattern Workbench',
+      description: 'Master recurring exam patterns',
+      icon: <Sparkles className="w-5 h-5" />,
+      accentColor: '#D4A017', // highlighter-yellow/gold
+      bgColor: 'bg-amber-500',
     },
     {
       id: 'exam',
