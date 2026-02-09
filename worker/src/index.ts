@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { logger } from 'hono/logger';
 import { poweredBy } from 'hono/powered-by';
+import { deleteCookie } from 'hono/cookie';
 
 // Curated topic content
 import IBP_CONTENT from './data/ibp-content.json';
@@ -824,6 +825,47 @@ app.get('/api/user/stats', requireAuth, async (c) => {
     midterms_generated: midtermsResult?.count ?? 0,
     total_credits_used: creditsResult?.total ?? 0
   });
+});
+
+// Delete account endpoint - permanently deletes user and all associated data
+app.post('/api/user/delete-account', requireAuth, async (c) => {
+  const userId = c.get('userId') as string;
+  const db = c.env.DB;
+
+  try {
+    // Get user info for Stripe cleanup
+    const user = await db.prepare('SELECT email, stripe_subscription_id, stripe_customer_id FROM users WHERE id = ?')
+      .bind(userId)
+      .first<{ email: string; stripe_subscription_id?: string; stripe_customer_id?: string }>();
+
+    if (!user) {
+      return c.json({ error: 'User not found' }, 404);
+    }
+
+    // TODO: Cancel Stripe subscription if active
+    // if (user.stripe_subscription_id && c.env.STRIPE_SECRET_KEY) {
+    //   await cancelStripeSubscription(c.env.STRIPE_SECRET_KEY, user.stripe_subscription_id);
+    // }
+
+    // TODO: Delete Stripe customer if exists
+    // if (user.stripe_customer_id && c.env.STRIPE_SECRET_KEY) {
+    //   await deleteStripeCustomer(c.env.STRIPE_SECRET_KEY, user.stripe_customer_id);
+    // }
+
+    // Delete user data (cascade will handle related records)
+    await db.prepare('DELETE FROM users WHERE id = ?').bind(userId).run();
+
+    // Clear session cookie
+    deleteCookie(c, 'session');
+
+    return c.json({
+      success: true,
+      message: 'Account deleted successfully'
+    });
+  } catch (error: any) {
+    console.error('Delete account error:', error);
+    return c.json({ error: 'Failed to delete account', message: error.message }, 500);
+  }
 });
 
 app.post('/api/credits/purchase', requireAuth, async (c) => {

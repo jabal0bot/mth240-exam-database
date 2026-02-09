@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { apiGet } from '../lib/api';
+import { apiGet, deleteAccount } from '../lib/api';
 import type {
   CreditBalance,
   UserStats,
@@ -15,6 +15,7 @@ import { UsageStatistics } from '../components/profile/UsageStatistics';
 import { ActivityHistory } from '../components/profile/ActivityHistory';
 import { UpgradeCard } from '../components/profile/UpgradeCard';
 import { AccountSettings } from '../components/profile/AccountSettings';
+import { DeleteAccountModal } from '../components/profile/DeleteAccountModal';
 import ErrorApology from '../components/ErrorApology';
 
 interface UserData {
@@ -43,6 +44,19 @@ export default function ProfilePage() {
     loading: true,
     error: null
   });
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+
+  const handleDeleteAccount = async () => {
+    try {
+      await deleteAccount();
+      // Clear local storage and redirect to home
+      localStorage.removeItem('session');
+      navigate('/', { replace: true });
+      window.location.reload(); // Force reload to clear all state
+    } catch (err: any) {
+      throw err; // Let modal handle the error
+    }
+  };
 
   useEffect(() => {
     async function fetchData() {
@@ -129,7 +143,15 @@ export default function ProfilePage() {
 
         <AccountSettings
           onChangePassword={() => navigate('/change-password')}
-          onDeleteAccount={() => {/* TODO: show confirmation modal */}}
+          onDeleteAccount={() => setShowDeleteModal(true)}
+        />
+
+        <DeleteAccountModal
+          isOpen={showDeleteModal}
+          onClose={() => setShowDeleteModal(false)}
+          userName={state.user?.name || state.user?.email || 'User'}
+          userEmail={state.user?.email || ''}
+          onConfirmDelete={handleDeleteAccount}
         />
       </div>
     </div>

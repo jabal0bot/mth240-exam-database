@@ -35,3 +35,15 @@ export async function getCreditTransactions(limit = 20, offset = 0): Promise<Tra
 export async function getUserStats(): Promise<StatsResponse> {
   return apiGet('/api/user/stats');
 }
+
+export async function deleteAccount(): Promise<void> {
+  const res = await fetch(`${API_URL}/api/user/delete-account`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...authHeaders() } as HeadersInit,
+    credentials: 'include',
+  });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(data.message || `Request failed: ${res.status}`);
+  }
+}
