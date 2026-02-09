@@ -37,7 +37,10 @@ export const TECHNIQUE_METADATA: Record<string, TechniqueMetadata> = {
     prerequisites: ['basic_integration', 'u_substitution'],
     difficultyIndicators: ['Multiple IBP applications needed', 'Mixed with u-substitution'],
     timeEstimate: '6-10 minutes',
-    sectionId: 'integration_by_parts'
+    sectionId: 'integration_by_parts',
+    icon: 'Calculator',
+    questionCount: 8,
+    masteryProgress: 0
   },
 
   cyclic_integration: {
@@ -61,7 +64,10 @@ export const TECHNIQUE_METADATA: Record<string, TechniqueMetadata> = {
     prerequisites: ['integration_by_parts'],
     difficultyIndicators: ['Exponential × trigonometric products', 'Multiple IBP rounds required'],
     timeEstimate: '10-15 minutes',
-    sectionId: 'integration_by_parts'
+    sectionId: 'integration_by_parts',
+    icon: 'Calculator',
+    questionCount: 4,
+    masteryProgress: 0
   },
 
   tabular_integration: {
@@ -85,7 +91,10 @@ export const TECHNIQUE_METADATA: Record<string, TechniqueMetadata> = {
     prerequisites: ['integration_by_parts'],
     difficultyIndicators: ['Polynomial × exponential/trig', 'High polynomial degree'],
     timeEstimate: '4-6 minutes',
-    sectionId: 'integration_by_parts'
+    sectionId: 'integration_by_parts',
+    icon: 'Calculator',
+    questionCount: 3,
+    masteryProgress: 0
   },
 
   // ===========================================================================
@@ -113,7 +122,10 @@ export const TECHNIQUE_METADATA: Record<string, TechniqueMetadata> = {
     prerequisites: ['basic_trig', 'basic_integration'],
     difficultyIndicators: ['High even powers', 'Mixed sin/cos products'],
     timeEstimate: '5-8 minutes',
-    sectionId: 'trig_integrals'
+    sectionId: 'trig_integrals',
+    icon: 'Layers',
+    questionCount: 6,
+    masteryProgress: 0
   },
 
   power_reduction: {
@@ -137,7 +149,10 @@ export const TECHNIQUE_METADATA: Record<string, TechniqueMetadata> = {
     prerequisites: ['trig_identity'],
     difficultyIndicators: ['Even powers ≥ 4', 'Multiple applications needed'],
     timeEstimate: '6-10 minutes',
-    sectionId: 'trig_integrals'
+    sectionId: 'trig_integrals',
+    icon: 'Layers',
+    questionCount: 4,
+    masteryProgress: 0
   },
 
   half_angle: {
@@ -161,7 +176,10 @@ export const TECHNIQUE_METADATA: Record<string, TechniqueMetadata> = {
     prerequisites: ['trig_identity', 'partial_fractions'],
     difficultyIndicators: ['Rational function of sin and cos', 'Other methods fail'],
     timeEstimate: '12-18 minutes',
-    sectionId: 'trig_integrals'
+    sectionId: 'trig_integrals',
+    icon: 'Layers',
+    questionCount: 2,
+    masteryProgress: 0
   },
 
   product_to_sum: {
@@ -185,7 +203,10 @@ export const TECHNIQUE_METADATA: Record<string, TechniqueMetadata> = {
     prerequisites: ['trig_identity'],
     difficultyIndicators: ['Product of different frequencies', 'Periodic integrals'],
     timeEstimate: '6-10 minutes',
-    sectionId: 'trig_integrals'
+    sectionId: 'trig_integrals',
+    icon: 'Layers',
+    questionCount: 3,
+    masteryProgress: 0
   },
 
   // ===========================================================================
@@ -213,7 +234,10 @@ export const TECHNIQUE_METADATA: Record<string, TechniqueMetadata> = {
     prerequisites: ['trig_identity', 'power_reduction'],
     difficultyIndicators: ['√(quadratic) form', 'Coefficient ≠ 1 inside radical'],
     timeEstimate: '10-15 minutes',
-    sectionId: 'trig_substitution'
+    sectionId: 'trig_substitution',
+    icon: 'ArrowRight',
+    questionCount: 5,
+    masteryProgress: 0
   },
 
   completing_the_square: {
@@ -237,7 +261,10 @@ export const TECHNIQUE_METADATA: Record<string, TechniqueMetadata> = {
     prerequisites: ['algebra_manipulation', 'trig_substitution'],
     difficultyIndicators: ['Irreducible quadratic', 'Radical with linear term'],
     timeEstimate: '8-12 minutes',
-    sectionId: 'trig_substitution'
+    sectionId: 'trig_substitution',
+    icon: 'ArrowRight',
+    questionCount: 3,
+    masteryProgress: 0
   },
 
   inverse_trig: {
@@ -261,7 +288,10 @@ export const TECHNIQUE_METADATA: Record<string, TechniqueMetadata> = {
     prerequisites: ['basic_integration', 'trig_substitution'],
     difficultyIndicators: ['1/√(quadratic) or 1/(quadratic) forms'],
     timeEstimate: '4-6 minutes',
-    sectionId: 'trig_substitution'
+    sectionId: 'trig_substitution',
+    icon: 'ArrowRight',
+    questionCount: 4,
+    masteryProgress: 0
   },
 
   // ===========================================================================
@@ -290,7 +320,10 @@ export const TECHNIQUE_METADATA: Record<string, TechniqueMetadata> = {
     prerequisites: ['polynomial_long_division', 'algebra_manipulation'],
     difficultyIndicators: ['Repeated roots', 'Irreducible quadratics', 'Many unknowns'],
     timeEstimate: '10-18 minutes',
-    sectionId: 'partial_fractions'
+    sectionId: 'partial_fractions',
+    icon: 'BookOpen',
+    questionCount: 6,
+    masteryProgress: 0
   },
 
   linear_factors: {
@@ -314,7 +347,10 @@ export const TECHNIQUE_METADATA: Record<string, TechniqueMetadata> = {
     prerequisites: ['partial_fractions'],
     difficultyIndicators: ['Many distinct linear factors'],
     timeEstimate: '6-10 minutes',
-    sectionId: 'partial_fractions'
+    sectionId: 'partial_fractions',
+    icon: 'BookOpen',
+    questionCount: 4,
+    masteryProgress: 0
   },
 
   irreducible_quadratics: {
@@ -339,7 +375,10 @@ export const TECHNIQUE_METADATA: Record<string, TechniqueMetadata> = {
     prerequisites: ['partial_fractions', 'completing_the_square'],
     difficultyIndicators: ['Quadratic in denominator', 'Negative discriminant'],
     timeEstimate: '12-18 minutes',
-    sectionId: 'partial_fractions'
+    sectionId: 'partial_fractions',
+    icon: 'BookOpen',
+    questionCount: 3,
+    masteryProgress: 0
   },
 
   repeated_roots: {
@@ -364,7 +403,10 @@ export const TECHNIQUE_METADATA: Record<string, TechniqueMetadata> = {
     prerequisites: ['partial_fractions', 'linear_factors'],
     difficultyIndicators: ['(quadratic)² or higher', 'Many repeated factors'],
     timeEstimate: '15-20 minutes',
-    sectionId: 'partial_fractions'
+    sectionId: 'partial_fractions',
+    icon: 'BookOpen',
+    questionCount: 3,
+    masteryProgress: 0
   },
 
   polynomial_long_division: {
@@ -389,7 +431,10 @@ export const TECHNIQUE_METADATA: Record<string, TechniqueMetadata> = {
     prerequisites: ['algebra_manipulation'],
     difficultyIndicators: ['Equal degrees', 'Missing terms in numerator'],
     timeEstimate: '6-10 minutes',
-    sectionId: 'partial_fractions'
+    sectionId: 'partial_fractions',
+    icon: 'BookOpen',
+    questionCount: 2,
+    masteryProgress: 0
   },
 
   // ===========================================================================
@@ -418,7 +463,10 @@ export const TECHNIQUE_METADATA: Record<string, TechniqueMetadata> = {
     prerequisites: ['basic_integration', 'limit_evaluation'],
     difficultyIndicators: ['Infinite bounds', 'Denominator zeros in interval'],
     timeEstimate: '8-15 minutes',
-    sectionId: 'improper_integrals'
+    sectionId: 'improper_integrals',
+    icon: 'Zap',
+    questionCount: 5,
+    masteryProgress: 0
   },
 
   comparison_test: {
@@ -443,7 +491,10 @@ export const TECHNIQUE_METADATA: Record<string, TechniqueMetadata> = {
     prerequisites: ['improper_integral_limit', 'p_integrals'],
     difficultyIndicators: ['Complex integrands', 'Difficult to evaluate directly'],
     timeEstimate: '8-12 minutes',
-    sectionId: 'improper_integrals'
+    sectionId: 'improper_integrals',
+    icon: 'Zap',
+    questionCount: 3,
+    masteryProgress: 0
   },
 
   limit_comparison: {
@@ -468,7 +519,10 @@ export const TECHNIQUE_METADATA: Record<string, TechniqueMetadata> = {
     prerequisites: ['comparison_test', 'limit_evaluation'],
     difficultyIndicators: ['Rational functions', 'Algebraic complexity'],
     timeEstimate: '8-12 minutes',
-    sectionId: 'improper_integrals'
+    sectionId: 'improper_integrals',
+    icon: 'Zap',
+    questionCount: 2,
+    masteryProgress: 0
   },
 
   p_integrals: {
@@ -493,7 +547,10 @@ export const TECHNIQUE_METADATA: Record<string, TechniqueMetadata> = {
     prerequisites: ['improper_integral_limit'],
     difficultyIndicators: ['Rational functions', 'Comparison needed'],
     timeEstimate: '4-6 minutes',
-    sectionId: 'improper_integrals'
+    sectionId: 'improper_integrals',
+    icon: 'Zap',
+    questionCount: 4,
+    masteryProgress: 0
   },
 
   // ===========================================================================
@@ -521,7 +578,10 @@ export const TECHNIQUE_METADATA: Record<string, TechniqueMetadata> = {
     prerequisites: ['basic_integration'],
     difficultyIndicators: ['No y on right side', 'Simple form'],
     timeEstimate: '4-8 minutes',
-    sectionId: 'directly_integrable_de'
+    sectionId: 'directly_integrable_de',
+    icon: 'Calculator',
+    questionCount: 3,
+    masteryProgress: 0
   },
 
   initial_value_problem: {
@@ -546,7 +606,10 @@ export const TECHNIQUE_METADATA: Record<string, TechniqueMetadata> = {
     prerequisites: ['direct_integration'],
     difficultyIndicators: ['Given y(x₀) = y₀'],
     timeEstimate: '4-6 minutes',
-    sectionId: 'directly_integrable_de'
+    sectionId: 'directly_integrable_de',
+    icon: 'Calculator',
+    questionCount: 2,
+    masteryProgress: 0
   },
 
   // ===========================================================================
@@ -575,7 +638,10 @@ export const TECHNIQUE_METADATA: Record<string, TechniqueMetadata> = {
     prerequisites: ['basic_integration', 'partial_fractions'],
     difficultyIndicators: ['Product of x and y functions', 'Rational functions'],
     timeEstimate: '10-18 minutes',
-    sectionId: 'separable_de'
+    sectionId: 'separable_de',
+    icon: 'Sparkles',
+    questionCount: 5,
+    masteryProgress: 0
   },
 
   implicit_solution: {
@@ -600,7 +666,10 @@ export const TECHNIQUE_METADATA: Record<string, TechniqueMetadata> = {
     prerequisites: ['separation_of_variables'],
     difficultyIndicators: ['Cannot solve for y easily', 'Logarithmic terms'],
     timeEstimate: '6-10 minutes',
-    sectionId: 'separable_de'
+    sectionId: 'separable_de',
+    icon: 'Sparkles',
+    questionCount: 3,
+    masteryProgress: 0
   },
 
   explicit_solution: {
@@ -625,7 +694,10 @@ export const TECHNIQUE_METADATA: Record<string, TechniqueMetadata> = {
     prerequisites: ['implicit_solution'],
     difficultyIndicators: ['Question asks for y = ...'],
     timeEstimate: '4-8 minutes',
-    sectionId: 'separable_de'
+    sectionId: 'separable_de',
+    icon: 'Sparkles',
+    questionCount: 3,
+    masteryProgress: 0
   },
 
   // ===========================================================================
@@ -654,7 +726,10 @@ export const TECHNIQUE_METADATA: Record<string, TechniqueMetadata> = {
     prerequisites: ['basic_integration', 'integration_by_parts'],
     difficultyIndicators: ['Linear in y and y\'', 'P(x) involves 1/x'],
     timeEstimate: '10-15 minutes',
-    sectionId: 'first_order_linear_de'
+    sectionId: 'first_order_linear_de',
+    icon: 'Calculator',
+    questionCount: 4,
+    masteryProgress: 0
   },
 
   standard_form: {
@@ -679,7 +754,10 @@ export const TECHNIQUE_METADATA: Record<string, TechniqueMetadata> = {
     prerequisites: ['algebra_manipulation'],
     difficultyIndicators: ['y and y\' appear linearly'],
     timeEstimate: '3-5 minutes',
-    sectionId: 'first_order_linear_de'
+    sectionId: 'first_order_linear_de',
+    icon: 'Calculator',
+    questionCount: 2,
+    masteryProgress: 0
   },
 
   variation_of_parameters: {
@@ -704,7 +782,10 @@ export const TECHNIQUE_METADATA: Record<string, TechniqueMetadata> = {
     prerequisites: ['integrating_factor', 'wronskian'],
     difficultyIndicators: ['Non-constant coefficients', 'Higher-order equations'],
     timeEstimate: '15-25 minutes',
-    sectionId: 'first_order_linear_de'
+    sectionId: 'first_order_linear_de',
+    icon: 'Calculator',
+    questionCount: 1,
+    masteryProgress: 0
   }
 };
 
@@ -810,7 +891,10 @@ export function getTechniqueMetadata(techniqueId: string): TechniqueMetadata {
       prerequisites: [],
       difficultyIndicators: ['Unknown difficulty'],
       timeEstimate: '8-12 minutes',
-      sectionId: 'unknown'
+      sectionId: 'unknown',
+      icon: 'Calculator',
+      questionCount: 0,
+      masteryProgress: 0
     };
   }
 
@@ -890,4 +974,71 @@ export function getTechniquesByPrerequisite(prereqId: string): TechniqueMetadata
   return Object.values(TECHNIQUE_METADATA).filter(
     meta => meta.prerequisites.includes(prereqId)
   );
+}
+
+// =============================================================================
+// TECHNIQUE MASTERY MODE FUNCTIONS
+// =============================================================================
+
+/**
+ * Technique Mastery Item - formatted for Technique Mastery mode
+ */
+export interface TechniqueMasteryItem {
+  id: string;
+  name: string;
+  description: string;
+  icon: string;
+  questionCount: number;
+  masteryProgress: number;  // 0-100
+  sectionId: string;
+  sectionNum: string;
+  difficulty: 'Easy' | 'Medium' | 'Hard';
+  timeEstimate: string;
+}
+
+/**
+ * Get techniques formatted for Technique Mastery mode
+ * Returns techniques with mastery-specific formatting
+ */
+export function getTechniquesForMastery(): TechniqueMasteryItem[] {
+  return Object.values(TECHNIQUE_METADATA).map(technique => {
+    // Get section info for section number
+    const section = SECTION_METADATA[technique.sectionId];
+    const sectionNum = section?.sectionNum ?? '0.0';
+
+    // Determine difficulty based on time estimate
+    const difficulty = technique.timeEstimate.includes('15') || technique.timeEstimate.includes('18') || technique.timeEstimate.includes('20')
+      ? 'Hard'
+      : technique.timeEstimate.includes('10') || technique.timeEstimate.includes('12')
+        ? 'Medium'
+        : 'Easy';
+
+    return {
+      id: technique.id,
+      name: technique.displayName,
+      description: technique.description,
+      icon: technique.icon,
+      questionCount: technique.questionCount,
+      masteryProgress: technique.masteryProgress,
+      sectionId: technique.sectionId,
+      sectionNum,
+      difficulty,
+      timeEstimate: technique.timeEstimate
+    };
+  });
+}
+
+/**
+ * Get techniques for mastery filtered by section
+ */
+export function getTechniquesForMasteryBySection(sectionId: string): TechniqueMasteryItem[] {
+  return getTechniquesForMastery().filter(tech => tech.sectionId === sectionId);
+}
+
+/**
+ * Get techniques sorted by mastery progress (ascending - least mastered first)
+ * Useful for "recommended practice" features
+ */
+export function getTechniquesByMasteryPriority(): TechniqueMasteryItem[] {
+  return getTechniquesForMastery().sort((a, b) => a.masteryProgress - b.masteryProgress);
 }

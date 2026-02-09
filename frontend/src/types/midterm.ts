@@ -59,8 +59,14 @@ export interface MidtermWeightingConfig {
 export interface PresetConfig extends MidtermWeightingConfig {
   /** Lucide icon name */
   icon: string;
-  /** Tailwind CSS color class */
+  /** Tailwind CSS color class (e.g., 'bg-blueprint-navy') */
   color: string;
+  /** Simplified accent color name for theming (e.g., 'navy', 'red', 'yellow') */
+  accentColor: string;
+  /** Short description for card display */
+  shortDescription: string;
+  /** Recommended use case */
+  bestFor: string;
 }
 
 /** Midterm generation response from API */

@@ -1,6 +1,12 @@
-import { BrowserRouter, Routes, Route, Navigate, useSearchParams } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useSearchParams, useParams } from 'react-router-dom';
 import type { ReactNode } from 'react';
 import './App.css';
+
+// Redirect component for /practice to /archive
+function PracticeRedirect() {
+  const { slug } = useParams<{ slug: string }>();
+  return <Navigate to={`/course/${slug}/archive`} replace />;
+}
 
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 
@@ -13,7 +19,6 @@ import CourseHome from './pages/course/CourseHome';
 import CourseAnalysis from './pages/course/CourseAnalysis';
 import CourseAnalysisChapter from './pages/course/CourseAnalysisChapter';
 import TopicAnalysisDetail from './pages/course/TopicAnalysisDetail';
-import CoursePractice from './pages/course/CoursePractice';
 import CourseArchive from './pages/course/CourseArchive';
 import CourseMidterm from './pages/course/CourseMidterm';
 import QuestionPage from './pages/course/QuestionPage';
@@ -100,7 +105,7 @@ function App() {
           <Route path="analysis" element={<CourseAnalysis />} />
           <Route path="analysis/chapter/:chapterId" element={<CourseAnalysisChapter />} />
           <Route path="analysis/:topicId" element={<TopicAnalysisDetail />} />
-          <Route path="practice" element={<CoursePractice />} />
+          <Route path="practice" element={<PracticeRedirect />} />
           <Route path="archive" element={<CourseArchive />} />
           <Route path="archive/midterm/:difficulty" element={<CourseMidterm />} />
           <Route path="question/:id" element={<QuestionPage />} />

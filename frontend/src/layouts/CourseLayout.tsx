@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Outlet, Link, useParams, useLocation, useNavigate } from 'react-router-dom';
-import { Home, BarChart3, BookOpen, Search, Zap, ChevronLeft, User } from 'lucide-react';
+import { Home, BarChart3, Search, Zap, ChevronLeft, User } from 'lucide-react';
 import { apiGet } from '../lib/api';
 import { useAuth } from '../contexts/AuthContext';
 
@@ -23,7 +23,6 @@ export default function CourseLayout() {
   const navItems: NavItem[] = [
     { path: `/course/${slug}`, label: 'Course Home', icon: Home },
     { path: `/course/${slug}/analysis`, label: 'Analysis', icon: BarChart3 },
-    { path: `/course/${slug}/practice`, label: 'Practice', icon: BookOpen },
     { path: `/course/${slug}/archive`, label: 'Archive', icon: Search },
   ];
 

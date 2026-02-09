@@ -67,6 +67,9 @@ export interface TechniqueMetadata {
   difficultyIndicators: string[];  // signs this technique will be hard
   timeEstimate: string;       // e.g., "8-12 minutes"
   sectionId: string;          // which section this belongs to
+  icon: string;               // Lucide icon name
+  questionCount: number;      // number of questions available for this technique
+  masteryProgress: number;    // 0-100, user's mastery progress
 }
 
 // ============================================================================

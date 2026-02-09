@@ -18,54 +18,24 @@
 import type { PresetConfig } from '../types/midterm';
 
 /**
- * Built-in preset configurations
+ * Built-in preset configurations - Simplified to 3 focused options
  * Each preset is optimized for a different study goal
  */
 export const PRESETS: Record<string, PresetConfig> = {
   /**
-   * Balanced Practice
-   * Well-rounded mix covering all areas equally
-   * Best for: Regular practice, maintaining skills across all topics
+   * Quick Review
+   * Short session focusing on recent exam questions
+   * Best for: Last-minute review, maintaining momentum
    */
-  balanced: {
-    id: 'balanced',
-    name: 'Balanced Practice',
-    description: 'Well-rounded mix covering all areas equally. Great for regular practice sessions.',
-    icon: 'Scale',
-    color: 'bg-blueprint-navy',
-    weights: {
-      recency: 40,      // Prioritize recent exams
-      repetition: 30,   // Include questions that repeat across years
-      coverage: 20,     // Ensure section coverage
-      difficulty: 10,   // Slight preference for target difficulty
-    },
-    difficultyDistribution: {
-      easy: 25,
-      medium: 50,
-      hard: 25,
-    },
-    filters: {
-      includeSections: [],
-      focusTechniques: [],
-      excludeTechniques: [],
-      minExamFrequency: 0,
-    },
-    questionCount: 7,
-    targetDuration: 75,
-    creditCost: 3,
-  },
-
-  /**
-   * Cram Mode
-   * Quick review focusing on recent material and high-frequency topics
-   * Best for: Last-minute review before exam
-   */
-  cram: {
-    id: 'cram',
-    name: 'Cram Mode',
-    description: 'Quick review focusing on recent material. Shorter, more manageable session.',
+  quick: {
+    id: 'quick',
+    name: 'Quick Review',
+    description: 'Short session with recent exam questions. Perfect for daily practice or last-minute review.',
+    shortDescription: 'Recent questions, quick session',
+    bestFor: 'Daily practice, last-minute prep',
     icon: 'Zap',
-    color: 'bg-yellow-500',
+    color: 'bg-yellow-600',
+    accentColor: 'yellow',
     weights: {
       recency: 60,      // Heavy weight on recent exams
       repetition: 10,   // Less focus on repetition
@@ -81,7 +51,7 @@ export const PRESETS: Record<string, PresetConfig> = {
       includeSections: [],
       focusTechniques: [],
       excludeTechniques: [],
-      minExamFrequency: 0.1, // Only questions that appear on exams
+      minExamFrequency: 0.1,
     },
     questionCount: 5,
     targetDuration: 45,
@@ -89,98 +59,35 @@ export const PRESETS: Record<string, PresetConfig> = {
   },
 
   /**
-   * Weakness Drill
-   * Target questions in sections you struggle with
-   * Best for: Improving in weak areas
-   */
-  weakness: {
-    id: 'weakness',
-    name: 'Weakness Drill',
-    description: 'Focus on sections where you need the most practice. More questions, deeper dive.',
-    icon: 'Target',
-    color: 'bg-stamp-red',
-    weights: {
-      recency: 10,      // Less focus on recency
-      repetition: 20,   // Practice similar questions
-      coverage: 10,     // Some coverage
-      difficulty: 20,   // Match your level
-    },
-    difficultyDistribution: {
-      easy: 20,
-      medium: 50,
-      hard: 30,
-    },
-    filters: {
-      includeSections: [], // User will select weak sections
-      focusTechniques: [],
-      excludeTechniques: [],
-      minExamFrequency: 0,
-    },
-    questionCount: 10,
-    targetDuration: 90,
-    creditCost: 3,
-  },
-
-  /**
-   * Technique Mastery
-   * Drill specific techniques until mastered
-   * Best for: Mastering specific problem-solving methods
-   */
-  technique: {
-    id: 'technique',
-    name: 'Technique Mastery',
-    description: 'Drill specific techniques until mastered. Choose the techniques you want to focus on.',
-    icon: 'Hammer',
-    color: 'bg-purple-500',
-    weights: {
-      recency: 15,      // Some recency
-      repetition: 25,   // Practice makes perfect
-      coverage: 5,      // Minimal coverage
-      difficulty: 15,   // Gradual difficulty progression
-    },
-    difficultyDistribution: {
-      easy: 30,
-      medium: 50,
-      hard: 20,
-    },
-    filters: {
-      includeSections: [],
-      focusTechniques: [], // User will select techniques
-      excludeTechniques: [],
-      minExamFrequency: 0,
-    },
-    questionCount: 8,
-    targetDuration: 60,
-    creditCost: 3,
-  },
-
-  /**
-   * Exam Simulation
-   * Matches real exam structure covering all 8 midterm topics
+   * Standard Exam
+   * Balanced coverage across all topics - mimics real midterm
    * Best for: Realistic exam practice
    */
-  exam: {
-    id: 'exam',
-    name: 'Exam Simulation',
-    description: 'Covers all 8 midterm topics: Integration by Parts, Trig Integrals, Trig Substitution, Partial Fractions, Improper Integrals, and Differential Equations. Most realistic practice experience.',
+  standard: {
+    id: 'standard',
+    name: 'Standard Exam',
+    description: 'Balanced coverage across all 7 midterm topics. Mimics the structure and difficulty of an actual exam.',
+    shortDescription: 'Balanced coverage, exam-like',
+    bestFor: 'Realistic exam practice',
     icon: 'ClipboardCheck',
-    color: 'bg-green-600',
+    color: 'bg-blueprint-navy',
+    accentColor: 'navy',
     weights: {
-      recency: 10,      // Some recent questions
-      repetition: 10,   // Some repeated patterns
+      recency: 25,      // Some recent questions
+      repetition: 15,   // Some repeated patterns
       coverage: 40,     // Heavy coverage - all sections
       difficulty: 20,   // Match exam difficulty
     },
     difficultyDistribution: {
-      easy: 20,
+      easy: 25,
       medium: 50,
-      hard: 30,
+      hard: 25,
     },
     filters: {
       includeSections: [],
       focusTechniques: [],
       excludeTechniques: [],
-      minExamFrequency: 0.05, // Questions that actually appear
+      minExamFrequency: 0.05,
     },
     questionCount: 7,
     targetDuration: 90,
@@ -188,26 +95,29 @@ export const PRESETS: Record<string, PresetConfig> = {
   },
 
   /**
-   * Comprehensive Review
-   * Cover everything thoroughly
-   * Best for: Deep learning, comprehensive understanding
+   * Deep Dive
+   * Comprehensive session with harder questions
+   * Best for: Deep learning, thorough preparation
    */
-  comprehensive: {
-    id: 'comprehensive',
-    name: 'Comprehensive Review',
-    description: 'Cover all topics thoroughly. Longer session for deep learning.',
+  deep: {
+    id: 'deep',
+    name: 'Deep Dive',
+    description: 'Comprehensive session with challenging questions. Best for thorough preparation and mastering difficult concepts.',
+    shortDescription: 'Comprehensive, challenging',
+    bestFor: 'Deep learning, mastery',
     icon: 'BookOpen',
-    color: 'bg-indigo-600',
+    color: 'bg-stamp-red',
+    accentColor: 'red',
     weights: {
       recency: 15,      // Balanced recency
       repetition: 15,   // Balanced repetition
-      coverage: 50,     // Heavy coverage focus
-      difficulty: 10,   // Some difficulty matching
+      coverage: 35,     // Heavy coverage focus
+      difficulty: 35,   // Significant difficulty weight
     },
     difficultyDistribution: {
-      easy: 25,
-      medium: 50,
-      hard: 25,
+      easy: 15,
+      medium: 45,
+      hard: 40,
     },
     filters: {
       includeSections: [],
@@ -236,10 +146,10 @@ export function getAllPresets(): PresetConfig[] {
 }
 
 /**
- * Get default preset
+ * Get default preset (Standard Exam)
  */
 export function getDefaultPreset(): PresetConfig {
-  return PRESETS.balanced;
+  return PRESETS.standard;
 }
 
 /**
@@ -250,31 +160,20 @@ export function getPresetCreditCost(presetId: string): number {
 }
 
 /**
- * Preset metadata for display
+ * @deprecated Use PRESETS directly - metadata now merged into preset objects
+ * Maintained for backward compatibility during transition
  */
 export const PRESET_METADATA: Record<string, { shortDescription: string; bestFor: string }> = {
-  balanced: {
-    shortDescription: 'Well-rounded practice across all topics',
-    bestFor: 'Regular study sessions',
+  quick: {
+    shortDescription: PRESETS.quick.shortDescription,
+    bestFor: PRESETS.quick.bestFor,
   },
-  cram: {
-    shortDescription: 'Quick review of recent material',
-    bestFor: 'Last-minute exam prep',
+  standard: {
+    shortDescription: PRESETS.standard.shortDescription,
+    bestFor: PRESETS.standard.bestFor,
   },
-  weakness: {
-    shortDescription: 'Target your weak areas',
-    bestFor: 'Improving problem sections',
-  },
-  technique: {
-    shortDescription: 'Master specific techniques',
-    bestFor: 'Skill-building',
-  },
-  exam: {
-    shortDescription: 'Realistic exam conditions',
-    bestFor: 'Exam simulation',
-  },
-  comprehensive: {
-    shortDescription: 'Thorough coverage of all topics',
-    bestFor: 'Deep learning',
+  deep: {
+    shortDescription: PRESETS.deep.shortDescription,
+    bestFor: PRESETS.deep.bestFor,
   },
 };
