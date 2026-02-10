@@ -15,23 +15,56 @@ import {
 } from '../lib/animations';
 
 interface User {
-  name: string;
-  email: string;
-  credits: number;
-  plan: 'free' | 'starter' | 'unlimited';
+  readonly name: string;
+  readonly email: string;
+  readonly credits: number;
+  readonly plan: 'free' | 'starter' | 'unlimited';
 }
 
 interface Course {
-  id: string;
-  slug: string;
-  name: string;
-  description: string;
-  examCount: number;
-  questionCount: number;
-  topicsCount: number;
-  exam_count?: number;
-  question_count?: number;
+  readonly id: string;
+  readonly slug: string;
+  readonly name: string;
+  readonly description: string;
+  readonly examCount: number;
+  readonly questionCount: number;
+  readonly topicsCount: number;
+  readonly exam_count?: number;
+  readonly question_count?: number;
 }
+
+// Pre-defined animation configs to prevent re-renders
+const heroContainerVariants = {
+  hidden: { opacity: 0, y: 30 },
+  visible: { opacity: 1, y: 0 },
+};
+
+const heroTitleVariants = {
+  hidden: { opacity: 0, x: -20 },
+  visible: { opacity: 1, x: 0 },
+};
+
+const heroBadgeVariants = {
+  hidden: { opacity: 0, scale: 0.8 },
+  visible: { opacity: 1, scale: 1 },
+};
+
+const heroSubtitleVariants = {
+  hidden: { opacity: 0 },
+  visible: { opacity: 1 },
+};
+
+const heroTransition = {
+  container: { duration: DURATION.dramatic, ease: EASING.entrance },
+  title: { duration: DURATION.slow, delay: 0.1, ease: EASING.entrance },
+  badge: { duration: DURATION.normal, delay: 0.3, ease: EASING.bounce },
+  subtitle: { duration: DURATION.normal, delay: 0.4 },
+};
+
+const quickActionHover = { scale: 1.02 };
+const quickActionTap = { scale: 0.98 };
+
+const springTransition = { type: 'spring' as const, stiffness: 300 };
 
 export default function DashboardPage() {
   const [user, setUser] = useState<User | null>(null);
@@ -40,9 +73,13 @@ export default function DashboardPage() {
   useEffect(() => {
     const load = async () => {
       try {
-        const me = await apiGet<{ user: User }>('/api/auth/me');
+        // Parallel data fetching (vercel-react-best-practices: async-parallel)
+        const [me, courseResp] = await Promise.all([
+          apiGet<{ user: User }>('/api/auth/me'),
+          apiGet<{ courses: Course[] }>('/api/courses'),
+        ]);
+
         setUser(me.user);
-        const courseResp = await apiGet<{ courses: Course[] }>('/api/courses');
         setCourses(courseResp.courses.map((course) => ({
           ...course,
           slug: course.id,
@@ -68,33 +105,37 @@ export default function DashboardPage() {
       <main className="px-8 lg:px-[8vw] py-12">
         <motion.div
           className="mb-12"
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: DURATION.dramatic, ease: EASING.entrance }}
+          initial="hidden"
+          animate="visible"
+          variants={heroContainerVariants}
+          transition={heroTransition.container}
         >
           <div className="flex items-center gap-3 mb-2">
             <motion.h1
               className="font-serif font-semibold text-ink-black text-3xl lg:text-4xl"
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: DURATION.slow, delay: 0.1, ease: EASING.entrance }}
+              initial="hidden"
+              animate="visible"
+              variants={heroTitleVariants}
+              transition={heroTransition.title}
             >
               Ready to study?
             </motion.h1>
             <motion.span
               className="date-stamp"
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: DURATION.normal, delay: 0.3, ease: EASING.bounce }}
+              initial="hidden"
+              animate="visible"
+              variants={heroBadgeVariants}
+              transition={heroTransition.badge}
             >
               {user?.plan === 'unlimited' ? 'UNLIMITED' : `${user?.credits} CREDITS`}
             </motion.span>
           </div>
           <motion.p
             className="font-sans text-pencil-gray"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: DURATION.normal, delay: 0.4 }}
+            initial="hidden"
+            animate="visible"
+            variants={heroSubtitleVariants}
+            transition={heroTransition.subtitle}
           >
             Pick up where you left off. Same patterns, different numbers.
           </motion.p>
@@ -186,7 +227,7 @@ export default function DashboardPage() {
           </motion.h2>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <motion.div variants={staggerItem} whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+            <motion.div variants={staggerItem} whileHover={quickActionHover} whileTap={quickActionTap}>
               <Link
                 to="/upgrade"
                 className="flex items-center gap-4 p-4 bg-paper-aged hover:bg-paper-aged/80 transition-colors"
@@ -194,7 +235,7 @@ export default function DashboardPage() {
                 <motion.div
                   className="w-10 h-10 bg-blueprint-navy flex items-center justify-center"
                   whileHover={{ rotate: 15 }}
-                  transition={{ type: 'spring', stiffness: 300 }}
+                  transition={springTransition}
                 >
                   <Zap className="w-5 h-5 text-paper-cream" />
                 </motion.div>
@@ -205,7 +246,7 @@ export default function DashboardPage() {
               </Link>
             </motion.div>
 
-            <motion.div variants={staggerItem} whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+            <motion.div variants={staggerItem} whileHover={quickActionHover} whileTap={quickActionTap}>
               <Link
                 to="/profile"
                 className="flex items-center gap-4 p-4 bg-paper-aged hover:bg-paper-aged/80 transition-colors"
@@ -213,7 +254,7 @@ export default function DashboardPage() {
                 <motion.div
                   className="w-10 h-10 bg-pencil-gray/20 flex items-center justify-center"
                   whileHover={{ scale: 1.1 }}
-                  transition={{ type: 'spring', stiffness: 300 }}
+                  transition={springTransition}
                 >
                   <BarChart3 className="w-5 h-5 text-pencil-gray" />
                 </motion.div>
