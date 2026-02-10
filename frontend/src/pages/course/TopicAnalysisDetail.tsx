@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   AlertTriangle, ArrowLeft, Lightbulb, Target, Clock, BarChart3,
   ChevronRight, CheckCircle2, Link2, TrendingUp, Layers, Zap, Activity
@@ -11,6 +12,13 @@ import IBPBriefingPage from '../../components/IBP/IBPBriefingPage';
 import TopicBriefingPage from '../../components/TopicBriefing/TopicBriefingPage';
 import type { TopicContent } from '../../components/TopicBriefing/types';
 import IBP_CONTENT_JSON from '../../../../topic analysis data/ibp.json' with { type: 'json' };
+import {
+  EASING,
+  DURATION,
+  STAGGER,
+  staggerContainer,
+  staggerItem,
+} from '../../lib/animations';
 
 // Import topic JSON content files
 import IMPROPER_INTEGRALS_JSON from '../../../../topic analysis data/improper_integrals.json' with { type: 'json' };
@@ -47,71 +55,105 @@ const TOPIC_CONTENT_MAP: Record<string, TopicContent> = {
 };
 
 interface Pattern {
-  pattern_id: string;
-  name: string;
-  canonical_form: string;
-  appearance_count: number;
-  appearance_rate: number;
-  example_question_ids: string[];
+  readonly pattern_id: string;
+  readonly name: string;
+  readonly canonical_form: string;
+  readonly appearance_count: number;
+  readonly appearance_rate: number;
+  readonly example_question_ids: readonly string[];
 }
 
 interface Technique {
-  id: string;
-  count: number;
+  readonly id: string;
+  readonly count: number;
 }
 
 interface Example {
-  id: string;
-  question_text: string;
-  difficulty: number;
-  points: number;
-  exam: {
-    year: number;
-    semester: string;
-    type: string;
+  readonly id: string;
+  readonly question_text: string;
+  readonly difficulty: number;
+  readonly points: number;
+  readonly exam: {
+    readonly year: number;
+    readonly semester: string;
+    readonly type: string;
   };
 }
 
 interface CrossTopicLink {
-  topic_id: string;
-  coappear_rate: number;
+  readonly topic_id: string;
+  readonly coappear_rate: number;
 }
 
 interface PracticeRecommendation {
-  target_questions: number;
-  focus: string[];
-  estimated_time_total: number;
+  readonly target_questions: number;
+  readonly focus: readonly string[];
+  readonly estimated_time_total: number;
 }
 
 interface TopicBriefing {
-  topic: {
-    id: string;
-    name: string;
-    section: string;
-    course_id: string;
-    category: string;
-    description: string;
+  readonly topic: {
+    readonly id: string;
+    readonly name: string;
+    readonly section: string;
+    readonly course_id: string;
+    readonly category: string;
+    readonly description: string;
   };
-  stats: {
-    appearance_count: number;
-    appearance_rate: number;
-    last_seen_year: number;
-    recency_score: number;
-    avg_difficulty: number;
-    difficulty_distribution: Record<string, number>;
-    avg_points: number;
-    avg_time_minutes: number;
+  readonly stats: {
+    readonly appearance_count: number;
+    readonly appearance_rate: number;
+    readonly last_seen_year: number;
+    readonly recency_score: number;
+    readonly avg_difficulty: number;
+    readonly difficulty_distribution: Record<string, number>;
+    readonly avg_points: number;
+    readonly avg_time_minutes: number;
   };
-  patterns: Pattern[];
-  question_types: string[];
-  techniques: Technique[];
-  pitfalls: string[];
-  examples: Example[];
-  cross_topic_links: CrossTopicLink[];
-  study_strategy: string[];
-  practice_recommendation: PracticeRecommendation;
-  confidence_checklist: string[];
+  readonly patterns: readonly Pattern[];
+  readonly question_types: readonly string[];
+  readonly techniques: readonly Technique[];
+  readonly pitfalls: readonly string[];
+  readonly examples: readonly Example[];
+  readonly cross_topic_links: readonly CrossTopicLink[];
+  readonly study_strategy: readonly string[];
+  readonly practice_recommendation: PracticeRecommendation;
+  readonly confidence_checklist: readonly string[];
 }
+
+// Animation variants (vercel-react-best-practices: hoisted constants)
+const tabContentVariants = {
+  hidden: { opacity: 0, y: 10 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: DURATION.normal, ease: EASING.entrance },
+  },
+  exit: {
+    opacity: 0,
+    y: -10,
+    transition: { duration: DURATION.fast, ease: EASING.exit },
+  },
+};
+
+const statCardVariants = {
+  hidden: { opacity: 0, y: 20, scale: 0.95 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: { duration: DURATION.slow, ease: EASING.entrance },
+  },
+};
+
+const headerVariants = {
+  hidden: { opacity: 0, y: -10 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: DURATION.normal, ease: EASING.entrance },
+  },
+};
 
 export default function TopicAnalysisDetail() {
   const { slug, topicId: urlTopicId } = useParams<{ slug: string; topicId: string }>();
@@ -216,18 +258,25 @@ export default function TopicAnalysisDetail() {
   }
 
   return (
-    <div className="p-8 lg:p-12 max-w-6xl mx-auto">
+    <motion.div
+      className="p-8 lg:p-12 max-w-6xl mx-auto"
+      initial="hidden"
+      animate="visible"
+      variants={staggerContainer(STAGGER.normal)}
+    >
       {/* Breadcrumb */}
-      <Link
-        to={`/course/${slug}/analysis`}
-        className="inline-flex items-center gap-2 text-pencil-gray hover:text-ink-black mb-6 transition-colors"
-      >
-        <ArrowLeft className="w-4 h-4" />
-        <span className="font-sans text-sm">Back to Analysis</span>
-      </Link>
+      <motion.div variants={headerVariants}>
+        <Link
+          to={`/course/${slug}/analysis`}
+          className="inline-flex items-center gap-2 text-pencil-gray hover:text-ink-black mb-6 transition-colors"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          <span className="font-sans text-sm">Back to Analysis</span>
+        </Link>
+      </motion.div>
 
       {/* Header */}
-      <div className="mb-8">
+      <motion.div className="mb-8" variants={headerVariants}>
         <div className="flex flex-wrap items-center gap-3 mb-3">
           <span className="date-stamp">{topic.category}</span>
           {topic.section && (
@@ -249,7 +298,10 @@ export default function TopicAnalysisDetail() {
       </div>
 
       {/* Tab Navigation */}
-      <div className="flex gap-1 mb-8 border-b border-pencil-gray/20">
+      <motion.div
+        className="flex gap-1 mb-8 border-b border-pencil-gray/20"
+        variants={headerVariants}
+      >
         {[
           { id: 'overview', label: 'Overview', icon: Layers },
           { id: 'patterns', label: 'Patterns & Types', icon: Activity },
@@ -267,51 +319,63 @@ export default function TopicAnalysisDetail() {
             {tab.label}
           </button>
         ))}
-      </div>
+      </motion.div>
 
       {/* Overview Tab */}
-      {activeTab === 'overview' && (
-        <>
-          {/* Stats Grid */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
-            <div className="index-card p-5">
-              <div className="flex items-center gap-2 mb-2">
-                <BarChart3 className="w-4 h-4 text-blueprint-navy" />
-                <span className="font-condensed text-pencil-gray text-[10px] uppercase tracking-widest">Frequency</span>
-              </div>
-              <p className="font-mono text-2xl text-ink-black">{frequencyPercentage}%</p>
-              <p className="font-sans text-pencil-gray/60 text-xs mt-1">
-                {stats.appearance_count} questions in archive
-              </p>
-            </div>
+      <AnimatePresence mode="wait">
+        {activeTab === 'overview' && (
+          <motion.div
+            key="overview"
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            variants={tabContentVariants}
+          >
+            {/* Stats Grid */}
+            <motion.div
+              className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-10"
+              initial="hidden"
+              animate="visible"
+              variants={staggerContainer(STAGGER.tight)}
+            >
+              <motion.div className="index-card p-5" variants={statCardVariants}>
+                <div className="flex items-center gap-2 mb-2">
+                  <BarChart3 className="w-4 h-4 text-blueprint-navy" />
+                  <span className="font-condensed text-pencil-gray text-[10px] uppercase tracking-widest">Frequency</span>
+                </div>
+                <p className="font-mono text-2xl text-ink-black">{frequencyPercentage}%</p>
+                <p className="font-sans text-pencil-gray/60 text-xs mt-1">
+                  {stats.appearance_count} questions in archive
+                </p>
+              </motion.div>
 
-            <div className="index-card p-5">
-              <div className="flex items-center gap-2 mb-2">
-                <Target className="w-4 h-4 text-blueprint-navy" />
-                <span className="font-condensed text-pencil-gray text-[10px] uppercase tracking-widest">Avg Points</span>
-              </div>
-              <p className="font-mono text-2xl text-ink-black">{stats.avg_points}</p>
-              <p className="font-sans text-pencil-gray/60 text-xs mt-1">points per question</p>
-            </div>
+              <motion.div className="index-card p-5" variants={statCardVariants}>
+                <div className="flex items-center gap-2 mb-2">
+                  <Target className="w-4 h-4 text-blueprint-navy" />
+                  <span className="font-condensed text-pencil-gray text-[10px] uppercase tracking-widest">Avg Points</span>
+                </div>
+                <p className="font-mono text-2xl text-ink-black">{stats.avg_points}</p>
+                <p className="font-sans text-pencil-gray/60 text-xs mt-1">points per question</p>
+              </motion.div>
 
-            <div className="index-card p-5">
-              <div className="flex items-center gap-2 mb-2">
-                <Clock className="w-4 h-4 text-blueprint-navy" />
-                <span className="font-condensed text-pencil-gray text-[10px] uppercase tracking-widest">Time Target</span>
-              </div>
-              <p className="font-mono text-2xl text-ink-black">{stats.avg_time_minutes}</p>
-              <p className="font-sans text-pencil-gray/60 text-xs mt-1">minutes per problem</p>
-            </div>
+              <motion.div className="index-card p-5" variants={statCardVariants}>
+                <div className="flex items-center gap-2 mb-2">
+                  <Clock className="w-4 h-4 text-blueprint-navy" />
+                  <span className="font-condensed text-pencil-gray text-[10px] uppercase tracking-widest">Time Target</span>
+                </div>
+                <p className="font-mono text-2xl text-ink-black">{stats.avg_time_minutes}</p>
+                <p className="font-sans text-pencil-gray/60 text-xs mt-1">minutes per problem</p>
+              </motion.div>
 
-            <div className="index-card p-5">
-              <div className="flex items-center gap-2 mb-2">
-                <TrendingUp className="w-4 h-4 text-blueprint-navy" />
-                <span className="font-condensed text-pencil-gray text-[10px] uppercase tracking-widest">Trend</span>
-              </div>
-              <p className={`font-mono text-2xl ${recency.color}`}>{recency.label}</p>
-              <p className="font-sans text-pencil-gray/60 text-xs mt-1">last seen {stats.last_seen_year}</p>
-            </div>
-          </div>
+              <motion.div className="index-card p-5" variants={statCardVariants}>
+                <div className="flex items-center gap-2 mb-2">
+                  <TrendingUp className="w-4 h-4 text-blueprint-navy" />
+                  <span className="font-condensed text-pencil-gray text-[10px] uppercase tracking-widest">Trend</span>
+                </div>
+                <p className={`font-mono text-2xl ${recency.color}`}>{recency.label}</p>
+                <p className="font-sans text-pencil-gray/60 text-xs mt-1">last seen {stats.last_seen_year}</p>
+              </motion.div>
+            </motion.div>
 
           {/* Difficulty Distribution */}
           <div className="index-card p-6 mb-8">

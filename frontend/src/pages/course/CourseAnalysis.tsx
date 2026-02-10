@@ -1,8 +1,16 @@
 import { useEffect, useState, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { Lock, ArrowRight, BookOpen, Compass, Grid3X3, AlertCircle } from 'lucide-react';
 import { API_URL } from '../../lib/api';
 import type { Chapter, DetailedAnalysisResponse } from '../../types/analysis';
+import {
+  EASING,
+  DURATION,
+  STAGGER,
+  staggerContainer,
+  staggerItem,
+} from '../../lib/animations';
 
 // Helper to determine stamp based on chapter frequency
 const getChapterStamp = (frequency: number): 'CRITICAL' | 'CORE' | 'SUPPLEMENTAL' | undefined => {
@@ -27,6 +35,33 @@ const getOffset = (index: number): number => {
 const prefersReducedMotion = (): boolean => {
   if (typeof window === 'undefined') return false;
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+};
+
+// Animation variants (vercel-react-best-practices: hoisted constants)
+const headerVariants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: DURATION.slow, ease: EASING.entrance },
+  },
+};
+
+const chapterCardVariants = {
+  rest: {
+    y: 0,
+    boxShadow: '4px 4px 0 rgba(0, 0, 0, 0.1)',
+  },
+  hover: {
+    y: -4,
+    boxShadow: '8px 8px 0 rgba(0, 0, 0, 0.15)',
+    transition: { duration: DURATION.micro, ease: EASING.smooth },
+  },
+};
+
+const arrowVariants = {
+  rest: { x: 0 },
+  hover: { x: 4, transition: { type: 'spring', stiffness: 400 } },
 };
 
 export default function CourseAnalysis() {
@@ -234,19 +269,33 @@ export default function CourseAnalysis() {
 
       <div className="relative z-10">
         {/* Header Section */}
-        <header className="p-6 lg:p-12 border-b border-ink-black/10">
+        <motion.header
+          className="p-6 lg:p-12 border-b border-ink-black/10"
+          initial="hidden"
+          animate="visible"
+          variants={headerVariants}
+        >
           <div className="max-w-7xl mx-auto">
             {/* Breadcrumb / Path */}
-            <div className="flex items-center gap-2 mb-6 font-mono text-xs uppercase tracking-widest text-pencil-gray">
+            <motion.div
+              className="flex items-center gap-2 mb-6 font-mono text-xs uppercase tracking-widest text-pencil-gray"
+              initial={{ opacity: 0, x: -10 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.2, duration: DURATION.normal }}
+            >
               <BookOpen className="w-3.5 h-3.5" />
               <span className="uppercase">{slug}</span>
               <span className="text-pencil-gray/40">/</span>
               <span>Analysis</span>
-            </div>
+            </motion.div>
 
             {/* Main Title */}
             <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
-              <div>
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.3, duration: DURATION.slow, ease: EASING.entrance }}
+              >
                 <h1 className="font-serif text-5xl lg:text-7xl text-ink-black leading-[0.9] tracking-tight">
                   Topic
                   <br />
@@ -256,10 +305,15 @@ export default function CourseAnalysis() {
                   Frequency analysis of exam topics from 2015–2025.
                   Based on {chapters.reduce((acc, c) => acc + c.totalQuestions, 0)} questions across {chapters.length} chapters.
                 </p>
-              </div>
+              </motion.div>
 
               {/* Legend */}
-              <div className="flex items-center gap-6 font-mono text-xs uppercase tracking-widest">
+              <motion.div
+                className="flex items-center gap-6 font-mono text-xs uppercase tracking-widest"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.5, duration: DURATION.normal }}
+              >
                 <div className="flex items-center gap-2">
                   <span className="w-2 h-2 bg-stamp-red" />
                   <span className="text-pencil-gray">Critical</span>
@@ -272,14 +326,19 @@ export default function CourseAnalysis() {
                   <span className="w-2 h-2 bg-pencil-gray" />
                   <span className="text-pencil-gray">Supplemental</span>
                 </div>
-              </div>
+              </motion.div>
             </div>
           </div>
-        </header>
+        </motion.header>
 
         {/* Chapter Cards - Scattered Desk Layout */}
         <main className="p-6 lg:p-12">
-          <div className="max-w-7xl mx-auto">
+          <motion.div
+            className="max-w-7xl mx-auto"
+            initial="hidden"
+            animate="visible"
+            variants={staggerContainer(STAGGER.loose)}
+          >
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-12 gap-y-8">
               {chapters.map((chapter, index) => {
                 const stamp = getChapterStamp(chapter.frequencyScore);
@@ -288,12 +347,16 @@ export default function CourseAnalysis() {
                 const isHovered = hoveredChapter === chapter.id;
 
                 return (
-                  <div
+                  <motion.div
                     key={chapter.id}
+                    variants={staggerItem}
                     className="chapter-card relative group cursor-pointer"
                     style={{
                       transform: `rotate(${rotation}) translateY(${offset}px)`,
                     }}
+                    initial="rest"
+                    whileHover="hover"
+                    animate="rest"
                     onMouseEnter={() => setHoveredChapter(chapter.id)}
                     onMouseLeave={() => setHoveredChapter(null)}
                     onClick={() => handleChapterClick(chapter.id)}
@@ -316,11 +379,9 @@ export default function CourseAnalysis() {
                     />
 
                     {/* Main card */}
-                    <div
-                      className="relative bg-paper-aged border border-ink-black/20 transition-all duration-300"
-                      style={{
-                        transform: isHovered ? 'translate(-4px, -4px)' : 'translate(0, 0)',
-                      }}
+                    <motion.div
+                      className="relative bg-paper-aged border border-ink-black/20"
+                      variants={chapterCardVariants}
                     >
                       {/* Technical border corners - standardized to 2px */}
                       <div className="absolute top-0 left-0 w-4 h-4 border-t-2 border-l-2 border-blueprint-navy" />
@@ -403,19 +464,17 @@ export default function CourseAnalysis() {
                           <span className="font-mono text-xs uppercase tracking-widest text-pencil-gray/60">
                             Click to explore
                           </span>
-                          <ArrowRight
-                            className={`w-4 h-4 text-blueprint-navy transition-transform duration-300 ${
-                              isHovered ? 'translate-x-1' : ''
-                            }`}
-                          />
+                          <motion.div variants={arrowVariants}>
+                            <ArrowRight className="w-4 h-4 text-blueprint-navy" />
+                          </motion.div>
                         </div>
                       </div>
-                    </div>
-                  </div>
+                    </motion.div>
+                  </motion.div>
                 );
               })}
             </div>
-          </div>
+          </motion.div>
         </main>
 
         {/* Footer note */}
