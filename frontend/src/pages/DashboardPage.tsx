@@ -100,89 +100,131 @@ export default function DashboardPage() {
           </motion.p>
         </motion.div>
 
-        <div className="mb-12">
-          <h2 className="font-condensed text-pencil-gray text-xs uppercase tracking-widest mb-6">
+        <motion.div
+          className="mb-12"
+          initial="hidden"
+          animate="visible"
+          variants={staggerContainer(STAGGER.normal)}
+        >
+          <motion.h2
+            className="font-condensed text-pencil-gray text-xs uppercase tracking-widest mb-6"
+            variants={staggerItem}
+          >
             Your Courses
-          </h2>
+          </motion.h2>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {courses.map((course) => (
-              <Link
+            {courses.map((course, index) => (
+              <motion.div
                 key={course.id}
-                to={`/course/${course.slug}`}
-                className="group block index-card p-6 hover:shadow-lg transition-shadow"
+                variants={staggerItem}
+                initial="rest"
+                whileHover="hover"
+                animate="rest"
               >
-                <div className="flex items-start justify-between mb-4">
-                  <div className="w-12 h-12 bg-blueprint-navy/10 flex items-center justify-center">
-                    <GraduationCap className="w-6 h-6 text-blueprint-navy" />
-                  </div>
-                  <span className="date-stamp">Active</span>
-                </div>
+                <Link
+                  to={`/course/${course.slug}`}
+                  className="group block index-card p-6 hover:shadow-lg transition-shadow"
+                >
+                  <motion.div
+                    variants={cardHover}
+                    className="h-full flex flex-col"
+                  >
+                    <div className="flex items-start justify-between mb-4">
+                      <div className="w-12 h-12 bg-blueprint-navy/10 flex items-center justify-center">
+                        <GraduationCap className="w-6 h-6 text-blueprint-navy" />
+                      </div>
+                      <span className="date-stamp">Active</span>
+                    </div>
 
-                <h3 className="font-serif font-semibold text-ink-black text-xl mb-2 group-hover:text-blueprint-navy transition-colors">
-                  {course.name}
-                </h3>
-                <p className="font-sans text-pencil-gray text-sm mb-4">
-                  {course.description}
-                </p>
+                    <h3 className="font-serif font-semibold text-ink-black text-xl mb-2 group-hover:text-blueprint-navy transition-colors">
+                      {course.name}
+                    </h3>
+                    <p className="font-sans text-pencil-gray text-sm mb-4">
+                      {course.description}
+                    </p>
 
-                <div className="flex items-center gap-4 text-xs font-mono text-pencil-gray/70 mb-4">
-                  <span>{course.examCount} exams</span>
-                  <span>•</span>
-                  <span>{course.questionCount} questions</span>
-                </div>
+                    <div className="flex items-center gap-4 text-xs font-mono text-pencil-gray/70 mb-4">
+                      <span>{course.examCount} exams</span>
+                      <span>•</span>
+                      <span>{course.questionCount} questions</span>
+                    </div>
 
-                <div className="flex items-center justify-between pt-4 border-t border-pencil-gray/10">
-                  <span className="font-condensed text-blueprint-navy text-xs uppercase tracking-widest">
-                    Continue Studying
-                  </span>
-                  <ChevronRight className="w-4 h-4 text-blueprint-navy" />
-                </div>
-              </Link>
+                    <div className="flex items-center justify-between pt-4 border-t border-pencil-gray/10 mt-auto">
+                      <span className="font-condensed text-blueprint-navy text-xs uppercase tracking-widest">
+                        Continue Studying
+                      </span>
+                      <ChevronRight className="w-4 h-4 text-blueprint-navy" />
+                    </div>
+                  </motion.div>
+                </Link>
+              </motion.div>
             ))}
 
-            <div className="index-card p-6 border-dashed border-2 border-pencil-gray/30 flex flex-col items-center justify-center text-center min-h-[280px]">
+            <motion.div
+              variants={staggerItem}
+              className="index-card p-6 border-dashed border-2 border-pencil-gray/30 flex flex-col items-center justify-center text-center min-h-[280px]"
+            >
               <div className="w-12 h-12 border-2 border-pencil-gray/30 flex items-center justify-center mb-4">
                 <span className="font-serif text-pencil-gray text-2xl">+</span>
               </div>
               <p className="font-sans text-pencil-gray text-sm">More courses coming soon</p>
-            </div>
+            </motion.div>
           </div>
-        </div>
+        </motion.div>
 
-        <div>
-          <h2 className="font-condensed text-pencil-gray text-xs uppercase tracking-widest mb-6">
+        <motion.div
+          initial="hidden"
+          animate="visible"
+          variants={staggerContainer(STAGGER.normal)}
+        >
+          <motion.h2
+            className="font-condensed text-pencil-gray text-xs uppercase tracking-widest mb-6"
+            variants={staggerItem}
+          >
             Quick Actions
-          </h2>
+          </motion.h2>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Link
-              to="/upgrade"
-              className="flex items-center gap-4 p-4 bg-paper-aged hover:bg-paper-aged/80 transition-colors"
-            >
-              <div className="w-10 h-10 bg-blueprint-navy flex items-center justify-center">
-                <Zap className="w-5 h-5 text-paper-cream" />
-              </div>
-              <div>
-                <h4 className="font-sans font-medium text-ink-black">Upgrade Plan</h4>
-                <p className="font-sans text-pencil-gray text-sm">From $10/month</p>
-              </div>
-            </Link>
+            <motion.div variants={staggerItem} whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+              <Link
+                to="/upgrade"
+                className="flex items-center gap-4 p-4 bg-paper-aged hover:bg-paper-aged/80 transition-colors"
+              >
+                <motion.div
+                  className="w-10 h-10 bg-blueprint-navy flex items-center justify-center"
+                  whileHover={{ rotate: 15 }}
+                  transition={{ type: 'spring', stiffness: 300 }}
+                >
+                  <Zap className="w-5 h-5 text-paper-cream" />
+                </motion.div>
+                <div>
+                  <h4 className="font-sans font-medium text-ink-black">Upgrade Plan</h4>
+                  <p className="font-sans text-pencil-gray text-sm">From $10/month</p>
+                </div>
+              </Link>
+            </motion.div>
 
-            <Link
-              to="/profile"
-              className="flex items-center gap-4 p-4 bg-paper-aged hover:bg-paper-aged/80 transition-colors"
-            >
-              <div className="w-10 h-10 bg-pencil-gray/20 flex items-center justify-center">
-                <BarChart3 className="w-5 h-5 text-pencil-gray" />
-              </div>
-              <div>
-                <h4 className="font-sans font-medium text-ink-black">View Progress</h4>
-                <p className="font-sans text-pencil-gray text-sm">Track your study stats</p>
-              </div>
-            </Link>
+            <motion.div variants={staggerItem} whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+              <Link
+                to="/profile"
+                className="flex items-center gap-4 p-4 bg-paper-aged hover:bg-paper-aged/80 transition-colors"
+              >
+                <motion.div
+                  className="w-10 h-10 bg-pencil-gray/20 flex items-center justify-center"
+                  whileHover={{ scale: 1.1 }}
+                  transition={{ type: 'spring', stiffness: 300 }}
+                >
+                  <BarChart3 className="w-5 h-5 text-pencil-gray" />
+                </motion.div>
+                <div>
+                  <h4 className="font-sans font-medium text-ink-black">View Progress</h4>
+                  <p className="font-sans text-pencil-gray text-sm">Track your study stats</p>
+                </div>
+              </Link>
+            </motion.div>
           </div>
-        </div>
+        </motion.div>
       </main>
     </div>
   );
