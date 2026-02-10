@@ -1,30 +1,38 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
+import { motion } from 'framer-motion';
 import { Search, SlidersHorizontal, ArrowUpDown } from 'lucide-react';
 import { apiGet } from '../../lib/api';
 import { FilterPills } from './FilterPills';
 import { QuestionCard } from './QuestionCard';
 import { QuestionLibrarySkeleton } from './ArchiveSkeleton';
+import {
+  STAGGER,
+  EASING,
+  DURATION,
+  staggerContainer,
+  staggerItem,
+} from '../../lib/animations';
 
 interface Question {
-  id: string;
-  text: string;
-  topicId: string;
-  topicName: string;
-  difficulty: 'Easy' | 'Medium' | 'Hard';
-  source: string;
-  year: number;
+  readonly id: string;
+  readonly text: string;
+  readonly topicId: string;
+  readonly topicName: string;
+  readonly difficulty: 'Easy' | 'Medium' | 'Hard';
+  readonly source: string;
+  readonly year: number;
 }
 
 interface TopicOption {
-  id: string;
-  name: string;
+  readonly id: string;
+  readonly name: string;
 }
 
 type SortOption = 'newest' | 'difficulty' | 'topic';
 
 export interface QuestionLibraryProps {
-  courseId: string;
-  onQuestionClick: (questionId: string) => void;
+  readonly courseId: string;
+  readonly onQuestionClick: (questionId: string) => void;
 }
 
 /**
@@ -46,6 +54,32 @@ function useDebounce<T>(value: T, delay: number): T {
   return debouncedValue;
 }
 
+// Pre-defined animation constants (vercel-react-best-practices: no inline objects)
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: STAGGER.normal,
+      delayChildren: 0.1,
+    },
+  },
+};
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: DURATION.normal,
+      ease: EASING.entrance,
+    },
+  },
+};
+
+const searchInputTransition = { duration: DURATION.micro };
+
 /**
  * QuestionLibrary - Browse and filter question archive
  *
@@ -56,6 +90,7 @@ function useDebounce<T>(value: T, delay: number): T {
  * - Question grid using QuestionCard
  * - Empty state when no results
  * - Loading state using ArchiveSkeleton
+ * - Staggered entrance animations
  */
 export function QuestionLibrary({ courseId, onQuestionClick }: QuestionLibraryProps) {
   // State
@@ -196,7 +231,12 @@ export function QuestionLibrary({ courseId, onQuestionClick }: QuestionLibraryPr
   return (
     <div className="space-y-6">
       {/* Search and Sort Row */}
-      <div className="flex flex-col lg:flex-row gap-4">
+      <motion.div
+        className="flex flex-col lg:flex-row gap-4"
+        initial={{ opacity: 0, y: -10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: DURATION.normal, ease: EASING.entrance }}
+      >
         {/* Search bar */}
         <div className="relative flex-1">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-pencil-gray" />
@@ -242,7 +282,7 @@ export function QuestionLibrary({ courseId, onQuestionClick }: QuestionLibraryPr
             <option value="topic">Topic</option>
           </select>
         </div>
-      </div>
+      </motion.div>
 
       {/* Filter Pills */}
       <div className="space-y-4">
@@ -288,18 +328,29 @@ export function QuestionLibrary({ courseId, onQuestionClick }: QuestionLibraryPr
       )}
 
       {/* Question Grid */}
-      <div className="space-y-4">
+      <motion.div
+        className="space-y-4"
+        initial="hidden"
+        animate="visible"
+        variants={containerVariants}
+      >
         {filteredQuestions.map((question) => (
-          <QuestionCard
-            key={question.id}
-            question={question}
-            onClick={() => onQuestionClick(question.id)}
-          />
+          <motion.div key={question.id} variants={itemVariants}>
+            <QuestionCard
+              question={question}
+              onClick={() => onQuestionClick(question.id)}
+            />
+          </motion.div>
         ))}
 
         {/* Empty state */}
         {filteredQuestions.length === 0 && (
-          <div className="text-center py-16 index-card">
+          <motion.div
+            className="text-center py-16 index-card"
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: DURATION.normal, ease: EASING.entrance }}
+          >
             <div className="space-y-4">
               <div className="w-16 h-16 mx-auto rounded-full bg-paper-cream border border-pencil-gray/20 flex items-center justify-center">
                 <Search className="w-8 h-8 text-pencil-gray/40" />
@@ -318,9 +369,9 @@ export function QuestionLibrary({ courseId, onQuestionClick }: QuestionLibraryPr
                 </button>
               )}
             </div>
-          </div>
+          </motion.div>
         )}
-      </div>
+      </motion.div>
 
       {/* Results count footer */}
       {filteredQuestions.length > 0 && (

@@ -1,97 +1,121 @@
 import { BookOpen } from 'lucide-react';
+import { motion } from 'framer-motion';
 import LatexRenderer from '../LatexRenderer';
+import { EASING, DURATION } from '../../lib/animations';
 
 export interface QuestionCardProps {
-  question: {
-    id: string;
-    text: string;
-    topicName: string;
-    difficulty: 'Easy' | 'Medium' | 'Hard';
-    year: number;
+  readonly question: {
+    readonly id: string;
+    readonly text: string;
+    readonly topicName: string;
+    readonly difficulty: 'Easy' | 'Medium' | 'Hard';
+    readonly year: number;
   };
-  onClick: () => void;
+  readonly onClick: () => void;
+}
+
+// Pre-defined animation constants (vercel-react-best-practices: no inline objects)
+const cardVariants = {
+  rest: {
+    x: 0,
+    boxShadow: '0 1px 3px rgba(0, 0, 0, 0.1)',
+  },
+  hover: {
+    x: 4,
+    boxShadow: '0 4px 12px rgba(0, 0, 0, 0.12)',
+    transition: { duration: DURATION.micro, ease: EASING.smooth },
+  },
+};
+
+const iconVariants = {
+  rest: { rotate: 0 },
+  hover: { rotate: 10, transition: { type: 'spring', stiffness: 300 } },
+};
+
+// Static mapping outside component to prevent re-creation
+const DIFFICULTY_COLORS = {
+  Easy: {
+    border: 'border-green-600',
+    text: 'text-green-600',
+    bg: 'bg-green-50',
+  },
+  Medium: {
+    border: 'border-yellow-600',
+    text: 'text-yellow-700',
+    bg: 'bg-yellow-50',
+  },
+  Hard: {
+    border: 'border-stamp-red',
+    text: 'text-stamp-red',
+    bg: 'bg-red-50',
+  },
+} as const;
+
+/**
+ * Smart truncate that preserves LaTeX expression boundaries
+ */
+function truncateText(text: string, maxLength: number = 80): string {
+  // Remove display math markers for preview
+  const cleanText = text.replace(/\$\$/g, '').trim();
+  if (cleanText.length <= maxLength) return cleanText;
+
+  // Find a safe truncation point that doesn't break LaTeX
+  let truncateAt = maxLength;
+
+  // Check if we're inside a LaTeX expression ($...$)
+  const textToCheck = cleanText.substring(0, maxLength + 20);
+  const dollarMatches = textToCheck.match(/\$/g);
+  const inLatex = dollarMatches && dollarMatches.length % 2 === 1;
+
+  if (inLatex) {
+    // Find the last complete LaTeX expression
+    const lastDollarIndex = cleanText.lastIndexOf('$', maxLength - 1);
+    if (lastDollarIndex > 0) {
+      truncateAt = lastDollarIndex;
+    }
+  }
+
+  // Also check for incomplete commands like \frac{... or \sqrt{...
+  const lastBraceOpen = cleanText.lastIndexOf('{', truncateAt - 1);
+  const lastBraceClose = cleanText.lastIndexOf('}', truncateAt - 1);
+  if (lastBraceOpen > lastBraceClose) {
+    // We're inside braces, truncate before the command
+    const lastBackslash = cleanText.lastIndexOf('\\', lastBraceOpen);
+    if (lastBackslash > 0 && lastBackslash < truncateAt) {
+      truncateAt = lastBackslash;
+    }
+  }
+
+  return cleanText.substring(0, truncateAt).trim() + '...';
 }
 
 /**
  * QuestionCard - Individual question card for the library
  *
  * Design: Engineering Library aesthetic
- * - LaTeX preview (truncated)
+ * - LaTeX preview (truncated safely)
  * - Topic tag
  * - Difficulty badge (colored: green/yellow/red)
  * - Year badge
- * - Hover: translateX(4px), slight shadow
+ * - Hover: translateX(4px), slight shadow with Framer Motion
  */
 export function QuestionCard({ question, onClick }: QuestionCardProps) {
-  // Difficulty color mapping
-  const difficultyColors = {
-    Easy: {
-      border: 'border-green-600',
-      text: 'text-green-600',
-      bg: 'bg-green-50',
-    },
-    Medium: {
-      border: 'border-yellow-600',
-      text: 'text-yellow-700',
-      bg: 'bg-yellow-50',
-    },
-    Hard: {
-      border: 'border-stamp-red',
-      text: 'text-stamp-red',
-      bg: 'bg-red-50',
-    },
-  };
-
-  const colors = difficultyColors[question.difficulty];
-
-  // Smart truncate that preserves LaTeX expression boundaries
-  const truncateText = (text: string, maxLength: number = 80): string => {
-    // Remove display math markers for preview
-    const cleanText = text.replace(/\$\$/g, '').trim();
-    if (cleanText.length <= maxLength) return cleanText;
-
-    // Find a safe truncation point that doesn't break LaTeX
-    let truncateAt = maxLength;
-    const textToCheck = cleanText.substring(0, maxLength + 20); // Look ahead a bit
-
-    // Check if we're inside a LaTeX expression ($...$)
-    const dollarMatches = textToCheck.match(/\$/g);
-    const inLatex = dollarMatches && dollarMatches.length % 2 === 1;
-
-    if (inLatex) {
-      // Find the last complete LaTeX expression
-      const lastDollarIndex = cleanText.lastIndexOf('$', maxLength - 1);
-      if (lastDollarIndex > 0) {
-        truncateAt = lastDollarIndex;
-      }
-    }
-
-    // Also check for incomplete commands like \frac{... or \sqrt{...
-    const lastBraceOpen = cleanText.lastIndexOf('{', truncateAt - 1);
-    const lastBraceClose = cleanText.lastIndexOf('}', truncateAt - 1);
-    if (lastBraceOpen > lastBraceClose) {
-      // We're inside braces, truncate before the command
-      const lastBackslash = cleanText.lastIndexOf('\\', lastBraceOpen);
-      if (lastBackslash > 0 && lastBackslash < truncateAt) {
-        truncateAt = lastBackslash;
-      }
-    }
-
-    return cleanText.substring(0, truncateAt).trim() + '...';
-  };
+  const colors = DIFFICULTY_COLORS[question.difficulty];
 
   return (
-    <div
+    <motion.div
+      initial="rest"
+      whileHover="hover"
+      animate="rest"
       onClick={onClick}
+      variants={cardVariants}
       className="
         index-card p-6 cursor-pointer
-        transition-all duration-250 ease-[cubic-bezier(0.25,0.46,0.45,0.94)]
-        hover:translate-x-1 hover:shadow-md hover:bg-paper-cream
+        bg-paper-aged
+        hover:bg-paper-cream
+        border border-transparent
         hover:border-blueprint-navy/30
       "
-      style={{
-        backgroundColor: 'var(--paper-aged)',
-      }}
     >
       <div className="flex items-start justify-between gap-4">
         <div className="flex-1 min-w-0">
@@ -126,11 +150,11 @@ export function QuestionCard({ question, onClick }: QuestionCardProps) {
         </div>
 
         {/* Book icon */}
-        <div className="flex-shrink-0">
+        <motion.div className="flex-shrink-0" variants={iconVariants}>
           <BookOpen className="w-5 h-5 text-pencil-gray/30" />
-        </div>
+        </motion.div>
       </div>
-    </div>
+    </motion.div>
   );
 }
 
