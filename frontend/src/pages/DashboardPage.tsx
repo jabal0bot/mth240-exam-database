@@ -1,8 +1,18 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { BarChart3, ChevronRight, GraduationCap, Zap } from 'lucide-react';
 import { apiGet } from '../lib/api';
 import Navbar from '../components/Navbar';
+import {
+  EASING,
+  DURATION,
+  STAGGER,
+  fadeInDirection,
+  staggerContainer,
+  staggerItem,
+  cardHover,
+} from '../lib/animations';
 
 interface User {
   name: string;
@@ -56,19 +66,39 @@ export default function DashboardPage() {
       />
 
       <main className="px-8 lg:px-[8vw] py-12">
-        <div className="mb-12">
+        <motion.div
+          className="mb-12"
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: DURATION.dramatic, ease: EASING.entrance }}
+        >
           <div className="flex items-center gap-3 mb-2">
-            <h1 className="font-serif font-semibold text-ink-black text-3xl lg:text-4xl">
+            <motion.h1
+              className="font-serif font-semibold text-ink-black text-3xl lg:text-4xl"
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: DURATION.slow, delay: 0.1, ease: EASING.entrance }}
+            >
               Ready to study?
-            </h1>
-            <span className="date-stamp">
+            </motion.h1>
+            <motion.span
+              className="date-stamp"
+              initial={{ opacity: 0, scale: 0.8 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: DURATION.normal, delay: 0.3, ease: EASING.bounce }}
+            >
               {user?.plan === 'unlimited' ? 'UNLIMITED' : `${user?.credits} CREDITS`}
-            </span>
+            </motion.span>
           </div>
-          <p className="font-sans text-pencil-gray">
+          <motion.p
+            className="font-sans text-pencil-gray"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: DURATION.normal, delay: 0.4 }}
+          >
             Pick up where you left off. Same patterns, different numbers.
-          </p>
-        </div>
+          </motion.p>
+        </motion.div>
 
         <div className="mb-12">
           <h2 className="font-condensed text-pencil-gray text-xs uppercase tracking-widest mb-6">
