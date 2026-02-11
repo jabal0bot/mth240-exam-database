@@ -111,7 +111,6 @@ export default function StrategyPhase({
         {steps.map((step, index) => {
           const isUnlocked = index === 0 || completedSteps.includes(steps[index - 1]?.number);
           const isComplete = completedSteps.includes(step.number);
-          const isNext = isUnlocked && !isComplete;
 
           return (
             <motion.div

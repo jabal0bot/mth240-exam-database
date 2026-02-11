@@ -278,7 +278,7 @@ export const tilt3D = {
   hover: {
     rotateX: 5,
     rotateY: -5,
-    transition: { type: 'spring', ...SPRING.default },
+    transition: { type: 'spring' as const, ...SPRING.default },
   },
 };
 
@@ -353,7 +353,7 @@ export const createTransition = (
   if (prefersReducedMotion()) {
     return { duration: 0.1 };
   }
-  return { duration, ease: ease as number[] };
+  return { duration, ease: ease as [number, number, number, number] };
 };
 
 /**

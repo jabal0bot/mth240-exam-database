@@ -61,7 +61,7 @@ const chapterCardVariants = {
 
 const arrowVariants = {
   rest: { x: 0 },
-  hover: { x: 4, transition: { type: 'spring', stiffness: 400 } },
+  hover: { x: 4, transition: { type: 'spring' as const, stiffness: 400 } },
 };
 
 export default function CourseAnalysis() {

@@ -88,7 +88,6 @@ export default function PatternWorkbench() {
     completeStrategy,
     recordPracticeAnswer,
     completePractice,
-    completeMastery,
     resetProgress,
     setPhase,
   } = usePatternProgress(patternId || '');

@@ -104,7 +104,7 @@ export default function MasteryPhase({
           <span className="text-blueprint-navy font-semibold">{pattern.name}</span>.
           <br />
           Keep practicing to maintain your recognition speed.
-        </motion.p>
+        </p>
       </motion.div>
 
       {/* Stats Grid */}

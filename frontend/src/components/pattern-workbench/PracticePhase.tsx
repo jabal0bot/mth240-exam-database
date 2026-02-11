@@ -5,7 +5,7 @@ import { Calculator, CheckCircle2, XCircle, ArrowRight, ArrowLeft, RotateCcw, Ey
 import type { Pattern } from '../../types/pattern';
 import LatexRenderer from '../LatexRenderer';
 import { safeFadeInUp, safeStaggerContainer, useReducedMotion } from '../../lib/animations';
-import { apiGet } from '../../lib/api';
+// API import removed - using mock data for now
 
 interface PracticePhaseProps {
   pattern: Pattern;

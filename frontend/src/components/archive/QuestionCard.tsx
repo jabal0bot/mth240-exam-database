@@ -29,7 +29,7 @@ const cardVariants = {
 
 const iconVariants = {
   rest: { rotate: 0 },
-  hover: { rotate: 10, transition: { type: 'spring', stiffness: 300 } },
+  hover: { rotate: 10, transition: { type: 'spring' as const, stiffness: 300 } },
 };
 
 // Static mapping outside component to prevent re-creation

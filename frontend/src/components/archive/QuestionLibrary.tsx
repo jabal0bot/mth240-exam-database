@@ -9,8 +9,6 @@ import {
   STAGGER,
   EASING,
   DURATION,
-  staggerContainer,
-  staggerItem,
 } from '../../lib/animations';
 
 interface Question {
@@ -77,8 +75,6 @@ const itemVariants = {
     },
   },
 };
-
-const searchInputTransition = { duration: DURATION.micro };
 
 /**
  * QuestionLibrary - Browse and filter question archive
