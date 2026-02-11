@@ -60,10 +60,10 @@ Plan → Work → Review → Compound → Repeat
 
 | Command | Purpose |
 |---------|---------|
-| `/plan` | Turn feature ideas into detailed implementation plans |
-| `/work` | Execute plans with worktrees and task tracking |
-| `/review` | Multi-agent code review before merging |
-| `/compound` | Document learnings to make future work easier |
+| `/arkived:plan` | Turn feature ideas into detailed implementation plans |
+| `/arkived:work` | Execute plans with worktrees and task tracking |
+| `/arkived:review` | Multi-agent code review before merging |
+| `/arkived:compound` | Document learnings to make future work easier |
 
 Each cycle compounds: plans inform future plans, reviews catch more issues, patterns get documented.
 

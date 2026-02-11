@@ -1,5 +1,5 @@
 ---
-name: brainstorm
+name: arkived:brainstorm
 description: Explore user intent, approaches, and design decisions before planning. Use when requirements are unclear, multiple approaches exist, or trade-offs need exploration.
 argument-hint: "[feature or problem to brainstorm]"
 ---

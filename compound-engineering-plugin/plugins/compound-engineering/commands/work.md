@@ -1,5 +1,5 @@
 ---
-name: work
+name: arkived:work
 description: Execute implementation plans with parallel subagent delegation. Use when you have a plan and need to implement it.
 argument-hint: "[path to plan file or feature description]"
 ---
@@ -77,6 +77,6 @@ After completing work:
 ## Next Steps
 
 After work completes:
-- `/review` - Code review
-- `/test-browser` - Browser testing
-- `/compound` - Document learnings
+- `/arkived:review` - Code review
+- `/arkived:test-browser` - Browser testing
+- `/arkived:compound` - Document learnings

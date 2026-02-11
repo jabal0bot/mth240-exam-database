@@ -3,10 +3,9 @@ import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { AlertCircle } from 'lucide-react';
-import { getPatternById } from '../../data/patternsData';
 import type { Pattern } from '../../types/pattern';
 import { usePatternProgress, type PatternPhase } from '../../hooks/usePatternProgress';
-import { getDuahPatternContent } from '../../features/pattern-tutor';
+import { fetchPatternWorkbenchPattern } from '../../features/pattern-tutor';
 
 // Phase components
 import BlueprintHero from '../../components/pattern-workbench/BlueprintHero';
@@ -61,7 +60,7 @@ function ErrorState({ onBack }: { onBack: () => void }) {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3 }}
           onClick={onBack}
-          className="px-4 py-2 bg-blueprint-navy text-white rounded font-mono text-sm uppercase tracking-wider hover:bg-blueprint-navy/90 transition-colors"
+          className="px-4 py-2 workbench-btn-primary font-mono text-sm uppercase tracking-wider"
         >
           Go Back
         </motion.button>
@@ -97,14 +96,30 @@ export default function PatternWorkbench() {
 
   // Load pattern data
   useEffect(() => {
-    if (patternId) {
-      const found = getPatternById(patternId);
+    let cancelled = false;
+
+    async function loadPattern() {
+      if (!patternId) {
+        setIsLoading(false);
+        return;
+      }
+
+      setIsLoading(true);
+      const found = await fetchPatternWorkbenchPattern(slug || 'calc2', patternId);
+      if (cancelled) return;
+
       if (found) {
         setPattern(found);
       }
       setIsLoading(false);
     }
-  }, [patternId]);
+
+    loadPattern();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [patternId, slug]);
 
   // Handle phase navigation
   const handlePhaseChange = (newPhase: PatternPhase) => {
@@ -161,7 +176,7 @@ export default function PatternWorkbench() {
   if (isLoading) return <LoadingState />;
   if (!pattern) return <ErrorState onBack={() => navigate(-1)} />;
 
-  const duahPattern = getDuahPatternContent(pattern.id, slug || 'calc2');
+  const duahPattern = pattern.tutor;
   const strategyStepTarget = duahPattern?.decision_steps.length ?? [pattern.strategy.step_1, pattern.strategy.step_2, pattern.strategy.step_3, pattern.strategy.step_4].filter(Boolean).length;
 
   return (
@@ -183,7 +198,6 @@ export default function PatternWorkbench() {
             <RecognitionPhase
               key="recognition"
               pattern={pattern}
-              courseId={slug || 'calc2'}
               onComplete={handleRecognitionComplete}
             />
           )}
@@ -191,7 +205,6 @@ export default function PatternWorkbench() {
             <StrategyPhase
               key="strategy"
               pattern={pattern}
-              courseId={slug || 'calc2'}
               completedSteps={progress.strategyStepsCompleted}
               onCompleteStep={handleStrategyStepComplete}
               onComplete={handleStrategyComplete}
@@ -225,7 +238,7 @@ export default function PatternWorkbench() {
       </div>
 
       {/* Footer */}
-      <footer className="border-t-2 border-blueprint-navy/10 py-8 mt-16">
+      <footer className="border-t-2 border-pencil-gray/15 py-8 mt-16">
         <div className="max-w-6xl mx-auto px-6">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4 font-mono text-xs text-pencil-gray/60">
             <div className="flex items-center gap-4">

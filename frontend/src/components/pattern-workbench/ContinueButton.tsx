@@ -53,28 +53,28 @@ const ContinueButton = memo(function ContinueButton({
   // Variant-specific colors (Engineering Library palette)
   const variantStyles = {
     recognition: {
-      bg: 'bg-blueprint-navy',
-      hoverBg: 'hover:bg-[#24466f]',
-      ring: 'focus:ring-blueprint-navy/30',
-      shadow: 'shadow-blueprint-navy/20',
+      bg: 'workbench-btn-primary',
+      hoverBg: '',
+      ring: 'focus:ring-[#1A1A2E]/30',
+      shadow: 'shadow-black/20',
     },
     strategy: {
-      bg: 'bg-blueprint-navy',
-      hoverBg: 'hover:bg-[#24466f]',
-      ring: 'focus:ring-blueprint-navy/30',
-      shadow: 'shadow-blueprint-navy/20',
+      bg: 'workbench-btn-primary',
+      hoverBg: '',
+      ring: 'focus:ring-[#1A1A2E]/30',
+      shadow: 'shadow-black/20',
     },
     practice: {
-      bg: 'bg-blueprint-navy',
-      hoverBg: 'hover:bg-[#24466f]',
-      ring: 'focus:ring-blueprint-navy/30',
-      shadow: 'shadow-blueprint-navy/20',
+      bg: 'workbench-btn-primary',
+      hoverBg: '',
+      ring: 'focus:ring-[#1A1A2E]/30',
+      shadow: 'shadow-black/20',
     },
     mastery: {
-      bg: 'bg-blueprint-navy',
-      hoverBg: 'hover:bg-[#24466f]',
-      ring: 'focus:ring-blueprint-navy/30',
-      shadow: 'shadow-blueprint-navy/20',
+      bg: 'workbench-btn-primary',
+      hoverBg: '',
+      ring: 'focus:ring-[#1A1A2E]/30',
+      shadow: 'shadow-black/20',
     },
   };
 
@@ -89,7 +89,7 @@ const ContinueButton = memo(function ContinueButton({
         flex items-center justify-center gap-3
         transition-all duration-200 ease-out
         ${disabled
-          ? 'bg-pencil-gray/30 text-pencil-gray cursor-not-allowed'
+          ? 'bg-paper-aged text-pencil-gray border-2 border-pencil-gray/30 cursor-not-allowed opacity-100'
           : `${styles.bg} text-white ${styles.hoverBg} shadow-lg ${styles.shadow} hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0`
         }
         focus:outline-none focus:ring-4 ${styles.ring}
@@ -135,8 +135,8 @@ export const ContinueButtonContainer = memo(function ContinueButtonContainer({
 }: ContinueButtonContainerProps) {
   const containerStyles =
     variant === 'success'
-      ? 'bg-green-50 border-2 border-green-500'
-      : 'workbench-card border-2 border-blueprint-navy/20';
+      ? 'bg-[#f3ead5] border-2 border-[#8b6f3a]'
+      : 'workbench-card border-2 border-pencil-gray/30';
 
   return (
     <div
@@ -147,8 +147,8 @@ export const ContinueButtonContainer = memo(function ContinueButtonContainer({
     >
       {title && variant === 'success' && (
         <div className="flex items-center gap-2 mb-3">
-          <CheckCircle2 className="w-5 h-5 text-green-600" aria-hidden="true" />
-          <span className="font-serif text-lg font-bold text-green-800">
+          <CheckCircle2 className="w-5 h-5 text-[#5b461f]" aria-hidden="true" />
+          <span className="font-serif text-lg font-bold text-[#3f2f17]">
             {title}
           </span>
         </div>

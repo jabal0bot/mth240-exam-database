@@ -152,15 +152,74 @@ const autoWrapBareLatexCommands = (text: string): string => {
   const bareCommand = /\\?(sqrt|frac)\s*(\{[^{}]+\}|\([^()]+\))(\s*\{[^{}]+\})?/g;
   const segments = text.split(/((?<!\\)\$[^$]*(?<!\\)\$)/g);
 
+  const isLikelyMathToken = (token: string): boolean => {
+    const core = token
+      .replace(/^[([{]+/, '')
+      .replace(/[)\]},.;:!?]+$/, '');
+
+    if (!core) return false;
+    if (/^[A-Za-z]+$/.test(core)) return false;
+    if (/\\[a-zA-Z]+/.test(core)) return true;
+    if (/^(d[xytuv]|x|y|z|t|u|v|w|n|C)$/i.test(core)) return true;
+    if (/^(=|<=|>=|<|>|->|\+\/-)$/.test(core)) return true;
+    if (/[\\^_=]/.test(core)) return true;
+    if (/\d/.test(core) && /[A-Za-z]/.test(core)) return true;
+    if (/\//.test(core) && /[A-Za-z0-9]/.test(core)) return true;
+    if (/[()+\-*|]/.test(core) && /[A-Za-z0-9]/.test(core)) return true;
+    return false;
+  };
+
+  const wrapCommandSequences = (segment: string): string => {
+    const pieces = segment.split(/(\s+)/);
+    const output: string[] = [];
+    let i = 0;
+
+    while (i < pieces.length) {
+      const piece = pieces[i];
+      if (!piece || /^\s+$/.test(piece)) {
+        output.push(piece);
+        i += 1;
+        continue;
+      }
+
+      if (!/\\[a-zA-Z]+/.test(piece)) {
+        output.push(piece);
+        i += 1;
+        continue;
+      }
+
+      let sequence = piece;
+      let j = i + 1;
+      while (j < pieces.length) {
+        const next = pieces[j];
+        if (/^\s+$/.test(next)) {
+          sequence += next;
+          j += 1;
+          continue;
+        }
+        if (!isLikelyMathToken(next)) break;
+        sequence += next;
+        j += 1;
+      }
+
+      output.push(`$${sequence.trim()}$`);
+      i = j;
+    }
+
+    return output.join('');
+  };
+
   return segments
     .map((segment) => {
       // Keep already-delimited math segments intact.
       if (segment.startsWith('$') && segment.endsWith('$')) return segment;
 
-      return segment.replace(bareCommand, (_full, cmd, partA, partB = '') => {
+      const wrappedBareCommands = segment.replace(bareCommand, (_full, cmd, partA, partB = '') => {
         const normalized = `\\${cmd}${partA}${partB}`;
         return `$${normalized}$`;
       });
+
+      return wrapCommandSequences(wrappedBareCommands);
     })
     .join('');
 };

@@ -6,6 +6,7 @@ import { deleteCookie } from 'hono/cookie';
 
 // Curated topic content
 import IBP_CONTENT from './data/ibp-content.json';
+import { PATTERN_WORKBENCH_SEED } from './data/patternWorkbenchSeed';
 
 // Type definitions for Cloudflare D1 binding
 type Bindings = {
@@ -21,7 +22,117 @@ type Bindings = {
   ASSETS: Fetcher;
 };
 
+type PatternWorkbenchRow = {
+  id: string;
+  course_id: string;
+  name: string;
+  description: string;
+  canonical_form_latex: string;
+  identification_signal: string;
+  frequency: string;
+  strategy_json: string;
+  exam_references_json: string;
+  related_techniques_json: string;
+  source_meta_json: string;
+  tutor_json: string | null;
+  updated_at?: string;
+};
+
 const app = new Hono<{ Bindings: Bindings, Variables: { userId: string } }>();
+
+function safeParseJson<T>(raw: string | null | undefined, fallback: T): T {
+  if (!raw) return fallback;
+  try {
+    return JSON.parse(raw) as T;
+  } catch {
+    return fallback;
+  }
+}
+
+async function ensurePatternWorkbenchTable(db: D1Database): Promise<void> {
+  await db.prepare(`
+    CREATE TABLE IF NOT EXISTS pattern_workbench_patterns (
+      id TEXT PRIMARY KEY,
+      course_id TEXT NOT NULL,
+      name TEXT NOT NULL,
+      description TEXT NOT NULL,
+      canonical_form_latex TEXT NOT NULL,
+      identification_signal TEXT NOT NULL,
+      frequency TEXT NOT NULL,
+      strategy_json TEXT NOT NULL,
+      exam_references_json TEXT NOT NULL,
+      related_techniques_json TEXT NOT NULL,
+      source_meta_json TEXT NOT NULL,
+      tutor_json TEXT,
+      updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+  `).run();
+  await db.prepare(`CREATE INDEX IF NOT EXISTS idx_pattern_workbench_course ON pattern_workbench_patterns(course_id)`).run();
+}
+
+function toPatternWorkbenchDto(row: PatternWorkbenchRow) {
+  return {
+    id: row.id,
+    name: row.name,
+    description: row.description,
+    canonical_form_latex: row.canonical_form_latex,
+    identification_signal: row.identification_signal,
+    frequency: row.frequency,
+    strategy: safeParseJson<Record<string, string>>(row.strategy_json, {}),
+    exam_references: safeParseJson<string[]>(row.exam_references_json, []),
+    related_techniques: safeParseJson<string[]>(row.related_techniques_json, []),
+    source_meta: safeParseJson<Record<string, unknown>>(row.source_meta_json, {}),
+    tutor: safeParseJson<Record<string, unknown> | null>(row.tutor_json, null),
+    updated_at: row.updated_at,
+  };
+}
+
+async function seedPatternWorkbenchCatalog(db: D1Database, courseId = 'calc2'): Promise<number> {
+  await ensurePatternWorkbenchTable(db);
+  for (const pattern of PATTERN_WORKBENCH_SEED) {
+    await db.prepare(`
+      INSERT OR REPLACE INTO pattern_workbench_patterns (
+        id,
+        course_id,
+        name,
+        description,
+        canonical_form_latex,
+        identification_signal,
+        frequency,
+        strategy_json,
+        exam_references_json,
+        related_techniques_json,
+        source_meta_json,
+        tutor_json,
+        updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+    `).bind(
+      pattern.id,
+      courseId,
+      pattern.name,
+      pattern.description,
+      pattern.canonical_form_latex,
+      pattern.identification_signal,
+      pattern.frequency,
+      JSON.stringify(pattern.strategy ?? {}),
+      JSON.stringify(pattern.exam_references ?? []),
+      JSON.stringify(pattern.related_techniques ?? []),
+      JSON.stringify(pattern.source_meta ?? {}),
+      JSON.stringify(pattern.tutor ?? null),
+    ).run();
+  }
+  return PATTERN_WORKBENCH_SEED.length;
+}
+
+async function ensurePatternWorkbenchSeeded(db: D1Database, courseId = 'calc2'): Promise<void> {
+  await ensurePatternWorkbenchTable(db);
+  const countRow = await db.prepare(
+    'SELECT COUNT(*) as count FROM pattern_workbench_patterns WHERE course_id = ?'
+  ).bind(courseId).first<{ count: number }>();
+  if ((countRow?.count ?? 0) === 0) {
+    await seedPatternWorkbenchCatalog(db, courseId);
+  }
+}
 
 // Middleware
 app.use('*', logger());
@@ -140,6 +251,42 @@ app.get('/api/questions/public', async (c) => {
   `).bind(courseId, limit).all();
 
   return c.json({ questions: results.results ?? [] });
+});
+
+// Public pattern workbench catalog (no auth required)
+app.get('/api/pattern-workbench/patterns', async (c) => {
+  const courseId = c.req.query('course_id') || 'calc2';
+  await ensurePatternWorkbenchSeeded(c.env.DB, courseId);
+
+  const results = await c.env.DB.prepare(`
+    SELECT *
+    FROM pattern_workbench_patterns
+    WHERE course_id = ?
+    ORDER BY id ASC
+  `).bind(courseId).all<PatternWorkbenchRow>();
+
+  const patterns = (results.results ?? []).map((row) => toPatternWorkbenchDto(row));
+  return c.json({ patterns });
+});
+
+// Public single pattern for workbench route (no auth required)
+app.get('/api/pattern-workbench/patterns/:patternId', async (c) => {
+  const courseId = c.req.query('course_id') || 'calc2';
+  const patternId = c.req.param('patternId');
+  await ensurePatternWorkbenchSeeded(c.env.DB, courseId);
+
+  const row = await c.env.DB.prepare(`
+    SELECT *
+    FROM pattern_workbench_patterns
+    WHERE course_id = ? AND id = ?
+    LIMIT 1
+  `).bind(courseId, patternId).first<PatternWorkbenchRow>();
+
+  if (!row) {
+    return c.json({ error: 'Pattern not found' }, 404);
+  }
+
+  return c.json({ pattern: toPatternWorkbenchDto(row) });
 });
 
 // Public topic detail for landing page (no auth required)
@@ -484,6 +631,8 @@ app.post('/init', requireAdmin, async (c) => {
       )
     `);
 
+    await ensurePatternWorkbenchTable(db);
+
     // Create credit_transactions table
     await db.exec(`
       CREATE TABLE IF NOT EXISTS credit_transactions (
@@ -629,6 +778,24 @@ app.post('/api/admin/seed-mth240', requireAdmin, async (c) => {
     return c.json({ success: true, message: 'MTH240 data seeded', count: questions.length });
   } catch (error) {
     console.error('Seed error:', error);
+    return c.json({ success: false, error: String(error) }, 500);
+  }
+});
+
+// Seed unified pattern workbench catalog into D1
+app.post('/api/admin/seed-pattern-workbench', requireAdmin, async (c) => {
+  try {
+    const courseId = c.req.query('course_id') || 'calc2';
+    const count = await seedPatternWorkbenchCatalog(c.env.DB, courseId);
+
+    return c.json({
+      success: true,
+      message: 'Pattern workbench catalog seeded',
+      course_id: courseId,
+      count,
+    });
+  } catch (error) {
+    console.error('Seed pattern workbench error:', error);
     return c.json({ success: false, error: String(error) }, 500);
   }
 });

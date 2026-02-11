@@ -307,14 +307,24 @@ function getPlaceholderContent(techniqueId: TechniqueId): TechniqueContent {
 const PROGRESS_KEY = 'epp_technique_progress';
 
 export function getTechniqueProgress(techniqueId: string): TechniqueProgress {
+  const defaults = createDefaultProgress(techniqueId);
+
   try {
     const stored = localStorage.getItem(PROGRESS_KEY);
-    if (!stored) return createDefaultProgress(techniqueId);
+    if (!stored) return defaults;
 
     const allProgress: Record<string, TechniqueProgress> = JSON.parse(stored);
-    return allProgress[techniqueId] || createDefaultProgress(techniqueId);
+    const existing = allProgress[techniqueId];
+    if (!existing) return defaults;
+
+    // Merge to support schema evolution for persisted progress.
+    return {
+      ...defaults,
+      ...existing,
+      techniqueId,
+    };
   } catch {
-    return createDefaultProgress(techniqueId);
+    return defaults;
   }
 }
 
@@ -349,6 +359,7 @@ function createDefaultProgress(techniqueId: string): TechniqueProgress {
     executionDrillCompleted: false,
     executionDrillScore: 0,
     examStyleDrillCompleted: false,
+    examStyleDrillScore: 0,
     workedExamplesViewed: [],
     cheatSheetViewed: false,
     lastPracticedAt: null,
@@ -361,17 +372,28 @@ function createDefaultProgress(techniqueId: string): TechniqueProgress {
 // =============================================================================
 
 export function calculateMasteryLevel(progress: TechniqueProgress): TechniqueProgress['masteryLevel'] {
-  const { recognitionDrillCompleted, executionDrillCompleted, workedExamplesViewed } = progress;
+  const {
+    recognitionDrillCompleted,
+    executionDrillCompleted,
+    examStyleDrillCompleted,
+    workedExamplesViewed,
+    cheatSheetViewed,
+  } = progress;
 
-  if (recognitionDrillCompleted && executionDrillCompleted && workedExamplesViewed.length >= 2) {
+  if (
+    recognitionDrillCompleted &&
+    executionDrillCompleted &&
+    examStyleDrillCompleted &&
+    workedExamplesViewed.length >= 2
+  ) {
     return 'mastered';
   }
 
-  if (recognitionDrillCompleted || executionDrillCompleted || workedExamplesViewed.length > 0) {
+  if (recognitionDrillCompleted || executionDrillCompleted || examStyleDrillCompleted) {
     return 'practicing';
   }
 
-  if (workedExamplesViewed.length > 0) {
+  if (workedExamplesViewed.length > 0 || cheatSheetViewed) {
     return 'learning';
   }
 

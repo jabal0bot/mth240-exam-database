@@ -3,13 +3,20 @@ import { Eye, CheckCircle2, XCircle, EyeOff, Sparkles, RotateCcw, BookOpenCheck 
 import type { Pattern } from '../../types/pattern';
 import LatexRenderer from '../LatexRenderer';
 import ContinueButton, { ContinueButtonContainer } from './ContinueButton';
-import { getDuahTutorDataset, getDuahPatternContent } from '../../features/pattern-tutor';
 
 interface RecognitionPhaseProps {
   pattern: Pattern;
-  courseId: string;
   onComplete: () => void;
 }
+
+const DEFAULT_DISTRACTOR_CUES = [
+  'Need identity conversion before direct integration',
+  'Denominator becomes zero at endpoint or interior point',
+  'Rational function with factorized denominator',
+  'Equation must be rewritten in standard linear form',
+  'Square-complete inside radical before choosing substitution',
+  'Bound trig term first, then compare to p-integral',
+];
 
 function shuffleArray<T>(array: T[]): T[] {
   const shuffled = [...array];
@@ -20,26 +27,23 @@ function shuffleArray<T>(array: T[]): T[] {
   return shuffled;
 }
 
-export default function RecognitionPhase({ pattern, courseId, onComplete }: RecognitionPhaseProps) {
+export default function RecognitionPhase({ pattern, onComplete }: RecognitionPhaseProps) {
   const [signalRevealed, setSignalRevealed] = useState(false);
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [quizComplete, setQuizComplete] = useState(false);
   const [attemptCount, setAttemptCount] = useState(0);
 
-  const duahPattern = useMemo(() => getDuahPatternContent(pattern.id, courseId), [pattern.id, courseId]);
+  const duahPattern = pattern.tutor;
 
   const cueOptions = useMemo(() => {
     const correctCue = duahPattern?.exam_cues[0] || pattern.identification_signal;
-    const allCues = getDuahTutorDataset(courseId).patterns
-      .filter((record) => record.pattern_id !== pattern.id)
-      .flatMap((record) => record.exam_cues)
-      .filter((cue) => cue !== correctCue);
+    const allCues = DEFAULT_DISTRACTOR_CUES.filter((cue) => cue !== correctCue);
 
     const distractors = shuffleArray(allCues).slice(0, 3);
     const options = [{ text: correctCue, isCorrect: true }, ...distractors.map((text) => ({ text, isCorrect: false }))];
 
     return shuffleArray(options);
-  }, [attemptCount, duahPattern?.exam_cues, pattern.id, pattern.identification_signal, courseId]);
+  }, [attemptCount, duahPattern?.exam_cues, pattern.identification_signal]);
 
   const selected = selectedOption !== null ? cueOptions[selectedOption] : null;
 
@@ -67,12 +71,12 @@ export default function RecognitionPhase({ pattern, courseId, onComplete }: Reco
       <div className="workbench-card">
         <div className="workbench-header px-6 py-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-white flex items-center justify-center">
-              <Eye className="w-5 h-5 text-[#1E3A5F]" />
+            <div className="w-10 h-10 rounded-lg bg-paper-aged border border-pencil-gray/20 flex items-center justify-center">
+              <Eye className="w-5 h-5 text-ink-black" />
             </div>
             <div>
-              <h3 className="font-serif text-lg font-bold text-white">Step 1: Duah Signal Recognition</h3>
-              <p className="font-mono text-xs text-white/80 uppercase tracking-wider">
+              <h3 className="font-serif text-lg font-bold text-ink-black">Step 1: Duah Signal Recognition</h3>
+              <p className="font-mono text-xs text-pencil-gray uppercase tracking-wider">
                 Detect the professor cue before solving
               </p>
             </div>
@@ -83,10 +87,10 @@ export default function RecognitionPhase({ pattern, courseId, onComplete }: Reco
           {!signalRevealed ? (
             <button
               onClick={() => setSignalRevealed(true)}
-              className="w-full rounded-lg border-2 border-dashed border-blueprint-navy/35 bg-paper-aged p-8 text-center hover:border-blueprint-navy hover:bg-paper-cream transition-all group"
+              className="w-full rounded-lg border-2 border-dashed border-pencil-gray/35 bg-paper-aged p-8 text-center hover:border-pencil-gray hover:bg-paper-cream transition-all group"
             >
-              <EyeOff className="w-10 h-10 text-[#1E3A5F]/60 mx-auto mb-3" />
-              <p className="font-mono text-sm text-[#1E3A5F] uppercase tracking-wider mb-2 font-semibold">
+              <EyeOff className="w-10 h-10 text-ink-black/60 mx-auto mb-3" />
+              <p className="font-mono text-sm text-ink-black uppercase tracking-wider mb-2 font-semibold">
                 Hidden Cue
               </p>
               <p className="text-[#333333] text-sm mb-4">Reveal the exact trigger to identify this exam pattern.</p>
@@ -98,14 +102,14 @@ export default function RecognitionPhase({ pattern, courseId, onComplete }: Reco
           ) : (
             <div className="workbench-cue p-6">
               <div className="flex items-center gap-2 mb-3">
-                <BookOpenCheck className="w-5 h-5 text-[#1E3A5F]" />
-                <span className="font-mono text-xs text-[#1E3A5F] uppercase tracking-wider font-bold">Duah Cue</span>
+                <BookOpenCheck className="w-5 h-5 text-ink-black" />
+                <span className="font-mono text-xs text-ink-black uppercase tracking-wider font-bold">Duah Cue</span>
               </div>
               <p className="text-[#1a1a1a] text-lg leading-relaxed">
                 {duahPattern?.exam_cues[0] || pattern.identification_signal}
               </p>
               {duahPattern?.duah_source && (
-                <p className="text-[#1E3A5F] mt-3 font-mono text-xs uppercase tracking-wider">
+                <p className="text-pencil-gray mt-3 font-mono text-xs uppercase tracking-wider">
                   Source: {duahPattern.duah_source.lecture} · {duahPattern.duah_source.section}
                 </p>
               )}
@@ -113,7 +117,7 @@ export default function RecognitionPhase({ pattern, courseId, onComplete }: Reco
           )}
 
           <div className="bg-paper-aged rounded-lg border border-[#333333]/20 p-5">
-            <span className="font-mono text-xs text-[#1E3A5F] uppercase tracking-wider block mb-3 font-bold">
+            <span className="font-mono text-xs text-ink-black uppercase tracking-wider block mb-3 font-bold">
               Canonical Form
             </span>
             <div className="text-[#1a1a1a] font-mono text-xl bg-white p-4 rounded border border-[#333333]/10">
@@ -127,12 +131,12 @@ export default function RecognitionPhase({ pattern, courseId, onComplete }: Reco
         <div className="workbench-card">
           <div className="workbench-header px-6 py-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-white flex items-center justify-center">
-                <Eye className="w-5 h-5 text-blueprint-navy" />
+              <div className="w-10 h-10 rounded-lg bg-paper-aged border border-pencil-gray/20 flex items-center justify-center">
+                <Eye className="w-5 h-5 text-ink-black" />
               </div>
               <div>
-                <h3 className="font-serif text-lg font-bold text-white">Step 2: Cue Classification</h3>
-                <p className="font-mono text-xs text-white/80 uppercase tracking-wider">
+                <h3 className="font-serif text-lg font-bold text-ink-black">Step 2: Cue Classification</h3>
+                <p className="font-mono text-xs text-pencil-gray uppercase tracking-wider">
                   Pick the cue that matches this pattern
                 </p>
               </div>
@@ -166,9 +170,9 @@ export default function RecognitionPhase({ pattern, courseId, onComplete }: Reco
                     {selectedOption === index && (
                       <div className="flex-shrink-0">
                         {option.isCorrect ? (
-                          <CheckCircle2 className="w-6 h-6 text-green-600" />
+                          <CheckCircle2 className="w-6 h-6 text-[#5b461f]" />
                         ) : (
-                          <XCircle className="w-6 h-6 text-red-600" />
+                          <XCircle className="w-6 h-6 text-stamp-red" />
                         )}
                       </div>
                     )}
@@ -178,9 +182,9 @@ export default function RecognitionPhase({ pattern, courseId, onComplete }: Reco
             </div>
 
             {selected && !selected.isCorrect && (
-              <div className="p-4 bg-red-50 border-2 border-red-300 rounded-lg">
-                <p className="text-red-900 font-bold mb-2 text-lg">Not quite.</p>
-                <p className="text-red-800">Re-focus on the main Duah cue before moving forward.</p>
+              <div className="p-4 bg-[#f7e8e4] border-2 border-stamp-red/40 rounded-lg">
+                <p className="text-[#6a2f2a] font-bold mb-2 text-lg">Not quite.</p>
+                <p className="text-[#6a2f2a]">Re-focus on the main Duah cue before moving forward.</p>
                 <button
                   onClick={handleTryAgain}
                   className="mt-4 px-6 py-3 workbench-btn-secondary font-mono text-sm uppercase tracking-wider inline-flex items-center gap-2"

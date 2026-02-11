@@ -1,5 +1,5 @@
 ---
-name: insights
+name: arkived:insights
 description: Run usage report AND capture knowledge to memory. Auto-triggers at 5% context remaining.
 argument-hint: "[optional session focus]"
 ---

@@ -34,6 +34,13 @@ import {
   calculateMasteryLevel,
   type TechniqueId,
 } from '../../data/techniques';
+import {
+  scoreRecognitionAnswer,
+  scoreExecutionAssessment,
+  finalizeDrillScore,
+} from '../../features/technique-mastery/scoring';
+import ExamStyleDrillSession from '../../components/technique/ExamStyleDrillSession';
+import TechniqueConnectionsPanel from '../../components/technique/TechniqueConnectionsPanel';
 
 // =============================================================================
 // TYPES
@@ -152,7 +159,11 @@ export default function TechniqueMastery() {
       {/* Main Content */}
       <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {activeTab === 'overview' && (
-          <OverviewTab content={content} onViewCheatSheet={handleViewCheatSheet} />
+          <OverviewTab
+            content={content}
+            slug={slug || ''}
+            onViewCheatSheet={handleViewCheatSheet}
+          />
         )}
 
         {activeTab === 'algorithm' && <AlgorithmTab content={content} />}
@@ -287,10 +298,11 @@ function TabNavigation({ activeTab, onTabChange }: TabNavigationProps) {
 
 interface OverviewTabProps {
   content: TechniqueContent;
+  slug: string;
   onViewCheatSheet: () => void;
 }
 
-function OverviewTab({ content, onViewCheatSheet }: OverviewTabProps) {
+function OverviewTab({ content, slug, onViewCheatSheet }: OverviewTabProps) {
   const { recognition, masteryCriteria } = content;
 
   return (
@@ -344,6 +356,23 @@ function OverviewTab({ content, onViewCheatSheet }: OverviewTabProps) {
             </ul>
           </div>
         </div>
+
+        {recognition.verbalTriggers.length > 0 && (
+          <div className="mt-6 pt-6 border-t border-pencil-gray/20">
+            <h3 className="font-medium text-ink-black mb-3 flex items-center gap-2">
+              <Lightbulb className="w-4 h-4 text-amber-600" />
+              Verbal Triggers
+            </h3>
+            <ul className="space-y-2">
+              {recognition.verbalTriggers.map((trigger, i) => (
+                <li key={i} className="flex items-start gap-2 text-sm text-pencil-gray">
+                  <span className="text-amber-600 mt-0.5">•</span>
+                  <LatexRenderer tex={trigger} className="inline" />
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </section>
 
       {/* Time Estimate & Quick Actions */}
@@ -399,11 +428,13 @@ function OverviewTab({ content, onViewCheatSheet }: OverviewTabProps) {
           {masteryCriteria.selfCheckQuestions.map((question, i) => (
             <li key={i} className="flex items-start gap-3 text-sm text-pencil-gray">
               <CheckSquare className="w-4 h-4 text-blueprint-navy flex-shrink-0 mt-0.5" />
-              {question}
+              <LatexRenderer tex={question} className="inline" />
             </li>
           ))}
         </ul>
       </section>
+
+      <TechniqueConnectionsPanel slug={slug} connections={content.patternConnections} />
     </div>
   );
 }
@@ -430,15 +461,21 @@ function AlgorithmTab({ content }: { content: TechniqueContent }) {
         <div className="space-y-4">
           {algorithm.decisionTree.map((node, i) => (
             <div key={i} className="bg-paper-cream p-4 rounded-lg">
-              <p className="font-medium text-ink-black mb-3">{node.question}</p>
+              <p className="font-medium text-ink-black mb-3">
+                <LatexRenderer tex={node.question} className="inline" />
+              </p>
               <div className="grid sm:grid-cols-2 gap-3">
                 <div className="flex items-start gap-2 text-sm">
                   <span className="px-2 py-0.5 bg-green-100 text-green-700 rounded text-xs font-medium">YES</span>
-                  <span className="text-pencil-gray">{node.ifYes}</span>
+                  <span className="text-pencil-gray">
+                    <LatexRenderer tex={node.ifYes} className="inline" />
+                  </span>
                 </div>
                 <div className="flex items-start gap-2 text-sm">
                   <span className="px-2 py-0.5 bg-red-100 text-red-700 rounded text-xs font-medium">NO</span>
-                  <span className="text-pencil-gray">{node.ifNo}</span>
+                  <span className="text-pencil-gray">
+                    <LatexRenderer tex={node.ifNo} className="inline" />
+                  </span>
                 </div>
               </div>
             </div>
@@ -464,19 +501,27 @@ function AlgorithmTab({ content }: { content: TechniqueContent }) {
                   {step.stepNumber}
                 </div>
                 <div className="flex-1">
-                  <p className="text-ink-black font-medium mb-2">{step.instruction}</p>
+                  <p className="text-ink-black font-medium mb-2">
+                    <LatexRenderer tex={step.instruction} className="inline" />
+                  </p>
 
                   {step.pitfall && (
                     <div className="flex items-start gap-2 text-sm text-stamp-red bg-red-50 p-2 rounded mb-2">
                       <AlertTriangle className="w-4 h-4 flex-shrink-0 mt-0.5" />
-                      <span><strong>Pitfall:</strong> {step.pitfall}</span>
+                      <span>
+                        <strong>Pitfall:</strong>{' '}
+                        <LatexRenderer tex={step.pitfall} className="inline" />
+                      </span>
                     </div>
                   )}
 
                   {step.check && (
                     <div className="flex items-start gap-2 text-sm text-green-700 bg-green-50 p-2 rounded">
                       <CheckCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
-                      <span><strong>Check:</strong> {step.check}</span>
+                      <span>
+                        <strong>Check:</strong>{' '}
+                        <LatexRenderer tex={step.check} className="inline" />
+                      </span>
                     </div>
                   )}
                 </div>
@@ -561,7 +606,9 @@ function ExamplesTab({ content, onViewExample }: ExamplesTabProps) {
                   <Lightbulb className="w-5 h-5 text-amber-600 flex-shrink-0" />
                   <div>
                     <p className="font-medium text-ink-black text-sm">Key Insight</p>
-                    <p className="text-sm text-pencil-gray">{example.keyInsight}</p>
+                    <p className="text-sm text-pencil-gray">
+                      <LatexRenderer tex={example.keyInsight} className="inline" />
+                    </p>
                   </div>
                 </div>
               </div>
@@ -602,7 +649,9 @@ function ErrorsTab({ content }: { content: TechniqueContent }) {
               <AlertTriangle className="w-5 h-5 text-stamp-red flex-shrink-0" />
               <div>
                 <p className="font-medium text-stamp-red text-sm uppercase tracking-wide">Symptom</p>
-                <p className="text-ink-black mt-1">{error.symptom}</p>
+                <p className="text-ink-black mt-1">
+                  <LatexRenderer tex={error.symptom} className="inline" />
+                </p>
               </div>
             </div>
           </div>
@@ -611,11 +660,15 @@ function ErrorsTab({ content }: { content: TechniqueContent }) {
           <div className="p-5 grid md:grid-cols-2 gap-4">
             <div>
               <p className="font-medium text-ink-black text-sm mb-1">Diagnosis</p>
-              <p className="text-sm text-pencil-gray">{error.diagnosis}</p>
+              <p className="text-sm text-pencil-gray">
+                <LatexRenderer tex={error.diagnosis} className="inline" />
+              </p>
             </div>
             <div>
               <p className="font-medium text-green-700 text-sm mb-1">Fix</p>
-              <p className="text-sm text-pencil-gray">{error.fix}</p>
+              <p className="text-sm text-pencil-gray">
+                <LatexRenderer tex={error.fix} className="inline" />
+              </p>
             </div>
           </div>
 
@@ -643,7 +696,7 @@ interface DrillsTabProps {
 }
 
 function DrillsTab({ content, progress, onUpdateProgress }: DrillsTabProps) {
-  const [activeDrill, setActiveDrill] = useState<'recognition' | 'execution' | null>(null);
+  const [activeDrill, setActiveDrill] = useState<'recognition' | 'execution' | 'exam-style' | null>(null);
 
   if (activeDrill === 'recognition') {
     return (
@@ -684,6 +737,31 @@ function DrillsTab({ content, progress, onUpdateProgress }: DrillsTabProps) {
               ...progress!,
               executionDrillCompleted: true,
               executionDrillScore: score,
+            }),
+          };
+          saveTechniqueProgress(updated);
+          onUpdateProgress(updated);
+          setActiveDrill(null);
+        }}
+        onExit={() => setActiveDrill(null)}
+      />
+    );
+  }
+
+  if (activeDrill === 'exam-style') {
+    return (
+      <ExamStyleDrillSession
+        problems={content.drillSets.examStyleDrill.problems}
+        onComplete={(score) => {
+          const updated: TechniqueProgress = {
+            ...progress!,
+            examStyleDrillCompleted: true,
+            examStyleDrillScore: score,
+            lastPracticedAt: new Date().toISOString(),
+            masteryLevel: calculateMasteryLevel({
+              ...progress!,
+              examStyleDrillCompleted: true,
+              examStyleDrillScore: score,
             }),
           };
           saveTechniqueProgress(updated);
@@ -767,27 +845,52 @@ function DrillsTab({ content, progress, onUpdateProgress }: DrillsTabProps) {
         </div>
       </div>
 
-      {/* Exam-Style Problems */}
-      <div className="bg-paper-cream p-6 rounded-lg border border-pencil-gray/20">
-        <h3 className="font-serif text-lg font-semibold text-ink-black mb-4">
-          {content.drillSets.examStyleDrill.title}
-        </h3>
-        <p className="text-pencil-gray text-sm mb-4">
-          These problems appear in exam contexts and may require combining multiple techniques.
-        </p>
+      {/* Exam-Style Drill Card */}
+      <div className="index-card p-6">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <h3 className="font-serif text-lg font-semibold text-ink-black mb-2">
+              {content.drillSets.examStyleDrill.title}
+            </h3>
+            <p className="text-pencil-gray text-sm mb-4">
+              Simulate exam pressure with guided strategy checks and multi-technique contexts.
+            </p>
 
-        <div className="space-y-3">
-          {content.drillSets.examStyleDrill.problems.map((problem, i) => (
-            <div key={i} className="bg-white p-4 rounded-lg border border-pencil-gray/20">
-              <div className="flex items-start gap-3">
-                <span className="text-blueprint-navy font-medium">{i + 1}.</span>
-                <div>
-                  <LatexRenderer tex={problem.problem} className="mb-2" />
-                  <p className="text-xs text-pencil-gray">{problem.context}</p>
-                </div>
+            {progress?.examStyleDrillCompleted ? (
+              <div className="flex items-center gap-2 text-green-600">
+                <CheckCircle className="w-4 h-4" />
+                <span className="text-sm font-medium">
+                  Completed — Score: {progress.examStyleDrillScore}/
+                  {content.drillSets.examStyleDrill.problems.length}
+                </span>
               </div>
+            ) : (
+              <p className="text-sm text-pencil-gray">
+                {content.drillSets.examStyleDrill.problems.length} problems • ~15 minutes
+              </p>
+            )}
+          </div>
+
+          <button
+            onClick={() => setActiveDrill('exam-style')}
+            className="px-4 py-2 bg-stamp-red text-white rounded-lg hover:bg-stamp-red/90 transition-colors"
+          >
+            {progress?.examStyleDrillCompleted ? 'Retake' : 'Start'}
+          </button>
+        </div>
+
+        <div className="mt-5 space-y-2">
+          {content.drillSets.examStyleDrill.problems.slice(0, 2).map((problem, i) => (
+            <div key={i} className="bg-paper-cream p-3 rounded border border-pencil-gray/20">
+              <LatexRenderer tex={problem.problem} className="text-sm mb-1" />
+              <p className="text-xs text-pencil-gray">{problem.context}</p>
             </div>
           ))}
+          {content.drillSets.examStyleDrill.problems.length > 2 && (
+            <p className="text-xs text-pencil-gray">
+              +{content.drillSets.examStyleDrill.problems.length - 2} more problems in full session
+            </p>
+          )}
         </div>
       </div>
     </div>
@@ -817,10 +920,7 @@ function RecognitionDrill({ content, onComplete, onExit }: RecognitionDrillProps
     if (showExplanation) return;
     setSelectedAnswer(index);
     setShowExplanation(true);
-
-    if (index === currentQuestion.correctAnswer) {
-      setScore(score + 1);
-    }
+    setScore(scoreRecognitionAnswer(score, index, currentQuestion.correctAnswer));
   };
 
   const handleNext = () => {
@@ -829,7 +929,7 @@ function RecognitionDrill({ content, onComplete, onExit }: RecognitionDrillProps
       setSelectedAnswer(null);
       setShowExplanation(false);
     } else {
-      onComplete(score + (selectedAnswer === currentQuestion.correctAnswer ? 1 : 0));
+      onComplete(finalizeDrillScore(score));
     }
   };
 
@@ -884,7 +984,9 @@ function RecognitionDrill({ content, onComplete, onExit }: RecognitionDrillProps
                 className={buttonClass}
               >
                 <div className="flex items-center justify-between">
-                  <span>{option}</span>
+                  <span>
+                    <LatexRenderer tex={option} className="inline" />
+                  </span>
                   {showResult && isCorrect && <CheckCircle className="w-5 h-5 text-green-600" />}
                   {showResult && isSelected && !isCorrect && <AlertTriangle className="w-5 h-5 text-red-600" />}
                 </div>
@@ -896,7 +998,9 @@ function RecognitionDrill({ content, onComplete, onExit }: RecognitionDrillProps
         {/* Explanation */}
         {showExplanation && (
           <div className="mt-4 p-4 bg-blueprint-navy/5 rounded-lg border border-blueprint-navy/20">
-            <p className="text-sm text-ink-black">{currentQuestion.explanation}</p>
+            <p className="text-sm text-ink-black">
+              <LatexRenderer tex={currentQuestion.explanation} className="inline" />
+            </p>
           </div>
         )}
       </div>
@@ -942,7 +1046,7 @@ function ExecutionDrill({ content, onComplete, onExit }: ExecutionDrillProps) {
   const currentProblem = problems[currentIndex];
 
   const handleSelfAssess = (correct: boolean) => {
-    if (correct) setScore(score + 1);
+    setScore(scoreExecutionAssessment(score, correct));
     setSelfAssessed(correct);
   };
 
@@ -952,7 +1056,7 @@ function ExecutionDrill({ content, onComplete, onExit }: ExecutionDrillProps) {
       setShowAnswer(false);
       setSelfAssessed(null);
     } else {
-      onComplete(score + (selfAssessed ? 1 : 0));
+      onComplete(finalizeDrillScore(score));
     }
   };
 
@@ -1000,7 +1104,9 @@ function ExecutionDrill({ content, onComplete, onExit }: ExecutionDrillProps) {
           <div className="space-y-4">
             <div className="p-4 bg-highlighter-yellow/20 rounded-lg border border-highlighter-yellow/40">
               <p className="text-sm font-medium text-amber-700 mb-1">Hint</p>
-              <p className="text-sm text-ink-black">{currentProblem.hint}</p>
+              <p className="text-sm text-ink-black">
+                <LatexRenderer tex={currentProblem.hint} className="inline" />
+              </p>
             </div>
 
             <div className="p-4 bg-green-50 rounded-lg border border-green-200">
@@ -1070,7 +1176,7 @@ function CheatSheetTab({ content, onView }: CheatSheetTabProps) {
       {/* One-Liner */}
       <div className="bg-highlighter-yellow/20 p-6 rounded-lg border-2 border-highlighter-yellow/40">
         <p className="text-lg font-medium text-ink-black leading-relaxed">
-          {cheatSheet.oneLiner}
+          <LatexRenderer tex={cheatSheet.oneLiner} className="inline" />
         </p>
       </div>
 
@@ -1107,7 +1213,9 @@ function CheatSheetTab({ content, onView }: CheatSheetTabProps) {
           <CheckCircle className="w-5 h-5" />
           Quick Check
         </h3>
-        <p className="text-green-700">{cheatSheet.quickCheck}</p>
+        <p className="text-green-700">
+          <LatexRenderer tex={cheatSheet.quickCheck} className="inline" />
+        </p>
       </section>
 
       {/* Print Button */}

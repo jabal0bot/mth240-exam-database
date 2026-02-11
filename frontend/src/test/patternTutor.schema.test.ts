@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { getDuahTutorDataset } from '../features/pattern-tutor/content/providers/duahProvider';
 import { getSupplementalTutorDataset } from '../features/pattern-tutor/content/providers/supplementalProvider';
+import { getPatternFusionDiagnostics } from '../features/pattern-tutor/content/providers/unifiedPatternProvider';
 
 describe('Pattern Tutor dataset schema', () => {
   it('all Duah records include lecture and at least 3 decision steps with one correct option each', () => {
     const dataset = getDuahTutorDataset();
 
     expect(dataset.source_policy).toBe('duah-first');
-    expect(dataset.patterns.length).toBeGreaterThanOrEqual(6);
+    expect(dataset.patterns.length).toBeGreaterThanOrEqual(10);
 
     for (const pattern of dataset.patterns) {
       expect(pattern.duah_source.lecture).toMatch(/Lecture/);
@@ -29,5 +30,11 @@ describe('Pattern Tutor dataset schema', () => {
       expect(pattern.override_allowed).toBe(false);
       expect(pattern.source_url).toMatch(/^https:\/\//);
     }
+  });
+
+  it('all merged DB patterns are covered by Duah mappings', () => {
+    const diagnostics = getPatternFusionDiagnostics();
+    expect(diagnostics.totalPatterns).toBeGreaterThanOrEqual(10);
+    expect(diagnostics.unmappedPatternIds).toEqual([]);
   });
 });

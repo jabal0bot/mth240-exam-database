@@ -1,3 +1,5 @@
+import type { PatternTutorContent } from './patternTutor';
+
 export interface Pattern {
   id: string;
   name: string;
@@ -14,6 +16,14 @@ export interface Pattern {
   };
   exam_references: string[];
   related_techniques?: string[];
+  tutor?: PatternTutorContent;
+  source_meta?: {
+    from_db_patterns: boolean;
+    from_db_batch2: boolean;
+    from_frontend_legacy: boolean;
+    duah_mapped: boolean;
+    conflicts: string[];
+  };
 }
 
 export interface PatternWithProgress extends Pattern {

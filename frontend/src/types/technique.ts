@@ -157,6 +157,7 @@ export interface TechniqueProgress {
   executionDrillCompleted: boolean;
   executionDrillScore: number;
   examStyleDrillCompleted: boolean;
+  examStyleDrillScore: number;
   workedExamplesViewed: string[];
   cheatSheetViewed: boolean;
   lastPracticedAt: string | null;

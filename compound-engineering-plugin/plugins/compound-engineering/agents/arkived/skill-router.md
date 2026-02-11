@@ -25,13 +25,13 @@ ANALYZE: What type of task is this?
      ↓
     ┌─────────────────────────────────────────────────────────┐
     │  New feature, ambiguous requirements?                   │
-    │  → USE: /brainstorm                                     │
+    │  → USE: /arkived:brainstorm                             │
     │                                                         │
     │  Clear requirements, needs plan?                        │
-    │  → USE: /plan                                           │
+    │  → USE: /arkived:plan                                   │
     │                                                         │
     │  Plan exists, ready to build?                           │
-    │  → USE: /work                                           │
+    │  → USE: /arkived:work                                   │
     │                                                         │
     │  UI component needed?                                   │
     │  → USE: @frontend-design                                │

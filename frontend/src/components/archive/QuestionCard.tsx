@@ -52,41 +52,68 @@ const DIFFICULTY_COLORS = {
 } as const;
 
 /**
- * Smart truncate that preserves LaTeX expression boundaries
+ * Build a short preview without cutting inside a LaTeX expression.
  */
-function truncateText(text: string, maxLength: number = 80): string {
-  // Remove display math markers for preview
-  const cleanText = text.replace(/\$\$/g, '').trim();
+function truncateText(text: string, maxLength: number = 140): string {
+  const cleanText = text.replace(/\$\$/g, '$').replace(/\s+/g, ' ').trim();
   if (cleanText.length <= maxLength) return cleanText;
 
-  // Find a safe truncation point that doesn't break LaTeX
-  let truncateAt = maxLength;
+  const parts: Array<{ type: 'text' | 'latex'; value: string }> = [];
+  const regex = /(?<!\\)\$[^$]*(?<!\\)\$/g;
+  let cursor = 0;
+  let match: RegExpExecArray | null = null;
 
-  // Check if we're inside a LaTeX expression ($...$)
-  const textToCheck = cleanText.substring(0, maxLength + 20);
-  const dollarMatches = textToCheck.match(/\$/g);
-  const inLatex = dollarMatches && dollarMatches.length % 2 === 1;
-
-  if (inLatex) {
-    // Find the last complete LaTeX expression
-    const lastDollarIndex = cleanText.lastIndexOf('$', maxLength - 1);
-    if (lastDollarIndex > 0) {
-      truncateAt = lastDollarIndex;
+  while ((match = regex.exec(cleanText)) !== null) {
+    if (match.index > cursor) {
+      parts.push({ type: 'text', value: cleanText.slice(cursor, match.index) });
     }
+    parts.push({ type: 'latex', value: match[0] });
+    cursor = match.index + match[0].length;
+  }
+  if (cursor < cleanText.length) {
+    parts.push({ type: 'text', value: cleanText.slice(cursor) });
   }
 
-  // Also check for incomplete commands like \frac{... or \sqrt{...
-  const lastBraceOpen = cleanText.lastIndexOf('{', truncateAt - 1);
-  const lastBraceClose = cleanText.lastIndexOf('}', truncateAt - 1);
-  if (lastBraceOpen > lastBraceClose) {
-    // We're inside braces, truncate before the command
-    const lastBackslash = cleanText.lastIndexOf('\\', lastBraceOpen);
-    if (lastBackslash > 0 && lastBackslash < truncateAt) {
-      truncateAt = lastBackslash;
+  let out = '';
+  let used = 0;
+  let truncated = false;
+
+  for (const part of parts) {
+    if (part.type === 'latex') {
+      const latexContentLen = part.value.replace(/\$/g, '').length;
+      if (used === 0 || used + latexContentLen <= maxLength) {
+        out += part.value;
+        used += latexContentLen;
+      } else {
+        truncated = true;
+        break;
+      }
+      continue;
     }
+
+    const remaining = maxLength - used;
+    if (remaining <= 0) {
+      truncated = true;
+      break;
+    }
+
+    if (part.value.length <= remaining) {
+      out += part.value;
+      used += part.value.length;
+      continue;
+    }
+
+    let snippet = part.value.slice(0, remaining);
+    const lastSpace = snippet.lastIndexOf(' ');
+    if (lastSpace > 20) {
+      snippet = snippet.slice(0, lastSpace);
+    }
+    out += snippet.trimEnd();
+    truncated = true;
+    break;
   }
 
-  return cleanText.substring(0, truncateAt).trim() + '...';
+  return (truncated ? `${out.trimEnd()}...` : out).trim();
 }
 
 /**

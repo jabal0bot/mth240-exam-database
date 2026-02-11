@@ -9,6 +9,7 @@
     --ink-black: #1A1A2E;
     --pencil-gray: #3D3D3D;
     --blueprint-navy: #1E3A5F;
+    --brass: #8B6F3A;
     --highlighter-yellow: #F4D03F;
     --red-pen: #C0392B;
     --stamp-red: #C53030;
@@ -1305,17 +1306,19 @@
 .workbench-stage {
   position: relative;
   background:
-    radial-gradient(circle at 20% 0%, rgba(201, 169, 97, 0.09), transparent 35%),
-    linear-gradient(180deg, rgba(30, 58, 95, 0.04), transparent 24%),
+    linear-gradient(rgba(74, 85, 104, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(74, 85, 104, 0.06) 1px, transparent 1px),
+    radial-gradient(circle at 18% 0%, rgba(139, 111, 58, 0.1), transparent 35%),
     var(--paper-cream);
+  background-size: 20px 20px, 20px 20px, auto;
 }
 
 .workbench-card {
   background: linear-gradient(180deg, #fffefb 0%, #f7f3ea 100%);
-  border: 2px solid rgba(30, 58, 95, 0.2);
+  border: 2px solid rgba(74, 85, 104, 0.32);
   border-radius: 12px;
   box-shadow:
-    0 10px 24px rgba(26, 35, 50, 0.08),
+    0 8px 20px rgba(26, 26, 46, 0.08),
     inset 0 1px 0 rgba(255, 255, 255, 0.9);
   overflow: hidden;
   position: relative;
@@ -1329,24 +1332,24 @@
   left: 0;
   right: 0;
   height: 3px;
-  background: linear-gradient(90deg, rgba(201, 169, 97, 0.8), rgba(30, 58, 95, 0.65), rgba(201, 169, 97, 0.8));
+  background: linear-gradient(90deg, rgba(139, 111, 58, 0.78), rgba(26, 26, 46, 0.58), rgba(139, 111, 58, 0.78));
 }
 
 .workbench-header {
-  background: linear-gradient(135deg, #1e3a5f, #2b527d);
-  border-bottom: 2px solid rgba(201, 169, 97, 0.35);
-  color: #f8f5ee;
+  background: linear-gradient(180deg, #f3eee1 0%, #ece4d1 100%);
+  border-bottom: 1px solid rgba(74, 85, 104, 0.26);
+  color: var(--ink-black);
 }
 
 .workbench-subheader {
-  background: rgba(30, 58, 95, 0.05);
-  border-bottom: 1px solid rgba(30, 58, 95, 0.12);
+  background: rgba(74, 85, 104, 0.06);
+  border-bottom: 1px solid rgba(74, 85, 104, 0.2);
 }
 
 .workbench-badge {
-  border: 1px solid rgba(30, 58, 95, 0.2);
-  background: rgba(30, 58, 95, 0.07);
-  color: #17314f;
+  border: 1px solid rgba(74, 85, 104, 0.3);
+  background: rgba(74, 85, 104, 0.08);
+  color: #283242;
   border-radius: 8px;
   font-family: 'JetBrains Mono', monospace;
   font-size: 11px;
@@ -1356,9 +1359,9 @@
 }
 
 .workbench-chip {
-  border: 1px solid rgba(201, 169, 97, 0.45);
-  background: rgba(201, 169, 97, 0.16);
-  color: #4a3728;
+  border: 1px solid rgba(139, 111, 58, 0.48);
+  background: rgba(139, 111, 58, 0.16);
+  color: #4f3c1f;
   border-radius: 999px;
   font-family: 'JetBrains Mono', monospace;
   font-size: 11px;
@@ -1368,8 +1371,8 @@
 }
 
 .workbench-cue {
-  background: rgba(201, 169, 97, 0.14);
-  border: 2px solid rgba(201, 169, 97, 0.45);
+  background: rgba(244, 208, 63, 0.14);
+  border: 2px solid rgba(139, 111, 58, 0.4);
   border-radius: 10px;
   color: #2a2a2a;
 }
@@ -1382,24 +1385,24 @@
 }
 
 .workbench-option:hover {
-  border-color: rgba(30, 58, 95, 0.45);
-  background: rgba(30, 58, 95, 0.04);
+  border-color: rgba(74, 85, 104, 0.5);
+  background: rgba(74, 85, 104, 0.06);
   transform: translateY(-1px);
-  box-shadow: 0 6px 14px rgba(30, 58, 95, 0.08);
+  box-shadow: 0 6px 14px rgba(26, 26, 46, 0.08);
 }
 
 .workbench-option-correct {
-  background: rgba(34, 197, 94, 0.1);
-  border-color: rgba(34, 197, 94, 0.7);
+  background: rgba(139, 111, 58, 0.14);
+  border-color: rgba(139, 111, 58, 0.7);
 }
 
 .workbench-option-wrong {
-  background: rgba(185, 84, 80, 0.12);
-  border-color: rgba(185, 84, 80, 0.7);
+  background: rgba(197, 48, 48, 0.1);
+  border-color: rgba(197, 48, 48, 0.6);
 }
 
 .workbench-divider {
-  border-top: 1px solid rgba(30, 58, 95, 0.15);
+  border-top: 1px solid rgba(74, 85, 104, 0.22);
 }
 
 .workbench-progress-track {
@@ -1411,7 +1414,7 @@
 
 .workbench-progress-fill {
   height: 100%;
-  background: linear-gradient(90deg, #1e3a5f, #c9a961);
+  background: linear-gradient(90deg, #1a1a2e, #8b6f3a);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
   transition: width 400ms ease;
 }
@@ -1430,21 +1433,21 @@
 }
 
 .workbench-nav-tab:hover {
-  border-color: rgba(30, 58, 95, 0.45);
+  border-color: rgba(74, 85, 104, 0.5);
   transform: translateY(-1px);
 }
 
 .workbench-nav-tab-active {
-  background: linear-gradient(135deg, #1e3a5f, #2b527d);
-  border-color: #1e3a5f;
+  background: linear-gradient(135deg, #1a1a2e, #2f2f45);
+  border-color: #1a1a2e;
   color: #f8f5ee;
-  box-shadow: 0 10px 20px rgba(30, 58, 95, 0.25);
+  box-shadow: 0 10px 20px rgba(26, 26, 46, 0.24);
 }
 
 .workbench-nav-tab-complete {
-  background: rgba(34, 197, 94, 0.08);
-  border-color: rgba(34, 197, 94, 0.5);
-  color: #14532d;
+  background: rgba(139, 111, 58, 0.13);
+  border-color: rgba(139, 111, 58, 0.45);
+  color: #4f3c1f;
 }
 
 .workbench-nav-tab-locked {
@@ -1456,15 +1459,15 @@
 
 .workbench-stat-card {
   background: #fffdfa;
-  border: 2px solid rgba(30, 58, 95, 0.18);
+  border: 2px solid rgba(74, 85, 104, 0.24);
   border-radius: 10px;
   padding: 16px;
   text-align: center;
 }
 
 .workbench-btn-primary {
-  background: linear-gradient(135deg, #1e3a5f, #2b527d);
-  border: 1px solid rgba(30, 58, 95, 0.65);
+  background: linear-gradient(135deg, #1a1a2e, #2f2f45);
+  border: 1px solid rgba(26, 26, 46, 0.72);
   color: #f8f5ee;
   border-radius: 10px;
   transition: all 180ms ease;
@@ -1472,7 +1475,7 @@
 
 .workbench-btn-primary:hover {
   transform: translateY(-1px);
-  box-shadow: 0 8px 16px rgba(30, 58, 95, 0.2);
+  box-shadow: 0 8px 16px rgba(26, 26, 46, 0.22);
 }
 
 .workbench-btn-secondary {
@@ -1484,8 +1487,8 @@
 }
 
 .workbench-btn-secondary:hover {
-  border-color: rgba(30, 58, 95, 0.45);
-  color: #1e3a5f;
+  border-color: rgba(74, 85, 104, 0.56);
+  color: #1a1a2e;
 }
 
 @keyframes workbench-rise {

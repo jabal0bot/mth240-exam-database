@@ -18,6 +18,10 @@ This reference documents which Duah lectures anchor each premium Pattern Workben
 | `pattern_de_hidden_linear` | Hidden First-Order Linear DE | Lecture 09 | Standard form, integrating factor, product-derivative conversion |
 | `pattern_improper_stealth` | Stealth Improper Integral | Lecture 07 | Detect interior/endpoint singularity, split + one-sided limits |
 | `pattern_trig_reduction` | Reduction Trig Integral | Lecture 03 | Odd/even trig power strategy, identity reduction before substitution |
+| `pattern_improper_comparison` | Comparison Test with Sine Squared | Lecture 07 + Lecture 03 | Trig bounding then p-integral comparison for convergence |
+| `pattern_trig_sub_complete_square` | Completing-the-Square Trig Sub | Lecture 04 | Complete square first, shift variable, then map trig-sub family |
+| `pattern_de_separable_grouping` | Separable DE via Grouping | Lecture 08 | Regroup/factor to reveal separability before integration |
+| `pattern_ibp_half_angle` | Half-Angle Integration by Parts | Lecture 03 + Lecture 01 | Identity reduction first, then IBP on oscillatory remainder |
 
 ## Data Files
 
@@ -27,4 +31,3 @@ This reference documents which Duah lectures anchor each premium Pattern Workben
   - `/Users/muadhsambul/exam-prep-platform/frontend/src/features/pattern-tutor/content/supplemental/patternTutor.supplemental.json`
 - Course-pack provider:
   - `/Users/muadhsambul/exam-prep-platform/frontend/src/features/pattern-tutor/content/coursePacks.ts`
-

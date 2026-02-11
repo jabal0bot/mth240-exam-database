@@ -3,7 +3,7 @@ import { Calculator, CheckCircle2, XCircle, ArrowLeft, RotateCcw, AlertTriangle 
 import type { Pattern } from '../../types/pattern';
 import LatexRenderer from '../LatexRenderer';
 import ContinueButton, { ContinueButtonContainer } from './ContinueButton';
-import { getDuahPatternContent, getPatternPracticeQuestions } from '../../features/pattern-tutor';
+import { getPatternPracticeQuestions } from '../../features/pattern-tutor';
 
 interface PracticePhaseProps {
   pattern: Pattern;
@@ -21,6 +21,9 @@ interface GuidedQuestion {
   solutionSteps: string;
   difficulty: number;
   points: number;
+  source: 'exam_archive' | 'generated';
+  relevanceScore: number;
+  matchSignals: string[];
   steps: Array<{
     id: string;
     prompt: string;
@@ -32,8 +35,8 @@ interface GuidedQuestion {
 const REQUIRED_CORRECT_DECISIONS = 6;
 const FETCH_LIMIT = 3;
 
-function fallbackQuestion(pattern: Pattern, courseId: string): GuidedQuestion {
-  const duah = getDuahPatternContent(pattern.id, courseId);
+function fallbackQuestion(pattern: Pattern): GuidedQuestion {
+  const duah = pattern.tutor;
 
   return {
     id: 'fallback',
@@ -43,6 +46,9 @@ function fallbackQuestion(pattern: Pattern, courseId: string): GuidedQuestion {
       .join('\n\n'),
     difficulty: 3,
     points: 10,
+    source: 'generated',
+    relevanceScore: 1,
+    matchSignals: ['generated-pattern-locked'],
     steps:
       duah?.decision_steps.map((step) => ({
         id: step.id,
@@ -82,11 +88,11 @@ export default function PracticePhase({
 
         const apiQuestions = await getPatternPracticeQuestions(
           courseId,
-          pattern.related_techniques ?? [],
+          pattern,
           FETCH_LIMIT
         );
 
-        const duah = getDuahPatternContent(pattern.id, courseId);
+        const duah = pattern.tutor;
         const decisionSteps =
           duah?.decision_steps.map((step) => ({
             id: step.id,
@@ -101,6 +107,9 @@ export default function PracticePhase({
           solutionSteps: question.solution_steps,
           difficulty: question.difficulty ?? 3,
           points: question.points ?? 10,
+          source: question.source,
+          relevanceScore: question.relevanceScore,
+          matchSignals: question.matchSignals,
           steps: decisionSteps.length
             ? decisionSteps
             : [
@@ -135,14 +144,14 @@ export default function PracticePhase({
               ],
         }));
 
-        const payload = mapped.length ? mapped : [fallbackQuestion(pattern, courseId)];
+        const payload = mapped.length ? mapped : [fallbackQuestion(pattern)];
 
         if (!cancelled) {
           setQuestions(payload);
         }
       } catch (loadError) {
         if (!cancelled) {
-          setQuestions([fallbackQuestion(pattern, courseId)]);
+          setQuestions([fallbackQuestion(pattern)]);
           setError('Loaded fallback practice set because live question fetch failed.');
         }
       } finally {
@@ -247,12 +256,12 @@ export default function PracticePhase({
         <div className="workbench-header px-6 py-4">
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-blueprint-navy flex items-center justify-center">
-                <Calculator className="w-5 h-5 text-white" />
+              <div className="w-10 h-10 rounded-lg bg-paper-aged border border-pencil-gray/20 flex items-center justify-center">
+                <Calculator className="w-5 h-5 text-ink-black" />
               </div>
               <div>
-                <h3 className="font-serif text-lg font-bold text-white">Step 4: Guided Solver</h3>
-                <p className="font-mono text-xs text-white/80 uppercase tracking-wider">
+                <h3 className="font-serif text-lg font-bold text-ink-black">Step 4: Guided Solver</h3>
+                <p className="font-mono text-xs text-pencil-gray uppercase tracking-wider">
                   Question {currentQuestionIndex + 1}/{questions.length} · Decision {currentStepIndex + 1}/
                   {currentQuestion.steps.length}
                 </p>
@@ -260,11 +269,11 @@ export default function PracticePhase({
             </div>
 
             <div className="text-right">
-              <div className="font-mono text-sm text-white/80">Correct Decisions</div>
-              <div className={`font-serif text-2xl font-bold ${canComplete ? 'text-green-300' : 'text-white'}`}>
+              <div className="font-mono text-sm text-pencil-gray">Correct Decisions</div>
+              <div className={`font-serif text-2xl font-bold ${canComplete ? 'text-[#5b461f]' : 'text-ink-black'}`}>
                 {practiceScore}/{questionsAnswered}
               </div>
-              <div className="font-mono text-xs text-white/70">Need {REQUIRED_CORRECT_DECISIONS} correct</div>
+              <div className="font-mono text-xs text-pencil-gray">Need {REQUIRED_CORRECT_DECISIONS} correct</div>
             </div>
           </div>
         </div>
@@ -290,10 +299,23 @@ export default function PracticePhase({
             <div className="text-ink-black text-lg">
               <LatexRenderer tex={currentQuestion.questionText} />
             </div>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <span className="workbench-chip">
+                {currentQuestion.source === 'exam_archive' ? 'Real Archive Stem' : 'Pattern-Locked Generated Stem'}
+              </span>
+              <span className="workbench-badge">
+                Relevance {(currentQuestion.relevanceScore * 100).toFixed(0)}%
+              </span>
+              {currentQuestion.matchSignals.map((signal) => (
+                <span key={`${currentQuestion.id}-${signal}`} className="workbench-badge">
+                  {signal}
+                </span>
+              ))}
+            </div>
           </div>
 
-          <div className="rounded-lg border border-blueprint-navy/20 bg-blueprint-navy/5 p-4">
-            <p className="font-mono text-xs uppercase tracking-wider text-blueprint-navy mb-1">Decision Prompt</p>
+          <div className="rounded-lg border border-pencil-gray/25 bg-paper-aged/60 p-4">
+            <p className="font-mono text-xs uppercase tracking-wider text-ink-black mb-1">Decision Prompt</p>
             <p className="font-semibold text-ink-black">{currentStep.prompt}</p>
             <p className="text-sm text-pencil-gray mt-2">
               <span className="workbench-badge mr-2">Exam Cue</span>
@@ -315,7 +337,7 @@ export default function PracticePhase({
                         ? option.isCorrect
                           ? 'workbench-option-correct'
                           : 'workbench-option-wrong'
-                        : 'bg-blueprint-navy/5 border-blueprint-navy'
+                        : 'bg-paper-aged border-pencil-gray'
                       : ''
                   }`}
                 >
@@ -323,9 +345,9 @@ export default function PracticePhase({
                     <span className="text-ink-black font-medium">{option.text}</span>
                     {showFeedback && selected &&
                       (option.isCorrect ? (
-                        <CheckCircle2 className="w-5 h-5 text-green-600" />
+                        <CheckCircle2 className="w-5 h-5 text-[#5b461f]" />
                       ) : (
-                        <XCircle className="w-5 h-5 text-red-600" />
+                        <XCircle className="w-5 h-5 text-stamp-red" />
                       ))}
                   </div>
                 </button>
@@ -336,7 +358,9 @@ export default function PracticePhase({
           {showFeedback && feedback && (
             <div
               className={`p-4 rounded-lg border-2 ${
-                isCorrectSelection ? 'bg-green-50 border-green-300 text-green-800' : 'bg-red-50 border-red-300 text-red-800'
+                isCorrectSelection
+                  ? 'bg-[#f3ead5] border-[#8b6f3a] text-[#3f2f17]'
+                  : 'bg-[#f7e8e4] border-stamp-red/45 text-[#6a2f2a]'
               }`}
             >
               <p className="font-semibold">{isCorrectSelection ? 'Correct decision.' : 'Incorrect decision.'}</p>

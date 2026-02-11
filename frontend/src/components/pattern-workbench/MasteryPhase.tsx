@@ -35,7 +35,7 @@ export default function MasteryPhase({
         <div className="p-8 text-center">
           {/* Trophy Icon */}
           <div className="relative inline-block mb-6">
-            <div className="w-24 h-24 rounded-full bg-gradient-to-br from-[#c9a961] to-[#1e3a5f] border-4 border-white shadow-xl flex items-center justify-center">
+            <div className="w-24 h-24 rounded-full bg-gradient-to-br from-[#8b6f3a] to-[#1a1a2e] border-4 border-white shadow-xl flex items-center justify-center">
               <Trophy className="w-12 h-12 text-white" />
             </div>
           </div>
@@ -46,7 +46,7 @@ export default function MasteryPhase({
 
           <p className="text-pencil-gray text-lg max-w-md mx-auto">
             You've completed the workbench for{' '}
-            <span className="text-blueprint-navy font-semibold">{pattern.name}</span>.
+            <span className="text-ink-black font-semibold">{pattern.name}</span>.
             Keep practicing to maintain your recognition speed.
           </p>
         </div>
@@ -56,8 +56,8 @@ export default function MasteryPhase({
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {/* Time Stat */}
         <div className="workbench-stat-card">
-          <div className="w-12 h-12 rounded-full bg-blueprint-navy/10 flex items-center justify-center mx-auto mb-3">
-            <Clock className="w-6 h-6 text-blueprint-navy" />
+          <div className="w-12 h-12 rounded-full bg-[#1a1a2e]/10 flex items-center justify-center mx-auto mb-3">
+            <Clock className="w-6 h-6 text-[#1a1a2e]" />
           </div>
           <span className="font-mono text-xs text-pencil-gray uppercase tracking-wider block mb-1">
             Time Spent
@@ -70,20 +70,20 @@ export default function MasteryPhase({
         {/* Accuracy Stat */}
         <div className="workbench-stat-card">
           <div className="w-12 h-12 rounded-full bg-[#c9a961]/20 flex items-center justify-center mx-auto mb-3">
-            <Target className="w-6 h-6 text-blueprint-navy" />
+            <Target className="w-6 h-6 text-[#5b461f]" />
           </div>
           <span className="font-mono text-xs text-pencil-gray uppercase tracking-wider block mb-1">
             Accuracy
           </span>
-          <span className="font-serif text-2xl font-bold text-blueprint-navy">
+          <span className="font-serif text-2xl font-bold text-[#5b461f]">
             {accuracy}%
           </span>
         </div>
 
         {/* Questions Stat */}
         <div className="workbench-stat-card">
-          <div className="w-12 h-12 rounded-full bg-blueprint-navy/10 flex items-center justify-center mx-auto mb-3">
-            <Calculator className="w-6 h-6 text-blueprint-navy" />
+          <div className="w-12 h-12 rounded-full bg-[#1a1a2e]/10 flex items-center justify-center mx-auto mb-3">
+            <Calculator className="w-6 h-6 text-[#1a1a2e]" />
           </div>
           <span className="font-mono text-xs text-pencil-gray uppercase tracking-wider block mb-1">
             Questions
@@ -96,12 +96,12 @@ export default function MasteryPhase({
         {/* Score Stat */}
         <div className="workbench-stat-card">
           <div className="w-12 h-12 rounded-full bg-[#c9a961]/20 flex items-center justify-center mx-auto mb-3">
-            <CheckCircle2 className="w-6 h-6 text-blueprint-navy" />
+            <CheckCircle2 className="w-6 h-6 text-[#5b461f]" />
           </div>
           <span className="font-mono text-xs text-pencil-gray uppercase tracking-wider block mb-1">
             Correct
           </span>
-          <span className="font-serif text-2xl font-bold text-blueprint-navy">
+          <span className="font-serif text-2xl font-bold text-[#5b461f]">
             {practiceScore}
           </span>
         </div>
@@ -115,43 +115,43 @@ export default function MasteryPhase({
           </h3>
         </div>
         <div className="p-6 space-y-3">
-          <div className="flex items-center gap-4 p-3 bg-green-50 rounded-lg border-2 border-green-200">
-            <div className="w-10 h-10 rounded-full bg-green-500 flex items-center justify-center">
+          <div className="flex items-center gap-4 p-3 bg-[#f3ead5] rounded-lg border-2 border-[#8b6f3a]/50">
+            <div className="w-10 h-10 rounded-full bg-[#8b6f3a] flex items-center justify-center">
               <Eye className="w-5 h-5 text-white" />
             </div>
             <div className="flex-1">
-              <span className="font-mono text-xs text-green-700 uppercase tracking-wider block">
+              <span className="font-mono text-xs text-[#5b461f] uppercase tracking-wider block">
                 Phase 1
               </span>
-              <span className="font-semibold text-green-800">Recognition Complete</span>
+              <span className="font-semibold text-[#3f2f17]">Recognition Complete</span>
             </div>
-            <CheckCircle2 className="w-6 h-6 text-green-500" />
+            <CheckCircle2 className="w-6 h-6 text-[#5b461f]" />
           </div>
 
-          <div className="flex items-center gap-4 p-3 bg-green-50 rounded-lg border-2 border-green-200">
-            <div className="w-10 h-10 rounded-full bg-green-500 flex items-center justify-center">
+          <div className="flex items-center gap-4 p-3 bg-[#f3ead5] rounded-lg border-2 border-[#8b6f3a]/50">
+            <div className="w-10 h-10 rounded-full bg-[#8b6f3a] flex items-center justify-center">
               <BookOpen className="w-5 h-5 text-white" />
             </div>
             <div className="flex-1">
-              <span className="font-mono text-xs text-green-700 uppercase tracking-wider block">
+              <span className="font-mono text-xs text-[#5b461f] uppercase tracking-wider block">
                 Phase 2
               </span>
-              <span className="font-semibold text-green-800">Strategy Mastered</span>
+              <span className="font-semibold text-[#3f2f17]">Strategy Mastered</span>
             </div>
-            <CheckCircle2 className="w-6 h-6 text-green-500" />
+            <CheckCircle2 className="w-6 h-6 text-[#5b461f]" />
           </div>
 
-          <div className="flex items-center gap-4 p-3 bg-green-50 rounded-lg border-2 border-green-200">
-            <div className="w-10 h-10 rounded-full bg-green-500 flex items-center justify-center">
+          <div className="flex items-center gap-4 p-3 bg-[#f3ead5] rounded-lg border-2 border-[#8b6f3a]/50">
+            <div className="w-10 h-10 rounded-full bg-[#8b6f3a] flex items-center justify-center">
               <Calculator className="w-5 h-5 text-white" />
             </div>
             <div className="flex-1">
-              <span className="font-mono text-xs text-green-700 uppercase tracking-wider block">
+              <span className="font-mono text-xs text-[#5b461f] uppercase tracking-wider block">
                 Phase 3
               </span>
-              <span className="font-semibold text-green-800">Practice Complete</span>
+              <span className="font-semibold text-[#3f2f17]">Practice Complete</span>
             </div>
-            <CheckCircle2 className="w-6 h-6 text-green-500" />
+            <CheckCircle2 className="w-6 h-6 text-[#5b461f]" />
           </div>
         </div>
       </div>
@@ -162,10 +162,10 @@ export default function MasteryPhase({
           <span className="font-mono text-xs text-pencil-gray uppercase tracking-wider block mb-2">
             Engineering Library Archive
           </span>
-          <h4 className="font-serif text-xl font-bold text-blueprint-navy mb-1">
+          <h4 className="font-serif text-xl font-bold text-ink-black mb-1">
             Pattern Mastery Certificate
           </h4>
-          <div className="w-16 h-0.5 bg-blueprint-navy/20 mx-auto mb-4" />
+          <div className="w-16 h-0.5 bg-[#8b6f3a]/40 mx-auto mb-4" />
           <p className="text-pencil-gray text-sm mb-4">
             This certifies mastery of
           </p>

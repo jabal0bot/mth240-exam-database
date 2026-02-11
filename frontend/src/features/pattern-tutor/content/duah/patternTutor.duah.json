@@ -659,6 +659,446 @@
         "Even tan powers: convert with tan^2 = sec^2 - 1",
         "Look for sec^2 dx to trigger u = tan(x)"
       ]
+    },
+    {
+      "pattern_id": "pattern_improper_comparison",
+      "duah_source": {
+        "lecture": "Lecture 07 + Lecture 03",
+        "section": "Improper Integrals + Trig Bounds",
+        "notes": "For improper integrals with bounded trig terms, use 0<=sin^2(x),cos^2(x)<=1 to compare against a p-integral."
+      },
+      "exam_cues": [
+        "Improper integral from 1 to infinity",
+        "Numerator includes sin^2(x) or cos^2(x) mixed with algebraic terms"
+      ],
+      "decision_steps": [
+        {
+          "id": "bounds_first",
+          "prompt": "What inequality should be written first for the trig term?",
+          "examCue": "You see sin^2(x) or cos^2(x) in the numerator.",
+          "duahAnchor": "L7 convergence via comparison begins with a valid bound.",
+          "options": [
+            {
+              "id": "a",
+              "text": "Use 0 <= sin^2(x) <= 1 (or 0 <= cos^2(x) <= 1)",
+              "isCorrect": true,
+              "whyCorrect": "This creates a clean upper bound usable in comparison.",
+              "whyWrong": ""
+            },
+            {
+              "id": "b",
+              "text": "Use -1 <= sin^2(x) <= 1",
+              "isCorrect": false,
+              "whyCorrect": "",
+              "whyWrong": "sin^2(x) is never negative, so this is loose and unnecessary."
+            },
+            {
+              "id": "c",
+              "text": "Use sin^2(x) <= x",
+              "isCorrect": false,
+              "whyCorrect": "",
+              "whyWrong": "This is not the standard bounded-trig comparison used in this pattern."
+            }
+          ]
+        },
+        {
+          "id": "comparison_build",
+          "prompt": "After applying bounds, what should the integrand be compared to?",
+          "examCue": "Numerator becomes bounded by a constant.",
+          "duahAnchor": "L7: reduce to a known benchmark integral whenever possible.",
+          "options": [
+            {
+              "id": "a",
+              "text": "A constant multiple of 1/x^p",
+              "isCorrect": true,
+              "whyCorrect": "p-integrals give immediate convergence/divergence criteria.",
+              "whyWrong": ""
+            },
+            {
+              "id": "b",
+              "text": "A trig substitution template",
+              "isCorrect": false,
+              "whyCorrect": "",
+              "whyWrong": "This is a convergence test problem, not a trig-sub antiderivative problem."
+            },
+            {
+              "id": "c",
+              "text": "Integration by parts directly",
+              "isCorrect": false,
+              "whyCorrect": "",
+              "whyWrong": "IBP is not the efficient or expected first method here."
+            }
+          ]
+        },
+        {
+          "id": "p_test_decision",
+          "prompt": "What final rule decides convergence for the comparison target?",
+          "examCue": "Your comparison target is 1/x^p on [1, infinity).",
+          "duahAnchor": "L7 p-integral criterion.",
+          "options": [
+            {
+              "id": "a",
+              "text": "Converges when p > 1, diverges when p <= 1",
+              "isCorrect": true,
+              "whyCorrect": "This is the standard p-integral result.",
+              "whyWrong": ""
+            },
+            {
+              "id": "b",
+              "text": "Converges for all p > 0",
+              "isCorrect": false,
+              "whyCorrect": "",
+              "whyWrong": "p <= 1 diverges on [1, infinity)."
+            },
+            {
+              "id": "c",
+              "text": "Need l'Hopital to decide every case",
+              "isCorrect": false,
+              "whyCorrect": "",
+              "whyWrong": "The p-integral test is sufficient once comparison is valid."
+            }
+          ]
+        }
+      ],
+      "common_mistakes": [
+        "Skipping the trig bound statement",
+        "Comparing with an incorrect benchmark integral",
+        "Misremembering the p-integral threshold"
+      ],
+      "fast_checks": [
+        "Write bounded-trig inequality first",
+        "Reduce to constant/x^p and apply p>1 rule"
+      ]
+    },
+    {
+      "pattern_id": "pattern_trig_sub_complete_square",
+      "duah_source": {
+        "lecture": "Lecture 04",
+        "section": "Trigonometric Substitution",
+        "notes": "When the quadratic is not standard, complete the square first, then map to the correct trig-sub form."
+      },
+      "exam_cues": [
+        "Radical contains Ax^2 + Bx + C with nonzero middle term",
+        "Expression is not immediately in x^2 +/- a^2 form"
+      ],
+      "decision_steps": [
+        {
+          "id": "square_complete",
+          "prompt": "What is the required algebra step before substitution?",
+          "examCue": "Middle x-term prevents direct trig-sub identification.",
+          "duahAnchor": "L4: complete the square before choosing trig substitution.",
+          "options": [
+            {
+              "id": "a",
+              "text": "Complete the square inside the radical",
+              "isCorrect": true,
+              "whyCorrect": "This reveals the true substitution form.",
+              "whyWrong": ""
+            },
+            {
+              "id": "b",
+              "text": "Start with x = a tan(theta) immediately",
+              "isCorrect": false,
+              "whyCorrect": "",
+              "whyWrong": "Choosing substitution before form recognition often gives wrong identities."
+            },
+            {
+              "id": "c",
+              "text": "Apply integration by parts first",
+              "isCorrect": false,
+              "whyCorrect": "",
+              "whyWrong": "IBP does not resolve the radical-form mismatch."
+            }
+          ]
+        },
+        {
+          "id": "shift_sub",
+          "prompt": "After completing the square to (ax+b)^2 + k, what follows?",
+          "examCue": "Shifted variable appears naturally.",
+          "duahAnchor": "L4 preprocessing: isolate a clean u before trig substitution.",
+          "options": [
+            {
+              "id": "a",
+              "text": "Set u = ax + b, then rewrite integral in u",
+              "isCorrect": true,
+              "whyCorrect": "This normalizes the expression for standard trig-sub cases.",
+              "whyWrong": ""
+            },
+            {
+              "id": "b",
+              "text": "Keep x and substitute trig directly",
+              "isCorrect": false,
+              "whyCorrect": "",
+              "whyWrong": "Skipping the shift keeps extra algebra clutter and increases mistakes."
+            },
+            {
+              "id": "c",
+              "text": "Use partial fractions",
+              "isCorrect": false,
+              "whyCorrect": "",
+              "whyWrong": "Not a rational decomposition structure."
+            }
+          ]
+        },
+        {
+          "id": "form_map",
+          "prompt": "How do you choose the trig substitution family?",
+          "examCue": "You now have sqrt(u^2 + a^2) or sqrt(a^2 - u^2) or sqrt(u^2 - a^2).",
+          "duahAnchor": "L4 mapping rules by radical form.",
+          "options": [
+            {
+              "id": "a",
+              "text": "Match substitution to radical form (+ uses tan, a^2-u^2 uses sin, u^2-a^2 uses sec)",
+              "isCorrect": true,
+              "whyCorrect": "Correct mapping keeps the radical simplification exact.",
+              "whyWrong": ""
+            },
+            {
+              "id": "b",
+              "text": "Always use u = a tan(theta)",
+              "isCorrect": false,
+              "whyCorrect": "",
+              "whyWrong": "One substitution does not fit all radical forms."
+            },
+            {
+              "id": "c",
+              "text": "Always use half-angle identities",
+              "isCorrect": false,
+              "whyCorrect": "",
+              "whyWrong": "Half-angle is unrelated to this radical classification step."
+            }
+          ]
+        }
+      ],
+      "common_mistakes": [
+        "Skipping complete-the-square",
+        "Choosing trig substitution before form normalization",
+        "Using the wrong trig family for the radical form"
+      ],
+      "fast_checks": [
+        "Complete the square first",
+        "Map trig-sub by radical type, not by habit"
+      ]
+    },
+    {
+      "pattern_id": "pattern_de_separable_grouping",
+      "duah_source": {
+        "lecture": "Lecture 08",
+        "section": "Directly Integrable and Separable Differential Equations",
+        "notes": "Look for hidden separability via algebraic grouping and common-factor extraction before solving."
+      },
+      "exam_cues": [
+        "RHS has four mixed terms in x and y",
+        "Terms can be grouped to expose a common x-binomial"
+      ],
+      "decision_steps": [
+        {
+          "id": "group_terms",
+          "prompt": "What first move reveals hidden structure?",
+          "examCue": "Equation appears non-separable at first glance.",
+          "duahAnchor": "L8 pattern recognition: regroup before deciding method.",
+          "options": [
+            {
+              "id": "a",
+              "text": "Group y-dependent terms together and constant/algebraic terms together",
+              "isCorrect": true,
+              "whyCorrect": "Grouping exposes latent common factors.",
+              "whyWrong": ""
+            },
+            {
+              "id": "b",
+              "text": "Convert to linear DE immediately",
+              "isCorrect": false,
+              "whyCorrect": "",
+              "whyWrong": "This form is usually solved by revealing separability first."
+            },
+            {
+              "id": "c",
+              "text": "Differentiate again to simplify",
+              "isCorrect": false,
+              "whyCorrect": "",
+              "whyWrong": "Raising order is unnecessary and error-prone."
+            }
+          ]
+        },
+        {
+          "id": "common_binomial",
+          "prompt": "After grouping, what algebraic signal confirms the pattern?",
+          "examCue": "Both grouped chunks contain the same x-expression.",
+          "duahAnchor": "L8: extract shared binomial to factor product form.",
+          "options": [
+            {
+              "id": "a",
+              "text": "A shared factor like (x+a) appears in both grouped parts",
+              "isCorrect": true,
+              "whyCorrect": "This is the key to rewriting as product of x-part and y-part.",
+              "whyWrong": ""
+            },
+            {
+              "id": "b",
+              "text": "Only y can be factored",
+              "isCorrect": false,
+              "whyCorrect": "",
+              "whyWrong": "You need cross-group common structure, not just local factoring."
+            },
+            {
+              "id": "c",
+              "text": "No factoring is needed",
+              "isCorrect": false,
+              "whyCorrect": "",
+              "whyWrong": "Skipping factoring misses the separable form entirely."
+            }
+          ]
+        },
+        {
+          "id": "separate_integrate",
+          "prompt": "Once rewritten as (y^2+b)(x+a), what is the next valid step?",
+          "examCue": "Product structure in x and y is explicit.",
+          "duahAnchor": "L8 separable DE workflow.",
+          "options": [
+            {
+              "id": "a",
+              "text": "Separate variables and integrate both sides",
+              "isCorrect": true,
+              "whyCorrect": "That is the canonical solution path for separable equations.",
+              "whyWrong": ""
+            },
+            {
+              "id": "b",
+              "text": "Apply integrating factor",
+              "isCorrect": false,
+              "whyCorrect": "",
+              "whyWrong": "Integrating factor is for linear first-order form, not required here."
+            },
+            {
+              "id": "c",
+              "text": "Use power series",
+              "isCorrect": false,
+              "whyCorrect": "",
+              "whyWrong": "Series methods are not the intended path for this exam pattern."
+            }
+          ]
+        }
+      ],
+      "common_mistakes": [
+        "Misclassifying as non-separable too early",
+        "Failing to extract shared binomial factor",
+        "Switching methods before algebraic simplification"
+      ],
+      "fast_checks": [
+        "Try grouping before method selection",
+        "If product x-part * y-part appears, separate variables"
+      ]
+    },
+    {
+      "pattern_id": "pattern_ibp_half_angle",
+      "duah_source": {
+        "lecture": "Lecture 03 + Lecture 01",
+        "section": "Trig Identities + Integration by Parts",
+        "notes": "For x*sin^2(ax) or x*cos^2(ax), reduce trig power with identity first, then run IBP on the oscillatory term."
+      },
+      "exam_cues": [
+        "x multiplied by an even trig power (sin^2 or cos^2)",
+        "Expression becomes split into polynomial and oscillatory pieces after identity"
+      ],
+      "decision_steps": [
+        {
+          "id": "identity_first",
+          "prompt": "What should happen before IBP when you see x*sin^2(ax)?",
+          "examCue": "Even trig power is present.",
+          "duahAnchor": "L3 trig reduction precedes calculus machinery.",
+          "options": [
+            {
+              "id": "a",
+              "text": "Apply half-angle identity to remove squared trig power",
+              "isCorrect": true,
+              "whyCorrect": "This creates solvable component integrals and avoids messy IBP setup.",
+              "whyWrong": ""
+            },
+            {
+              "id": "b",
+              "text": "Run IBP directly on x*sin^2(ax)",
+              "isCorrect": false,
+              "whyCorrect": "",
+              "whyWrong": "Direct IBP on squared trig usually creates avoidable complexity."
+            },
+            {
+              "id": "c",
+              "text": "Use trig substitution",
+              "isCorrect": false,
+              "whyCorrect": "",
+              "whyWrong": "This is a trig-identity reduction pattern, not trig-substitution."
+            }
+          ]
+        },
+        {
+          "id": "split_integrals",
+          "prompt": "After identity conversion, what structure should you expect?",
+          "examCue": "sin^2(ax) rewritten via double-angle.",
+          "duahAnchor": "L3-L1 workflow: decompose first, then choose method per part.",
+          "options": [
+            {
+              "id": "a",
+              "text": "A direct polynomial integral plus one oscillatory integral needing IBP",
+              "isCorrect": true,
+              "whyCorrect": "This is the efficient two-part solve path.",
+              "whyWrong": ""
+            },
+            {
+              "id": "b",
+              "text": "One single integral solved by one substitution",
+              "isCorrect": false,
+              "whyCorrect": "",
+              "whyWrong": "The decomposition intentionally creates two different method tracks."
+            },
+            {
+              "id": "c",
+              "text": "A partial fractions decomposition",
+              "isCorrect": false,
+              "whyCorrect": "",
+              "whyWrong": "Not a rational-function pattern."
+            }
+          ]
+        },
+        {
+          "id": "ibp_setup",
+          "prompt": "For the oscillatory part x*cos(2ax), what IBP setup is standard?",
+          "examCue": "Linear polynomial times trig function.",
+          "duahAnchor": "L1 LIATE: polynomial as u, trig term as dv in this product type.",
+          "options": [
+            {
+              "id": "a",
+              "text": "Choose u=x and dv=cos(2ax)dx",
+              "isCorrect": true,
+              "whyCorrect": "Differentiating x simplifies while trig integrates cleanly.",
+              "whyWrong": ""
+            },
+            {
+              "id": "b",
+              "text": "Choose u=cos(2ax) and dv=x dx",
+              "isCorrect": false,
+              "whyCorrect": "",
+              "whyWrong": "This increases complexity and is opposite of the preferred setup."
+            },
+            {
+              "id": "c",
+              "text": "No IBP needed after split",
+              "isCorrect": false,
+              "whyCorrect": "",
+              "whyWrong": "The oscillatory x*trig term still requires IBP."
+            }
+          ]
+        }
+      ],
+      "common_mistakes": [
+        "Skipping half-angle identity",
+        "Using IBP before reducing trig power",
+        "Choosing unstable u/dv assignment for x*trig products"
+      ],
+      "fast_checks": [
+        "Even trig power -> identity first",
+        "For x*trig after split, use u=x"
+      ]
     }
   ]
 }

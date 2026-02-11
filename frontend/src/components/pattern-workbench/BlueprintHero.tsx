@@ -58,21 +58,21 @@ export default function BlueprintHero({
   if (practiceComplete) phaseStatus.practice = 'complete';
 
   return (
-    <div className="relative bg-paper-cream border-b-2 border-blueprint-navy/20 workbench-stage">
+    <div className="relative bg-paper-cream border-b-2 border-pencil-gray/20 workbench-stage">
       {/* Blueprint grid background */}
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
           backgroundImage: `
-            linear-gradient(rgba(30, 58, 95, 0.04) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(30, 58, 95, 0.04) 1px, transparent 1px)
+            linear-gradient(rgba(74, 85, 104, 0.05) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(74, 85, 104, 0.05) 1px, transparent 1px)
           `,
           backgroundSize: '24px 24px',
         }}
       />
 
       {/* Blueprint border accent */}
-      <div className="absolute top-0 left-0 right-0 h-1 bg-blueprint-navy" />
+      <div className="absolute top-0 left-0 right-0 h-1 bg-[#8B6F3A]" />
 
       <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-10">
         {/* Back Navigation */}
@@ -80,7 +80,7 @@ export default function BlueprintHero({
           initial={{ opacity: 0, x: -10 }}
           animate={{ opacity: 1, x: 0 }}
           onClick={() => navigate(-1)}
-          className="flex items-center gap-2 text-pencil-gray hover:text-blueprint-navy transition-colors mb-6 group"
+          className="flex items-center gap-2 text-pencil-gray hover:text-ink-black transition-colors mb-6 group"
         >
           <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
           <span className="font-mono text-sm uppercase tracking-wider">Back to Patterns</span>
@@ -96,8 +96,8 @@ export default function BlueprintHero({
               transition={{ duration: DURATION.slow, ease: EASING.entrance }}
               className="flex items-center gap-4 mb-4"
             >
-              <div className="w-16 h-16 rounded bg-blueprint-navy/5 border-2 border-blueprint-navy/20 flex items-center justify-center shadow-sm">
-                <span className="font-mono text-3xl text-blueprint-navy font-bold">
+              <div className="w-16 h-16 rounded bg-paper-aged border-2 border-pencil-gray/25 flex items-center justify-center shadow-sm">
+                <span className="font-mono text-3xl text-ink-black font-bold">
                   {getPatternSymbol(pattern)}
                 </span>
               </div>
@@ -146,7 +146,7 @@ export default function BlueprintHero({
             <span className="font-mono text-xs text-pencil-gray uppercase tracking-wider block mb-3">
               Canonical Form
             </span>
-            <div className="text-blueprint-navy text-xl overflow-x-auto py-2">
+            <div className="text-ink-black text-xl overflow-x-auto py-2">
               <LatexRenderer tex={pattern.canonical_form_latex} />
             </div>
             <div className="mt-3 pt-3 border-t border-pencil-gray/10">
@@ -187,7 +187,7 @@ export default function BlueprintHero({
                   `}
                 >
                   {/* Icon */}
-                  <span className={isActive ? 'text-white' : status === 'complete' ? 'text-green-600' : status === 'locked' ? 'text-pencil-gray/40' : 'text-pencil-gray'}>
+                  <span className={isActive ? 'text-white' : status === 'complete' ? 'text-[#5b461f]' : status === 'locked' ? 'text-pencil-gray/40' : 'text-pencil-gray'}>
                     {status === 'complete' ? <CheckCircle2 className="w-4 h-4" /> : phase.icon}
                   </span>
 
@@ -212,7 +212,7 @@ export default function BlueprintHero({
                   {isActive && (
                     <motion.div
                       layoutId="activePhase"
-                      className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-2 h-2 bg-blueprint-navy rotate-45"
+                      className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-2 h-2 bg-[#8B6F3A] rotate-45"
                     />
                   )}
                 </button>

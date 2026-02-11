@@ -2,11 +2,9 @@ import { useMemo, useState } from 'react';
 import { BookOpen, CheckCircle2, Lock, ArrowLeft, AlertCircle } from 'lucide-react';
 import type { Pattern } from '../../types/pattern';
 import ContinueButton, { ContinueButtonContainer } from './ContinueButton';
-import { getDuahPatternContent } from '../../features/pattern-tutor';
 
 interface StrategyPhaseProps {
   pattern: Pattern;
-  courseId: string;
   completedSteps: number[];
   onCompleteStep: (stepNumber: number) => void;
   onComplete: () => void;
@@ -61,7 +59,6 @@ function buildFallbackSteps(pattern: Pattern): ViewStep[] {
 
 export default function StrategyPhase({
   pattern,
-  courseId,
   completedSteps,
   onCompleteStep,
   onComplete,
@@ -71,7 +68,7 @@ export default function StrategyPhase({
   const [feedbackByStep, setFeedbackByStep] = useState<Record<number, string>>({});
 
   const steps = useMemo(() => {
-    const duah = getDuahPatternContent(pattern.id, courseId);
+    const duah = pattern.tutor;
 
     if (!duah) {
       return buildFallbackSteps(pattern);
@@ -85,7 +82,7 @@ export default function StrategyPhase({
       duahAnchor: step.duahAnchor,
       options: step.options,
     }));
-  }, [pattern, courseId]);
+  }, [pattern]);
 
   const allStepsComplete = steps.every((step) => completedSteps.includes(step.number));
 
@@ -126,12 +123,12 @@ export default function StrategyPhase({
       <div className="workbench-card">
         <div className="workbench-header px-6 py-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-blueprint-navy flex items-center justify-center">
-              <BookOpen className="w-5 h-5 text-white" />
+            <div className="w-10 h-10 rounded-lg bg-paper-aged border border-pencil-gray/20 flex items-center justify-center">
+              <BookOpen className="w-5 h-5 text-ink-black" />
             </div>
             <div>
-              <h3 className="font-serif text-lg font-bold text-white">Step 3: Strategy Checkpoints</h3>
-              <p className="font-mono text-xs text-white/80 uppercase tracking-wider">
+              <h3 className="font-serif text-lg font-bold text-ink-black">Step 3: Strategy Checkpoints</h3>
+              <p className="font-mono text-xs text-pencil-gray uppercase tracking-wider">
                 Each decision must be correct to unlock the next
               </p>
             </div>
@@ -145,9 +142,9 @@ export default function StrategyPhase({
                 <div
                   className={`w-8 h-8 rounded flex items-center justify-center font-mono text-sm font-semibold transition-colors ${
                     completedSteps.includes(step.number)
-                      ? 'bg-green-500 text-white'
+                      ? 'bg-[#8b6f3a] text-[#f8f5ee]'
                       : index === 0 || completedSteps.includes(steps[index - 1]?.number)
-                        ? 'bg-blueprint-navy text-white'
+                        ? 'bg-ink-black text-white'
                         : 'bg-pencil-gray/20 text-pencil-gray'
                   }`}
                 >
@@ -156,7 +153,7 @@ export default function StrategyPhase({
                 {index < steps.length - 1 && (
                   <div
                     className={`w-8 h-0.5 transition-colors ${
-                      completedSteps.includes(step.number) ? 'bg-green-500' : 'bg-pencil-gray/20'
+                      completedSteps.includes(step.number) ? 'bg-[#8b6f3a]' : 'bg-pencil-gray/20'
                     }`}
                   />
                 )}
@@ -178,9 +175,9 @@ export default function StrategyPhase({
               key={step.number}
               className={`workbench-card transition-all ${
                 isComplete
-                  ? 'border-green-500/30'
+                  ? 'border-[#8b6f3a]/40'
                   : isUnlocked
-                    ? 'border-blueprint-navy/20'
+                    ? 'border-pencil-gray/30'
                     : 'border-pencil-gray/20 opacity-70'
               }`}
             >
@@ -197,7 +194,7 @@ export default function StrategyPhase({
                     <div className="flex items-center gap-4">
                       <div
                         className={`flex-shrink-0 w-10 h-10 rounded flex items-center justify-center font-mono text-sm font-semibold ${
-                          isComplete ? 'bg-green-500 text-white' : 'bg-blueprint-navy text-white'
+                          isComplete ? 'bg-[#8b6f3a] text-[#f8f5ee]' : 'bg-ink-black text-white'
                         }`}
                       >
                         {isComplete ? <CheckCircle2 className="w-5 h-5" /> : step.number}
@@ -217,7 +214,7 @@ export default function StrategyPhase({
                       <span className="workbench-badge mr-2">Exam Cue</span>
                       {step.examCue}
                     </p>
-                    <p className="text-xs text-pencil-gray/90 border-l-2 border-blueprint-navy/30 pl-3">{step.duahAnchor}</p>
+                    <p className="text-xs text-pencil-gray/90 border-l-2 border-pencil-gray/40 pl-3">{step.duahAnchor}</p>
 
                     <div className="space-y-2">
                       {step.options.map((option) => {
@@ -244,10 +241,12 @@ export default function StrategyPhase({
                     {feedback && (
                       <div
                         className={`rounded-lg p-3 text-sm flex items-start gap-2 ${
-                          isComplete ? 'bg-green-50 text-green-800 border border-green-200' : 'bg-red-50 text-red-800 border border-red-200'
+                          isComplete
+                            ? 'bg-[#f3ead5] text-[#3f2f17] border border-[#8b6f3a]/45'
+                            : 'bg-[#f7e8e4] text-[#6a2f2a] border border-stamp-red/35'
                         }`}
                       >
-                        {isComplete ? <CheckCircle2 className="w-4 h-4 mt-0.5" /> : <AlertCircle className="w-4 h-4 mt-0.5" />}
+                        {isComplete ? <CheckCircle2 className="w-4 h-4 mt-0.5 text-[#5b461f]" /> : <AlertCircle className="w-4 h-4 mt-0.5 text-stamp-red" />}
                         <p>{feedback}</p>
                       </div>
                     )}
