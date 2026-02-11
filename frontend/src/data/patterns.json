@@ -181,6 +181,48 @@
         "trigonometric_substitution",
         "u_substitution"
       ]
+    },
+    {
+      "id": "pattern_de_separable_grouping",
+      "name": "Separable DE via Grouping",
+      "description": "A Differential Equation that looks impossible until you factor by grouping.",
+      "canonical_form_latex": "$\\frac{dy}{dx} = xy^2 + ay^2 + bx + ab$",
+      "identification_signal": "Four terms on the RHS involving mixed x and y, usually with squared terms.",
+      "frequency": "Medium",
+      "strategy": {
+        "step_1": "Group the y terms and the constant terms.",
+        "step_2": "Factor out common terms to reveal a shared binomial factor (e.g., (x+3)).$",
+        "step_3": "Rewrite as product (y^2+b)(x+a) and separate variables."
+      },
+      "exam_references": [
+        "Winter 2016 Midterm 2, Q5"
+      ],
+      "related_techniques": [
+        "separable_de",
+        "factoring_by_grouping"
+      ]
+    },
+    {
+      "id": "pattern_ibp_half_angle",
+      "name": "Half-Angle Integration by Parts",
+      "description": "An integral of x multiplied by sin^2 or cos^2, requiring a double-angle identity before IBP.",
+      "canonical_form_latex": "$\\int x \\sin^2(ax) \\, dx$",
+      "identification_signal": "Polynomial x times an even power of sine or cosine.",
+      "frequency": "Medium",
+      "strategy": {
+        "step_1": "Apply identity: $\\sin^2(ax) = \\frac{1-\\cos(2ax)}{2}$.",
+        "step_2": "Split into two integrals: $\\int x/2$ and $\\int (x/2)\\cos(2ax)$.",
+        "step_3": "Integrate the first term directly (Power Rule).",
+        "step_4": "Use IBP on the second term."
+      },
+      "exam_references": [
+        "Winter 2014 Midterm 1, Q3"
+      ],
+      "related_techniques": [
+        "integration_by_parts",
+        "trig_identities",
+        "power_reduction"
+      ]
     }
   ]
 }

@@ -1,0 +1,2 @@
+-- Auto-generated patterns from JSON
+-- INSERT OR REPLACE updates existing patterns
