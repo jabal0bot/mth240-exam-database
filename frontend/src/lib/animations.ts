@@ -231,6 +231,21 @@ export const staggerItem: Variants = {
 };
 
 /**
+ * Fade in up - simple entrance animation
+ */
+export const fadeInUp: Variants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: DURATION.normal,
+      ease: EASING.entrance,
+    },
+  },
+};
+
+/**
  * Card hover effect with lift
  */
 export const cardHover = {
@@ -470,3 +485,83 @@ export const solutionUnfold: Variants = {
     },
   },
 };
+
+// ============================================================================
+// SAFE ANIMATION VARIANTS - Content Always Visible
+// ============================================================================
+
+import { useState, useEffect } from 'react';
+
+/**
+ * Safe variants that ensure content is always visible
+ * Use these instead of standard variants for critical UI
+ */
+export const safeStaggerContainer = (staggerDelay: number = STAGGER.normal): Variants => ({
+  hidden: { opacity: 1 }, // NEVER hide content
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: staggerDelay,
+      delayChildren: 0.1,
+    },
+  },
+});
+
+export const safeFadeInUp: Variants = {
+  hidden: { opacity: 1, y: 0 }, // Start visible, no offset
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: DURATION.normal,
+      ease: EASING.entrance,
+    },
+  },
+};
+
+/**
+ * Blueprint panel that starts visible with subtle settle animation
+ * Maximum rotateX: -8 degrees (never perpendicular to viewport)
+ */
+export const safeBlueprintUnfold: Variants = {
+  hidden: {
+    opacity: 1,        // Always visible
+    rotateX: -8,       // Tilted but readable
+    y: 10,
+    transformOrigin: 'top center',
+  },
+  visible: {
+    opacity: 1,
+    rotateX: 0,
+    y: 0,
+    transition: {
+      duration: DURATION.slow,
+      ease: EASING.dramatic,
+    },
+  },
+};
+
+// ============================================================================
+// REDUCED MOTION HOOK
+// ============================================================================
+
+/**
+ * Hook to detect reduced motion preference
+ * Updates live when user changes system preference
+ */
+export function useReducedMotion(): boolean {
+  const [reduced, setReduced] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setReduced(media.matches);
+
+    const handler = (e: MediaQueryListEvent) => setReduced(e.matches);
+    media.addEventListener('change', handler);
+    return () => media.removeEventListener('change', handler);
+  }, []);
+
+  return reduced;
+}
