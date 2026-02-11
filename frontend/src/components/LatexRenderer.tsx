@@ -57,6 +57,7 @@ class LatexErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryStat
  */
 const preprocessLatex = (tex: string): string => {
   let processed = tex;
+  try {
 
   // Fix common function names (ensure they have backslashes)
   const mathFunctions = [
@@ -97,7 +98,11 @@ const preprocessLatex = (tex: string): string => {
   // Only fix simple cases like 1/2, x/y (not complex expressions)
   // processed = processed.replace(/(?<!\\frac\{[^}]*)\b(\d+|\w)\/(\d+|\w)\b(?!\})/g, '\\frac{$1}{$2}');
 
-  return processed;
+    return processed;
+  } catch (error) {
+    console.warn('LaTeX preprocessing failed, using raw expression:', error);
+    return tex;
+  }
 };
 
 /**
@@ -326,13 +331,16 @@ const LatexRenderer = React.memo(function LatexRenderer({ tex, className = '' }:
 
   // Normalize literal \n to actual newlines for processing
   const normalizedTex = tex.replace(/\\n/g, '\n');
+  const hasLatexDelimiters = normalizedTex.includes('$');
+  const parts = useMemo(
+    () => (hasLatexDelimiters ? parseLatexText(normalizedTex) : []),
+    [hasLatexDelimiters, normalizedTex]
+  );
 
   // Check if the text contains LaTeX delimiters
-  if (!normalizedTex.includes('$')) {
+  if (!hasLatexDelimiters) {
     return <span className={className}>{renderTextWithLineBreaks(normalizedTex)}</span>;
   }
-
-  const parts = useMemo(() => parseLatexText(normalizedTex), [normalizedTex]);
 
   return (
     <span className={className}>
@@ -363,11 +371,16 @@ export function LatexDisplay({ tex, className = '' }: LatexRendererProps) {
 
   // Normalize literal \n to actual newlines
   const normalizedTex = tex.replace(/\\n/g, '\n');
+  const hasLatexDelimiters = normalizedTex.includes('$');
+  const parts = useMemo(
+    () => (hasLatexDelimiters ? parseLatexText(normalizedTex) : []),
+    [hasLatexDelimiters, normalizedTex]
+  );
 
   // Check if it's a block equation (wrapped in $$)
   const isBlock = normalizedTex.trim().startsWith('$$') && normalizedTex.trim().endsWith('$$');
 
-  if (!normalizedTex.includes('$')) {
+  if (!hasLatexDelimiters) {
     // No LaTeX - just render with line breaks
     return (
       <div className={className}>
@@ -375,8 +388,6 @@ export function LatexDisplay({ tex, className = '' }: LatexRendererProps) {
       </div>
     );
   }
-
-  const parts = useMemo(() => parseLatexText(normalizedTex), [normalizedTex]);
 
   // If it's a single display math block, render with BlockMath
   if (isBlock && parts.length === 1 && parts[0].type === 'display') {
