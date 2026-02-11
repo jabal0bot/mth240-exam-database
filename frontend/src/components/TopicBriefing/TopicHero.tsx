@@ -13,6 +13,9 @@ interface TopicHeroProps {
 
 export default function TopicHero({ meta, courseId, topicId }: TopicHeroProps) {
   const docId = `${topicId.toUpperCase()}-${courseId.toUpperCase()}-2024-001`;
+  const coreFormulaTex = meta.core_formula.includes('$')
+    ? meta.core_formula
+    : `$$${meta.core_formula}$$`;
 
   return (
     <div className="relative bg-paper-cream border-b border-pencil-gray/20 overflow-hidden">
@@ -77,7 +80,7 @@ export default function TopicHero({ meta, courseId, topicId }: TopicHeroProps) {
                 Core Formula
               </span>
               <div className="py-4">
-                <LatexDisplay tex={`$$${meta.core_formula}$$`} />
+                <LatexDisplay tex={coreFormulaTex} />
               </div>
               <p className="font-sans text-xs text-pencil-gray mt-2">
                 The foundation of all {meta.display_name.split('(')[0].trim().toLowerCase()} problems

@@ -150,7 +150,9 @@ const isPrice = (text: string): boolean => {
  */
 const autoWrapBareLatexCommands = (text: string): string => {
   const bareCommand = /\\?(sqrt|frac)\s*(\{[^{}]+\}|\([^()]+\))(\s*\{[^{}]+\})?/g;
-  const segments = text.split(/((?<!\\)\$[^$]*(?<!\\)\$)/g);
+  // Preserve both display ($$...$$) and inline ($...$) regions so we only auto-wrap
+  // truly bare command fragments outside explicit math delimiters.
+  const segments = text.split(/((?<!\\)\$\$[\s\S]*?(?<!\\)\$\$|(?<!\\)\$[^$]*(?<!\\)\$)/g);
 
   const isLikelyMathToken = (token: string): boolean => {
     const core = token

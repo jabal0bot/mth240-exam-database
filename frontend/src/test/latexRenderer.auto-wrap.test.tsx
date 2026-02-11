@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import LatexRenderer from '../components/LatexRenderer';
+import LatexRenderer, { LatexDisplay } from '../components/LatexRenderer';
 
 describe('LatexRenderer auto wrapping', () => {
   it('renders command-led expressions without explicit $ delimiters', () => {
@@ -19,5 +19,14 @@ describe('LatexRenderer auto wrapping', () => {
 
     expect(screen.getByText(/Practice with short daily reviews/)).toBeInTheDocument();
     expect(container.querySelector('.katex')).toBeNull();
+  });
+
+  it('preserves explicit display math blocks without leaking delimiter text', () => {
+    const { container } = render(
+      <LatexDisplay tex={'$$\\sin^2 x + \\cos^2 x = 1$$'} />
+    );
+
+    expect(container.querySelectorAll('.katex-display').length).toBe(1);
+    expect(container.textContent).not.toContain('$$');
   });
 });
