@@ -2246,11 +2246,6 @@ app.post('/api/midterm/generate', requireAuth, async (c) => {
     queryParams.push(...includeSections);
   }
 
-  if (minExamFrequency > 0) {
-    query += ' AND q.frequency_score >= ?';
-    queryParams.push(minExamFrequency);
-  }
-
   const allQuestions = await c.env.DB.prepare(query).bind(...queryParams).all();
   let candidates = (allQuestions.results || []) as any[];
 
@@ -2269,6 +2264,27 @@ app.post('/api/midterm/generate', requireAuth, async (c) => {
     candidates = candidates.filter(q => {
       const techs = parseTechniques(q.techniques);
       return !techs.some((t) => excludeTechniques.includes(t));
+    });
+  }
+
+  // Exam-bank rows do not persist frequency_score; approximate "frequency" from
+  // repeated canonical forms (fallback to topic+section when canonical form is missing).
+  if (minExamFrequency > 0 && candidates.length > 0) {
+    const signatureFor = (q: any): string =>
+      (q.canonical_form && String(q.canonical_form).trim()) ||
+      `${q.topic_id || 'unknown'}|${q.section || 'unknown'}`;
+
+    const counts = new Map<string, number>();
+    for (const q of candidates) {
+      const sig = signatureFor(q);
+      counts.set(sig, (counts.get(sig) ?? 0) + 1);
+    }
+
+    const total = candidates.length;
+    candidates = candidates.filter((q) => {
+      const sig = signatureFor(q);
+      const ratio = (counts.get(sig) ?? 0) / total;
+      return ratio >= minExamFrequency;
     });
   }
 
