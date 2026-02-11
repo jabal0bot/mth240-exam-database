@@ -23,6 +23,7 @@ import { PatternWorkbenchTab } from '../../components/patterns/PatternWorkbenchT
 import { ArchivePageSkeleton } from '../../components/archive/ArchiveSkeleton';
 import { ArchiveErrorBoundary } from '../../components/archive/ArchiveErrorBoundary';
 import { MidtermCustomizer } from '../../components/MidtermCustomizer';
+import { SavedMidtermsPanel, type SavedMidtermItem } from '../../components/archive/SavedMidtermsPanel';
 import { PRESETS } from '../../data/midtermPresets';
 import type { PresetConfig, MidtermWeightingConfig } from '../../types/midterm';
 import { EASING, DURATION, STAGGER } from '../../lib/animations';
@@ -36,6 +37,12 @@ const MODE_STORAGE_KEY = 'epp_archive_mode';
 // Readonly interfaces (react:components)
 interface ExamSimulationSectionProps {
   readonly userCredits: number;
+  readonly isUnlimited: boolean;
+  readonly isCreditLoading: boolean;
+  readonly savedMidterms: SavedMidtermItem[];
+  readonly savedMidtermsLoading: boolean;
+  readonly onRefreshSavedMidterms: () => void;
+  readonly onResumeMidterm: (id: string) => void;
   readonly onStartPreset: (preset: PresetConfig) => void;
   readonly onStartCustom: (config: MidtermWeightingConfig) => void;
 }
@@ -106,6 +113,12 @@ const tipsVariants = {
 
 function ExamSimulationSection({
   userCredits,
+  isUnlimited,
+  isCreditLoading,
+  savedMidterms,
+  savedMidtermsLoading,
+  onRefreshSavedMidterms,
+  onResumeMidterm,
   onStartPreset,
   onStartCustom,
 }: ExamSimulationSectionProps) {
@@ -158,6 +171,13 @@ function ExamSimulationSection({
         />
       </motion.div>
 
+      <SavedMidtermsPanel
+        sessions={savedMidterms}
+        isLoading={savedMidtermsLoading}
+        onResume={onResumeMidterm}
+        onRefresh={onRefreshSavedMidterms}
+      />
+
       {/* Preset Cards Grid with staggered animations */}
       <motion.div
         className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
@@ -170,6 +190,8 @@ function ExamSimulationSection({
             <ExamOptionCard
               preset={preset}
               userCredits={userCredits}
+              isUnlimited={isUnlimited}
+              isCreditLoading={isCreditLoading}
               onStart={() => onStartPreset(preset)}
               onCustomize={() => handleCustomize(preset)}
             />
@@ -217,6 +239,26 @@ export default function CourseArchive() {
   const [activeMode, setActiveMode] = useState<ModeId>('technique');
   const [isLoading, setIsLoading] = useState(true);
   const [userCredits, setUserCredits] = useState(0);
+  const [isUnlimited, setIsUnlimited] = useState(false);
+  const [isCreditLoading, setIsCreditLoading] = useState(true);
+  const [savedMidterms, setSavedMidterms] = useState<SavedMidtermItem[]>([]);
+  const [savedMidtermsLoading, setSavedMidtermsLoading] = useState(true);
+
+  const loadSavedMidterms = useCallback(async () => {
+    if (!slug) return;
+    setSavedMidtermsLoading(true);
+    try {
+      const resp = await apiGet<{ sessions?: SavedMidtermItem[] }>(
+        `/api/midterm/saved?course_id=${encodeURIComponent(slug)}&status=in_progress&limit=10`
+      );
+      setSavedMidterms(resp.sessions ?? []);
+    } catch (err) {
+      console.error('Failed to load saved midterms:', err);
+      setSavedMidterms([]);
+    } finally {
+      setSavedMidtermsLoading(false);
+    }
+  }, [slug]);
 
   // Load saved mode preference and user data
   useEffect(() => {
@@ -231,18 +273,23 @@ export default function CourseArchive() {
 
       // Load user credits from API
       try {
-        const balance = await apiGet<{ credits: number }>('/api/credits/balance');
-        setUserCredits(balance.credits);
+        const balance = await apiGet<{ credits: number; has_unlimited?: number; plan?: string }>('/api/credits/balance');
+        setUserCredits(Number(balance.credits) || 0);
+        setIsUnlimited(Boolean(balance.has_unlimited) || balance.plan === 'unlimited');
       } catch (err) {
         console.error('Failed to load credits:', err);
         setUserCredits(0);
+        setIsUnlimited(false);
+      } finally {
+        setIsCreditLoading(false);
       }
 
+      await loadSavedMidterms();
       setIsLoading(false);
     };
 
     loadInitialData();
-  }, []);
+  }, [loadSavedMidterms]);
 
   // Persist mode changes
   const handleModeChange = useCallback((mode: ModeId) => {
@@ -280,6 +327,29 @@ export default function CourseArchive() {
         return;
       }
       alert('Unable to start midterm right now.');
+    }
+  };
+
+  const resumeMidterm = async (midtermId: string) => {
+    try {
+      const resp = await apiGet<{
+        session: { id: string; template_type: string; config?: MidtermWeightingConfig | null; current_question_index?: number; time_spent_seconds?: number };
+        questions: any[];
+      }>(`/api/midterm/${midtermId}`);
+
+      sessionStorage.setItem('question_set', JSON.stringify(resp.questions ?? []));
+      sessionStorage.setItem('midterm_id', resp.session.id);
+      sessionStorage.setItem('midterm_progress_index', String(resp.session.current_question_index ?? 0));
+      sessionStorage.setItem('midterm_time_spent', String(resp.session.time_spent_seconds ?? 0));
+      if (resp.session.config) {
+        sessionStorage.setItem('midterm_config', JSON.stringify(resp.session.config));
+      }
+
+      const routeId = resp.session.config?.id || resp.session.template_type || 'saved';
+      navigate(`/course/${slug}/archive/midterm/${routeId}`);
+    } catch (err) {
+      console.error('Failed to resume midterm:', err);
+      alert('Unable to load this saved midterm right now.');
     }
   };
 
@@ -361,6 +431,12 @@ export default function CourseArchive() {
             {activeMode === 'exam' && (
               <ExamSimulationSection
                 userCredits={userCredits}
+                isUnlimited={isUnlimited}
+                isCreditLoading={isCreditLoading}
+                savedMidterms={savedMidterms}
+                savedMidtermsLoading={savedMidtermsLoading}
+                onRefreshSavedMidterms={loadSavedMidterms}
+                onResumeMidterm={resumeMidterm}
                 onStartPreset={startMidterm}
                 onStartCustom={startMidterm}
               />

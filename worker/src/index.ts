@@ -2331,20 +2331,47 @@ app.post('/api/midterm/generate', requireAuth, async (c) => {
   // Generate midterm ID
   const midtermId = crypto.randomUUID();
 
-  // Save to user_midterms if table exists (optional persistence)
+  // Save for resume/progress tracking
   try {
     await c.env.DB.prepare(
-      'INSERT INTO user_midterms (id, user_id, template_type, question_ids, status, created_at) VALUES (?, ?, ?, ?, ?, ?)'
+      `INSERT INTO user_midterms (
+        id, user_id, course_id, template_type, config_json, question_ids,
+        current_question_index, time_spent_seconds, status, created_at, updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     ).bind(
       midtermId,
       userId,
+      courseId,
       config?.id || body.difficulty || 'custom',
+      JSON.stringify(config || { id: body.difficulty || 'custom' }),
       JSON.stringify(selectedQuestions.map(q => q.id)),
+      0,
+      0,
       'in_progress',
       nowTs()
+      ,
+      nowTs()
     ).run();
-  } catch {
-    // Table might not exist yet, continue without saving
+  } catch (error) {
+    console.error('Failed to persist midterm session with new schema', error);
+    // Backward-compatible fallback for older table schema.
+    try {
+      await c.env.DB.prepare(
+        'INSERT INTO user_midterms (id, user_id, course_id, template_type, question_ids, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+      ).bind(
+        midtermId,
+        userId,
+        courseId,
+        config?.id || body.difficulty || 'custom',
+        JSON.stringify(selectedQuestions.map(q => q.id)),
+        'in_progress',
+        nowTs(),
+        nowTs()
+      ).run();
+    } catch (legacyError) {
+      console.error('Failed to persist midterm session with legacy schema', legacyError);
+      // Continue even when persistence is unavailable.
+    }
   }
 
   return c.json({
@@ -2353,6 +2380,156 @@ app.post('/api/midterm/generate', requireAuth, async (c) => {
     config: config || { id: body.difficulty || 'custom', name: body.difficulty || 'Custom' },
     credits_remaining: isUnlimitedPlan(user) ? null : user.credits - creditCost,
   });
+});
+
+app.get('/api/midterm/saved', requireAuth, async (c) => {
+  const userId = c.get('userId') as string;
+  const courseId = normalizeCourseId(c.req.query('course_id') || 'calc2');
+  const status = c.req.query('status') || 'in_progress';
+  const limit = Math.min(50, Math.max(1, Number(c.req.query('limit') || 20)));
+
+  try {
+    const result = await c.env.DB.prepare(
+      `SELECT id, template_type, question_ids, current_question_index, time_spent_seconds, status, created_at, updated_at
+       FROM user_midterms
+       WHERE user_id = ? AND course_id = ? AND status = ?
+       ORDER BY updated_at DESC
+       LIMIT ?`
+    ).bind(userId, courseId, status, limit).all();
+
+    const sessions = (result.results ?? []).map((row: any) => {
+      let questionIds: string[] = [];
+      try {
+        questionIds = JSON.parse(row.question_ids || '[]');
+      } catch {
+        questionIds = [];
+      }
+      return {
+        id: row.id,
+        template_type: row.template_type,
+        question_count: questionIds.length,
+        current_question_index: row.current_question_index ?? 0,
+        time_spent_seconds: row.time_spent_seconds ?? 0,
+        status: row.status ?? 'in_progress',
+        created_at: row.created_at,
+        updated_at: row.updated_at,
+      };
+    });
+
+    return c.json({ sessions });
+  } catch (error) {
+    console.error('Failed to load saved midterm sessions', error);
+    return c.json({ sessions: [] });
+  }
+});
+
+app.get('/api/midterm/:id', requireAuth, async (c) => {
+  const userId = c.get('userId') as string;
+  const midtermId = c.req.param('id');
+
+  try {
+    const session = await c.env.DB.prepare(
+      `SELECT id, template_type, config_json, question_ids, current_question_index, time_spent_seconds, status
+       FROM user_midterms
+       WHERE id = ? AND user_id = ?`
+    ).bind(midtermId, userId).first<any>();
+
+    if (!session) return c.json({ error: 'Midterm not found' }, 404);
+
+    let questionIds: string[] = [];
+    try {
+      questionIds = JSON.parse(session.question_ids || '[]');
+    } catch {
+      questionIds = [];
+    }
+
+    if (questionIds.length === 0) {
+      return c.json({
+        session: {
+          id: session.id,
+          template_type: session.template_type,
+          current_question_index: session.current_question_index ?? 0,
+          time_spent_seconds: session.time_spent_seconds ?? 0,
+          status: session.status ?? 'in_progress',
+        },
+        questions: [],
+      });
+    }
+
+    const placeholders = questionIds.map(() => '?').join(',');
+    const result = await c.env.DB.prepare(
+      `SELECT q.*, t.name as topic_name
+       FROM exam_questions q
+       LEFT JOIN topics t ON q.topic_id = t.id
+       WHERE q.id IN (${placeholders})`
+    ).bind(...questionIds).all();
+
+    const byId = new Map<string, any>();
+    (result.results ?? []).forEach((q: any) => byId.set(q.id, q));
+    const orderedQuestions = questionIds.map((id) => byId.get(id)).filter(Boolean);
+
+    return c.json({
+      session: {
+        id: session.id,
+        template_type: session.template_type,
+        config: session.config_json ? JSON.parse(session.config_json) : null,
+        current_question_index: session.current_question_index ?? 0,
+        time_spent_seconds: session.time_spent_seconds ?? 0,
+        status: session.status ?? 'in_progress',
+      },
+      questions: orderedQuestions,
+    });
+  } catch (error) {
+    console.error('Failed to load saved midterm detail', error);
+    return c.json({ error: 'Unable to load saved midterm' }, 500);
+  }
+});
+
+app.post('/api/midterm/:id/progress', requireAuth, async (c) => {
+  const userId = c.get('userId') as string;
+  const midtermId = c.req.param('id');
+  const body = await json<any>(c);
+
+  try {
+    const updates: string[] = [];
+    const params: any[] = [];
+
+    if (typeof body.current_question_index === 'number') {
+      updates.push('current_question_index = ?');
+      params.push(Math.max(0, body.current_question_index));
+    }
+    if (typeof body.time_spent_seconds === 'number') {
+      updates.push('time_spent_seconds = ?');
+      params.push(Math.max(0, body.time_spent_seconds));
+    }
+    if (body.status && ['in_progress', 'completed', 'abandoned'].includes(body.status)) {
+      updates.push('status = ?');
+      params.push(body.status);
+      if (body.status === 'completed') {
+        updates.push('completed_at = ?');
+        params.push(nowTs());
+      }
+    }
+
+    updates.push('updated_at = ?');
+    params.push(nowTs());
+
+    if (updates.length === 1) {
+      return c.json({ success: true });
+    }
+
+    params.push(midtermId, userId);
+    const res = await c.env.DB.prepare(
+      `UPDATE user_midterms
+       SET ${updates.join(', ')}
+       WHERE id = ? AND user_id = ?`
+    ).bind(...params).run();
+
+    return c.json({ success: true, updated: res.success });
+  } catch (error) {
+    console.error('Failed to save midterm progress', error);
+    return c.json({ error: 'Unable to save progress' }, 500);
+  }
 });
 
 // Public featured question (no auth required)

@@ -19,6 +19,8 @@ import { EASING, DURATION } from '../../lib/animations';
 interface ExamOptionCardProps {
   readonly preset: PresetConfig;
   readonly userCredits: number;
+  readonly isUnlimited?: boolean;
+  readonly isCreditLoading?: boolean;
   readonly onStart: () => void;
   readonly onCustomize: () => void;
 }
@@ -68,10 +70,15 @@ const difficultyColors = {
 export default function ExamOptionCard({
   preset,
   userCredits,
+  isUnlimited = false,
+  isCreditLoading = false,
   onStart,
   onCustomize,
 }: ExamOptionCardProps) {
-  const hasEnoughCredits = userCredits >= preset.creditCost;
+  const numericCredits = Number(userCredits);
+  const hasEnoughCredits =
+    isUnlimited || (Number.isFinite(numericCredits) && numericCredits >= preset.creditCost);
+  const canStart = !isCreditLoading && hasEnoughCredits;
   const Icon = iconMap[preset.icon] || <HelpCircle className="w-6 h-6" />;
 
   // Calculate difficulty bar widths (max 10 segments for visual)
@@ -238,18 +245,18 @@ export default function ExamOptionCard({
           <motion.button
             onClick={onStart}
             disabled={!hasEnoughCredits}
-            className={`
+              className={`
               flex-1 font-condensed text-sm uppercase tracking-wide
               py-2.5 px-4 rounded
-              ${hasEnoughCredits
+              ${canStart
                 ? 'bg-stamp-red text-white hover:bg-stamp-red/90'
-                : 'bg-pencil-gray/20 text-pencil-gray cursor-not-allowed'
+                : 'bg-paper-aged text-pencil-gray border border-pencil-gray/30 cursor-not-allowed'
               }
             `}
-            whileHover={hasEnoughCredits ? { scale: 1.02 } : {}}
-            whileTap={hasEnoughCredits ? { scale: 0.98 } : {}}
+            whileHover={canStart ? { scale: 1.02 } : {}}
+            whileTap={canStart ? { scale: 0.98 } : {}}
           >
-            {hasEnoughCredits ? 'Start' : 'Insufficient Credits'}
+            {isCreditLoading ? 'Loading...' : canStart ? 'Start' : `Need ${preset.creditCost} CR`}
           </motion.button>
 
           <motion.button

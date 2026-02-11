@@ -23,11 +23,16 @@ export function SavedConfigDropdown({ onSelectConfig, onConfigsChange }: SavedCo
 
   // Load configs on mount and when dropdown opens
   useEffect(() => {
-    if (isOpen) {
-      const loaded = loadCustomConfigs();
-      setConfigs(loaded);
-      onConfigsChange?.(loaded);
-    }
+    const loaded = loadCustomConfigs();
+    setConfigs(loaded);
+    onConfigsChange?.(loaded);
+  }, [onConfigsChange]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const loaded = loadCustomConfigs();
+    setConfigs(loaded);
+    onConfigsChange?.(loaded);
   }, [isOpen, onConfigsChange]);
 
   // Close dropdown when clicking outside
@@ -54,11 +59,6 @@ export function SavedConfigDropdown({ onSelectConfig, onConfigsChange }: SavedCo
     setIsOpen(false);
   };
 
-  // Don't render if no configs
-  if (configs.length === 0 && !isOpen) {
-    return null;
-  }
-
   const formatDate = (isoString: string) => {
     const date = new Date(isoString);
     return date.toLocaleDateString('en-US', {
@@ -73,6 +73,7 @@ export function SavedConfigDropdown({ onSelectConfig, onConfigsChange }: SavedCo
     <div ref={dropdownRef} className="relative">
       <button
         onClick={() => setIsOpen(!isOpen)}
+        disabled={configs.length === 0}
         className={`
           flex items-center gap-2 px-4 py-2 rounded font-mono text-sm
           transition-all duration-200 ease-out
@@ -80,10 +81,11 @@ export function SavedConfigDropdown({ onSelectConfig, onConfigsChange }: SavedCo
             ? 'bg-blueprint-navy text-paper-cream'
             : 'bg-transparent border-2 border-pencil-gray/30 text-ink-black hover:border-blueprint-navy/50 hover:bg-blueprint-navy/5'
           }
+          ${configs.length === 0 ? 'opacity-50 cursor-not-allowed hover:bg-transparent hover:border-pencil-gray/30' : ''}
         `}
       >
         <Settings2 className="w-4 h-4" />
-        <span>Saved Configs</span>
+        <span>{configs.length > 0 ? 'Saved Configs' : 'No Saved Configs'}</span>
         {configs.length > 0 && (
           <span className="ml-1 px-1.5 py-0.5 text-xs bg-stamp-red text-paper-cream rounded">
             {configs.length}

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Timer, Lightbulb, EyeOff, CheckCircle } from 'lucide-react';
@@ -141,6 +141,9 @@ export default function CourseMidterm() {
   const [configMeta, setConfigMeta] = useState<{ name: string; questionCount: number } | null>(null);
   const [activeHintStage, setActiveHintStage] = useState<DuahHintStage>('recognition');
   const { isUnlimited } = useUserPlan();
+  const [midtermId, setMidtermId] = useState<string | null>(null);
+  const currentQuestionRef = useRef(1);
+  const timeElapsedRef = useRef(0);
 
   // Get question count from config, presets, or default
   const getDefaultQuestionCount = () => {
@@ -162,6 +165,19 @@ export default function CourseMidterm() {
 
   // Load questions on mount
   useEffect(() => {
+    const storedMidtermId = sessionStorage.getItem('midterm_id');
+    if (storedMidtermId) {
+      setMidtermId(storedMidtermId);
+      const storedIndex = Number(sessionStorage.getItem('midterm_progress_index') || '0');
+      if (Number.isFinite(storedIndex) && storedIndex > 0) {
+        setCurrentQuestion(storedIndex + 1);
+      }
+      const storedTime = Number(sessionStorage.getItem('midterm_time_spent') || '0');
+      if (Number.isFinite(storedTime) && storedTime > 0) {
+        setTimeElapsed(storedTime);
+      }
+    }
+
     const cached = sessionStorage.getItem('question_set');
     if (cached) {
       try {
@@ -218,9 +234,13 @@ export default function CourseMidterm() {
           ? { course_id: slug, config }
           : { course_id: slug, difficulty };
 
-        const resp = await apiPost<{ questions: Question[] }>('/api/midterm/generate', requestBody);
+        const resp = await apiPost<{ questions: Question[]; midterm_id?: string }>('/api/midterm/generate', requestBody);
         setQuestions(resp.questions ?? []);
         sessionStorage.setItem('question_set', JSON.stringify(resp.questions ?? []));
+        if (resp.midterm_id) {
+          setMidtermId(resp.midterm_id);
+          sessionStorage.setItem('midterm_id', resp.midterm_id);
+        }
         if (config) {
           sessionStorage.setItem('midterm_config', JSON.stringify(config));
           setConfigMeta({ name: config.name, questionCount: config.questionCount });
@@ -235,6 +255,21 @@ export default function CourseMidterm() {
     if (slug && difficulty) load();
   }, [slug, difficulty, navigate]);
 
+  const saveProgress = async (updates?: Partial<{ current_question_index: number; time_spent_seconds: number; status: 'in_progress' | 'completed' }>) => {
+    if (!midtermId) return;
+    try {
+      const payload = {
+        current_question_index: currentQuestionRef.current - 1,
+        time_spent_seconds: timeElapsedRef.current,
+        status: 'in_progress' as const,
+        ...(updates || {}),
+      };
+      await apiPost(`/api/midterm/${midtermId}/progress`, payload);
+    } catch (err) {
+      console.error('Failed to save midterm progress:', err);
+    }
+  };
+
   // Timer
   useEffect(() => {
     const timer = setInterval(() => {
@@ -242,6 +277,22 @@ export default function CourseMidterm() {
     }, 1000);
     return () => clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    currentQuestionRef.current = currentQuestion;
+  }, [currentQuestion]);
+
+  useEffect(() => {
+    timeElapsedRef.current = timeElapsed;
+  }, [timeElapsed]);
+
+  useEffect(() => {
+    if (!midtermId) return;
+    const handle = window.setInterval(() => {
+      saveProgress();
+    }, 20000);
+    return () => window.clearInterval(handle);
+  }, [midtermId]);
 
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
@@ -262,6 +313,7 @@ export default function CourseMidterm() {
     if (currentQuestion < totalQuestions) {
       setCurrentQuestion(prev => prev + 1);
       setShowSolution(false);
+      saveProgress({ current_question_index: currentQuestion });
     }
   };
 
@@ -269,12 +321,18 @@ export default function CourseMidterm() {
     if (currentQuestion > 1) {
       setCurrentQuestion(prev => prev - 1);
       setShowSolution(false);
+      saveProgress({ current_question_index: currentQuestion - 2 });
     }
   };
 
   const markCompleted = () => {
     setCompleted(prev => new Set([...prev, currentQuestion]));
     setShowSolution(true);
+    if (completed.size + 1 >= totalQuestions) {
+      saveProgress({ status: 'completed', current_question_index: currentQuestion - 1 });
+    } else {
+      saveProgress();
+    }
   };
 
   const getDifficultyColor = (diff?: number) => {
@@ -538,6 +596,7 @@ export default function CourseMidterm() {
           className="font-sans text-pencil-gray hover:text-ink-black"
           onClick={() => {
             if (confirm('Exit midterm? Your progress will be saved.')) {
+              saveProgress();
               navigate(`/course/${slug}/archive`);
             }
           }}
