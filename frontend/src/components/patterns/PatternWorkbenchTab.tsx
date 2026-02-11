@@ -99,13 +99,13 @@ export function PatternWorkbenchTab({ onSelectPattern }: PatternWorkbenchTabProp
         <div className="flex-1">
           <div className="flex items-center justify-between mb-2">
             <span className="font-mono text-sm text-pencil-gray">Patterns Mastered</span>
-            <span className="font-mono text-sm font-semibold text-stamp-red">
+            <span className="font-mono text-sm font-semibold text-blueprint-navy">
               {stats.practiced} / {stats.total}
             </span>
           </div>
           <div className="h-2 bg-pencil-gray/20 rounded-full overflow-hidden">
             <div
-              className="h-full bg-stamp-red rounded-full transition-all duration-500"
+              className="h-full bg-blueprint-navy rounded-full transition-all duration-500"
               style={{ width: `${(stats.practiced / stats.total) * 100}%` }}
             />
           </div>
@@ -120,10 +120,10 @@ export function PatternWorkbenchTab({ onSelectPattern }: PatternWorkbenchTabProp
             key={filter.id}
             onClick={() => setActiveFilter(filter.id)}
             className={`
-              min-h-9 px-4 py-2 rounded-full font-mono text-xs uppercase tracking-wider
+              px-3 py-1.5 rounded-full font-mono text-xs uppercase tracking-wider
               transition-all duration-200
               ${activeFilter === filter.id
-                ? 'bg-stamp-red text-white shadow-sm border border-stamp-red'
+                ? 'bg-blueprint-navy text-white shadow-sm'
                 : 'bg-paper-aged text-pencil-gray hover:bg-paper-cream border border-pencil-gray/20'
               }
             `}

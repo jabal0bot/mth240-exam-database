@@ -10,7 +10,7 @@
  */
 
 import { useEffect, useState, useCallback } from 'react';
-import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Archive, GraduationCap } from 'lucide-react';
 import { apiPost, apiGet, ApiError } from '../../lib/api';
@@ -27,7 +27,6 @@ import { SavedMidtermsPanel, type SavedMidtermItem } from '../../components/arch
 import { PRESETS } from '../../data/midtermPresets';
 import type { PresetConfig, MidtermWeightingConfig } from '../../types/midterm';
 import { EASING, DURATION, STAGGER } from '../../lib/animations';
-import { normalizeLibrarySort } from '../../lib/topic-routing';
 
 const MODE_STORAGE_KEY = 'epp_archive_mode';
 
@@ -235,7 +234,6 @@ function ExamSimulationSection({
 export default function CourseArchive() {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
 
   // State
   const [activeMode, setActiveMode] = useState<ModeId>('technique');
@@ -245,13 +243,6 @@ export default function CourseArchive() {
   const [isCreditLoading, setIsCreditLoading] = useState(true);
   const [savedMidterms, setSavedMidterms] = useState<SavedMidtermItem[]>([]);
   const [savedMidtermsLoading, setSavedMidtermsLoading] = useState(true);
-
-  const requestedMode = searchParams.get('mode');
-  const queryMode: ModeId | null = requestedMode && ['technique', 'exam', 'library', 'patterns'].includes(requestedMode)
-    ? (requestedMode as ModeId)
-    : null;
-  const queryTopic = searchParams.get('topic');
-  const querySort = normalizeLibrarySort(searchParams.get('sort'), Boolean(queryTopic));
 
   const loadSavedMidterms = useCallback(async () => {
     if (!slug) return;
@@ -275,13 +266,9 @@ export default function CourseArchive() {
       setIsLoading(true);
 
       // Load saved mode from localStorage
-      if (queryMode) {
-        setActiveMode(queryMode);
-      } else {
-        const savedMode = localStorage.getItem(MODE_STORAGE_KEY) as ModeId | null;
-        if (savedMode && ['technique', 'exam', 'library', 'patterns'].includes(savedMode)) {
-          setActiveMode(savedMode);
-        }
+      const savedMode = localStorage.getItem(MODE_STORAGE_KEY) as ModeId | null;
+      if (savedMode && ['technique', 'exam', 'library', 'patterns'].includes(savedMode)) {
+        setActiveMode(savedMode);
       }
 
       // Load user credits from API
@@ -302,26 +289,13 @@ export default function CourseArchive() {
     };
 
     loadInitialData();
-  }, [loadSavedMidterms, queryMode]);
-
-  useEffect(() => {
-    if (queryMode && queryMode !== activeMode) {
-      setActiveMode(queryMode);
-    }
-  }, [activeMode, queryMode]);
+  }, [loadSavedMidterms]);
 
   // Persist mode changes
   const handleModeChange = useCallback((mode: ModeId) => {
     setActiveMode(mode);
     localStorage.setItem(MODE_STORAGE_KEY, mode);
-
-    const next = new URLSearchParams(searchParams);
-    next.set('mode', mode);
-    if (mode === 'library' && !next.get('sort')) {
-      next.set('sort', normalizeLibrarySort(null, Boolean(next.get('topic'))));
-    }
-    setSearchParams(next, { replace: true });
-  }, [searchParams, setSearchParams]);
+  }, []);
 
   // Handle starting a midterm (preset or custom)
   const startMidterm = async (config: PresetConfig | MidtermWeightingConfig) => {
@@ -472,8 +446,6 @@ export default function CourseArchive() {
               <QuestionLibrary
                 courseId={slug}
                 onQuestionClick={handleSelectQuestion}
-                initialTopicId={queryTopic ?? undefined}
-                initialSort={querySort}
               />
             )}
           </main>

@@ -6,7 +6,6 @@
  */
 
 import type { TechniqueContent, TechniqueProgress } from '../../types/technique';
-import { getTechniqueManipulationTools } from './manipulationToolbox';
 
 // =============================================================================
 // TECHNIQUE IDS (must match the JSON filenames)
@@ -14,7 +13,6 @@ import { getTechniqueManipulationTools } from './manipulationToolbox';
 
 export const TECHNIQUE_IDS = [
   // Section 3.1: Integration by Parts (3)
-  'manipulation_toolbox',
   'integration_by_parts',
   'cyclic_integration',
   'tabular_integration',
@@ -27,7 +25,6 @@ export const TECHNIQUE_IDS = [
 
   // Section 3.3: Trigonometric Substitution (2) - Note: completing_the_square missing
   'trigonometric_substitution',
-  'completing_the_square',
   'inverse_trig',
 
   // Section 3.4: Partial Fractions (5)
@@ -66,7 +63,6 @@ export type TechniqueId = typeof TECHNIQUE_IDS[number];
 
 export const TECHNIQUE_SECTIONS: Record<TechniqueId, string> = {
   // 3.1
-  manipulation_toolbox: '3.1',
   integration_by_parts: '3.1',
   cyclic_integration: '3.1',
   tabular_integration: '3.1',
@@ -79,7 +75,6 @@ export const TECHNIQUE_SECTIONS: Record<TechniqueId, string> = {
 
   // 3.3
   trigonometric_substitution: '3.3',
-  completing_the_square: '3.3',
   inverse_trig: '3.3',
 
   // 3.4
@@ -115,7 +110,6 @@ export const TECHNIQUE_SECTIONS: Record<TechniqueId, string> = {
 // =============================================================================
 
 export const TECHNIQUE_DISPLAY_NAMES: Record<TechniqueId, string> = {
-  manipulation_toolbox: 'Manipulation Toolbox',
   integration_by_parts: 'Integration by Parts',
   cyclic_integration: 'Cyclic Integration',
   tabular_integration: 'Tabular Integration',
@@ -124,7 +118,6 @@ export const TECHNIQUE_DISPLAY_NAMES: Record<TechniqueId, string> = {
   half_angle: 'Half-Angle Substitution',
   product_to_sum: 'Product-to-Sum Formulas',
   trigonometric_substitution: 'Trigonometric Substitution',
-  completing_the_square: 'Completing the Square',
   inverse_trig: 'Inverse Trigonometric Forms',
   partial_fractions_linear: 'Partial Fractions (Linear)',
   linear_factors: 'Linear Factors',
@@ -168,7 +161,7 @@ export async function loadTechniqueContent(techniqueId: TechniqueId): Promise<Te
   try {
     // Dynamic import of JSON file
     const content = await import(`./technique-${techniqueId}.json`);
-    const techniqueContent = normalizeTechniqueContent(content.default || content, techniqueId);
+    const techniqueContent = content.default || content;
 
     // Validate basic structure
     if (!techniqueContent.id || !techniqueContent.displayName) {
@@ -254,7 +247,6 @@ function getPlaceholderContent(techniqueId: TechniqueId): TechniqueContent {
       ],
       timeEstimate: '5-8 min',
     },
-    manipulationToolbox: getTechniqueManipulationTools(techniqueId),
     commonErrors: [
       {
         symptom: 'Content not yet available',
@@ -305,68 +297,6 @@ function getPlaceholderContent(techniqueId: TechniqueId): TechniqueContent {
       accuracyTarget: '8/10 correct',
       selfCheckQuestions: ['Content coming soon...'],
     },
-  };
-}
-
-function normalizeTechniqueContent(rawContent: TechniqueContent, techniqueId: TechniqueId): TechniqueContent {
-  type LegacyExamStyleProblem = TechniqueContent['drillSets']['examStyleDrill']['problems'][number] & {
-    secondaryTechnique?: string | string[];
-  };
-
-  const content = rawContent as TechniqueContent & {
-    drillSets?: TechniqueContent['drillSets'] & {
-      examStyleDrill?: {
-        problems?: LegacyExamStyleProblem[];
-      };
-    };
-    manipulationToolbox?: TechniqueContent['manipulationToolbox'];
-  };
-
-  const fallbackDrillSets: TechniqueContent['drillSets'] = {
-    recognitionDrill: {
-      title: 'Recognition Practice',
-      questions: [],
-    },
-    executionDrill: {
-      title: 'Execution Practice',
-      problems: [],
-    },
-    examStyleDrill: {
-      title: 'Exam-Style Practice',
-      problems: [],
-    },
-  };
-  const drillSets = content.drillSets ?? fallbackDrillSets;
-  const examStyleDrill = drillSets.examStyleDrill ?? fallbackDrillSets.examStyleDrill;
-  const rawProblems = (examStyleDrill.problems ?? []) as LegacyExamStyleProblem[];
-  const normalizedProblems = rawProblems.map((problem) => {
-    const legacySecondary = problem.secondaryTechnique;
-    const normalizedSecondary = Array.isArray(problem.secondaryTechniques)
-      ? problem.secondaryTechniques
-      : Array.isArray(legacySecondary)
-        ? legacySecondary
-        : typeof legacySecondary === 'string' && legacySecondary.length > 0
-          ? [legacySecondary]
-          : [];
-
-    return {
-      ...problem,
-      secondaryTechniques: normalizedSecondary,
-    };
-  });
-
-  return {
-    ...content,
-    drillSets: {
-      ...drillSets,
-      examStyleDrill: {
-        ...examStyleDrill,
-        problems: normalizedProblems,
-      },
-    },
-    manipulationToolbox: (content.manipulationToolbox && content.manipulationToolbox.length > 0)
-      ? content.manipulationToolbox
-      : getTechniqueManipulationTools(techniqueId),
   };
 }
 

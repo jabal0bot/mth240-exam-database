@@ -5,13 +5,7 @@ import './App.css';
 // Redirect component for /practice to /archive
 function PracticeRedirect() {
   const { slug } = useParams<{ slug: string }>();
-  const [searchParams] = useSearchParams();
-  const next = new URLSearchParams(searchParams);
-  next.set('mode', 'library');
-  if (!next.has('sort')) {
-    next.set('sort', next.has('topic') ? 'difficulty' : 'newest');
-  }
-  return <Navigate to={`/course/${slug}/archive?${next.toString()}`} replace />;
+  return <Navigate to={`/course/${slug}/archive`} replace />;
 }
 
 import { AuthProvider, useAuth } from './contexts/AuthContext';

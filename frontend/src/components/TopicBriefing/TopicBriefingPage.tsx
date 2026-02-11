@@ -56,7 +56,7 @@ export default function TopicBriefingPage({ content, courseId }: TopicBriefingPa
         const pattern = getPatternById(activeTab);
         if (pattern) {
           const colorScheme = getColorScheme(getPatternIndex(activeTab));
-          return <TopicPatternTab pattern={pattern} colorScheme={colorScheme} courseId={courseId} />;
+          return <TopicPatternTab pattern={pattern} colorScheme={colorScheme} />;
         }
         return <TopicOverviewTab content={content} onPatternSelect={handlePatternSelect} />;
       }

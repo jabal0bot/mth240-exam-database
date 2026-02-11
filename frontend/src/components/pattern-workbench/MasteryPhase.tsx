@@ -35,7 +35,7 @@ export default function MasteryPhase({
         <div className="p-8 text-center">
           {/* Trophy Icon */}
           <div className="relative inline-block mb-6">
-            <div className="w-24 h-24 rounded-full bg-gradient-to-br from-[#8b6f3a] to-[#9f2727] border-4 border-white shadow-xl flex items-center justify-center">
+            <div className="w-24 h-24 rounded-full bg-gradient-to-br from-[#8b6f3a] to-[#1a1a2e] border-4 border-white shadow-xl flex items-center justify-center">
               <Trophy className="w-12 h-12 text-white" />
             </div>
           </div>
@@ -56,8 +56,8 @@ export default function MasteryPhase({
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {/* Time Stat */}
         <div className="workbench-stat-card">
-          <div className="w-12 h-12 rounded-full bg-stamp-red/10 flex items-center justify-center mx-auto mb-3">
-            <Clock className="w-6 h-6 text-stamp-red" />
+          <div className="w-12 h-12 rounded-full bg-[#1a1a2e]/10 flex items-center justify-center mx-auto mb-3">
+            <Clock className="w-6 h-6 text-[#1a1a2e]" />
           </div>
           <span className="font-mono text-xs text-pencil-gray uppercase tracking-wider block mb-1">
             Time Spent
@@ -82,8 +82,8 @@ export default function MasteryPhase({
 
         {/* Questions Stat */}
         <div className="workbench-stat-card">
-          <div className="w-12 h-12 rounded-full bg-stamp-red/10 flex items-center justify-center mx-auto mb-3">
-            <Calculator className="w-6 h-6 text-stamp-red" />
+          <div className="w-12 h-12 rounded-full bg-[#1a1a2e]/10 flex items-center justify-center mx-auto mb-3">
+            <Calculator className="w-6 h-6 text-[#1a1a2e]" />
           </div>
           <span className="font-mono text-xs text-pencil-gray uppercase tracking-wider block mb-1">
             Questions
@@ -186,14 +186,14 @@ export default function MasteryPhase({
       <div className="flex flex-col sm:flex-row gap-4">
         <button
           onClick={onPracticeAgain}
-          className="flex-1 workbench-btn-base workbench-btn-secondary"
+          className="flex-1 px-6 py-4 workbench-btn-secondary font-mono text-sm uppercase tracking-wider flex items-center justify-center gap-2"
         >
           <RotateCcw className="w-4 h-4" />
           Review Again
         </button>
         <button
           onClick={onNextPattern}
-          className="flex-1 workbench-btn-base workbench-btn-primary"
+          className="flex-1 px-6 py-4 workbench-btn-primary font-mono text-sm uppercase tracking-wider flex items-center justify-center gap-2"
         >
           Back to Archive
           <ArrowRight className="w-4 h-4" />

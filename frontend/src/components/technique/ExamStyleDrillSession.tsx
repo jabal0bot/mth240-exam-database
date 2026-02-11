@@ -19,13 +19,10 @@ export default function ExamStyleDrillSession({
   const [showStrategy, setShowStrategy] = useState(false);
   const [score, setScore] = useState(0);
   const [selfAssessed, setSelfAssessed] = useState<boolean | null>(null);
-  const [coachStepIndex, setCoachStepIndex] = useState(0);
-  const [selectedCoachOption, setSelectedCoachOption] = useState<number | null>(null);
-  const [coachComplete, setCoachComplete] = useState(false);
 
   if (problems.length === 0) {
     return (
-      <div className="max-w-2xl mx-auto bg-paper-aged border border-pencil-gray/20 rounded-lg p-6">
+      <div className="max-w-2xl mx-auto bg-white border border-pencil-gray/20 rounded-lg p-6">
         <p className="text-pencil-gray text-sm mb-4">
           No exam-style problems are available for this technique yet.
         </p>
@@ -40,30 +37,10 @@ export default function ExamStyleDrillSession({
   }
 
   const currentProblem = problems[currentIndex];
-  const coachSteps = currentProblem.coachSteps ?? [];
-  const currentCoachStep = coachComplete ? undefined : coachSteps[coachStepIndex];
 
   const handleSelfAssess = (correct: boolean) => {
     setScore(scoreExecutionAssessment(score, correct));
     setSelfAssessed(correct);
-  };
-
-  const handleCoachOption = (optionIndex: number) => {
-    if (selectedCoachOption !== null) return;
-    setSelectedCoachOption(optionIndex);
-  };
-
-  const handleNextCoachStep = () => {
-    if (coachStepIndex < coachSteps.length - 1) {
-      setCoachStepIndex(coachStepIndex + 1);
-      setSelectedCoachOption(null);
-      return;
-    }
-
-    setCoachStepIndex(0);
-    setSelectedCoachOption(null);
-    setCoachComplete(true);
-    setSelfAssessed(null);
   };
 
   const handleNext = () => {
@@ -71,9 +48,6 @@ export default function ExamStyleDrillSession({
       setCurrentIndex(currentIndex + 1);
       setShowStrategy(false);
       setSelfAssessed(null);
-      setCoachStepIndex(0);
-      setSelectedCoachOption(null);
-      setCoachComplete(false);
       return;
     }
 
@@ -95,7 +69,7 @@ export default function ExamStyleDrillSession({
         </div>
       </div>
 
-      <div className="bg-paper-aged p-6 rounded-lg border border-pencil-gray/20 mb-6">
+      <div className="bg-white p-6 rounded-lg border border-pencil-gray/20 mb-6">
         <div className="flex items-start justify-between gap-4 mb-4">
           <div>
             <p className="text-xs uppercase tracking-wide text-pencil-gray mb-1">Exam Context</p>
@@ -113,12 +87,7 @@ export default function ExamStyleDrillSession({
 
         {!showStrategy ? (
           <button
-            onClick={() => {
-              setShowStrategy(true);
-              setCoachStepIndex(0);
-              setSelectedCoachOption(null);
-              setCoachComplete(false);
-            }}
+            onClick={() => setShowStrategy(true)}
             className="w-full py-3 bg-paper-cream border border-pencil-gray/30 rounded-lg text-ink-black font-medium hover:bg-paper-aged transition-colors"
           >
             Show Strategy
@@ -150,75 +119,17 @@ export default function ExamStyleDrillSession({
               </div>
             )}
 
-            {currentCoachStep ? (
-              <div className="bg-paper-aged border border-pencil-gray/20 rounded-lg p-4 space-y-4">
-                <div className="flex items-center justify-between text-xs uppercase tracking-wide text-pencil-gray">
-                  <span>Guided Coach Step {coachStepIndex + 1} / {coachSteps.length}</span>
-                  <span>MCQ Decision</span>
-                </div>
-                <div className="flex items-start gap-2">
-                  <Lightbulb className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
-                  <p className="text-sm text-ink-black">{currentCoachStep.prompt}</p>
-                </div>
-
-                <div className="space-y-2">
-                  {currentCoachStep.options.map((option, index) => {
-                    const isSelected = selectedCoachOption === index;
-                    const hasSelection = selectedCoachOption !== null;
-                    const optionClass = !hasSelection
-                      ? 'bg-paper-cream border-pencil-gray/25 hover:border-blueprint-navy/40'
-                      : option.isCorrect
-                        ? 'bg-green-50 border-green-500 text-green-900'
-                        : isSelected
-                          ? 'bg-red-50 border-stamp-red/60 text-stamp-red'
-                          : 'bg-paper-cream border-pencil-gray/20 text-pencil-gray';
-
-                    return (
-                      <button
-                        key={`${option.text}-${index}`}
-                        onClick={() => handleCoachOption(index)}
-                        disabled={hasSelection}
-                        className={`w-full text-left rounded-lg border px-3 py-2 text-sm transition-colors ${optionClass}`}
-                      >
-                        {option.text}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {selectedCoachOption !== null && (
-                  <div className="rounded-lg border border-pencil-gray/20 bg-paper-cream p-3">
-                    <p className="text-sm text-ink-black">
-                      {currentCoachStep.options[selectedCoachOption].feedback}
-                    </p>
-                    {currentCoachStep.hint ? (
-                      <p className="mt-2 text-xs text-pencil-gray">{currentCoachStep.hint}</p>
-                    ) : null}
-                  </div>
-                )}
-
-                {selectedCoachOption !== null && (
-                  <button
-                    onClick={handleNextCoachStep}
-                    className="w-full py-2 bg-blueprint-navy text-white rounded-lg hover:bg-blueprint-navy/90 transition-colors text-sm"
-                  >
-                    {coachStepIndex < coachSteps.length - 1 ? 'Next Coach Step' : 'Continue to Self-Assessment'}
-                  </button>
-                )}
+            <div className="bg-white border border-pencil-gray/20 rounded-lg p-4">
+              <div className="flex items-start gap-2">
+                <Lightbulb className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
+                <p className="text-sm text-ink-black">
+                  Start by classifying the structure, then commit to the primary technique before
+                  algebraic simplification. Avoid switching methods mid-solution unless the form changes.
+                </p>
               </div>
-            ) : (
-              <div className="bg-paper-aged border border-pencil-gray/20 rounded-lg p-4">
-                <div className="flex items-start gap-2">
-                  <Lightbulb className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
-                  <p className="text-sm text-ink-black">
-                    Start by classifying the structure, then commit to the primary technique before
-                    algebraic simplification. Avoid switching methods mid-solution unless the form changes.
-                  </p>
-                </div>
-              </div>
-            )}
+            </div>
 
-            {(selfAssessed === null && !currentCoachStep) ? (
+            {selfAssessed === null ? (
               <div className="flex gap-3">
                 <button
                   onClick={() => handleSelfAssess(false)}

@@ -46,31 +46,13 @@ export interface TopicPattern {
     title: string;
     problem_latex: string;
     context_source?: string;
-    source?: QuestionSource;
-    manipulation_hint?: ManipulationHint;
     solution_steps: Array<{
       step?: number;
       action: string;
       reasoning?: string;
       latex: string;
-      source?: QuestionSource;
     }>;
   };
-  manipulation_hint?: ManipulationHint;
-}
-
-export interface ManipulationHint {
-  reason: string;
-  toolbox_route?: string;
-}
-
-export type QuestionSourceType = 'midterm' | 'prof' | 'generated';
-
-export interface QuestionSource {
-  type: QuestionSourceType;
-  exam_ref?: string;
-  lecture_ref?: string;
-  professor_name?: string;
 }
 
 export interface DecisionTreeStep {
@@ -108,20 +90,20 @@ export const COLOR_SCHEMES: ColorScheme[] = [
     iconColor: 'text-blueprint-navy',
   },
   {
-    id: 'brass',
-    color: 'text-amber-800',
-    borderColor: 'border-amber-700',
-    bgColor: 'bg-amber-100/70',
-    bgLight: 'bg-amber-100/40',
-    iconColor: 'text-amber-800',
+    id: 'yellow',
+    color: 'text-yellow-700',
+    borderColor: 'border-yellow-600',
+    bgColor: 'bg-yellow-50',
+    bgLight: 'bg-yellow-50/80',
+    iconColor: 'text-yellow-700',
   },
   {
-    id: 'graphite',
-    color: 'text-slate-700',
-    borderColor: 'border-slate-600',
-    bgColor: 'bg-slate-100/70',
-    bgLight: 'bg-slate-100/40',
-    iconColor: 'text-slate-700',
+    id: 'purple',
+    color: 'text-purple-700',
+    borderColor: 'border-purple-600',
+    bgColor: 'bg-purple-50',
+    bgLight: 'bg-purple-50/80',
+    iconColor: 'text-purple-700',
   },
 ];
 

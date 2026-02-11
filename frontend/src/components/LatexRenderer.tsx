@@ -27,15 +27,6 @@ interface ErrorBoundaryState {
   hasError: boolean;
 }
 
-const latexWarningCache = new Set<string>();
-
-function reportLatexWarning(kind: string, expression: string, detail?: string | null) {
-  const key = `${kind}:${expression}:${detail ?? ''}`;
-  if (latexWarningCache.has(key)) return;
-  latexWarningCache.add(key);
-  console.warn('[latex-warning]', { kind, expression, detail });
-}
-
 /**
  * Error boundary to catch KaTeX rendering errors
  */
@@ -50,7 +41,7 @@ class LatexErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryStat
   }
 
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
-    reportLatexWarning('error-boundary', error.message, errorInfo.componentStack);
+    console.warn('KaTeX rendering error:', error, errorInfo);
   }
 
   render() {
@@ -96,6 +87,10 @@ const preprocessLatex = (tex: string): string => {
   processed = processed.replace(/\\therefore\b/g, '\\mathrm{therefore}');
   processed = processed.replace(/\\because\b/g, '\\mathrm{because}');
 
+  // Replace \text{...} with \mathrm{...} since KaTeX text extension isn't loaded
+  // This handles the common case of text in math mode
+  processed = processed.replace(/\\text\{/g, '\\mathrm{');
+
   // Ensure limits have braces
   processed = processed.replace(/\\lim_(?!\{)([^\s{}]+)/g, '\\lim_{$1}');
 
@@ -105,7 +100,7 @@ const preprocessLatex = (tex: string): string => {
 
     return processed;
   } catch (error) {
-    reportLatexWarning('preprocess-failed', tex, error instanceof Error ? error.message : 'unknown');
+    console.warn('LaTeX preprocessing failed, using raw expression:', error);
     return tex;
   }
 };
@@ -245,9 +240,6 @@ function SafeInlineMath({ math }: { math: string }) {
   const isValid = useMemo(() => hasBalancedDelimiters(processedMath), [processedMath]);
 
   if (error || !isValid) {
-    if (!isValid) {
-      reportLatexWarning('unbalanced-inline', math);
-    }
     return (
       <span
         className="font-mono text-sm text-stamp-red/70 bg-stamp-red/5 px-1.5 py-0.5 rounded"
@@ -272,7 +264,7 @@ function SafeInlineMath({ math }: { math: string }) {
       <InlineMath
         math={processedMath}
         renderError={(err) => {
-          reportLatexWarning('render-inline', processedMath, err.message);
+          console.warn('Inline math render error:', err, 'for:', processedMath);
           setError(true);
           return (
             <span
@@ -304,9 +296,6 @@ function SafeBlockMath({ math }: { math: string }) {
   const isValid = useMemo(() => hasBalancedDelimiters(processedMath), [processedMath]);
 
   if (error || !isValid) {
-    if (!isValid) {
-      reportLatexWarning('unbalanced-block', math);
-    }
     return (
       <div
         className="font-mono text-sm text-stamp-red/70 bg-stamp-red/5 px-2 py-1 rounded my-2"
@@ -331,7 +320,7 @@ function SafeBlockMath({ math }: { math: string }) {
       <BlockMath
         math={processedMath}
         renderError={(err) => {
-          reportLatexWarning('render-block', processedMath, err.message);
+          console.warn('Block math render error:', err, 'for:', processedMath);
           setError(true);
           return (
             <div

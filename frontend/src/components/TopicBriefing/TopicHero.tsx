@@ -2,7 +2,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowLeft, BookOpen } from 'lucide-react';
 import type { TopicMeta } from './types';
-import LatexRenderer, { LatexDisplay } from '../LatexRenderer';
+import { LatexDisplay } from '../LatexRenderer';
 import Stamp from '../IBP/components/Stamp';
 
 interface TopicHeroProps {
@@ -57,15 +57,15 @@ export default function TopicHero({ meta, courseId, topicId }: TopicHeroProps) {
           <h1 className="font-serif font-bold text-3xl md:text-4xl text-ink-black mb-3 leading-tight">
             {meta.display_name}
           </h1>
-          <div className="font-sans text-pencil-gray max-w-2xl leading-relaxed">
-            <LatexRenderer tex={meta.description} />
-          </div>
+          <p className="font-sans text-pencil-gray max-w-2xl leading-relaxed">
+            {meta.description}
+          </p>
         </div>
 
         {/* Formula + Context Row */}
         <div className="flex flex-col lg:flex-row gap-6">
           {/* Core Formula Box */}
-          <div className="lg:w-2/5 bg-paper-aged/70 border border-pencil-gray/25 rounded-sm p-5 relative overflow-hidden">
+          <div className="lg:w-2/5 bg-white border border-pencil-gray/20 rounded-sm p-5 relative overflow-hidden">
             {/* Corner marks */}
             <div className="absolute top-2 left-2 w-3 h-3 border-t border-l border-blueprint-navy/30" />
             <div className="absolute top-2 right-2 w-3 h-3 border-t border-r border-blueprint-navy/30" />
@@ -80,7 +80,7 @@ export default function TopicHero({ meta, courseId, topicId }: TopicHeroProps) {
                 <LatexDisplay tex={`$$${meta.core_formula}$$`} />
               </div>
               <p className="font-sans text-xs text-pencil-gray mt-2">
-                <LatexRenderer tex={`The foundation of all ${meta.display_name.split('(')[0].trim().toLowerCase()} problems`} />
+                The foundation of all {meta.display_name.split('(')[0].trim().toLowerCase()} problems
               </p>
             </div>
 
@@ -95,9 +95,9 @@ export default function TopicHero({ meta, courseId, topicId }: TopicHeroProps) {
               <span className="font-condensed text-xs uppercase tracking-wide text-blueprint-navy/70 block mb-2">
                 Professor's Methodology
               </span>
-              <div className="font-sans text-sm text-ink-black leading-relaxed">
-                <LatexRenderer tex={meta.professor_methodology} />
-              </div>
+              <p className="font-sans text-sm text-ink-black leading-relaxed">
+                {meta.professor_methodology}
+              </p>
             </div>
 
             {/* Course Context */}
@@ -105,9 +105,9 @@ export default function TopicHero({ meta, courseId, topicId }: TopicHeroProps) {
               <span className="font-condensed text-xs uppercase tracking-wide text-blueprint-navy/70 block mb-2">
                 Course Context
               </span>
-              <div className="font-sans text-sm text-ink-black leading-relaxed">
-                <LatexRenderer tex={meta.course_context} />
-              </div>
+              <p className="font-sans text-sm text-ink-black leading-relaxed">
+                {meta.course_context}
+              </p>
             </div>
           </div>
         </div>

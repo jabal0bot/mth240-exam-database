@@ -16,31 +16,6 @@ export const TECHNIQUE_METADATA: Record<string, TechniqueMetadata> = {
   // Section 3.1: Integration by Parts
   // ===========================================================================
 
-  manipulation_toolbox: {
-    id: 'manipulation_toolbox',
-    displayName: 'Manipulation Toolbox',
-    description: 'High-yield algebraic rewrites and pre-substitution moves that expose the correct integration pattern before execution.',
-    commonTraps: [
-      'Applying a major technique too early before simplifying structure',
-      'Missing coefficient normalization that reveals standard forms',
-      'Skipping long division on improper rational forms',
-      'Not separating derivative-matching numerator pieces before integration'
-    ],
-    studyStrategies: [
-      'Run a 10-second preflight: normalize constants, inspect derivative matches, and classify form',
-      'Use pre-sub when radicals hide inside trig/exponential composites',
-      'Complete the square early for quadratic denominators/radicals',
-      'For rational forms, check proper vs improper before partial fractions'
-    ],
-    prerequisites: ['algebra_manipulation', 'u_substitution'],
-    difficultyIndicators: ['Hidden structure', 'Mixed-technique setup'],
-    timeEstimate: '3-6 minutes',
-    sectionId: 'integration_by_parts',
-    icon: 'Wrench',
-    questionCount: 6,
-    masteryProgress: 0
-  },
-
   integration_by_parts: {
     id: 'integration_by_parts',
     displayName: 'Integration by Parts',
@@ -841,7 +816,7 @@ export const SECTION_METADATA: Record<string, SectionMetadata> = {
     name: 'Integration by Parts',
     sectionNum: '3.1',
     description: '∫u dv = uv - ∫v du for products of functions',
-    techniqueIds: ['manipulation_toolbox', 'integration_by_parts', 'cyclic_integration', 'tabular_integration']
+    techniqueIds: ['integration_by_parts', 'cyclic_integration', 'tabular_integration']
   },
   trig_integrals: {
     id: 'trig_integrals',

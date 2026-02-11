@@ -85,35 +85,11 @@ export interface ExecutionProblem {
   difficulty: 'Easy' | 'Medium' | 'Hard';
 }
 
-export interface ManipulationTool {
-  id: string;
-  label: string;
-  trigger: string;
-  move: string;
-  before: string;
-  after: string;
-  whyItWorks: string;
-  duahAnchor?: string;
-}
-
-export interface GuidedCoachOption {
-  text: string;
-  isCorrect: boolean;
-  feedback: string;
-}
-
-export interface GuidedCoachStep {
-  prompt: string;
-  options: GuidedCoachOption[];
-  hint?: string;
-}
-
 export interface ExamStyleProblem {
   problem: string;
   context: string;
   primaryTechnique: string;
   secondaryTechniques: string[];
-  coachSteps?: GuidedCoachStep[];
 }
 
 export interface DrillSets {
@@ -162,7 +138,6 @@ export interface TechniqueContent {
   displayName: string;
   recognition: TechniqueRecognition;
   algorithm: TechniqueAlgorithm;
-  manipulationToolbox: ManipulationTool[];
   commonErrors: CommonError[];
   workedExamples: WorkedExample[];
   drillSets: DrillSets;
