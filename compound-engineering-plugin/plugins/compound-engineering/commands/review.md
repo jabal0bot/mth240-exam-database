@@ -1,5 +1,5 @@
 ---
-name: arkived:review
+name: review
 description: Comprehensive code review using parallel review agents. Use after implementing features or before merging.
 argument-hint: "[path to code or PR description]"
 ---

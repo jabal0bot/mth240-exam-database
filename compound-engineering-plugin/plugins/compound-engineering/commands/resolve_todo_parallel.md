@@ -1,5 +1,5 @@
 ---
-name: arkived:resolve-todo-parallel
+name: resolve-todos
 description: Resolve all pending CLI todos using parallel processing
 argument-hint: "[optional: specific todo ID or pattern]"
 ---

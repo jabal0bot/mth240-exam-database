@@ -1,5 +1,5 @@
 ---
-name: arkived:deepen-plan
+name: deepen-plan
 description: Enhance a plan with parallel research agents for each section to add depth, best practices, and implementation details
 argument-hint: "[path to plan file]"
 ---
@@ -10,7 +10,7 @@ argument-hint: "[path to plan file]"
 
 **Note: The current year is 2026.** Use this when searching for recent documentation and best practices.
 
-This command takes an existing plan (from `/arkived:plan`) and enhances each section with parallel research agents. Each major element gets its own dedicated research sub-agent to find:
+This command takes an existing plan (from `/plan`) and enhances each section with parallel research agents. Each major element gets its own dedicated research sub-agent to find:
 - Best practices and industry patterns
 - Performance optimizations
 - UI/UX improvements (if applicable)

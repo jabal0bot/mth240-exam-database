@@ -1,5 +1,5 @@
 ---
-name: arkived:insights
+name: insights
 description: Run usage report AND capture knowledge to memory. Auto-triggers at 5% context remaining.
 argument-hint: "[optional session focus]"
 ---
@@ -10,22 +10,22 @@ argument-hint: "[optional session focus]"
 
 Runs the complete insights workflow in one command:
 1. **Built-in `/insights`** - Generates usage report analyzing your Claude Code sessions
-2. **`/arkived:compound`** - Captures patterns, learnings, and decisions to memory
+2. **`/compound`** - Captures patterns, learnings, and decisions to memory
 
 ## When This Runs
 
-1. **Manual invocation**: User runs `/arkived:insights`
+1. **Manual invocation**: User runs `/insights`
 2. **Auto-trigger**: PreCompact hook detects 5% or less context remaining
-3. **Post-workflow**: After `/arkived:work` completes successfully
+3. **Post-workflow**: After `/work` completes successfully
 
 ## Execution Flow
 
 ```
-/arkived:insights
+/insights
     ↓
-Run /insights (built-in usage report)
+Run built-in usage report
     ↓
-Run /arkived:compound (knowledge capture)
+Run /compound (knowledge capture)
     ↓
 Update memory systems
     ↓

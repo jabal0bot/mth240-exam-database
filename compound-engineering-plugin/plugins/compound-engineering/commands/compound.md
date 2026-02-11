@@ -1,5 +1,5 @@
 ---
-name: arkived:compound
+name: compound
 description: Capture solved problems as reusable knowledge. Auto-triggers with /insights (usage report) at 5% context.
 argument-hint: "[what was solved]"
 ---
@@ -10,7 +10,7 @@ argument-hint: "[what was solved]"
 
 Document solved problems as reusable knowledge. This command captures patterns, learnings, and solutions for future reference.
 
-**Auto-triggers with**: `/arkived:insights` (which runs both `/insights` + compound)
+**Auto-triggers with**: `/insights` (which runs usage report + compound)
 
 ## Invocation
 
@@ -20,9 +20,9 @@ The user wants to compound knowledge about: **$ARGUMENTS**
 
 ### When Compound Runs Automatically
 
-1. **Via `/arkived:insights`**: When `/arkived:insights` runs, it calls compound automatically
-2. **Post-Workflow**: After `/arkived:work` completes successfully
-3. **Context Threshold**: PreCompact hook at 5% context remaining → runs `/arkived:insights` (which runs both `/insights` + compound)
+1. **Via `/insights`**: When `/insights` runs, it calls compound automatically
+2. **Post-Workflow**: After `/work` completes successfully
+3. **Context Threshold**: PreCompact hook at 5% context remaining → runs `/insights` (which runs both usage report + compound)
 
 ### Context Threshold Auto-Trigger (5%)
 

@@ -1,5 +1,5 @@
 ---
-name: arkived:plan
+name: plan
 description: Create comprehensive implementation plans with parallel subagent research. Use when you have clear requirements and need a detailed execution plan.
 argument-hint: "[feature description or path to requirements]"
 ---
@@ -69,6 +69,6 @@ Save plans to: `docs/plans/YYYY-MM-DD-[feature-name]-plan.md`
 ## Next Steps
 
 After planning, suggest:
-- `/arkived:deepen-plan [plan-path]` - Enhance with more research
-- `/arkived:work [plan-path]` - Start implementation
-- `/arkived:review [plan-path]` - Review plan before implementation
+- `/deepen-plan [plan-path]` - Enhance with more research
+- `/work [plan-path]` - Start implementation
+- `/review [plan-path]` - Review plan before implementation
