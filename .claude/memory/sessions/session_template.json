@@ -1,0 +1,17 @@
+{
+  "session_id": "{{SESSION_ID}}",
+  "start_time": "{{START_TIME}}",
+  "end_time": null,
+  "context": {
+    "branch": "{{GIT_BRANCH}}",
+    "working_directory": "{{WORKING_DIR}}",
+    "user_goal": "{{USER_GOAL}}"
+  },
+  "tasks_completed": [],
+  "decisions_made": [],
+  "patterns_identified": [],
+  "errors_encountered": [],
+  "learnings": [],
+  "files_modified": [],
+  "follow_up_required": []
+}

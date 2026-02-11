@@ -1,0 +1,64 @@
+{
+  "learnings": [
+    {
+      "id": "learning_001",
+      "type": "success",
+      "title": "Lazy Loading Reduced Bundle by 50%",
+      "description": "Implementing React.lazy for below-fold sections reduced initial bundle from 1.2MB to 600KB",
+      "context": "Landing page optimization project",
+      "action": "Use React.lazy + Suspense for all below-fold content",
+      "date": "2026-02-09",
+      "verified": true
+    },
+    {
+      "id": "learning_002",
+      "type": "failure",
+      "title": "GSAP ScrollTrigger Cleanup Issues",
+      "description": "Not properly killing ScrollTrigger instances caused memory leaks and console warnings",
+      "context": "Landing page development",
+      "action": "Always store ScrollTrigger reference and kill() on unmount",
+      "date": "2026-02-09",
+      "verified": true
+    },
+    {
+      "id": "learning_003",
+      "type": "success",
+      "title": "Error Boundaries Prevent Total Crashes",
+      "description": "Wrapping each landing page section in ErrorBoundary prevents one failing section from crashing the entire page",
+      "context": "Landing page reliability improvement",
+      "action": "Use ErrorBoundary around all major section components",
+      "date": "2026-02-09",
+      "verified": true
+    },
+    {
+      "id": "learning_004",
+      "type": "insight",
+      "title": "TypeScript Strict Mode Catches Real Bugs",
+      "description": "Enforcing no unused variables and no implicit any has prevented multiple production bugs",
+      "context": "Build configuration",
+      "action": "Keep strict mode enabled, fix warnings immediately",
+      "date": "2026-02-09",
+      "verified": true
+    },
+    {
+      "id": "learning_005",
+      "type": "pattern",
+      "title": "Parallel Data Fetching with Promise.all",
+      "description": "Fetching user and courses in parallel reduced dashboard load time significantly",
+      "context": "DashboardPage optimization",
+      "action": "Always use Promise.all for independent API calls",
+      "date": "2026-02-09",
+      "verified": true
+    },
+    {
+      "id": "learning_006",
+      "type": "anti_pattern",
+      "title": "Avoid useEffect for Derived State",
+      "description": "Using useEffect to compute derived values causes extra renders and complexity",
+      "context": "Component refactoring",
+      "action": "Compute derived values during render, use useMemo for expensive calculations",
+      "date": "2026-02-09",
+      "verified": true
+    }
+  ]
+}

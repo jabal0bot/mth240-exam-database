@@ -149,9 +149,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "No SQL changes to commit"
           else
-            git commit -m "[AUTO] Generate SQL from JSON changes
-
-- Triggered by commit: ${{ github.sha }}
-- Files: ${{ steps.changed-files.outputs.all_changed_files }}"
+            git commit -m "[AUTO] Generate SQL from JSON changes - ${{ github.sha }}"
             git push
           fi

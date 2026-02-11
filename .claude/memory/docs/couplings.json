@@ -1,0 +1,29 @@
+{
+  "version": "1.0",
+  "last_updated": "2026-02-09",
+  "couplings": [
+    {
+      "code_file": "frontend/src/pages/course/PatternWorkbench.tsx",
+      "doc_file": "docs/plans/pattern-changes.md",
+      "last_synced": "2026-02-09",
+      "auto_update": false,
+      "priority": "high"
+    },
+    {
+      "code_file": "frontend/src/sections/QuestionSpotlight.tsx",
+      "doc_file": "scroll changes.md",
+      "last_synced": "2026-02-09",
+      "auto_update": false,
+      "priority": "medium"
+    },
+    {
+      "code_file": "frontend/src/sections/TopicDeepDive.tsx",
+      "doc_file": "scroll changes.md",
+      "last_synced": "2026-02-09",
+      "auto_update": false,
+      "priority": "medium"
+    }
+  ],
+  "undocumented": [],
+  "orphaned_docs": []
+}

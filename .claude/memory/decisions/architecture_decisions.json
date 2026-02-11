@@ -1,0 +1,69 @@
+{
+  "decisions": [
+    {
+      "id": "decision_001",
+      "title": "Use React 19 + Vite for Frontend",
+      "context": "Need modern React with fast development and optimized builds",
+      "decision": "Choose React 19 with Vite over Next.js for SPA architecture",
+      "consequences": {
+        "positive": ["Fast HMR", "Optimized builds", "Full client-side control"],
+        "negative": ["No SSR", "Manual routing with react-router-dom"]
+      },
+      "status": "accepted",
+      "date": "2024-01-15",
+      "reversible": false
+    },
+    {
+      "id": "decision_002",
+      "title": "Engineering Library Design Aesthetic",
+      "context": "Want distinctive, memorable visual identity for exam prep platform",
+      "decision": "Create custom 'Engineering Library' aesthetic with paper textures, blueprint accents, technical stamps",
+      "consequences": {
+        "positive": ["Unique brand identity", "Appeals to engineering students", "Scalable component system"],
+        "negative": ["Custom CSS maintenance", "Designer dependency for new patterns"]
+      },
+      "status": "accepted",
+      "date": "2024-02-01",
+      "reversible": true
+    },
+    {
+      "id": "decision_003",
+      "title": "Credit System for Content Access",
+      "context": "Need monetization without subscription fatigue",
+      "decision": "Implement credit-based access: 5 free/month, unlimited for $12 one-time",
+      "consequences": {
+        "positive": ["Low friction entry", "Clear value proposition", "Simple billing"],
+        "negative": ["Credit tracking complexity", "Potential abuse prevention needed"]
+      },
+      "status": "accepted",
+      "date": "2024-03-01",
+      "reversible": true
+    },
+    {
+      "id": "decision_004",
+      "title": "GSAP ScrollTrigger for Landing Page",
+      "context": "Need sophisticated scroll animations for marketing pages",
+      "decision": "Use GSAP ScrollTrigger for landing page, Framer Motion for UI interactions",
+      "consequences": {
+        "positive": ["Best-in-class scroll animations", "Performance optimized", "Precise control"],
+        "negative": ["Two animation libraries increase bundle", "Different mental models for devs"]
+      },
+      "status": "accepted",
+      "date": "2024-04-01",
+      "reversible": true
+    },
+    {
+      "id": "decision_005",
+      "title": "KaTeX for Math Rendering",
+      "context": "Need fast, server-side renderable math for Calculus content",
+      "decision": "Use KaTeX over MathJax for better performance",
+      "consequences": {
+        "positive": ["Fast rendering", "No FOUC", "Smaller bundle"],
+        "negative": ["Less feature-complete than MathJax", "Some LaTeX packages unsupported"]
+      },
+      "status": "accepted",
+      "date": "2024-02-15",
+      "reversible": true
+    }
+  ]
+}

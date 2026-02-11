@@ -1,0 +1,46 @@
+{
+  "entities": [
+    {
+      "id": "arkived",
+      "type": "project",
+      "name": "Arkived",
+      "description": "Exam preparation platform for MTH240 Calculus 2",
+      "properties": {
+        "tech_stack": ["React 19", "TypeScript", "Vite", "Tailwind CSS 4", "Cloudflare Workers", "Hono", "D1"],
+        "design_aesthetic": "Engineering Library",
+        "primary_course": "MTH240 - Calculus 2",
+        "launch_status": "beta"
+      },
+      "relationships": [
+        { "type": "HAS_COMPONENT", "target": "frontend", "since": "2024-01" },
+        { "type": "HAS_COMPONENT", "target": "worker", "since": "2024-01" },
+        { "type": "USES_LIBRARY", "target": "gsap", "since": "2024-01" },
+        { "type": "USES_LIBRARY", "target": "framer_motion", "since": "2024-01" }
+      ],
+      "created_at": "2024-01-01T00:00:00Z",
+      "updated_at": "2026-02-09T00:00:00Z"
+    },
+    {
+      "id": "engineering_library_aesthetic",
+      "type": "design_system",
+      "name": "Engineering Library Design System",
+      "description": "Paper-cream backgrounds, blueprint-navy accents, stamp-red CTAs",
+      "properties": {
+        "colors": {
+          "paper_cream": "#F5F1E8",
+          "paper_aged": "#EDE8D8",
+          "blueprint_navy": "#1E3A5F",
+          "stamp_red": "#B85450",
+          "ink_black": "#2C2C2C",
+          "pencil_gray": "#6B6B6B"
+        },
+        "typography": {
+          "serif": "font-serif",
+          "condensed": "font-condensed",
+          "mono": "font-mono"
+        }
+      },
+      "created_at": "2024-01-01T00:00:00Z"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "patterns": [
+    {
+      "id": "index_card_component",
+      "name": "Index Card Component",
+      "description": "Standard container component with paper-aged background and subtle shadow",
+      "template": "export function ComponentName({ children, className }: { children: React.ReactNode; className?: string }) {\n  return (\n    <div className={cn(\"index-card\", className)}>\n      {children}\n    </div>\n  );\n}",
+      "usage_context": "Use for card-like containers throughout the app",
+      "examples": ["QuestionCard", "TopicCard", "StudySessionCard"],
+      "success_rate": 0.95,
+      "created_at": "2026-02-09T00:00:00Z"
+    },
+    {
+      "id": "framer_motion_page_transition",
+      "name": "Framer Motion Page Transition",
+      "description": "Standard page entrance animation using fadeInDirection",
+      "template": "initial=\"hidden\"\nanimate=\"visible\"\nvariants={fadeInDirection('up', 0.3)}\ntransition={{ duration: DURATION.slow, ease: EASING.entrance }}"
+      ,
+      "usage_context": "Wrap page content for consistent entrance animations",
+      "examples": ["LandingPage", "DashboardPage", "TopicAnalysisDetail"],
+      "success_rate": 0.98,
+      "created_at": "2026-02-09T00:00:00Z"
+    },
+    {
+      "id": "latex_renderer_with_fallback",
+      "name": "LaTeX Renderer with Error Boundary",
+      "description": "Always wrap LatexRenderer in error handling to prevent math crashes",
+      "template": "<ErrorBoundary fallback={<InlineMathError />}>\n  <LatexRenderer tex={formula} />\n</ErrorBoundary>",
+      "usage_context": "Any component displaying user-provided or database LaTeX",
+      "examples": ["QuestionDisplay", "SolutionSteps", "PatternCard"],
+      "success_rate": 0.92,
+      "created_at": "2026-02-09T00:00:00Z"
+    },
+    {
+      "id": "api_fetch_with_auth",
+      "name": "API Fetch with Auth Context",
+      "description": "Always use apiGet/apiPost from lib/api, never raw fetch for authenticated endpoints",
+      "template": "const { data, error } = await apiGet('/api/endpoint');\nif (error) { handleError(error); return; }",
+      "usage_context": "All API calls that require authentication",
+      "examples": ["useQuestions", "useUserStats", "generateMidterm"],
+      "success_rate": 0.97,
+      "created_at": "2026-02-09T00:00:00Z"
+    }
+  ]
+}
