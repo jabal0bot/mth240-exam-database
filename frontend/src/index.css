@@ -1215,38 +1215,41 @@
   border-width: 0 2px 2px 0;
 }
 
-/* Drawing number stamp */
+/* Drawing number stamp - positioned in header area, not overlapping content */
 .drawing-number {
   position: absolute;
-  top: 8px;
-  right: 32px;
+  top: 12px;
+  right: 48px;
   font-family: 'JetBrains Mono', monospace;
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
+  color: var(--blueprint-navy);
+  opacity: 0.6;
+  padding: 3px 8px;
+  border: 1px solid rgba(30, 58, 95, 0.3);
+  background: rgba(30, 58, 95, 0.05);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Scale indicator - positioned in footer area */
+.scale-indicator {
+  position: absolute;
+  bottom: 8px;
+  right: 12px;
+  left: auto;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.05em;
   color: var(--blueprint-navy);
   opacity: 0.5;
   padding: 2px 6px;
-  border: 1px solid var(--blueprint-navy);
-  background: rgba(30, 58, 95, 0.05);
+  border: 1px solid rgba(30, 58, 95, 0.25);
+  background: rgba(30, 58, 95, 0.03);
   pointer-events: none;
-}
-
-/* Scale indicator */
-.scale-indicator {
-  position: absolute;
-  bottom: 12px;
-  left: 12px;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 9px;
-  letter-spacing: 0.06em;
-  color: var(--blueprint-navy);
-  opacity: 0.6;
-  padding: 4px 8px;
-  border: 1px solid var(--blueprint-navy);
-  background: rgba(30, 58, 95, 0.05);
-  pointer-events: none;
+  z-index: 1;
 }
 
 /* State classes for high contrast */

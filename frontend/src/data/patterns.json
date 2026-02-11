@@ -13,7 +13,7 @@
       "strategy": {
         "step_1": "Ignore Integration by Parts initially.",
         "step_2": "Perform the substitution w = $\\sqrt{x}$ immediately (dw = 1/(2$\\sqrt{x}$) dx).",
-        "step_3": "The integral transforms into a standard Type 3 Cyclic integral (e.g., $\\int e^{aw} $$\\sin(bw)$ dw).",
+        "step_3": "The integral transforms into a standard Type 3 Cyclic integral (e.g., $\\int e^{aw} \\sin(bw) \\, dw$).",
         "step_4": "Apply IBP twice to solve the cyclic form."
       },
       "exam_references": [
@@ -191,7 +191,7 @@
       "frequency": "Medium",
       "strategy": {
         "step_1": "Group the y terms and the constant terms.",
-        "step_2": "Factor out common terms to reveal a shared binomial factor (e.g., (x+3)).$",
+        "step_2": "Factor out common terms to reveal a shared binomial factor (e.g., (x+3)).",
         "step_3": "Rewrite as product (y^2+b)(x+a) and separate variables."
       },
       "exam_references": [

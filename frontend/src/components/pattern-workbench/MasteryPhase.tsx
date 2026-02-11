@@ -1,8 +1,6 @@
-// MasteryPhase.tsx - Completion celebration with stats
-import { motion } from 'framer-motion';
+// MasteryPhase.tsx - Clean completion celebration with stats
 import { Trophy, RotateCcw, ArrowRight, Eye, BookOpen, Calculator, CheckCircle2, Clock, Target } from 'lucide-react';
 import type { Pattern } from '../../types/pattern';
-import { safeFadeInUp, safeStaggerContainer, useReducedMotion } from '../../lib/animations';
 
 interface MasteryPhaseProps {
   pattern: Pattern;
@@ -29,89 +27,33 @@ export default function MasteryPhase({
   onNextPattern,
 }: MasteryPhaseProps) {
   const accuracy = questionsAnswered > 0 ? Math.round((practiceScore / questionsAnswered) * 100) : 0;
-  const reducedMotion = useReducedMotion();
-  const containerVariants = reducedMotion ? undefined : safeStaggerContainer();
-  const itemVariants = reducedMotion ? undefined : safeFadeInUp;
 
   return (
-    <motion.div
-      initial="hidden"
-      animate="visible"
-      variants={containerVariants}
-      className={`space-y-8 ${reducedMotion ? 'reduced-motion' : ''}`}
-    >
-      {/* Success Hero */}
-      <motion.div
-        variants={itemVariants}
-        className="text-center py-8"
-      >
-        {/* Animated Trophy */}
-        <motion.div
-          initial={{ scale: 0, rotate: -180 }}
-          animate={{ scale: 1, rotate: 0 }}
-          transition={{
-            type: 'spring',
-            stiffness: 200,
-            damping: 15,
-            delay: 0.1,
-          }}
-          className="relative inline-block mb-6"
-        >
-          {/* Glow effect */}
-          <motion.div
-            animate={{
-              scale: [1, 1.2, 1],
-              opacity: [0.3, 0.6, 0.3],
-            }}
-            transition={{
-              duration: 2,
-              repeat: Infinity,
-              ease: 'easeInOut',
-            }}
-            className="absolute inset-0 bg-green-400 rounded-full blur-xl"
-          />
-          <div className="relative w-24 h-24 rounded-full bg-gradient-to-br from-green-400 to-green-600 border-4 border-white shadow-xl flex items-center justify-center">
-            <Trophy className="w-12 h-12 text-white" />
+    <div className="space-y-6">
+      {/* Success Hero Card */}
+      <div className="bg-white rounded-lg border-2 border-green-500/30 shadow-lg overflow-hidden">
+        <div className="p-8 text-center">
+          {/* Trophy Icon */}
+          <div className="relative inline-block mb-6">
+            <div className="w-24 h-24 rounded-full bg-gradient-to-br from-green-400 to-green-600 border-4 border-white shadow-xl flex items-center justify-center">
+              <Trophy className="w-12 h-12 text-white" />
+            </div>
           </div>
-          {/* Sparkles */}
-          {[...Array(6)].map((_, i) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, scale: 0 }}
-              animate={{
-                opacity: [0, 1, 0],
-                scale: [0, 1, 0],
-                x: [0, Math.cos(i * 60 * Math.PI / 180) * 60],
-                y: [0, Math.sin(i * 60 * Math.PI / 180) * 60],
-              }}
-              transition={{
-                duration: 1.5,
-                delay: 0.5 + i * 0.1,
-                repeat: Infinity,
-                repeatDelay: 1,
-              }}
-              className="absolute top-1/2 left-1/2 w-2 h-2 bg-green-400 rounded-full"
-            />
-          ))}
-        </motion.div>
 
-        <h2 className="font-serif text-3xl font-bold text-ink-black mb-3">
-          Pattern Mastered!
-        </h2>
+          <h2 className="font-serif text-3xl font-bold text-ink-black mb-3">
+            Pattern Mastered!
+          </h2>
 
-        <p className="text-pencil-gray text-lg max-w-md mx-auto">
-          You've completed the workbench for{' '}
-          <span className="text-blueprint-navy font-semibold">{pattern.name}</span>.
-          <br />
-          Keep practicing to maintain your recognition speed.
-        </p>
-      </motion.div>
+          <p className="text-pencil-gray text-lg max-w-md mx-auto">
+            You've completed the workbench for{' '}
+            <span className="text-blueprint-navy font-semibold">{pattern.name}</span>.
+            Keep practicing to maintain your recognition speed.
+          </p>
+        </div>
+      </div>
 
       {/* Stats Grid */}
-      <motion.div
-        variants={itemVariants}
-        className="grid grid-cols-2 md:grid-cols-4 gap-4"
-      >
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {/* Time Stat */}
         <div className="bg-white rounded-lg border-2 border-blueprint-navy/10 p-4 text-center">
           <div className="w-12 h-12 rounded-full bg-blueprint-navy/10 flex items-center justify-center mx-auto mb-3">
@@ -163,18 +105,17 @@ export default function MasteryPhase({
             {practiceScore}
           </span>
         </div>
-      </motion.div>
+      </div>
 
       {/* Phase Completion Summary */}
-      <motion.div
-        variants={itemVariants}
-        className="blueprint-card blueprint-premium"
-      >
-        <h3 className="font-serif text-lg font-semibold text-ink-black mb-4">
-          Completion Summary
-        </h3>
-        <div className="space-y-3">
-          <div className="flex items-center gap-4 p-3 bg-green-50 rounded-lg border border-green-200">
+      <div className="bg-white rounded-lg border-2 border-blueprint-navy/20 shadow-lg overflow-hidden">
+        <div className="bg-blueprint-navy/5 px-6 py-4 border-b-2 border-blueprint-navy/10">
+          <h3 className="font-serif text-lg font-bold text-ink-black">
+            Completion Summary
+          </h3>
+        </div>
+        <div className="p-6 space-y-3">
+          <div className="flex items-center gap-4 p-3 bg-green-50 rounded-lg border-2 border-green-200">
             <div className="w-10 h-10 rounded-full bg-green-500 flex items-center justify-center">
               <Eye className="w-5 h-5 text-white" />
             </div>
@@ -187,7 +128,7 @@ export default function MasteryPhase({
             <CheckCircle2 className="w-6 h-6 text-green-500" />
           </div>
 
-          <div className="flex items-center gap-4 p-3 bg-green-50 rounded-lg border border-green-200">
+          <div className="flex items-center gap-4 p-3 bg-green-50 rounded-lg border-2 border-green-200">
             <div className="w-10 h-10 rounded-full bg-green-500 flex items-center justify-center">
               <BookOpen className="w-5 h-5 text-white" />
             </div>
@@ -200,7 +141,7 @@ export default function MasteryPhase({
             <CheckCircle2 className="w-6 h-6 text-green-500" />
           </div>
 
-          <div className="flex items-center gap-4 p-3 bg-green-50 rounded-lg border border-green-200">
+          <div className="flex items-center gap-4 p-3 bg-green-50 rounded-lg border-2 border-green-200">
             <div className="w-10 h-10 rounded-full bg-green-500 flex items-center justify-center">
               <Calculator className="w-5 h-5 text-white" />
             </div>
@@ -213,20 +154,11 @@ export default function MasteryPhase({
             <CheckCircle2 className="w-6 h-6 text-green-500" />
           </div>
         </div>
-      </motion.div>
+      </div>
 
       {/* Pattern Mastery Certificate */}
-      <motion.div
-        variants={itemVariants}
-        className="relative blueprint-card blueprint-premium overflow-hidden"
-      >
-        {/* Blueprint corner marks */}
-        <div className="blueprint-corner-tl" />
-        <div className="blueprint-corner-tr" />
-        <div className="blueprint-corner-bl" />
-        <div className="blueprint-corner-br" />
-
-        <div className="text-center">
+      <div className="bg-white rounded-lg border-2 border-blueprint-navy/20 shadow-lg overflow-hidden">
+        <div className="p-8 text-center">
           <span className="font-mono text-xs text-pencil-gray uppercase tracking-wider block mb-2">
             Engineering Library Archive
           </span>
@@ -248,16 +180,13 @@ export default function MasteryPhase({
             <span>Completed on {new Date().toLocaleDateString()}</span>
           </div>
         </div>
-      </motion.div>
+      </div>
 
       {/* Action Buttons */}
-      <motion.div
-        variants={itemVariants}
-        className="flex flex-col sm:flex-row gap-4"
-      >
+      <div className="flex flex-col sm:flex-row gap-4">
         <button
           onClick={onPracticeAgain}
-          className="flex-1 px-6 py-4 bg-white border-2 border-pencil-gray/20 text-pencil-gray rounded-lg font-mono text-sm uppercase tracking-wider hover:border-pencil-gray/40 transition-colors flex items-center justify-center gap-2"
+          className="flex-1 px-6 py-4 bg-white border-2 border-pencil-gray/30 text-pencil-gray rounded-lg font-mono text-sm uppercase tracking-wider hover:border-pencil-gray/60 transition-colors flex items-center justify-center gap-2"
         >
           <RotateCcw className="w-4 h-4" />
           Review Again
@@ -269,7 +198,7 @@ export default function MasteryPhase({
           Back to Archive
           <ArrowRight className="w-4 h-4" />
         </button>
-      </motion.div>
-    </motion.div>
+      </div>
+    </div>
   );
 }
