@@ -85,11 +85,11 @@
   /* Graph paper grid background */
   .graph-paper {
     background-color: var(--paper-cream);
-    background-image: 
+    background-image:
       linear-gradient(var(--pencil-gray) 1px, transparent 1px),
       linear-gradient(90deg, var(--pencil-gray) 1px, transparent 1px);
     background-size: 20px 20px;
-    background-position: center center;
+    background-position: 0 0;
     opacity: 0.08;
   }
   
@@ -1133,4 +1133,167 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* ==========================================================================
+   PREMIUM BLUEPRINT CARD SYSTEM
+   Content-first design with progressive enhancement
+   ========================================================================== */
+
+/* Base blueprint card - always visible */
+.blueprint-card {
+  position: relative;
+  background: white;
+  border: 1px solid rgba(30, 58, 95, 0.4);
+  border-radius: 2px;
+  padding: 24px;
+  box-shadow:
+    /* Layer 1: Sharp contact shadow */
+    0 1px 2px rgba(30, 58, 95, 0.15),
+    /* Layer 2: Mid diffusion */
+    0 4px 8px rgba(30, 58, 95, 0.1),
+    /* Layer 3: Atmospheric haze */
+    0 12px 24px rgba(30, 58, 95, 0.08),
+    /* Layer 4: Deep ambient */
+    0 24px 48px rgba(30, 58, 95, 0.05),
+    /* Inset: Paper pressed into surface */
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+/* Premium variant with grid overlay */
+.blueprint-premium {
+  position: relative;
+}
+
+.blueprint-premium::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(30, 58, 95, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(30, 58, 95, 0.03) 1px, transparent 1px);
+  background-size: 20px 20px;
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+/* Corner registration marks */
+.blueprint-corner-tl,
+.blueprint-corner-tr,
+.blueprint-corner-bl,
+.blueprint-corner-br {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-color: var(--blueprint-navy);
+  border-style: solid;
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.blueprint-corner-tl {
+  top: 8px;
+  left: 8px;
+  border-width: 2px 0 0 2px;
+}
+
+.blueprint-corner-tr {
+  top: 8px;
+  right: 8px;
+  border-width: 2px 2px 0 0;
+}
+
+.blueprint-corner-bl {
+  bottom: 8px;
+  left: 8px;
+  border-width: 0 0 2px 2px;
+}
+
+.blueprint-corner-br {
+  bottom: 8px;
+  right: 8px;
+  border-width: 0 2px 2px 0;
+}
+
+/* Drawing number stamp */
+.drawing-number {
+  position: absolute;
+  top: 8px;
+  right: 32px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--blueprint-navy);
+  opacity: 0.5;
+  padding: 2px 6px;
+  border: 1px solid var(--blueprint-navy);
+  background: rgba(30, 58, 95, 0.05);
+  pointer-events: none;
+}
+
+/* Scale indicator */
+.scale-indicator {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  color: var(--blueprint-navy);
+  opacity: 0.6;
+  padding: 4px 8px;
+  border: 1px solid var(--blueprint-navy);
+  background: rgba(30, 58, 95, 0.05);
+  pointer-events: none;
+}
+
+/* State classes for high contrast */
+.state-locked {
+  background: repeating-linear-gradient(
+    45deg,
+    rgba(61, 61, 61, 0.08),
+    rgba(61, 61, 61, 0.08) 10px,
+    rgba(61, 61, 61, 0.04) 10px,
+    rgba(61, 61, 61, 0.04) 20px
+  );
+  border: 2px dashed rgba(61, 61, 61, 0.4);
+  color: var(--pencil-gray);
+}
+
+.state-active {
+  background: white;
+  border: 2px solid var(--blueprint-navy);
+  box-shadow:
+    0 2px 4px rgba(30, 58, 95, 0.1),
+    0 4px 8px rgba(30, 58, 95, 0.05);
+}
+
+.state-completed {
+  background: white;
+  border: 2px solid #22c55e;
+  box-shadow:
+    0 2px 4px rgba(34, 197, 94, 0.15),
+    0 4px 8px rgba(34, 197, 94, 0.1);
+}
+
+/* Heat reveal container */
+.heat-reveal-container {
+  position: relative;
+  cursor: pointer;
+}
+
+/* Reduced motion support */
+.reduced-motion * {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+/* GPU acceleration for animated elements */
+.will-change-transform {
+  will-change: transform;
+  transform: translateZ(0);
+  backface-visibility: hidden;
 }
