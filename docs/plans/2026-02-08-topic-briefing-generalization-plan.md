@@ -1,3 +1,13 @@
+---
+title: "topic briefing generalization plan"
+description: "Implementation plan for topic briefing generalization plan"
+category: plan
+status: current
+created: 2026-02-08
+updated: 2026-02-08
+version: "1.0"
+---
+
 # Topic Briefing Generalization - Swarm Implementation Plan
 
 > **For Claude:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.

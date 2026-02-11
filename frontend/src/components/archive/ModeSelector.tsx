@@ -1,21 +1,74 @@
 // ModeSelector.tsx - Archive view mode selector with Engineering Library aesthetic
+import { motion } from 'framer-motion';
 import { Target, ClipboardList, BookOpen, Sparkles } from 'lucide-react';
+import { EASING, DURATION, STAGGER } from '../../lib/animations';
 
 type ModeId = 'technique' | 'exam' | 'library' | 'patterns';
 
+// Readonly interfaces (react:components)
 interface ModeSelectorProps {
-  activeMode: ModeId;
-  onModeChange: (mode: ModeId) => void;
+  readonly activeMode: ModeId;
+  readonly onModeChange: (mode: ModeId) => void;
 }
 
 interface ModeDef {
-  id: ModeId;
-  label: string;
-  description: string;
-  icon: React.ReactNode;
-  accentColor: string;
-  bgColor: string;
+  readonly id: ModeId;
+  readonly label: string;
+  readonly description: string;
+  readonly icon: React.ReactNode;
+  readonly accentColor: string;
+  readonly bgColor: string;
 }
+
+// Hoisted animation variants (vercel-react-best-practices: no inline objects)
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      duration: DURATION.normal,
+      ease: EASING.entrance,
+      staggerChildren: STAGGER.tight,
+    },
+  },
+};
+
+const buttonVariants = {
+  inactive: {
+    scale: 1,
+    y: 0,
+    transition: {
+      duration: DURATION.micro,
+      ease: EASING.smooth,
+    },
+  },
+  active: {
+    scale: 1.02,
+    y: -1,
+    transition: {
+      type: 'spring',
+      stiffness: 400,
+      damping: 25,
+    },
+  },
+};
+
+const indicatorVariants = {
+  hidden: { opacity: 0, scale: 0 },
+  visible: {
+    opacity: 1,
+    scale: 1,
+    transition: {
+      type: 'spring',
+      stiffness: 400,
+    },
+  },
+  exit: {
+    opacity: 0,
+    scale: 0,
+    transition: { duration: DURATION.fast },
+  },
+};
 
 export default function ModeSelector({ activeMode, onModeChange }: ModeSelectorProps) {
   const modes: ModeDef[] = [
@@ -54,19 +107,24 @@ export default function ModeSelector({ activeMode, onModeChange }: ModeSelectorP
   ];
 
   return (
-    <div className="w-full">
+    <motion.div
+      className="w-full"
+      initial="hidden"
+      animate="visible"
+      variants={containerVariants}
+    >
       <div className="flex flex-col sm:flex-row gap-2 sm:gap-0">
-        {modes.map((mode) => {
+        {modes.map((mode, index) => {
           const isActive = activeMode === mode.id;
 
           return (
-            <button
+            <motion.button
               key={mode.id}
               onClick={() => onModeChange(mode.id)}
               className={`
                 relative flex-1 flex items-center justify-center gap-3 px-4 py-4
                 font-condensed text-sm uppercase tracking-wide
-                transition-all duration-300 ease-out
+                transition-colors duration-300 ease-out
                 border-2
                 ${isActive
                   ? 'bg-amber-500 text-ink-black border-transparent shadow-md'
@@ -75,14 +133,20 @@ export default function ModeSelector({ activeMode, onModeChange }: ModeSelectorP
                 ${mode.id === 'technique' ? 'sm:rounded-l-lg' : ''}
                 ${mode.id === 'library' ? 'sm:rounded-r-lg' : ''}
               `}
-              style={{
-                transform: isActive ? 'translateY(-1px)' : 'translateY(0)',
-              }}
+              variants={buttonVariants}
+              animate={isActive ? 'active' : 'inactive'}
+              whileHover={{ scale: isActive ? 1.02 : 1.01 }}
+              whileTap={{ scale: 0.98 }}
+              custom={index}
             >
               {/* Icon */}
-              <span className={isActive ? 'opacity-100' : 'opacity-50'}>
+              <motion.span
+                className={isActive ? 'opacity-100' : 'opacity-50'}
+                animate={{ rotate: isActive ? 0 : 0 }}
+                whileHover={{ rotate: isActive ? 0 : 5 }}
+              >
                 {mode.icon}
-              </span>
+              </motion.span>
 
               {/* Label */}
               <span className={`whitespace-nowrap ${isActive ? 'opacity-100' : 'opacity-50'}`}>
@@ -91,28 +155,48 @@ export default function ModeSelector({ activeMode, onModeChange }: ModeSelectorP
 
               {/* Active indicator dot */}
               {isActive && (
-                <span className="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-ink-black/30" />
+                <motion.span
+                  className="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-ink-black/30"
+                  initial="hidden"
+                  animate="visible"
+                  exit="exit"
+                  variants={indicatorVariants}
+                />
               )}
 
               {/* Bottom accent line for active mode (mobile only) */}
               {isActive && (
-                <span
+                <motion.span
                   className="absolute bottom-0 left-0 right-0 h-1 sm:hidden"
                   style={{ backgroundColor: mode.accentColor }}
+                  initial={{ scaleX: 0 }}
+                  animate={{ scaleX: 1 }}
+                  transition={{ duration: DURATION.micro }}
                 />
               )}
-            </button>
+            </motion.button>
           );
         })}
       </div>
 
       {/* Mode description */}
-      <div className="mt-3 text-center">
-        <p className="font-mono text-xs text-pencil-gray">
+      <motion.div
+        className="mt-3 text-center"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.3 }}
+        key={activeMode}
+      >
+        <motion.p
+          className="font-mono text-xs text-pencil-gray"
+          initial={{ opacity: 0, y: -5 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: DURATION.fast }}
+        >
           {modes.find(m => m.id === activeMode)?.description}
-        </p>
-      </div>
-    </div>
+        </motion.p>
+      </motion.div>
+    </motion.div>
   );
 }
 

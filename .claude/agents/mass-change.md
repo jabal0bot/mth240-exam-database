@@ -1,3 +1,8 @@
+---
+name: mass-change
+description: Auto-generated agent
+---
+
 # Mass Change Agent
 
 ## Purpose

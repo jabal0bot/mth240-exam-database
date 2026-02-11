@@ -1,3 +1,13 @@
+---
+title: "profile page redesign design"
+description: "Implementation plan for profile page redesign design"
+category: plan
+status: current
+created: 2026-02-08
+updated: 2026-02-08
+version: "1.0"
+---
+
 # Profile Page Redesign - Design Document
 
 ## Overview

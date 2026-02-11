@@ -1,3 +1,13 @@
+---
+title: "hybrid midterm implementation"
+description: "Implementation plan for hybrid midterm implementation"
+category: plan
+status: current
+created: 2026-02-07
+updated: 2026-02-07
+version: "1.0"
+---
+
 # Hybrid Smart Presets Midterm Implementation Plan
 
 > **For Claude:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.

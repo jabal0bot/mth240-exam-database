@@ -5,6 +5,7 @@ export interface Pattern {
   canonical_form_latex: string;
   identification_signal: string;
   frequency: 'Very High' | 'High' | 'Medium' | 'Low' | string;
+  estimated_time?: string;
   strategy: {
     step_1: string;
     step_2: string;

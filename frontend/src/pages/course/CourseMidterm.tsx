@@ -1,21 +1,127 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Timer, Lightbulb, EyeOff, CheckCircle } from 'lucide-react';
 import { apiPost } from '../../lib/api';
 import LatexRenderer, { LatexDisplay } from '../../components/LatexRenderer';
 import { PRESETS } from '../../data/midtermPresets';
 import type { MidtermWeightingConfig } from '../../types/midterm';
+import { EASING, DURATION, STAGGER } from '../../lib/animations';
 
+// Readonly interfaces (react:components)
 interface Question {
-  id: string;
-  question_text: string;
-  solution_steps: string;
-  answer?: string;
-  topic_name?: string;
-  points?: number;
-  difficulty?: number;
-  question_number?: string;
+  readonly id: string;
+  readonly question_text: string;
+  readonly solution_steps: string;
+  readonly answer?: string;
+  readonly topic_name?: string;
+  readonly points?: number;
+  readonly difficulty?: number;
+  readonly question_number?: string;
 }
+
+// Hoisted animation variants (vercel-react-best-practices: no inline objects)
+const pageVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      duration: DURATION.normal,
+      ease: EASING.entrance,
+      staggerChildren: STAGGER.normal,
+      delayChildren: 0.1,
+    },
+  },
+};
+
+const headerVariants = {
+  hidden: { opacity: 0, y: -20 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: DURATION.slow,
+      ease: EASING.entrance,
+    },
+  },
+};
+
+const progressVariants = {
+  hidden: { opacity: 0, scaleX: 0 },
+  visible: {
+    opacity: 1,
+    scaleX: 1,
+    transition: {
+      duration: DURATION.slow,
+      ease: EASING.entrance,
+    },
+  },
+};
+
+const questionVariants = {
+  hidden: { opacity: 0, x: 20 },
+  visible: {
+    opacity: 1,
+    x: 0,
+    transition: {
+      duration: DURATION.slow,
+      ease: EASING.entrance,
+    },
+  },
+  exit: {
+    opacity: 0,
+    x: -20,
+    transition: {
+      duration: DURATION.fast,
+      ease: EASING.exit,
+    },
+  },
+};
+
+const solutionVariants = {
+  hidden: { opacity: 0, height: 0 },
+  visible: {
+    opacity: 1,
+    height: 'auto',
+    transition: {
+      duration: DURATION.slow,
+      ease: EASING.entrance,
+    },
+  },
+  exit: {
+    opacity: 0,
+    height: 0,
+    transition: {
+      duration: DURATION.fast,
+      ease: EASING.exit,
+    },
+  },
+};
+
+const completionVariants = {
+  hidden: { opacity: 0, y: 20, scale: 0.95 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: {
+      duration: DURATION.slow,
+      ease: EASING.bounce,
+    },
+  },
+};
+
+const segmentVariants = {
+  inactive: { scale: 1 },
+  active: {
+    scale: 1.05,
+    transition: {
+      type: 'spring' as const,
+      stiffness: 400,
+    },
+  },
+  completed: { scale: 1 },
+};
 
 export default function CourseMidterm() {
   const { slug, difficulty } = useParams<{ slug: string; difficulty: string }>();
@@ -160,40 +266,74 @@ export default function CourseMidterm() {
   };
 
   return (
-    <div className="p-8 lg:p-12 max-w-5xl mx-auto">
+    <motion.div
+      className="p-8 lg:p-12 max-w-5xl mx-auto"
+      initial="hidden"
+      animate="visible"
+      variants={pageVariants}
+    >
       {/* Header */}
-      <div className="flex items-center justify-between mb-8">
+      <motion.div
+        className="flex items-center justify-between mb-8"
+        variants={headerVariants}
+      >
         <div>
           <div className="flex items-center gap-3 mb-2">
             <h1 className="font-serif font-semibold text-ink-black text-3xl capitalize">
               {configMeta?.name || (difficulty === 'quick' ? 'Quick Review' : difficulty === 'deep' ? 'Deep Dive' : difficulty === 'standard' ? 'Standard Exam' : `${difficulty} Midterm`)}
             </h1>
-            {completed.has(currentQuestion) && (
-              <CheckCircle className="w-5 h-5 text-green-600" />
-            )}
+            <AnimatePresence>
+              {completed.has(currentQuestion) && (
+                <motion.div
+                  initial={{ opacity: 0, scale: 0 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0 }}
+                  transition={{ type: 'spring', stiffness: 400 }}
+                >
+                  <CheckCircle className="w-5 h-5 text-green-600" />
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
           <p className="font-sans text-pencil-gray">
             {totalQuestions} questions • Question {currentQuestion} of {totalQuestions}
           </p>
         </div>
-        <div className="flex items-center gap-4">
+        <motion.div
+          className="flex items-center gap-4"
+          initial={{ opacity: 0, x: 20 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: DURATION.slow, ease: EASING.entrance, delay: 0.2 }}
+        >
           <div className="flex items-center gap-2 text-pencil-gray bg-paper-aged px-3 py-1.5 rounded">
             <Timer className="w-4 h-4" />
-            <span className="font-mono text-sm">{formatTime(timeElapsed)}</span>
+            <motion.span
+              className="font-mono text-sm"
+              key={timeElapsed}
+              initial={{ opacity: 0.5, y: -5 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.2 }}
+            >
+              {formatTime(timeElapsed)}
+            </motion.span>
           </div>
-        </div>
-      </div>
+        </motion.div>
+      </motion.div>
 
       {/* Progress Bar */}
-      <div className="flex items-center gap-1 mb-6">
+      <motion.div
+        className="flex items-center gap-1 mb-6"
+        variants={progressVariants}
+        style={{ originX: 0 }}
+      >
         {Array.from({ length: totalQuestions }, (_, i) => (
-          <button
+          <motion.button
             key={i}
             onClick={() => {
               setCurrentQuestion(i + 1);
               setShowSolution(false);
             }}
-            className={`flex-1 h-3 min-w-[24px] rounded-sm transition-all focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blueprint-navy ${
+            className={`flex-1 h-3 min-w-[24px] rounded-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blueprint-navy ${
               i + 1 === currentQuestion
                 ? 'bg-blueprint-navy'
                 : completed.has(i + 1)
@@ -202,135 +342,220 @@ export default function CourseMidterm() {
             }`}
             aria-label={`Go to question ${i + 1}`}
             aria-current={i + 1 === currentQuestion ? 'true' : undefined}
+            variants={segmentVariants}
+            animate={
+              i + 1 === currentQuestion
+                ? 'active'
+                : completed.has(i + 1)
+                ? 'completed'
+                : 'inactive'
+            }
+            whileHover={{ scale: 1.1 }}
+            whileTap={{ scale: 0.95 }}
+            initial={{ opacity: 0, scaleX: 0 }}
+            custom={i}
           />
         ))}
-      </div>
+      </motion.div>
 
       {/* Question Card */}
       <div className="index-card p-6 lg:p-8 mb-6">
         {/* Question Header */}
         <div className="flex items-center justify-between mb-6 pb-4 border-b border-pencil-gray/10">
           <div className="flex items-center gap-3">
-            <span className="font-mono text-sm text-pencil-gray">
+            <motion.span
+              className="font-mono text-sm text-pencil-gray"
+              key={currentQuestion}
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: DURATION.fast }}
+            >
               Q{current?.question_number || currentQuestion}
-            </span>
+            </motion.span>
             {current?.topic_name && (
-              <span className="topic-tag text-[10px]">{current.topic_name}</span>
+              <motion.span
+                className="topic-tag text-[10px]"
+                key={current.topic_name}
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: 0.1 }}
+              >
+                {current.topic_name}
+              </motion.span>
             )}
           </div>
           <div className="flex items-center gap-3">
             {current?.points && (
-              <span className="font-mono text-xs text-pencil-gray">{current.points} pts</span>
+              <motion.span
+                className="font-mono text-xs text-pencil-gray"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.1 }}
+              >
+                {current.points} pts
+              </motion.span>
             )}
             {current?.difficulty && (
-              <div className="flex items-center gap-1">
+              <motion.div
+                className="flex items-center gap-1"
+                initial={{ opacity: 0, x: 10 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.15 }}
+              >
                 <div className={`w-2 h-2 rounded-full ${getDifficultyColor(current.difficulty)}`} />
                 <span className="font-condensed text-[10px] uppercase text-pencil-gray">
                   Difficulty {current.difficulty}/5
                 </span>
-              </div>
+              </motion.div>
             )}
           </div>
         </div>
 
-        {/* Question Text */}
-        <div className="mb-8 font-serif text-ink-black text-lg leading-relaxed">
-          <LatexRenderer tex={current?.question_text || 'Question loading...'} />
-        </div>
+        {/* Question Text with AnimatePresence */}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={currentQuestion}
+            className="mb-8 font-serif text-ink-black text-lg leading-relaxed"
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            variants={questionVariants}
+          >
+            <LatexRenderer tex={current?.question_text || 'Question loading...'} />
+          </motion.div>
+        </AnimatePresence>
 
-        {/* Solution Section */}
-        {showSolution && current?.solution_steps && (
-          <div className="bg-paper-aged/50 border-l-4 border-blueprint-navy p-6 mb-6">
-            <h3 className="font-condensed text-blueprint-navy text-xs uppercase tracking-widest mb-4">
-              Solution
-            </h3>
-            <div className="font-sans text-ink-black text-sm leading-relaxed whitespace-pre-line">
-              <LatexDisplay tex={current.solution_steps} />
-            </div>
-            {current.answer && (
-              <div className="mt-4 pt-4 border-t border-pencil-gray/20">
-                <span className="font-condensed text-[10px] uppercase tracking-widest text-pencil-gray">
-                  Answer: {' '}
-                </span>
-                <span className="font-mono text-ink-black">
-                  <LatexRenderer tex={current.answer} />
-                </span>
+        {/* Solution Section with AnimatePresence */}
+        <AnimatePresence>
+          {showSolution && current?.solution_steps && (
+            <motion.div
+              className="bg-paper-aged/50 border-l-4 border-blueprint-navy p-6 mb-6 overflow-hidden"
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              variants={solutionVariants}
+            >
+              <h3 className="font-condensed text-blueprint-navy text-xs uppercase tracking-widest mb-4">
+                Solution
+              </h3>
+              <div className="font-sans text-ink-black text-sm leading-relaxed whitespace-pre-line">
+                <LatexDisplay tex={current.solution_steps} />
               </div>
-            )}
-          </div>
-        )}
+              {current.answer && (
+                <motion.div
+                  className="mt-4 pt-4 border-t border-pencil-gray/20"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.2 }}
+                >
+                  <span className="font-condensed text-[10px] uppercase tracking-widest text-pencil-gray">
+                    Answer: {' '}
+                  </span>
+                  <span className="font-mono text-ink-black">
+                    <LatexRenderer tex={current.answer} />
+                  </span>
+                </motion.div>
+              )}
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Action Buttons */}
         <div className="flex items-center gap-4">
           {!showSolution ? (
             <>
-              <button
+              <motion.button
                 onClick={markCompleted}
                 className="btn-blueprint flex items-center gap-2"
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
               >
                 <CheckCircle className="w-4 h-4" />
                 Mark Completed
-              </button>
-              <button
+              </motion.button>
+              <motion.button
                 onClick={() => setShowSolution(true)}
                 className="flex items-center gap-2 font-sans text-pencil-gray hover:text-blueprint-navy transition-colors"
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
               >
                 <Lightbulb className="w-4 h-4" />
                 Show Solution
-              </button>
+              </motion.button>
             </>
           ) : (
-            <button
+            <motion.button
               onClick={() => setShowSolution(false)}
               className="flex items-center gap-2 font-sans text-pencil-gray hover:text-blueprint-navy transition-colors"
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
             >
               <EyeOff className="w-4 h-4" />
               Hide Solution
-            </button>
+            </motion.button>
           )}
         </div>
       </div>
 
       {/* Navigation */}
-      <div className="flex items-center justify-between">
-        <button
+      <motion.div
+        className="flex items-center justify-between"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.3 }}
+      >
+        <motion.button
           disabled={currentQuestion === 1}
           onClick={handlePrevious}
           className="flex items-center gap-2 font-sans text-pencil-gray hover:text-ink-black disabled:opacity-30 transition-colors"
+          whileHover={currentQuestion > 1 ? { x: -4 } : {}}
+          whileTap={currentQuestion > 1 ? { scale: 0.95 } : {}}
         >
           <ChevronLeft className="w-4 h-4" />
           Previous
-        </button>
+        </motion.button>
 
-        <button
+        <motion.button
           className="font-sans text-pencil-gray hover:text-ink-black"
           onClick={() => {
             if (confirm('Exit midterm? Your progress will be saved.')) {
               navigate(`/course/${slug}/archive`);
             }
           }}
+          whileHover={{ scale: 1.02 }}
+          whileTap={{ scale: 0.98 }}
         >
           Exit Midterm
-        </button>
+        </motion.button>
 
-        <button
+        <motion.button
           disabled={currentQuestion >= totalQuestions}
           onClick={handleNext}
           className="flex items-center gap-2 font-sans text-pencil-gray hover:text-ink-black disabled:opacity-30 transition-colors"
+          whileHover={currentQuestion < totalQuestions ? { x: 4 } : {}}
+          whileTap={currentQuestion < totalQuestions ? { scale: 0.95 } : {}}
         >
           Next
           <ChevronRight className="w-4 h-4" />
-        </button>
-      </div>
+        </motion.button>
+      </motion.div>
 
       {/* Completion Summary */}
-      {completed.size > 0 && (
-        <div className="mt-8 p-4 bg-green-50 border border-green-200 rounded">
-          <p className="font-sans text-green-800 text-sm">
-            Progress: {completed.size} of {totalQuestions} questions completed
-          </p>
-        </div>
-      )}
-    </div>
+      <AnimatePresence>
+        {completed.size > 0 && (
+          <motion.div
+            className="mt-8 p-4 bg-green-50 border border-green-200 rounded"
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            variants={completionVariants}
+          >
+            <p className="font-sans text-green-800 text-sm">
+              Progress: {completed.size} of {totalQuestions} questions completed
+            </p>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.div>
   );
 }

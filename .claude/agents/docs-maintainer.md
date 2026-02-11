@@ -1,3 +1,8 @@
+---
+name: docs-maintainer
+description: Auto-generated agent
+---
+
 # Documentation Maintainer Agent
 
 ## Purpose

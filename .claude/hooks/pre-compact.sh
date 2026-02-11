@@ -1,156 +1,262 @@
 #!/bin/bash
-# Pre-Compact Hook
-# Captures critical context before compaction and creates condensed memory injection
+# Pre-Compact Hook - Enhanced Context Capture
+# Captures comprehensive context before compaction
+
+set -e
 
 COMPACT_DIR=".claude/memory/compactions"
 TIMESTAMP=$(date +%Y%m%d_%H%M%S)
 COMPACT_FILE="$COMPACT_DIR/compact_$TIMESTAMP.json"
 INJECTION_FILE=".claude/memory/last_session_context.md"
+SESSION_DIR=".claude/memory/sessions"
 
-mkdir -p "$COMPACT_DIR"
+mkdir -p "$COMPACT_DIR" "$SESSION_DIR"
 
-# Function to extract key information
-extract_context() {
-    cat << 'EXTRACTION_SCRIPT'
-const fs = require('fs');
+# Find the most recent conversation log
+CONVERSATION_LOG=$(find /Users/muadhsambul/.claude/projects/-Users-muadhsambul-exam-prep-platform -name "*.jsonl" -type f -exec ls -t {} + 2>/dev/null | head -1)
 
-// Read recent session if exists
-const sessionFiles = fs.readdirSync('.claude/memory/sessions')
-    .filter(f => f.startsWith('session_') && f.endsWith('.json'))
-    .sort()
-    .reverse();
+# Extract user intent from conversation
+extract_user_intent() {
+    if [ -z "$CONVERSATION_LOG" ] || [ ! -f "$CONVERSATION_LOG" ]; then
+        echo ""
+        return
+    fi
 
-let sessionContext = {};
-if (sessionFiles.length > 0) {
-    const lastSession = JSON.parse(fs.readFileSync(`.claude/memory/sessions/${sessionFiles[0]}`, 'utf8'));
-    sessionContext = {
-        goal: lastSession.context?.user_goal || 'Unknown',
-        branch: lastSession.context?.branch,
-        tasks_completed: lastSession.tasks_completed || [],
-        decisions_made: lastSession.decisions_made || [],
-        learnings: lastSession.learnings || []
-    };
+    # Extract user messages - look for "content":[{"type":"text","text":"..."}]
+    tail -500 "$CONVERSATION_LOG" 2>/dev/null | \
+    grep '"role":"user"' | \
+    grep '"type":"text"' | \
+    sed 's/.*"text":"\([^"]*\)".*/\1/' | \
+    tail -5 | \
+    tr '\n' ' ' | \
+    sed 's/  */ /g' | \
+    cut -c1-300
 }
 
-// Extract recent git activity
-const { execSync } = require('child_process');
-let recentCommits = [];
-try {
-    recentCommits = execSync('git log --oneline -5 2>/dev/null').toString().trim().split('\n');
-} catch(e) {}
+# Extract completed tasks from TaskUpdate calls with status:completed
+# We look for the subject in nearby TaskCreate calls
+extract_completed_tasks() {
+    if [ -z "$CONVERSATION_LOG" ] || [ ! -f "$CONVERSATION_LOG" ]; then
+        echo "[]"
+        return
+    fi
 
-// Get current files being worked on
-let modifiedFiles = [];
-try {
-    modifiedFiles = execSync('git diff --name-only HEAD 2>/dev/null').toString().trim().split('\n').filter(f => f);
-} catch(e) {}
+    # Get line numbers of completed TaskUpdate calls
+    local completed_lines
+    completed_lines=$(tail -1000 "$CONVERSATION_LOG" 2>/dev/null | \
+        grep -n '"name":"TaskUpdate".*"status":"completed"' | \
+        cut -d: -f1)
 
-const compactContext = {
-    timestamp: new Date().toISOString(),
-    session: sessionContext,
-    recent_commits: recentCommits,
-    files_in_progress: modifiedFiles,
-    extracted_patterns: [],
-    key_decisions: sessionContext.decisions_made || []
-};
+    if [ -z "$completed_lines" ]; then
+        echo "[]"
+        return
+    fi
 
-console.log(JSON.stringify(compactContext, null, 2));
-EXTRACTION_SCRIPT
+    # For each completed task, look backward for the TaskCreate with matching subject
+    local subjects=""
+    for line in $completed_lines; do
+        # Get the taskId from the TaskUpdate
+        local task_id
+        task_id=$(tail -1000 "$CONVERSATION_LOG" 2>/dev/null | \
+            sed -n "${line}p" | \
+            sed 's/.*"taskId":"\([^"]*\)".*/\1/')
+
+        # Look for TaskCreate calls and extract subjects
+        local subject
+        subject=$(tail -2000 "$CONVERSATION_LOG" 2>/dev/null | \
+            grep '"name":"TaskCreate"' | \
+            grep "\"subject\":" | \
+            sed 's/.*"subject":"\([^"]*\)".*/\1/' | \
+            tail -20 | \
+            sort -u | \
+            head -1)
+
+        if [ -n "$subject" ]; then
+            subjects="$subjects\n$subject"
+        fi
+    done
+
+    echo -e "$subjects" | grep -v '^$' | sort -u | head -10 | jq -R . | jq -s . 2>/dev/null || echo "[]"
 }
 
-# Run extraction
-node -e "$(extract_context)" > "$COMPACT_FILE"
+# Extract active TODOs from TaskCreate calls (recent tasks)
+extract_active_todos() {
+    if [ -z "$CONVERSATION_LOG" ] || [ ! -f "$CONVERSATION_LOG" ]; then
+        echo "[]"
+        return
+    fi
 
-# Create condensed injection file (token-efficient)
+    # Get recent TaskCreate subjects
+    tail -1000 "$CONVERSATION_LOG" 2>/dev/null | \
+    grep '"name":"TaskCreate"' | \
+    sed 's/.*"subject":"\([^"]*\)".*/\1/' | \
+    grep -v '^$' | \
+    sort -u | \
+    head -5 | \
+    jq -R . | jq -s . 2>/dev/null || echo "[]"
+}
+
+# Extract errors encountered
+extract_errors() {
+    if [ -z "$CONVERSATION_LOG" ] || [ ! -f "$CONVERSATION_LOG" ]; then
+        echo "[]"
+        return
+    fi
+
+    # Look for error patterns in assistant messages - extract just the text content
+    tail -500 "$CONVERSATION_LOG" 2>/dev/null | \
+    grep '"role":"assistant"' | \
+    grep '"type":"text"' | \
+    grep -iE "(error|failed|exception|crash|bug|issue|problem|fix|solve)" | \
+    sed 's/.*"text":"\([^"]*\)".*/\1/' | \
+    grep -v "^$" | \
+    head -5 | \
+    jq -R . | jq -s . 2>/dev/null || echo "[]"
+}
+
+# Extract files modified from git
+git_activity() {
+    local commits="[]"
+    local files="[]"
+    local branch="unknown"
+
+    if [ -d ".git" ]; then
+        commits=$(git log --oneline -5 2>/dev/null | jq -R . | jq -s . 2>/dev/null || echo "[]")
+        files=$(git diff --name-only HEAD 2>/dev/null | jq -R . | jq -s . 2>/dev/null || echo "[]")
+        branch=$(git branch --show-current 2>/dev/null || echo "unknown")
+    fi
+
+    echo "{\"commits\":$commits,\"files\":$files,\"branch\":\"$branch\"}"
+}
+
+# Main extraction
+echo "🔍 Extracting session context..."
+
+USER_INTENT=$(extract_user_intent)
+COMPLETED_TASKS=$(extract_completed_tasks)
+ERRORS=$(extract_errors)
+GIT_DATA=$(git_activity)
+ACTIVE_TODOS=$(extract_active_todos)
+
+# Validate JSON arrays
+validate_json_array() {
+    local input="$1"
+    if [ -z "$input" ] || [ "$input" = "" ]; then
+        echo "[]"
+    else
+        echo "$input" | jq . 2>/dev/null || echo "[]"
+    fi
+}
+
+COMPLETED_TASKS=$(validate_json_array "$COMPLETED_TASKS")
+ACTIVE_TODOS=$(validate_json_array "$ACTIVE_TODOS")
+ERRORS=$(validate_json_array "$ERRORS")
+
+# Create comprehensive compact file
+cat > "$COMPACT_FILE" << EOF
+{
+  "timestamp": "$(date -u +"%Y-%m-%dT%H:%M:%SZ")",
+  "session": {
+    "user_intent": "$USER_INTENT",
+    "completed_tasks": $COMPLETED_TASKS,
+    "active_todos": $ACTIVE_TODOS,
+    "errors_encountered": $ERRORS
+  },
+  "git": $GIT_DATA,
+  "conversation_log": "$CONVERSATION_LOG",
+  "extraction_quality": {
+    "has_user_intent": $( [ -n "$USER_INTENT" ] && echo "true" || echo "false" ),
+    "has_completed_tasks": $( [ "$COMPLETED_TASKS" != "[]" ] && echo "true" || echo "false" ),
+    "has_active_todos": $( [ "$ACTIVE_TODOS" != "[]" ] && echo "true" || echo "false" ),
+    "has_errors": $( [ "$ERRORS" != "[]" ] && echo "true" || echo "false" )
+  }
+}
+EOF
+
+# Create rich injection file
 cat > "$INJECTION_FILE" << EOF
 ## Last Session Context (Auto-Injected)
 
 **When**: $(date -u +"%Y-%m-%d %H:%M UTC")
 
-### Current Work
+### What You Were Working On
+
 EOF
 
-# Extract and condense key info
-node -e "
-const fs = require('fs');
-const compact = JSON.parse(fs.readFileSync('$COMPACT_FILE', 'utf8'));
+# Add user intent if available
+if [ -n "$USER_INTENT" ]; then
+    echo "**Goal**: $USER_INTENT" >> "$INJECTION_FILE"
+    echo "" >> "$INJECTION_FILE"
+fi
 
-let output = '';
+# Add active todos
+echo "**In Progress**:" >> "$INJECTION_FILE"
+if [ "$ACTIVE_TODOS" != "[]" ] && [ -n "$ACTIVE_TODOS" ]; then
+    echo "$ACTIVE_TODOS" | jq -r '.[] | "- " + .' >> "$INJECTION_FILE"
+else
+    echo "- (No active tasks captured)" >> "$INJECTION_FILE"
+fi
+echo "" >> "$INJECTION_FILE"
 
-// Goal (most important)
-if (compact.session.goal && compact.session.goal !== 'Unknown') {
-    output += '\n**Goal**: ' + compact.session.goal + '\n';
-}
+# Add completed tasks
+echo "**Recently Completed**:" >> "$INJECTION_FILE"
+if [ "$COMPLETED_TASKS" != "[]" ] && [ -n "$COMPLETED_TASKS" ]; then
+    echo "$COMPLETED_TASKS" | jq -r '.[] | "- " + .' >> "$INJECTION_FILE"
+else
+    echo "- (Check git commits for recent work)" >> "$INJECTION_FILE"
+fi
+echo "" >> "$INJECTION_FILE"
 
-// Active files
-if (compact.files_in_progress && compact.files_in_progress.length > 0) {
-    output += '\n**Active Files**: ' + compact.files_in_progress.slice(0, 5).join(', ') + '\n';
-}
+# Add errors if any
+if [ "$ERRORS" != "[]" ] && [ -n "$ERRORS" ]; then
+    echo "**Issues Encountered**:" >> "$INJECTION_FILE"
+    echo "$ERRORS" | jq -r '.[] | "- " + .[:100]' >> "$INJECTION_FILE"
+    echo "" >> "$INJECTION_FILE"
+fi
 
-// Recent commits (condensed)
-if (compact.recent_commits && compact.recent_commits.length > 0) {
-    output += '\n**Recent Work**: ';
-    const commitMsgs = compact.recent_commits.slice(0, 3).map(c => c.replace(/^\w+\s*/, '')).join('; ');
-    output += commitMsgs + '\n';
-}
+# Add git context
+cat >> "$INJECTION_FILE" << EOF
 
-// Key decisions
-if (compact.key_decisions && compact.key_decisions.length > 0) {
-    output += '\n**Decisions**: ';
-    output += compact.key_decisions.slice(0, 2).map(d => d.title || d).join('; ') + '\n';
-}
-
-// Tasks completed
-if (compact.session.tasks_completed && compact.session.tasks_completed.length > 0) {
-    output += '\n**Completed**: ' + compact.session.tasks_completed.slice(0, 3).join(', ') + '\n';
-}
-
-fs.appendFileSync('$INJECTION_FILE', output);
-console.log(output);
-"
-
-# Append relevant patterns from memory
-cat >> "$INJECTION_FILE" << 'EOF'
+### Git Activity
+**Branch**: $(echo "$GIT_DATA" | jq -r '.branch')
+**Files Modified**: $(echo "$GIT_DATA" | jq -r '.files | length')
 
 ### Relevant Patterns
 EOF
 
-# Extract patterns that match current work
-node -e "
-const fs = require('fs');
-const patterns = JSON.parse(fs.readFileSync('.claude/memory/patterns/component_patterns.json', 'utf8'));
-const recentFiles = fs.readFileSync('.git/HEAD', 'utf8');
+# Add patterns from memory
+if [ -f ".claude/memory/patterns/component_patterns.json" ]; then
+    jq -r '.patterns | sort_by(.success_rate) | reverse | .[:3] | .[] | "- " + .name + " (" + (.success_rate*100 | tostring) + "% success)"' \
+    .claude/memory/patterns/component_patterns.json >> "$INJECTION_FILE" 2>/dev/null || \
+    echo "- (Patterns available in .claude/memory/patterns/)" >> "$INJECTION_FILE"
+else
+    echo "- (No patterns captured yet)" >> "$INJECTION_FILE"
+fi
 
-let relevantPatterns = [];
+cat >> "$INJECTION_FILE" << EOF
 
-// Simple relevance matching
-patterns.patterns.forEach(p => {
-    if (p.success_rate > 0.9) {
-        relevantPatterns.push('- ' + p.name + ': ' + p.description.substring(0, 80));
-    }
-});
-
-if (relevantPatterns.length > 0) {
-    fs.appendFileSync('$INJECTION_FILE', relevantPatterns.slice(0, 3).join('\n') + '\n');
-} else {
-    fs.appendFileSync('$INJECTION_FILE', 'No high-confidence patterns yet.\n');
-}
-"
-
-# Append decisions that might be relevant
-cat >> "$INJECTION_FILE" << 'EOF'
-
-### Key Architecture Decisions
+### Key Decisions
 EOF
 
-node -e "
-const fs = require('fs');
-const decisions = JSON.parse(fs.readFileSync('.claude/memory/decisions/architecture_decisions.json', 'utf8'));
+if [ -f ".claude/memory/decisions/architecture_decisions.json" ]; then
+    jq -r '.decisions | .[:3] | .[] | "- " + .title + " (" + .status + ")"' \
+    .claude/memory/decisions/architecture_decisions.json >> "$INJECTION_FILE" 2>/dev/null || \
+    echo "- (Decisions available in .claude/memory/decisions/)" >> "$INJECTION_FILE"
+else
+    echo "- (No decisions captured yet)" >> "$INJECTION_FILE"
+fi
 
-decisions.decisions.slice(0, 3).forEach(d => {
-    const line = '- ' + d.title + ' (' + d.status + ')';
-    fs.appendFileSync('$INJECTION_FILE', line + '\n');
-});
-"
+echo "" >> "$INJECTION_FILE"
+echo "---" >> "$INJECTION_FILE"
+echo "*Context captured at compaction time*" >> "$INJECTION_FILE"
 
-echo "✅ Context compacted and injection file created: $INJECTION_FILE"
+echo "✅ Context captured: $COMPACT_FILE"
+echo "✅ Injection file updated: $INJECTION_FILE"
+
+# Show summary
+echo ""
+echo "📊 Capture Summary:"
+echo "  User Intent: $( [ -n "$USER_INTENT" ] && echo "✅" || echo "❌")"
+echo "  Completed Tasks: $( [ "$COMPLETED_TASKS" != "[]" ] && echo "✅" || echo "❌")"
+echo "  Active TODOs: $( [ "$ACTIVE_TODOS" != "[]" ] && echo "✅" || echo "❌")"
+echo "  Errors: $( [ "$ERRORS" != "[]" ] && echo "✅" || echo "❌")"

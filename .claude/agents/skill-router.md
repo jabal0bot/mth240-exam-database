@@ -1,3 +1,8 @@
+---
+name: skill-router
+description: Auto-generated agent
+---
+
 # Skill Router Agent
 
 ## Purpose

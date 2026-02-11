@@ -1,3 +1,13 @@
+---
+title: "profile page redesign plan"
+description: "Implementation plan for profile page redesign plan"
+category: plan
+status: current
+created: 2026-02-08
+updated: 2026-02-08
+version: "1.0"
+---
+
 # Profile Page Redesign - Swarm Implementation Plan
 
 > **For Claude:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.

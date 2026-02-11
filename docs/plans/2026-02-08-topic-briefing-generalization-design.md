@@ -1,3 +1,13 @@
+---
+title: "topic briefing generalization design"
+description: "Implementation plan for topic briefing generalization design"
+category: plan
+status: current
+created: 2026-02-08
+updated: 2026-02-08
+version: "1.0"
+---
+
 # Topic Briefing Generalization - Design Document
 
 **Date**: 2026-02-08

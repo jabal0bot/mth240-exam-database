@@ -87,6 +87,10 @@ module.exports = {
         'index': '1px 1px 0 rgba(26, 26, 46, 0.1), 2px 2px 0 rgba(26, 26, 46, 0.05)',
         'index-hover': '2px 2px 0 rgba(26, 26, 46, 0.15), 3px 3px 0 rgba(26, 26, 46, 0.08)',
       },
+      zIndex: {
+        '60': '60',
+        '70': '70',
+      },
       keyframes: {
         "accordion-down": {
           from: { height: "0" },

@@ -1,3 +1,8 @@
+---
+name: performance-guardian
+description: Auto-generated agent
+---
+
 # Performance Guardian Agent
 
 ## Purpose

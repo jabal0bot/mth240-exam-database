@@ -17,7 +17,6 @@ import {
   DURATION,
   STAGGER,
   staggerContainer,
-  staggerItem,
 } from '../../lib/animations';
 
 // Import topic JSON content files
@@ -295,7 +294,7 @@ export default function TopicAnalysisDetail() {
         <p className="font-sans text-pencil-gray max-w-2xl">
           {topic.description}
         </p>
-      </div>
+      </motion.div>
 
       {/* Tab Navigation */}
       <motion.div
@@ -492,8 +491,9 @@ export default function TopicAnalysisDetail() {
               </div>
             </div>
           )}
-        </>
+        </motion.div>
       )}
+      </AnimatePresence>
 
       {/* Patterns Tab */}
       {activeTab === 'patterns' && (
@@ -657,6 +657,6 @@ export default function TopicAnalysisDetail() {
           </div>
         </>
       )}
-    </div>
+    </motion.div>
   );
 }

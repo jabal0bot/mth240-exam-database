@@ -1,23 +1,126 @@
-# Documentation
+---
+title: "Arkived Documentation"
+description: "Entry point for all project documentation"
+category: guide
+status: current
+created: 2026-02-10
+updated: 2026-02-10
+version: "1.0"
+---
 
-## Core Documents
+# Arkived Documentation
 
-| File | Purpose |
-|------|---------|
-| PRD.md | Product Requirements Document |
-| TECH_STACK.md | Technology stack and architecture decisions |
-| APP_FLOW.md | User flows and application navigation |
-| DESIGN_V2_ENGINEERING_LIBRARY.md | UI/UX design system and aesthetic |
-| DATA_INGESTION_PLAN.md | PDF → structured data pipeline and validation |
+> **Version:** 1.0
+> **Last Updated:** February 10, 2026
+> **Status:** Current
 
-## Backend
+---
 
-- BACKEND_DESIGN.md - API endpoints and data model design
-- BACKEND_STRUCTURE.md - Cloudflare Workers and D1 database structure
+## Quick Navigation
 
-## Research
+### Getting Started
+- [Quick Start](./guides/QUICK_START.md) - Get up and running in 30 minutes
+- [Project Overview](./guides/PROJECT_CLAUDE.md) - AI collaboration guide
 
-See `/research/` folder for:
-- Competitor analysis
-- Calculus 2 curriculum breakdown
-- Monetization psychology studies
+### Reference
+- [Architecture](./reference/ARCHITECTURE.md) - System design and tech stack
+- [API Reference](./reference/API_REFERENCE.md) - Complete endpoint documentation
+- [Database](./reference/DATABASE.md) - Schema and data models
+- [Frontend Guide](./reference/FRONTEND_GUIDE.md) - React app structure
+
+### Operations
+- [Deployment](./guides/DEPLOYMENT.md) - Build and deploy guide
+- [Troubleshooting](./guides/TROUBLESHOOTING.md) - Common issues and solutions
+- [Workflow](./guides/WORKFLOW.md) - Development workflow
+
+### Planning
+- [Implementation Plans](./plans/) - Feature specifications
+- [Architecture Decisions](./decisions/) - ADRs
+
+---
+
+## Documentation Structure
+
+```
+docs/
+├── standards/      # Meta documentation (this folder)
+│   ├── DOC_STANDARDS.md
+│   ├── TEMPLATES.md
+│   ├── VALIDATION.md
+│   └── MIGRATION_PLAN.md
+├── reference/      # Technical reference docs
+├── guides/         # How-to guides
+├── plans/          # Implementation plans
+├── decisions/      # Architecture decisions
+└── .scripts/       # Maintenance scripts
+```
+
+---
+
+## Standards
+
+All documentation follows [DOC_STANDARDS](./standards/DOC_STANDARDS.md):
+
+- YAML frontmatter required
+- Standardized naming conventions
+- Automated validation
+- Self-maintaining index
+
+---
+
+## Contributing
+
+### Creating New Documentation
+
+1. Choose the right folder based on [DOC_STANDARDS](./standards/DOC_STANDARDS.md)
+2. Use the appropriate [template](./standards/TEMPLATES.md)
+3. Run validation before committing:
+   ```bash
+   ./docs/.scripts/validate-docs.sh
+   ```
+
+### Updating Documentation
+
+1. Edit the file
+2. Frontmatter `updated` timestamp auto-updates via hooks
+3. Run validation:
+   ```bash
+   ./docs/.scripts/validate-docs.sh
+   ```
+4. Regenerate index if needed:
+   ```bash
+   ./docs/.scripts/generate-index.sh
+   ```
+
+---
+
+## Maintenance
+
+### Automated Maintenance
+
+- **On edit**: Timestamp updates, frontmatter validation
+- **Weekly**: Full validation, index regeneration, drift detection
+
+### Manual Maintenance
+
+```bash
+# Validate all docs
+./docs/.scripts/validate-docs.sh
+
+# Generate index
+./docs/.scripts/generate-index.sh
+
+# Check for drift
+./docs/.scripts/check-drift.sh
+```
+
+---
+
+## Index
+
+See [INDEX.md](./INDEX.md) for auto-generated navigation.
+
+---
+
+**Document Version:** 1.0
+**Last Updated:** 2026-02-10

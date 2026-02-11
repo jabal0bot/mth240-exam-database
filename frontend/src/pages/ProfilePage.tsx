@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { apiGet, deleteAccount } from '../lib/api';
 import type {
   CreditBalance,
@@ -18,22 +19,54 @@ import { AccountSettings } from '../components/profile/AccountSettings';
 import { DeleteAccountModal } from '../components/profile/DeleteAccountModal';
 import { ChangePasswordModal } from '../components/profile/ChangePasswordModal';
 import ErrorApology from '../components/ErrorApology';
+import {
+  EASING,
+  DURATION,
+  STAGGER,
+} from '../lib/animations';
 
+// Readonly interfaces (react:components)
 interface UserData {
-  id: string;
-  email: string;
-  name?: string;
-  created_at: string;
+  readonly id: string;
+  readonly email: string;
+  readonly name?: string;
+  readonly created_at: string;
 }
 
 interface ProfileState {
-  user: UserData | null;
-  credits: CreditBalance | null;
-  stats: UserStats | null;
-  transactions: CreditTransaction[];
-  loading: boolean;
-  error: string | null;
+  readonly user: UserData | null;
+  readonly credits: CreditBalance | null;
+  readonly stats: UserStats | null;
+  readonly transactions: readonly CreditTransaction[];
+  readonly loading: boolean;
+  readonly error: string | null;
 }
+
+// Hoisted animation variants (vercel-react-best-practices: no inline objects)
+const pageVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      duration: DURATION.normal,
+      ease: EASING.entrance,
+      staggerChildren: STAGGER.normal,
+      delayChildren: 0.1,
+    },
+  },
+};
+
+const sectionVariants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: DURATION.slow,
+      ease: EASING.entrance,
+    },
+  },
+};
 
 export default function ProfilePage() {
   const navigate = useNavigate();
@@ -116,37 +149,54 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="min-h-screen bg-paper-cream py-12 px-4">
+    <motion.div
+      className="min-h-screen bg-paper-cream py-12 px-4"
+      initial="hidden"
+      animate="visible"
+      variants={pageVariants}
+    >
       <div className="max-w-[960px] mx-auto space-y-6">
-        <ProfileHeader
-          user={state.user!}
-          plan={state.credits?.plan === 'unlimited' ? 'unlimited' : 'free'}
-          onUpgradeClick={() => navigate('/upgrade')}
-        />
+        <motion.div variants={sectionVariants}>
+          <ProfileHeader
+            user={state.user!}
+            plan={state.credits?.plan === 'unlimited' ? 'unlimited' : 'free'}
+            onUpgradeClick={() => navigate('/upgrade')}
+          />
+        </motion.div>
 
-        <CreditDashboard
-          credits={state.credits?.credits ?? 0}
-          plan={state.credits?.plan === 'unlimited' ? 'unlimited' : 'free'}
-          resetAt={state.credits?.credits_reset_at ?? null}
-        />
+        <motion.div variants={sectionVariants}>
+          <CreditDashboard
+            credits={state.credits?.credits ?? 0}
+            plan={state.credits?.plan === 'unlimited' ? 'unlimited' : 'free'}
+            resetAt={state.credits?.credits_reset_at ?? null}
+          />
+        </motion.div>
 
         {state.stats && (
-          <UsageStatistics
-            stats={state.stats}
-            plan={state.credits?.plan === 'unlimited' ? 'unlimited' : 'free'}
-          />
+          <motion.div variants={sectionVariants}>
+            <UsageStatistics
+              stats={state.stats}
+              plan={state.credits?.plan === 'unlimited' ? 'unlimited' : 'free'}
+            />
+          </motion.div>
         )}
 
-        <ActivityHistory transactions={state.transactions} />
+        <motion.div variants={sectionVariants}>
+          <ActivityHistory transactions={state.transactions} />
+        </motion.div>
 
         {state.credits?.plan !== 'unlimited' && (
-          <UpgradeCard onUpgrade={() => navigate('/upgrade')} />
+          <motion.div variants={sectionVariants}>
+            <UpgradeCard onUpgrade={() => navigate('/upgrade')} />
+          </motion.div>
         )}
 
-        <AccountSettings
-          onChangePassword={() => setShowChangePasswordModal(true)}
-          onDeleteAccount={() => setShowDeleteModal(true)}
-        />
+        <motion.div variants={sectionVariants}>
+          <AccountSettings
+            onChangePassword={() => setShowChangePasswordModal(true)}
+            onDeleteAccount={() => setShowDeleteModal(true)}
+          />
+        </motion.div>
 
         <ChangePasswordModal
           isOpen={showChangePasswordModal}
@@ -162,6 +212,6 @@ export default function ProfilePage() {
           onConfirmDelete={handleDeleteAccount}
         />
       </div>
-    </div>
+    </motion.div>
   );
 }

@@ -81,7 +81,9 @@ export default function TopicDeepDive({ className = '' }: TopicDeepDiveProps) {
           start: 'top top',
           end: '+=130%',
           pin: true,
-          scrub: 0.6,
+          scrub: true,
+          anticipatePin: 1,
+          fastScrollEnd: true,
         },
       });
 
@@ -199,14 +201,17 @@ export default function TopicDeepDive({ className = '' }: TopicDeepDiveProps) {
       id="deep-dive"
       className={`section-pinned flex items-center bg-paper-cream ${className}`}
     >
+      {/* Solid background to cover previous section */}
+      <div className="absolute inset-0 bg-paper-cream" />
+
       {/* Graph paper background */}
       <div className="absolute inset-0 graph-paper" />
 
-      <div className="w-full px-8 lg:px-[8vw] relative">
+      <div className="w-full px-8 lg:px-[8vw] relative z-10">
         {/* Background topic word */}
         <div
           ref={bgWordRef}
-          className="absolute top-1/2 left-[8vw] -translate-y-1/2 pointer-events-none select-none z-0"
+          className="absolute top-1/2 left-[8vw] -translate-y-1/2 pointer-events-none select-none z-0 will-change-transform"
         >
           <span
             className="font-serif font-semibold text-[12vw] lg:text-[14vw] tracking-tighter"
@@ -236,7 +241,7 @@ export default function TopicDeepDive({ className = '' }: TopicDeepDiveProps) {
               {/* Left card - quick practice */}
               <div
                 ref={leftCardRef}
-                className="index-card p-6 lg:p-8 lg:w-[34vw] lg:h-[40vh] flex flex-col justify-center"
+                className="index-card p-6 lg:p-8 lg:w-[34vw] lg:h-[40vh] flex flex-col justify-center will-change-transform"
               >
                 <div className="flex items-center justify-between mb-4">
                   <span className="topic-tag text-[10px]">Quick Practice</span>
@@ -259,7 +264,7 @@ export default function TopicDeepDive({ className = '' }: TopicDeepDiveProps) {
                         Hint
                       </p>
                       <div className="font-sans text-ink-black text-xs leading-relaxed">
-                        <LatexRenderer tex={quickQuestion.solution_steps.split(/\n|\n/)[0]?.slice(0, 120) || ''} />
+                        <LatexRenderer tex={quickQuestion.solution_steps.split(/\r?\n/)[0]?.slice(0, 120) || ''} />
                       </div>
                     </div>
                   )}
@@ -282,7 +287,7 @@ export default function TopicDeepDive({ className = '' }: TopicDeepDiveProps) {
               {/* Right card - exam problem */}
               <div
                 ref={rightCardRef}
-                className="index-card p-6 lg:p-10 lg:w-[46vw] lg:min-h-[64vh] flex flex-col"
+                className="index-card p-6 lg:p-10 lg:w-[46vw] lg:min-h-[64vh] flex flex-col will-change-transform"
               >
                 <div className="flex items-center justify-between mb-6">
                   <span className="topic-tag text-[10px]">Exam Problem</span>
@@ -341,7 +346,7 @@ export default function TopicDeepDive({ className = '' }: TopicDeepDiveProps) {
                       {/* Parse and display solution steps with blur effect */}
                       {(() => {
                         const steps = examQuestion?.solution_text
-                          ? examQuestion.solution_text.split(/\n|\n/).map((s: string) => s.trim()).filter((s: string) => s.length > 0)
+                          ? examQuestion.solution_text.split(/\r?\n/).map((s: string) => s.trim()).filter((s: string) => s.length > 0)
                           : ['Start by identifying the integration technique needed', 'Apply the formula and simplify', 'Evaluate the final expression'];
 
                         const firstStep = steps[0];

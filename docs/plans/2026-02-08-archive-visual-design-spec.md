@@ -1,3 +1,13 @@
+---
+title: "archive visual design spec"
+description: "Implementation plan for archive visual design spec"
+category: plan
+status: current
+created: 2026-02-08
+updated: 2026-02-08
+version: "1.0"
+---
+
 # Archive Page Visual Design Specification
 
 **Date:** 2026-02-08

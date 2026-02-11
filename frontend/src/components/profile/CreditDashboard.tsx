@@ -1,8 +1,51 @@
+import { motion } from 'framer-motion';
+import { EASING, DURATION } from '../../lib/animations';
+
+// Readonly interface (react:components)
 interface CreditDashboardProps {
-  credits: number;
-  plan: 'free' | 'unlimited';
-  resetAt: string | null;
+  readonly credits: number;
+  readonly plan: 'free' | 'unlimited';
+  readonly resetAt: string | null;
 }
+
+// Hoisted animation variants (vercel-react-best-practices: no inline objects)
+const containerVariants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: DURATION.slow,
+      ease: EASING.entrance,
+      staggerChildren: 0.1,
+      delayChildren: 0.1,
+    },
+  },
+};
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 10 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: DURATION.normal,
+      ease: EASING.entrance,
+    },
+  },
+};
+
+const counterVariants = {
+  hidden: { opacity: 0, scale: 0.5 },
+  visible: {
+    opacity: 1,
+    scale: 1,
+    transition: {
+      duration: DURATION.slow,
+      ease: EASING.bounce,
+    },
+  },
+};
 
 function getDaysUntilReset(resetAt: string | null): number {
   if (!resetAt) return 0;
@@ -26,36 +69,46 @@ export function CreditDashboard({ credits, plan, resetAt }: CreditDashboardProps
   const progress = getProgressPercentage(resetAt);
 
   return (
-    <div className="index-card p-6">
+    <motion.div
+      className="index-card p-6"
+      initial="hidden"
+      animate="visible"
+      variants={containerVariants}
+    >
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {/* Balance */}
-        <div className="text-center">
+        {/* Balance with vault counter animation */}
+        <motion.div className="text-center" variants={itemVariants}>
           <p className="font-condensed text-xs uppercase tracking-wider text-pencil-gray">
             Available Credits
           </p>
-          <p className="font-mono text-4xl font-medium text-ink-black mt-2">
+          <motion.p
+            className="font-mono text-4xl font-medium text-ink-black mt-2"
+            variants={counterVariants}
+          >
             {plan === 'unlimited' ? '∞' : credits}
-          </p>
-        </div>
+          </motion.p>
+        </motion.div>
 
         {/* Plan Badge */}
-        <div className="text-center">
+        <motion.div className="text-center" variants={itemVariants}>
           <p className="font-condensed text-xs uppercase tracking-wider text-pencil-gray">
             Current Plan
           </p>
-          <span
+          <motion.span
             className={`technical-stamp inline-block mt-2 ${
               plan === 'unlimited'
                 ? 'border-blueprint-navy text-blueprint-navy bg-blueprint-navy/5'
                 : 'border-pencil-gray text-pencil-gray'
             }`}
+            whileHover={{ scale: 1.05 }}
+            transition={{ type: 'spring', stiffness: 400 }}
           >
             {plan === 'unlimited' ? 'Unlimited' : 'Free'}
-          </span>
-        </div>
+          </motion.span>
+        </motion.div>
 
         {/* Reset Countdown */}
-        <div className="text-center">
+        <motion.div className="text-center" variants={itemVariants}>
           <p className="font-condensed text-xs uppercase tracking-wider text-pencil-gray">
             Next Reset
           </p>
@@ -64,9 +117,11 @@ export function CreditDashboard({ credits, plan, resetAt }: CreditDashboardProps
           ) : (
             <>
               <div className="h-2 bg-pencil-gray/20 rounded-full overflow-hidden mt-2">
-                <div
-                  className="h-full bg-blueprint-navy transition-all duration-500"
-                  style={{ width: `${progress}%` }}
+                <motion.div
+                  className="h-full bg-blueprint-navy"
+                  initial={{ width: 0 }}
+                  animate={{ width: `${progress}%` }}
+                  transition={{ duration: 1, ease: EASING.entrance, delay: 0.5 }}
                 />
               </div>
               <p className="text-sm text-pencil-gray mt-1">
@@ -74,8 +129,8 @@ export function CreditDashboard({ credits, plan, resetAt }: CreditDashboardProps
               </p>
             </>
           )}
-        </div>
+        </motion.div>
       </div>
-    </div>
+    </motion.div>
   );
 }

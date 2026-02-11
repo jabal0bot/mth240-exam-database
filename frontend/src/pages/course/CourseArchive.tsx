@@ -11,6 +11,7 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { Archive, GraduationCap } from 'lucide-react';
 import { apiPost, apiGet } from '../../lib/api';
 import ModeSelector, { type ModeId } from '../../components/archive/ModeSelector';
@@ -24,6 +25,7 @@ import { ArchiveErrorBoundary } from '../../components/archive/ArchiveErrorBound
 import { MidtermCustomizer } from '../../components/MidtermCustomizer';
 import { PRESETS } from '../../data/midtermPresets';
 import type { PresetConfig, MidtermWeightingConfig } from '../../types/midterm';
+import { EASING, DURATION, STAGGER } from '../../lib/animations';
 
 const MODE_STORAGE_KEY = 'epp_archive_mode';
 
@@ -31,11 +33,76 @@ const MODE_STORAGE_KEY = 'epp_archive_mode';
 // EXAM SIMULATION SECTION COMPONENT
 // =============================================================================
 
+// Readonly interfaces (react:components)
 interface ExamSimulationSectionProps {
-  userCredits: number;
-  onStartPreset: (preset: PresetConfig) => void;
-  onStartCustom: (config: MidtermWeightingConfig) => void;
+  readonly userCredits: number;
+  readonly onStartPreset: (preset: PresetConfig) => void;
+  readonly onStartCustom: (config: MidtermWeightingConfig) => void;
 }
+
+// Hoisted animation variants (vercel-react-best-practices: no inline objects)
+const sectionVariants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: DURATION.slow,
+      ease: EASING.entrance,
+    },
+  },
+};
+
+const headerVariants = {
+  hidden: { opacity: 0, x: -20 },
+  visible: {
+    opacity: 1,
+    x: 0,
+    transition: {
+      duration: DURATION.slow,
+      ease: EASING.entrance,
+    },
+  },
+};
+
+const gridContainerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      duration: DURATION.normal,
+      ease: EASING.entrance,
+      staggerChildren: STAGGER.normal,
+      delayChildren: 0.2,
+    },
+  },
+};
+
+const cardVariants = {
+  hidden: { opacity: 0, y: 30, scale: 0.95 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: {
+      duration: DURATION.slow,
+      ease: EASING.entrance,
+    },
+  },
+};
+
+const tipsVariants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: DURATION.slow,
+      ease: EASING.entrance,
+      delay: 0.5,
+    },
+  },
+};
 
 function ExamSimulationSection({
   userCredits,
@@ -56,13 +123,22 @@ function ExamSimulationSection({
   };
 
   return (
-    <div className="space-y-8">
+    <motion.div
+      className="space-y-8"
+      initial="hidden"
+      animate="visible"
+      variants={sectionVariants}
+    >
       {/* Section Header */}
-      <div className="mb-8">
+      <motion.div className="mb-8" variants={headerVariants}>
         <div className="flex items-center gap-3 mb-3">
-          <div className="p-2 rounded bg-stamp-red/10">
+          <motion.div
+            className="p-2 rounded bg-stamp-red/10"
+            whileHover={{ scale: 1.1, rotate: 5 }}
+            transition={{ type: 'spring', stiffness: 300 }}
+          >
             <GraduationCap className="w-6 h-6 text-stamp-red" />
-          </div>
+          </motion.div>
           <div>
             <h2 className="font-serif text-2xl font-semibold text-ink-black">
               Exam Simulation
@@ -72,28 +148,34 @@ function ExamSimulationSection({
             </p>
           </div>
         </div>
-      </div>
+      </motion.div>
 
       {/* Saved Configs Dropdown */}
-      <div className="flex justify-end">
+      <motion.div className="flex justify-end" variants={headerVariants}>
         <SavedConfigDropdown
           onSelectConfig={(config) => onStartCustom(config)}
           onConfigsChange={() => {}}
         />
-      </div>
+      </motion.div>
 
-      {/* Preset Cards Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {/* Preset Cards Grid with staggered animations */}
+      <motion.div
+        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+        variants={gridContainerVariants}
+        initial="hidden"
+        animate="visible"
+      >
         {Object.values(PRESETS).map((preset) => (
-          <ExamOptionCard
-            key={preset.id}
-            preset={preset}
-            userCredits={userCredits}
-            onStart={() => onStartPreset(preset)}
-            onCustomize={() => handleCustomize(preset)}
-          />
+          <motion.div key={preset.id} variants={cardVariants}>
+            <ExamOptionCard
+              preset={preset}
+              userCredits={userCredits}
+              onStart={() => onStartPreset(preset)}
+              onCustomize={() => handleCustomize(preset)}
+            />
+          </motion.div>
         ))}
-      </div>
+      </motion.div>
 
       {/* Customizer Modal */}
       {customizerOpen && customizerBase && (
@@ -105,7 +187,10 @@ function ExamSimulationSection({
       )}
 
       {/* Tips Section */}
-      <div className="mt-12 p-6 bg-paper-cream rounded-lg border border-stamp-red/20">
+      <motion.div
+        className="mt-12 p-6 bg-paper-cream rounded-lg border border-stamp-red/20"
+        variants={tipsVariants}
+      >
         <h3 className="font-serif text-base font-semibold text-ink-black mb-2">
           Exam Strategy Tips
         </h3>
@@ -115,8 +200,8 @@ function ExamSimulationSection({
           <li>Deep Dive: Thorough preparation with challenging problems (120 min)</li>
           <li>Customize any preset to adjust difficulty and topic focus</li>
         </ul>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 }
 

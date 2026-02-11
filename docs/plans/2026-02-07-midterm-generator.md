@@ -1,3 +1,13 @@
+---
+title: "midterm generator"
+description: "Implementation plan for midterm generator"
+category: plan
+status: current
+created: 2026-02-07
+updated: 2026-02-07
+version: "1.0"
+---
+
 # Practice Midterm Generator Implementation Plan
 
 > **For Claude:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.

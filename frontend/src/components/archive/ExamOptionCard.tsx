@@ -10,15 +10,46 @@
  * - Start and Customize buttons
  */
 
+import { motion } from 'framer-motion';
 import { Zap, ClipboardCheck, BookOpen, Clock, HelpCircle } from 'lucide-react';
 import type { PresetConfig } from '../../types/midterm';
+import { EASING, DURATION } from '../../lib/animations';
 
+// Readonly interface (react:components)
 interface ExamOptionCardProps {
-  preset: PresetConfig;
-  userCredits: number;
-  onStart: () => void;
-  onCustomize: () => void;
+  readonly preset: PresetConfig;
+  readonly userCredits: number;
+  readonly onStart: () => void;
+  readonly onCustomize: () => void;
 }
+
+// Hoisted animation variants (vercel-react-best-practices: no inline objects)
+const cardVariants = {
+  rest: {
+    y: 0,
+    boxShadow: '0 0 0 rgba(0, 0, 0, 0)',
+  },
+  hover: {
+    y: -6,
+    boxShadow: '0 10px 25px rgba(0, 0, 0, 0.1)',
+    transition: {
+      duration: DURATION.micro,
+      ease: EASING.smooth,
+    },
+  },
+};
+
+const iconVariants = {
+  rest: { rotate: 0, scale: 1 },
+  hover: {
+    rotate: [0, -5, 5, 0],
+    scale: 1.1,
+    transition: {
+      duration: 0.5,
+      ease: EASING.smooth,
+    },
+  },
+};
 
 // Icon mapping based on preset icon name
 const iconMap: Record<string, React.ReactNode> = {
@@ -50,12 +81,15 @@ export default function ExamOptionCard({
   const hardSegments = Math.round((preset.difficultyDistribution.hard / 100) * maxSegments);
 
   return (
-    <div
+    <motion.div
       className="
         relative bg-paper-cream border-2 border-stamp-red/30 rounded
-        transition-all duration-250 ease-out
-        hover:translate-y-[-6px] hover:shadow-index-hover hover:border-stamp-red/50
+        cursor-pointer
       "
+      initial="rest"
+      whileHover="hover"
+      animate="rest"
+      variants={cardVariants}
     >
       {/* Corner registration marks - technical drawing aesthetic */}
       <span className="absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 border-blueprint-navy/20" />
@@ -66,15 +100,16 @@ export default function ExamOptionCard({
       <div className="p-6">
         {/* Header: Icon + Title + Credit Badge */}
         <div className="flex items-start gap-4 mb-4">
-          {/* Icon in colored square */}
-          <div
+          {/* Icon in colored square with wiggle animation */}
+          <motion.div
             className={`
               w-12 h-12 rounded flex items-center justify-center flex-shrink-0
               ${preset.color} shadow-sm
             `}
+            variants={iconVariants}
           >
             {Icon}
-          </div>
+          </motion.div>
 
           {/* Title and Credit Badge */}
           <div className="flex-1 min-w-0">
@@ -82,14 +117,16 @@ export default function ExamOptionCard({
               <h3 className="font-serif text-xl font-semibold text-ink-black truncate">
                 {preset.name}
               </h3>
-              <span
+              <motion.span
                 className={`
                   font-mono text-xs px-2 py-1 rounded flex-shrink-0
                   ${hasEnoughCredits ? 'bg-stamp-red/10 text-stamp-red' : 'bg-pencil-gray/20 text-pencil-gray'}
                 `}
+                whileHover={{ scale: 1.05 }}
+                transition={{ type: 'spring', stiffness: 400 }}
               >
                 {preset.creditCost} CR
-              </span>
+              </motion.span>
             </div>
           </div>
         </div>
@@ -121,14 +158,22 @@ export default function ExamOptionCard({
           <div className="flex items-center gap-3">
             <span className="font-mono text-xs text-pencil-gray w-12">Easy</span>
             <div className="flex-1 h-2 bg-paper-aged rounded-full overflow-hidden">
-              <div className="flex h-full gap-px">
+              <motion.div
+                className="flex h-full gap-px"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.2 }}
+              >
                 {Array.from({ length: maxSegments }).map((_, i) => (
-                  <div
+                  <motion.div
                     key={`easy-${i}`}
                     className={`flex-1 ${i < easySegments ? difficultyColors.easy : 'bg-transparent'}`}
+                    initial={{ scaleY: 0 }}
+                    animate={{ scaleY: 1 }}
+                    transition={{ delay: i * 0.03, duration: 0.2 }}
                   />
                 ))}
-              </div>
+              </motion.div>
             </div>
             <span className="font-mono text-xs text-pencil-gray w-8 text-right">
               {preset.difficultyDistribution.easy}%
@@ -139,14 +184,22 @@ export default function ExamOptionCard({
           <div className="flex items-center gap-3">
             <span className="font-mono text-xs text-pencil-gray w-12">Med</span>
             <div className="flex-1 h-2 bg-paper-aged rounded-full overflow-hidden">
-              <div className="flex h-full gap-px">
+              <motion.div
+                className="flex h-full gap-px"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.3 }}
+              >
                 {Array.from({ length: maxSegments }).map((_, i) => (
-                  <div
+                  <motion.div
                     key={`medium-${i}`}
                     className={`flex-1 ${i < mediumSegments ? difficultyColors.medium : 'bg-transparent'}`}
+                    initial={{ scaleY: 0 }}
+                    animate={{ scaleY: 1 }}
+                    transition={{ delay: 0.3 + i * 0.03, duration: 0.2 }}
                   />
                 ))}
-              </div>
+              </motion.div>
             </div>
             <span className="font-mono text-xs text-pencil-gray w-8 text-right">
               {preset.difficultyDistribution.medium}%
@@ -157,14 +210,22 @@ export default function ExamOptionCard({
           <div className="flex items-center gap-3">
             <span className="font-mono text-xs text-pencil-gray w-12">Hard</span>
             <div className="flex-1 h-2 bg-paper-aged rounded-full overflow-hidden">
-              <div className="flex h-full gap-px">
+              <motion.div
+                className="flex h-full gap-px"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.4 }}
+              >
                 {Array.from({ length: maxSegments }).map((_, i) => (
-                  <div
+                  <motion.div
                     key={`hard-${i}`}
                     className={`flex-1 ${i < hardSegments ? difficultyColors.hard : 'bg-transparent'}`}
+                    initial={{ scaleY: 0 }}
+                    animate={{ scaleY: 1 }}
+                    transition={{ delay: 0.4 + i * 0.03, duration: 0.2 }}
                   />
                 ))}
-              </div>
+              </motion.div>
             </div>
             <span className="font-mono text-xs text-pencil-gray w-8 text-right">
               {preset.difficultyDistribution.hard}%
@@ -174,36 +235,39 @@ export default function ExamOptionCard({
 
         {/* Action Buttons */}
         <div className="flex gap-3">
-          <button
+          <motion.button
             onClick={onStart}
             disabled={!hasEnoughCredits}
             className={`
               flex-1 font-condensed text-sm uppercase tracking-wide
-              py-2.5 px-4 rounded transition-all duration-200
+              py-2.5 px-4 rounded
               ${hasEnoughCredits
-                ? 'bg-stamp-red text-white hover:bg-stamp-red/90 hover:shadow-md'
+                ? 'bg-stamp-red text-white hover:bg-stamp-red/90'
                 : 'bg-pencil-gray/20 text-pencil-gray cursor-not-allowed'
               }
             `}
+            whileHover={hasEnoughCredits ? { scale: 1.02 } : {}}
+            whileTap={hasEnoughCredits ? { scale: 0.98 } : {}}
           >
             {hasEnoughCredits ? 'Start' : 'Insufficient Credits'}
-          </button>
+          </motion.button>
 
-          <button
+          <motion.button
             onClick={onCustomize}
             className="
               font-condensed text-sm uppercase tracking-wide
               py-2.5 px-4 rounded border-2 border-blueprint-navy/30
               text-blueprint-navy bg-transparent
               hover:border-blueprint-navy hover:bg-blueprint-navy/5
-              transition-all duration-200
             "
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
           >
             Customize
-          </button>
+          </motion.button>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }
 

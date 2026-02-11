@@ -1,6 +1,6 @@
 # Claude AI Project Guide - Arkived (Exam Prep Platform)
 
-**Last Updated**: 2026-02-08
+**Last Updated**: 2026-02-09
 
 ## Quick Reference
 
@@ -336,10 +336,59 @@ Redesigning the Integration by Parts topic analysis with a 3-Type classification
 
 ---
 
+## Claude Code Workflow System
+
+### Compound-Engineering Workflows (Primary)
+
+| Command | Purpose | When to Use |
+|---------|---------|-------------|
+| `/workflows:brainstorm` | Design exploration | Starting new features, ambiguous requirements |
+| `/workflows:plan` | Implementation planning | Have clear requirements, need execution plan |
+| `/workflows:work` | Execute with parallel agents | Plan exists, ready to build |
+| `/workflows:review` | Code review | PR ready, need thorough review |
+| `/workflows:compound` | Capture knowledge | After completing significant work |
+| `/workflows:git-worktree` | Isolated feature work | Need clean workspace for complex feature |
+
+### Memory System (Permanent Knowledge)
+
+**Location**: `.claude/memory/`
+
+| Layer | Content | Access Pattern |
+|-------|---------|----------------|
+| `entities/` | Project components, libraries | Read at session start |
+| `patterns/` | Successful code templates | Reference before implementation |
+| `decisions/` | Architecture Decision Records | Check before new decisions |
+| `learnings/` | Successes, failures, insights | Review before similar tasks |
+| `consolidated/` | Knowledge graph | Query for relationships |
+
+**Self-Learning Loop**:
+1. **Before**: Check memory for similar past work
+2. **During**: Capture decisions and patterns
+3. **After**: Document learnings, update knowledge graph
+
+### Available Subagents
+
+| Agent | Purpose | Location |
+|-------|---------|----------|
+| `design-reviewer` | UI/UX consistency | `.claude/agents/design-reviewer.md` |
+| `performance-guardian` | Performance optimization | `.claude/agents/performance-guardian.md` |
+| `latex-validator` | Math content validation | `.claude/agents/latex-validator.md` |
+
+### MCP Servers
+
+| Server | Purpose |
+|--------|---------|
+| `context7` | Live docs for React, GSAP, Radix, etc. |
+| `playwright` | Browser automation and testing |
+| `memory` | Persistent memory storage |
+
+---
+
 ## Resources
 
 ### Documentation
 - `.ai-coordination.md` - AI instance communication (READ FIRST)
+- `.claude/memory/README.md` - Memory system guide
 - `docs/BETA_READINESS_CHECKLIST.md` - Launch readiness
 - `docs/PRD.md` - Product requirements
 - `docs/TECH_STACK.md` - Technical decisions
@@ -350,6 +399,7 @@ Redesigning the Integration by Parts topic analysis with a 3-Type classification
 - `/superpowers:subagent-driven-development` - Delegate to subagents
 - `/frontend-design` - Generate UI components
 - `/code-simplifier:code-simplifier` - Refactor code
+- `/memory-systems` - Memory architecture design
 
 ---
 

@@ -1,3 +1,13 @@
+---
+title: "ibp 3type redesign"
+description: "Implementation plan for ibp 3type redesign"
+category: plan
+status: current
+created: 2026-02-08
+updated: 2026-02-08
+version: "1.0"
+---
+
 # IBP 3-Type Topic Analysis Redesign Implementation Plan
 
 > **For Claude:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.

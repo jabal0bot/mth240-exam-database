@@ -1,186 +1,76 @@
-import { useEffect, useState, useMemo } from 'react';
+// PatternWorkbench.tsx - Full implementation with Blueprint Table aesthetic
+import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, AlertCircle } from 'lucide-react';
-import { PhaseRecognition } from '../../components/codex/PhaseRecognition';
-import { PhaseStrategy } from '../../components/codex/PhaseStrategy';
-import { PhasePractice } from '../../components/codex/PhasePractice';
-import { PhaseMastery } from '../../components/codex/PhaseMastery';
-import { getPatternById, updatePatternProgress, getPatternProgress } from '../../data/patternsData';
-import type { Pattern, PatternPhase } from '../../types/pattern';
-import type { StrategyStep } from '../../components/codex/PhaseStrategy';
-import type { ExamReference } from '../../components/codex/PhasePractice';
+import { motion, AnimatePresence } from 'framer-motion';
+import { AlertCircle } from 'lucide-react';
+import { getPatternById } from '../../data/patternsData';
+import type { Pattern } from '../../types/pattern';
+import { usePatternProgress, type PatternPhase } from '../../hooks/usePatternProgress';
+
+// Phase components
+import BlueprintHero from '../../components/pattern-workbench/BlueprintHero';
+import RecognitionPhase from '../../components/pattern-workbench/RecognitionPhase';
+import StrategyPhase from '../../components/pattern-workbench/StrategyPhase';
+import PracticePhase from '../../components/pattern-workbench/PracticePhase';
+import MasteryPhase from '../../components/pattern-workbench/MasteryPhase';
 
 // =============================================================================
-// UTILITY FUNCTIONS
+// LOADING & ERROR STATES
 // =============================================================================
 
-/**
- * Parse exam reference string into structured data
- * Format: "Winter 2025 Midterm, Q1" or "Spring 2024 Midterm, Q4"
- */
-function parseExamReferences(references: string[]): ExamReference[] {
-  return references.map((ref, index) => {
-    // Parse format like "Winter 2025 Midterm, Q1"
-    const match = ref.match(/^(\w+)\s+(\d{4})\s+Midterm(?:\s+\d+)?,\s*Q(\d+)$/i);
-
-    if (match) {
-      const [, season, year, questionNumber] = match;
-      return {
-        examId: `${season.toLowerCase()}-${year}`,
-        year: parseInt(year, 10),
-        questionNumber: parseInt(questionNumber, 10),
-        preview: `Question from ${season} ${year} Midterm`,
-      };
-    }
-
-    // Fallback for unparsable references
-    return {
-      examId: `exam-${index}`,
-      year: 2024,
-      questionNumber: index + 1,
-      preview: ref,
-    };
-  });
-}
-
-/**
- * Convert pattern strategy to strategy steps
- */
-function convertStrategyToSteps(pattern: Pattern): StrategyStep[] {
-  const steps: StrategyStep[] = [
-    {
-      stepNumber: 1,
-      title: 'Initial Assessment',
-      content: pattern.strategy.step_1,
-    },
-    {
-      stepNumber: 2,
-      title: 'Core Approach',
-      content: pattern.strategy.step_2,
-    },
-  ];
-
-  if (pattern.strategy.step_3) {
-    steps.push({
-      stepNumber: 3,
-      title: 'Execution',
-      content: pattern.strategy.step_3,
-    });
-  }
-
-  if (pattern.strategy.step_4) {
-    steps.push({
-      stepNumber: 4,
-      title: 'Finalization',
-      content: pattern.strategy.step_4,
-    });
-  }
-
-  return steps;
-}
-
-/**
- * Get a symbol for the pattern based on its name/content
- */
-function getPatternSymbol(pattern: Pattern): string {
-  const name = pattern.name.toLowerCase();
-
-  if (name.includes('integral') || name.includes('integration')) {
-    return '∫';
-  }
-  if (name.includes('derivative') || name.includes('differential')) {
-    return '∂';
-  }
-  if (name.includes('trig') || name.includes('sin') || name.includes('cos')) {
-    return 'θ';
-  }
-  if (name.includes('log') || name.includes('ln')) {
-    return 'ln';
-  }
-  if (name.includes('fraction')) {
-    return '⁄';
-  }
-  if (name.includes('power') || name.includes('exponent')) {
-    return '^';
-  }
-  if (name.includes('limit')) {
-    return 'lim';
-  }
-  if (name.includes('sum') || name.includes('series')) {
-    return 'Σ';
-  }
-
-  // Default symbol
-  return '∫';
-}
-
-// =============================================================================
-// PROGRESS INDICATOR COMPONENT
-// =============================================================================
-
-interface PhaseProgressIndicatorProps {
-  currentPhase: PatternPhase;
-}
-
-const phaseOrder: PatternPhase[] = ['recognition', 'strategy', 'practice', 'mastery'];
-
-function PhaseProgressIndicator({ currentPhase }: PhaseProgressIndicatorProps) {
-  const currentIndex = phaseOrder.indexOf(currentPhase);
-
-  // Codex colors
-  const colors = {
-    brassBase: '#c9a961',
-    brassHighlight: '#e8d5a3',
-    woodDark: '#2d1f12',
-    woodMid: '#3d2817',
-  };
-
+function LoadingState() {
   return (
-    <div className="flex items-center gap-1">
-      {phaseOrder.map((phase, index) => {
-        const isActive = index === currentIndex;
-        const isCompleted = index < currentIndex;
-        const isLast = index === phaseOrder.length - 1;
+    <div className="min-h-screen bg-paper-cream flex items-center justify-center">
+      <motion.div
+        className="font-serif text-lg text-pencil-gray"
+        animate={{ opacity: [0.5, 1, 0.5] }}
+        transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
+      >
+        Loading Pattern...
+      </motion.div>
+    </div>
+  );
+}
 
-        return (
-          <div key={phase} className="flex items-center">
-            {/* Phase dot */}
-            <div
-              className="w-3 h-3 rounded-full transition-all duration-300"
-              style={{
-                background: isActive
-                  ? `linear-gradient(135deg, ${colors.brassHighlight}, ${colors.brassBase})`
-                  : isCompleted
-                    ? colors.brassBase
-                    : colors.woodMid,
-                boxShadow: isActive
-                  ? `0 0 8px ${colors.brassBase}`
-                  : isCompleted
-                    ? 'none'
-                    : 'inset 0 1px 2px rgba(0,0,0,0.3)',
-              }}
-            />
-
-            {/* Connector line */}
-            {!isLast && (
-              <div
-                className="w-6 h-0.5 mx-1 transition-all duration-300"
-                style={{
-                  background: isCompleted
-                    ? `linear-gradient(90deg, ${colors.brassBase}, ${colors.brassHighlight})`
-                    : colors.woodMid,
-                }}
-              />
-            )}
-          </div>
-        );
-      })}
+function ErrorState({ onBack }: { onBack: () => void }) {
+  return (
+    <div className="min-h-screen bg-paper-cream flex items-center justify-center">
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        className="text-center"
+      >
+        <motion.div
+          initial={{ scale: 0, rotate: -180 }}
+          animate={{ scale: 1, rotate: 0 }}
+          transition={{ type: 'spring', stiffness: 200, delay: 0.1 }}
+        >
+          <AlertCircle className="w-12 h-12 mx-auto mb-4 text-stamp-red" />
+        </motion.div>
+        <motion.h2
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 }}
+          className="font-serif text-xl text-ink-black mb-2"
+        >
+          Pattern Not Found
+        </motion.h2>
+        <motion.button
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.3 }}
+          onClick={onBack}
+          className="px-4 py-2 bg-blueprint-navy text-white rounded font-mono text-sm uppercase tracking-wider hover:bg-blueprint-navy/90 transition-colors"
+        >
+          Go Back
+        </motion.button>
+      </motion.div>
     </div>
   );
 }
 
 // =============================================================================
-// MAIN WORKBENCH COMPONENT
+// MAIN COMPONENT
 // =============================================================================
 
 export default function PatternWorkbench() {
@@ -188,230 +78,166 @@ export default function PatternWorkbench() {
   const navigate = useNavigate();
 
   const [pattern, setPattern] = useState<Pattern | null>(null);
-  const [phase, setPhase] = useState<PatternPhase>('recognition');
   const [isLoading, setIsLoading] = useState(true);
-  const [masteryProgress, setMasteryProgress] = useState(0);
 
+  // Use the progress hook for persistent state
+  const {
+    progress,
+    completeRecognition,
+    completeStrategyStep,
+    completeStrategy,
+    recordPracticeAnswer,
+    completePractice,
+    completeMastery,
+    resetProgress,
+    setPhase,
+  } = usePatternProgress(patternId || '');
+
+  // Load pattern data
   useEffect(() => {
     if (patternId) {
       const found = getPatternById(patternId);
       if (found) {
         setPattern(found);
-        // Get current progress for this pattern
-        const progress = getPatternProgress(patternId);
-        // Calculate total mastery progress (simplified: count of patterns with progress)
-        const allProgress = JSON.parse(localStorage.getItem('pattern_progress') || '{}');
-        const masteredCount = Object.values(allProgress).filter(
-          (p: unknown) => (p as { practiceCount?: number }).practiceCount && (p as { practiceCount: number }).practiceCount > 0
-        ).length;
-        setMasteryProgress(masteredCount);
       }
       setIsLoading(false);
     }
   }, [patternId]);
 
-  // Transform pattern data for new components
-  const transformedData = useMemo(() => {
-    if (!pattern) return null;
+  // Handle phase navigation
+  const handlePhaseChange = (newPhase: PatternPhase) => {
+    setPhase(newPhase);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
-    return {
-      recognition: {
-        id: pattern.id,
-        name: pattern.name,
-        canonicalForm: pattern.canonical_form_latex,
-        recognitionTrigger: pattern.identification_signal,
-      },
-      strategy: {
-        patternName: pattern.name,
-        strategySteps: convertStrategyToSteps(pattern),
-      },
-      practice: {
-        patternName: pattern.name,
-        examReferences: parseExamReferences(pattern.exam_references),
-      },
-      mastery: {
-        patternName: pattern.name,
-        patternSymbol: getPatternSymbol(pattern),
-        masteryProgress: masteryProgress + 1, // +1 for current pattern being mastered
-        totalPatterns: 8,
-      },
-    };
-  }, [pattern, masteryProgress]);
-
-  // Handlers
+  // Phase completion handlers
   const handleRecognitionComplete = () => {
-    setPhase('strategy');
+    completeRecognition();
+    handlePhaseChange('strategy');
+  };
+
+  const handleStrategyStepComplete = (stepNumber: number) => {
+    completeStrategyStep(stepNumber);
   };
 
   const handleStrategyComplete = () => {
-    setPhase('practice');
+    completeStrategy();
+    handlePhaseChange('practice');
   };
 
   const handleStrategyBack = () => {
-    setPhase('recognition');
+    handlePhaseChange('recognition');
+  };
+
+  const handlePracticeAnswer = (isCorrect: boolean) => {
+    recordPracticeAnswer(isCorrect);
   };
 
   const handlePracticeComplete = () => {
-    // Update progress when completing practice
-    if (patternId) {
-      updatePatternProgress(patternId, {
-        practiceCount: 1,
-        recognitionAccuracy: 100,
-      });
-    }
-    setPhase('mastery');
+    completePractice();
+    handlePhaseChange('mastery');
   };
 
   const handlePracticeBack = () => {
-    setPhase('strategy');
+    handlePhaseChange('strategy');
   };
 
   const handlePracticeAgain = () => {
-    setPhase('practice');
+    // Reset practice progress but keep recognition and strategy complete
+    handlePhaseChange('practice');
   };
 
   const handleNextPattern = () => {
     navigate(`/course/${slug}/archive`);
   };
 
-  // Loading state
-  if (isLoading) {
-    return (
-      <div
-        className="min-h-screen flex items-center justify-center"
-        style={{ backgroundColor: '#2d1f12' }}
-      >
-        <div
-          className="animate-pulse font-serif text-lg"
-          style={{ color: '#c9a961' }}
-        >
-          Loading...
-        </div>
-      </div>
-    );
-  }
+  const handleReset = () => {
+    resetProgress();
+    handlePhaseChange('recognition');
+  };
 
-  // Error state
-  if (!pattern || !transformedData) {
-    return (
-      <div
-        className="min-h-screen flex items-center justify-center"
-        style={{ backgroundColor: '#2d1f12' }}
-      >
-        <div className="text-center">
-          <AlertCircle className="w-12 h-12 mx-auto mb-4" style={{ color: '#B85450' }} />
-          <h2
-            className="font-serif text-xl mb-2"
-            style={{ color: '#EDE8DC' }}
-          >
-            Pattern Not Found
-          </h2>
-          <button
-            onClick={() => navigate(-1)}
-            className="px-4 py-2 rounded-sm font-condensed text-sm uppercase tracking-wider transition-all duration-200 hover:-translate-y-0.5"
-            style={{
-              background: 'linear-gradient(135deg, #e8d5a3 0%, #c9a961 50%, #8b7355 100%)',
-              color: '#1a2332',
-            }}
-          >
-            Go Back
-          </button>
-        </div>
-      </div>
-    );
-  }
+  if (isLoading) return <LoadingState />;
+  if (!pattern) return <ErrorState onBack={() => navigate(-1)} />;
 
   return (
-    <div
-      className="min-h-screen"
-      style={{
-        backgroundColor: '#2d1f12',
-        backgroundImage: `
-          repeating-linear-gradient(
-            90deg,
-            transparent,
-            transparent 2px,
-            rgba(0, 0, 0, 0.05) 2px,
-            rgba(0, 0, 0, 0.05) 4px
-          )
-        `,
-      }}
-    >
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Header */}
-        <header className="mb-8">
-          <button
-            onClick={() => navigate(-1)}
-            className="flex items-center gap-2 transition-colors mb-4 hover:opacity-80"
-            style={{ color: '#c9a961' }}
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span className="font-mono text-sm">Back to Techniques</span>
-          </button>
+    <div className="min-h-screen bg-paper-cream">
+      {/* Hero with Phase Navigation */}
+      <BlueprintHero
+        pattern={pattern}
+        currentPhase={progress.currentPhase}
+        onPhaseChange={handlePhaseChange}
+        recognitionComplete={progress.recognitionComplete}
+        strategyComplete={progress.strategyStepsCompleted.length >= 2}
+        practiceComplete={progress.practiceScore >= 3}
+      />
 
-          <div className="flex items-start justify-between">
-            <div>
-              <h1
-                className="font-serif text-3xl font-bold mb-2"
-                style={{ color: '#EDE8DC' }}
-              >
-                {pattern.name}
-              </h1>
-              <p
-                className="max-w-2xl"
-                style={{ color: 'rgba(237, 232, 220, 0.7)' }}
-              >
-                {pattern.description}
-              </p>
-            </div>
-
-            {/* Phase Progress Indicator */}
-            <div className="hidden md:block">
-              <PhaseProgressIndicator currentPhase={phase} />
-            </div>
-          </div>
-        </header>
-
-        {/* Phase Content */}
-        <main className="animate-mode-enter">
-          {phase === 'recognition' && (
-            <PhaseRecognition
-              pattern={transformedData.recognition}
+      {/* Content Area */}
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10">
+        <AnimatePresence mode="wait">
+          {progress.currentPhase === 'recognition' && (
+            <RecognitionPhase
+              key="recognition"
+              pattern={pattern}
               onComplete={handleRecognitionComplete}
-              onBack={() => navigate(-1)}
             />
           )}
-
-          {phase === 'strategy' && (
-            <PhaseStrategy
-              patternName={transformedData.strategy.patternName}
-              strategySteps={transformedData.strategy.strategySteps}
+          {progress.currentPhase === 'strategy' && (
+            <StrategyPhase
+              key="strategy"
+              pattern={pattern}
+              completedSteps={progress.strategyStepsCompleted}
+              onCompleteStep={handleStrategyStepComplete}
               onComplete={handleStrategyComplete}
               onBack={handleStrategyBack}
             />
           )}
-
-          {phase === 'practice' && (
-            <PhasePractice
-              patternName={transformedData.practice.patternName}
-              examReferences={transformedData.practice.examReferences}
+          {progress.currentPhase === 'practice' && (
+            <PracticePhase
+              key="practice"
+              pattern={pattern}
+              practiceScore={progress.practiceScore}
+              questionsAnswered={progress.practiceQuestionsAnswered}
+              onAnswer={handlePracticeAnswer}
               onComplete={handlePracticeComplete}
               onBack={handlePracticeBack}
             />
           )}
-
-          {phase === 'mastery' && (
-            <PhaseMastery
-              patternName={transformedData.mastery.patternName}
-              patternSymbol={transformedData.mastery.patternSymbol}
-              masteryProgress={transformedData.mastery.masteryProgress}
-              totalPatterns={transformedData.mastery.totalPatterns}
+          {progress.currentPhase === 'mastery' && (
+            <MasteryPhase
+              key="mastery"
+              pattern={pattern}
+              timeSpentSeconds={progress.timeSpentSeconds}
+              practiceScore={progress.practiceScore}
+              questionsAnswered={progress.practiceQuestionsAnswered}
               onPracticeAgain={handlePracticeAgain}
               onNextPattern={handleNextPattern}
             />
           )}
-        </main>
+        </AnimatePresence>
       </div>
+
+      {/* Footer */}
+      <footer className="border-t-2 border-blueprint-navy/10 py-8 mt-16">
+        <div className="max-w-6xl mx-auto px-6">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-4 font-mono text-xs text-pencil-gray/60">
+            <div className="flex items-center gap-4">
+              <span>DOC-ID: PATTERN-{pattern.id.toUpperCase()}-{new Date().getFullYear()}</span>
+              <span className="text-pencil-gray/30">|</span>
+              <span>Rev. A</span>
+            </div>
+            <div className="flex items-center gap-4">
+              <button
+                onClick={handleReset}
+                className="text-pencil-gray/40 hover:text-stamp-red transition-colors"
+              >
+                Reset Progress
+              </button>
+              <span className="text-pencil-gray/30">|</span>
+              <span>Engineering Library Archive</span>
+            </div>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

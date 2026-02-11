@@ -1,3 +1,13 @@
+---
+title: "archive redesign design"
+description: "Implementation plan for archive redesign design"
+category: plan
+status: current
+created: 2026-02-08
+updated: 2026-02-08
+version: "1.0"
+---
+
 # Archive Page Redesign - Three-Mode Unified Experience
 
 **Date:** 2026-02-08

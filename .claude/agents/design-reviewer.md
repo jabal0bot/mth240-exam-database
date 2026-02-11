@@ -1,3 +1,8 @@
+---
+name: design-reviewer
+description: Auto-generated agent
+---
+
 # Design Reviewer Agent
 
 ## Purpose

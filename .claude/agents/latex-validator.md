@@ -1,3 +1,8 @@
+---
+name: latex-validator
+description: Auto-generated agent
+---
+
 # LaTeX Validator Agent
 
 ## Purpose

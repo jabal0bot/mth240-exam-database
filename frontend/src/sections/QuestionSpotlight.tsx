@@ -70,7 +70,9 @@ export default function QuestionSpotlight({ className = '' }: QuestionSpotlightP
           start: 'top top',
           end: '+=140%',
           pin: true,
-          scrub: 0.6,
+          scrub: true,
+          anticipatePin: 1,
+          fastScrollEnd: true,
         },
       });
 
@@ -137,7 +139,7 @@ export default function QuestionSpotlight({ className = '' }: QuestionSpotlightP
       <div className="w-full px-8 lg:px-[8vw] relative z-10">
         <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-8 lg:gap-12">
           {/* Left text block */}
-          <div ref={textBlockRef} className="lg:max-w-sm lg:pt-8">
+          <div ref={textBlockRef} className="lg:max-w-sm lg:pt-8 will-change-transform">
             <div className="flex items-center gap-2 mb-3">
               <Eye className="w-4 h-4 text-blueprint-navy" strokeWidth={1.5} />
               <span className="font-condensed text-blueprint-navy text-[11px] uppercase tracking-widest">
@@ -187,7 +189,7 @@ export default function QuestionSpotlight({ className = '' }: QuestionSpotlightP
           {/* Right math card */}
           <div
             ref={cardRef}
-            className="index-card p-8 lg:p-12 lg:w-[52vw] lg:min-h-[72vh] flex flex-col justify-center"
+            className="index-card p-8 lg:p-12 lg:w-[52vw] lg:min-h-[72vh] flex flex-col justify-center will-change-transform"
           >
             {loading ? (
               <div className="flex items-center justify-center h-64">
@@ -231,14 +233,14 @@ export default function QuestionSpotlight({ className = '' }: QuestionSpotlightP
                             Step-by-Step Solution
                           </p>
                           <span className="font-condensed text-[10px] text-pencil-gray">
-                            Step 1 of {question.solution_steps?.split(/\n|\\n/).filter((s: string) => s.trim()).length || 1}
+                            Step 1 of {question.solution_steps?.split(/\r?\n/).filter((s: string) => s.trim()).length || 1}
                           </span>
                         </div>
 
                         {/* Parse solution steps */}
                         {(() => {
                           const steps = question.solution_steps
-                            ?.split(/\n|\\n/)
+                            ?.split(/\r?\n/)
                             .map((s: string) => s.trim())
                             .filter((s: string) => s.length > 0) || [];
 

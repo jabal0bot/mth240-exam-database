@@ -1,3 +1,13 @@
+---
+title: "latex fixer plan"
+description: "Implementation plan for latex fixer plan"
+category: plan
+status: current
+created: 2026-02-09
+updated: 2026-02-09
+version: "1.0"
+---
+
 # Plan: Fix All LaTeX/Math Expressions in Codebase
 
 **Generated**: 2026-02-09

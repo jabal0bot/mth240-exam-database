@@ -1,3 +1,13 @@
+---
+title: "critical launch blockers fix"
+description: "Implementation plan for critical launch blockers fix"
+category: plan
+status: current
+created: 2026-02-08
+updated: 2026-02-08
+version: "1.0"
+---
+
 # Critical Launch Blockers Fix - Implementation Plan
 
 > **For Claude:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.

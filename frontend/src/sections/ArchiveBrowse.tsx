@@ -1,4 +1,4 @@
-import { useRef, useLayoutEffect, useState, useEffect, useCallback, useMemo } from 'react';
+import { useRef, useLayoutEffect, useState, useEffect, useCallback } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ExternalLink, FileText, Loader2 } from 'lucide-react';

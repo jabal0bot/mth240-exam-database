@@ -3,10 +3,60 @@
     "ANTHROPIC_BASE_URL": "https://api.kimi.com/coding/",
     "ANTHROPIC_API_KEY": "sk-kimi-XMeHQMmV7pr4OUbiWy2BRgYgxMLJoaegQ0FKW0UKDGO9LFDGkxMYKdgYeUcw3jQF",
     "API_TIMEOUT_MS": "3000000",
-    "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1"
+    "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
+    "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1"
   },
   "model": "opus",
+  "hooks": {
+    "PreCompact": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": ".claude/hooks/pre-compact.sh"
+          },
+          {
+            "type": "command",
+            "command": ".claude/hooks/context-insights.sh"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "jq -r '.tool_input.file_path' | grep -E '\\.env$|package-lock\\.json$|yarn\\.lock$' && echo '⚠️ Warning: editing protected file' >&2 || true"
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "jq -r '.tool_input.file_path' | .claude/hooks/update-doc-timestamp.sh"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "jq -r '.tool_input.file_path' | grep -E '\\.tsx?$' | xargs -I {} sh -c 'cd frontend && npx tsc --noEmit --skipLibCheck 2>&1 | head -5'"
+          }
+        ]
+      }
+    ]
+  },
   "enabledPlugins": {
+    "compound-engineering@local": true,
     "glm-plan-usage@zai-coding-plugins": true,
     "ralph-loop@claude-plugins-official": true,
     "frontend-design@claude-plugins-official": true,
@@ -18,10 +68,12 @@
     "playwright@claude-plugins-official": true,
     "security-guidance@claude-plugins-official": true,
     "stripe@claude-plugins-official": true,
-    "claude-md-management@claude-plugins-official": true,
-    "compound-engineering@every-marketplace": true
+    "claude-md-management@claude-plugins-official": true
   },
   "autoUpdatesChannel": "latest",
+  "disabledSkills": [
+    "frontend-design"
+  ],
   "skillRouter": {
     "enabled": true,
     "agent": "skill-router",
@@ -29,63 +81,23 @@
     "enforceOnBypass": true,
     "sessionStartCheck": true
   },
-  "hooks": {
-    "preCompact": [
-      {
-        "command": ".claude/hooks/pre-compact.sh",
-        "outputFile": ".claude/memory/last_session_context.md",
-        "injectOnRestart": true,
-        "injectionPriority": "high"
-      },
-      {
-        "command": ".claude/hooks/doc-drift-detector.sh",
-        "outputFile": ".claude/memory/docs/drift-detection.json",
-        "notifyOnDrift": true
-      }
-    ],
-    "preToolUse": [
-      {
-        "tool": "Edit|Write",
-        "match": "\\.env",
-        "message": "⚠️ Attempting to modify .env file. These changes should not be committed. Confirm?"
-      },
-      {
-        "tool": "Edit|Write",
-        "match": "(package-lock\\.json|yarn\\.lock|pnpm-lock\\.yaml)$",
-        "message": "⚠️ Attempting to modify lock file. Let the package manager handle this. Confirm?"
-      },
-      {
-        "tool": "Bash",
-        "match": "(wrangler deploy|npm publish|git push.*--force)",
-        "message": "🚨 Destructive command detected. Type 'confirm deploy' to proceed."
-      }
-    ],
-    "postToolUse": [
-      {
-        "tool": "Edit|Write",
-        "match": "\\.tsx?$",
-        "command": "cd frontend && npx tsc --noEmit --skipLibCheck 2>&1 | head -20",
-        "message": "Running TypeScript check..."
-      },
-      {
-        "tool": "Edit|Write",
-        "match": "src/.*\\.tsx?$",
-        "command": "cd frontend && npm run lint -- --max-warnings=0 2>&1 | tail -30",
-        "condition": "exists frontend/package.json"
-      }
-    ]
-  },
   "mcpServers": {
     "context7": {
       "command": "npx",
-      "args": ["-y", "@anthropic-ai/mcp-context7"],
+      "args": [
+        "-y",
+        "@anthropic-ai/mcp-context7"
+      ],
       "env": {
-        "CONTEXT7_API_KEY": "${CONTEXT7_API_KEY}"
+        "CONTEXT7_API_KEY": "${Cctx7sk-8f2f84cc-ce11-4c95-bc40-b198619f41b9}"
       }
     },
     "memory": {
       "command": "npx",
-      "args": ["-y", "@anthropic-ai/mcp-memory"],
+      "args": [
+        "-y",
+        "@anthropic-ai/mcp-memory"
+      ],
       "env": {
         "MEMORY_FILE_PATH": ".claude/memory/graph/memory.json"
       }
@@ -111,41 +123,106 @@
     "skill-router": {
       "model": "opus",
       "promptFile": ".claude/agents/skill-router.md",
-      "allowedTools": ["Read", "Glob", "Grep"],
-      "autoLoadSkills": ["memory-systems"],
+      "allowedTools": [
+        "Read",
+        "Glob",
+        "Grep"
+      ],
+      "autoLoadSkills": [
+        "memory-systems"
+      ],
       "runAtSessionStart": true
     },
     "design-reviewer": {
       "model": "opus",
       "promptFile": ".claude/agents/design-reviewer.md",
-      "allowedTools": ["Read", "Glob", "Grep", "Edit", "Write", "Bash", "MCP"],
-      "autoLoadSkills": ["frontend-design", "vercel-react-best-practices", "memory-systems"]
+      "allowedTools": [
+        "Read",
+        "Glob",
+        "Grep",
+        "Edit",
+        "Write",
+        "Bash",
+        "MCP"
+      ],
+      "autoLoadSkills": [
+        "frontend-design",
+        "vercel-react-best-practices",
+        "memory-systems"
+      ]
     },
     "performance-guardian": {
       "model": "opus",
       "promptFile": ".claude/agents/performance-guardian.md",
-      "allowedTools": ["Read", "Glob", "Grep", "Edit", "Write", "Bash", "MCP"],
-      "autoLoadSkills": ["vercel-react-best-practices", "memory-systems", "superpowers:systematic-debugging"]
+      "allowedTools": [
+        "Read",
+        "Glob",
+        "Grep",
+        "Edit",
+        "Write",
+        "Bash",
+        "MCP"
+      ],
+      "autoLoadSkills": [
+        "vercel-react-best-practices",
+        "memory-systems",
+        "superpowers:systematic-debugging"
+      ]
     },
     "latex-validator": {
       "model": "opus",
       "promptFile": ".claude/agents/latex-validator.md",
-      "allowedTools": ["Read", "Glob", "Grep", "Edit", "Write", "Bash", "MCP"],
-      "autoLoadSkills": ["memory-systems", "superpowers:systematic-debugging"]
+      "allowedTools": [
+        "Read",
+        "Glob",
+        "Grep",
+        "Edit",
+        "Write",
+        "Bash",
+        "MCP"
+      ],
+      "autoLoadSkills": [
+        "memory-systems",
+        "superpowers:systematic-debugging"
+      ]
     },
     "mass-change": {
       "model": "opus",
       "promptFile": ".claude/agents/mass-change.md",
-      "allowedTools": ["Read", "Glob", "Grep", "Edit", "Write", "Bash", "MCP"],
-      "autoLoadSkills": ["memory-systems", "superpowers:writing-plans"],
+      "allowedTools": [
+        "Read",
+        "Glob",
+        "Grep",
+        "Edit",
+        "Write",
+        "Bash",
+        "MCP"
+      ],
+      "autoLoadSkills": [
+        "memory-systems",
+        "superpowers:writing-plans"
+      ],
       "requiresConfirmation": true
     },
     "docs-maintainer": {
       "model": "opus",
       "promptFile": ".claude/agents/docs-maintainer.md",
-      "allowedTools": ["Read", "Glob", "Grep", "Edit", "Write", "Bash"],
-      "autoLoadSkills": ["memory-systems"],
-      "triggers": ["update docs", "doc drift", "documentation"]
+      "allowedTools": [
+        "Read",
+        "Glob",
+        "Grep",
+        "Edit",
+        "Write",
+        "Bash"
+      ],
+      "autoLoadSkills": [
+        "memory-systems"
+      ],
+      "triggers": [
+        "update docs",
+        "doc drift",
+        "documentation"
+      ]
     }
   },
   "context7": {
@@ -168,11 +245,11 @@
     "workflows": {
       "autoSuggest": true,
       "defaultWorkflows": {
-        "brainstorm": "/workflows:brainstorm",
-        "plan": "/workflows:plan",
-        "work": "/workflows:work",
-        "review": "/workflows:review",
-        "compound": "/workflows:compound",
+        "brainstorm": "/arkived:brainstorm",
+        "plan": "/arkived:plan",
+        "work": "/arkived:work",
+        "review": "/arkived:review",
+        "compound": "/arkived:compound",
         "gitWorktree": "/workflows:git-worktree"
       }
     },
@@ -184,17 +261,51 @@
   },
   "autoWorkflow": {
     "enabled": true,
+    "primaryWorkflow": "arkived",
     "triggers": {
       "create.*component": "@frontend-design",
-      "plan.*feature|implement.*plan": "/workflows:plan",
+      "plan.*feature|implement.*plan": "@arkived-workflow /arkived:plan",
+      "build.*feature|execute.*plan": "@arkived-workflow /arkived:work",
       "refactor|clean.*up": "@code-simplifier",
-      "review.*code|check.*quality": "/workflows:review",
+      "review.*code|check.*quality": "@arkived-workflow /arkived:review",
       "fix.*all|mass.*change": "@mass-change",
       "optimize|performance|slow": "@performance-guardian",
       "design.*review|ui.*check": "@design-reviewer",
       "math|latex|katex": "@latex-validator",
-      "brainstorm|explore|idea": "/workflows:brainstorm",
-      "update.*doc|doc.*drift|documentation": "@docs-maintainer"
+      "brainstorm|explore|idea": "@arkived-workflow /arkived:brainstorm",
+      "update.*doc|doc.*drift|documentation": "@docs-maintainer",
+      "full.*workflow|arkived.*full": "@arkived-workflow /arkived:full"
+    }
+  },
+  "arkivedWorkflow": {
+    "enabled": true,
+    "configPath": ".claude/workflows/arkived-workflow.json",
+    "useProjectContext": true,
+    "useMemory": true,
+    "agents": [
+      "design-reviewer",
+      "performance-guardian",
+      "latex-validator"
+    ],
+    "skills": [
+      "@frontend-design",
+      "@superpowers:brainstorming",
+      "@superpowers:writing-plans",
+      "@vercel-react-best-practices"
+    ],
+    "filterCompoundAgents": {
+      "enabled": true,
+      "allowedAgents": [
+        "performance-oracle",
+        "pattern-recognition-specialist",
+        "security-sentinel"
+      ],
+      "blockedAgents": [
+        "dhh-rails-reviewer",
+        "kieran-rails-reviewer",
+        "kieran-python-reviewer",
+        "julik-frontend-races-reviewer"
+      ]
     }
   }
 }
