@@ -6,6 +6,7 @@ import { AlertCircle } from 'lucide-react';
 import { getPatternById } from '../../data/patternsData';
 import type { Pattern } from '../../types/pattern';
 import { usePatternProgress, type PatternPhase } from '../../hooks/usePatternProgress';
+import { getDuahPatternContent } from '../../features/pattern-tutor';
 
 // Phase components
 import BlueprintHero from '../../components/pattern-workbench/BlueprintHero';
@@ -88,7 +89,9 @@ export default function PatternWorkbench() {
     completeStrategy,
     recordPracticeAnswer,
     completePractice,
+    completeMastery,
     resetProgress,
+    resetPractice,
     setPhase,
   } = usePatternProgress(patternId || '');
 
@@ -134,6 +137,7 @@ export default function PatternWorkbench() {
 
   const handlePracticeComplete = () => {
     completePractice();
+    completeMastery();
     handlePhaseChange('mastery');
   };
 
@@ -142,8 +146,7 @@ export default function PatternWorkbench() {
   };
 
   const handlePracticeAgain = () => {
-    // Reset practice progress but keep recognition and strategy complete
-    handlePhaseChange('practice');
+    resetPractice();
   };
 
   const handleNextPattern = () => {
@@ -158,16 +161,19 @@ export default function PatternWorkbench() {
   if (isLoading) return <LoadingState />;
   if (!pattern) return <ErrorState onBack={() => navigate(-1)} />;
 
+  const duahPattern = getDuahPatternContent(pattern.id, slug || 'calc2');
+  const strategyStepTarget = duahPattern?.decision_steps.length ?? [pattern.strategy.step_1, pattern.strategy.step_2, pattern.strategy.step_3, pattern.strategy.step_4].filter(Boolean).length;
+
   return (
-    <div className="min-h-screen bg-paper-cream">
+    <div className="min-h-screen bg-paper-cream workbench-stage">
       {/* Hero with Phase Navigation */}
       <BlueprintHero
         pattern={pattern}
         currentPhase={progress.currentPhase}
         onPhaseChange={handlePhaseChange}
         recognitionComplete={progress.recognitionComplete}
-        strategyComplete={progress.strategyStepsCompleted.length >= 2}
-        practiceComplete={progress.practiceScore >= 3}
+        strategyComplete={progress.strategyStepsCompleted.length >= strategyStepTarget}
+        practiceComplete={progress.practiceScore >= 6}
       />
 
       {/* Content Area */}
@@ -177,6 +183,7 @@ export default function PatternWorkbench() {
             <RecognitionPhase
               key="recognition"
               pattern={pattern}
+              courseId={slug || 'calc2'}
               onComplete={handleRecognitionComplete}
             />
           )}
@@ -184,6 +191,7 @@ export default function PatternWorkbench() {
             <StrategyPhase
               key="strategy"
               pattern={pattern}
+              courseId={slug || 'calc2'}
               completedSteps={progress.strategyStepsCompleted}
               onCompleteStep={handleStrategyStepComplete}
               onComplete={handleStrategyComplete}
@@ -194,6 +202,7 @@ export default function PatternWorkbench() {
             <PracticePhase
               key="practice"
               pattern={pattern}
+              courseId={slug || 'calc2'}
               practiceScore={progress.practiceScore}
               questionsAnswered={progress.practiceQuestionsAnswered}
               onAnswer={handlePracticeAnswer}

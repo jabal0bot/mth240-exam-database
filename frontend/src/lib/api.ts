@@ -3,6 +3,18 @@ import type { TransactionsResponse, StatsResponse } from '../types/profile';
 // Use relative URLs when served from same domain (Worker), absolute for local dev
 export const API_URL = import.meta.env.VITE_API_URL || '';
 
+export class ApiError extends Error {
+  readonly status: number;
+  readonly data: unknown;
+
+  constructor(status: number, message: string, data: unknown) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+    this.data = data;
+  }
+}
+
 const authHeaders = (): Record<string, string> => {
   const token = localStorage.getItem('session');
   return token ? { Authorization: `Bearer ${token}` } : {};
@@ -15,7 +27,8 @@ export async function apiGet<T>(path: string): Promise<T> {
   });
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
-    throw new Error(data.error || `Request failed: ${res.status}`);
+    const message = (data as { error?: string })?.error || `Request failed: ${res.status}`;
+    throw new ApiError(res.status, message, data);
   }
   return res.json() as Promise<T>;
 }
@@ -27,7 +40,11 @@ export async function apiPost<T>(path: string, body: unknown): Promise<T> {
     body: JSON.stringify(body),
     credentials: 'include',
   });
-  if (!res.ok) throw new Error(`Request failed: ${res.status}`);
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    const message = (data as { error?: string })?.error || `Request failed: ${res.status}`;
+    throw new ApiError(res.status, message, data);
+  }
   return res.json() as Promise<T>;
 }
 

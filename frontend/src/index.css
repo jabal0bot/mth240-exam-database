@@ -1300,3 +1300,201 @@
   transform: translateZ(0);
   backface-visibility: hidden;
 }
+
+/* Pattern Workbench Theme: Engineering Design Bench */
+.workbench-stage {
+  position: relative;
+  background:
+    radial-gradient(circle at 20% 0%, rgba(201, 169, 97, 0.09), transparent 35%),
+    linear-gradient(180deg, rgba(30, 58, 95, 0.04), transparent 24%),
+    var(--paper-cream);
+}
+
+.workbench-card {
+  background: linear-gradient(180deg, #fffefb 0%, #f7f3ea 100%);
+  border: 2px solid rgba(30, 58, 95, 0.2);
+  border-radius: 12px;
+  box-shadow:
+    0 10px 24px rgba(26, 35, 50, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  overflow: hidden;
+  position: relative;
+  animation: workbench-rise 320ms ease-out both;
+}
+
+.workbench-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, rgba(201, 169, 97, 0.8), rgba(30, 58, 95, 0.65), rgba(201, 169, 97, 0.8));
+}
+
+.workbench-header {
+  background: linear-gradient(135deg, #1e3a5f, #2b527d);
+  border-bottom: 2px solid rgba(201, 169, 97, 0.35);
+  color: #f8f5ee;
+}
+
+.workbench-subheader {
+  background: rgba(30, 58, 95, 0.05);
+  border-bottom: 1px solid rgba(30, 58, 95, 0.12);
+}
+
+.workbench-badge {
+  border: 1px solid rgba(30, 58, 95, 0.2);
+  background: rgba(30, 58, 95, 0.07);
+  color: #17314f;
+  border-radius: 8px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 6px 10px;
+}
+
+.workbench-chip {
+  border: 1px solid rgba(201, 169, 97, 0.45);
+  background: rgba(201, 169, 97, 0.16);
+  color: #4a3728;
+  border-radius: 999px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+}
+
+.workbench-cue {
+  background: rgba(201, 169, 97, 0.14);
+  border: 2px solid rgba(201, 169, 97, 0.45);
+  border-radius: 10px;
+  color: #2a2a2a;
+}
+
+.workbench-option {
+  border: 2px solid rgba(61, 61, 61, 0.2);
+  background: #fffdfa;
+  border-radius: 10px;
+  transition: border-color 180ms ease, background 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+}
+
+.workbench-option:hover {
+  border-color: rgba(30, 58, 95, 0.45);
+  background: rgba(30, 58, 95, 0.04);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px rgba(30, 58, 95, 0.08);
+}
+
+.workbench-option-correct {
+  background: rgba(34, 197, 94, 0.1);
+  border-color: rgba(34, 197, 94, 0.7);
+}
+
+.workbench-option-wrong {
+  background: rgba(185, 84, 80, 0.12);
+  border-color: rgba(185, 84, 80, 0.7);
+}
+
+.workbench-divider {
+  border-top: 1px solid rgba(30, 58, 95, 0.15);
+}
+
+.workbench-progress-track {
+  height: 8px;
+  background: rgba(61, 61, 61, 0.15);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.workbench-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #1e3a5f, #c9a961);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+  transition: width 400ms ease;
+}
+
+.workbench-nav-tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 18px;
+  border-radius: 10px;
+  border: 2px solid rgba(61, 61, 61, 0.2);
+  background: #fffdfa;
+  color: #2a3240;
+  transition: all 220ms ease;
+}
+
+.workbench-nav-tab:hover {
+  border-color: rgba(30, 58, 95, 0.45);
+  transform: translateY(-1px);
+}
+
+.workbench-nav-tab-active {
+  background: linear-gradient(135deg, #1e3a5f, #2b527d);
+  border-color: #1e3a5f;
+  color: #f8f5ee;
+  box-shadow: 0 10px 20px rgba(30, 58, 95, 0.25);
+}
+
+.workbench-nav-tab-complete {
+  background: rgba(34, 197, 94, 0.08);
+  border-color: rgba(34, 197, 94, 0.5);
+  color: #14532d;
+}
+
+.workbench-nav-tab-locked {
+  background: rgba(61, 61, 61, 0.06);
+  border-color: rgba(61, 61, 61, 0.2);
+  color: rgba(61, 61, 61, 0.6);
+  cursor: not-allowed;
+}
+
+.workbench-stat-card {
+  background: #fffdfa;
+  border: 2px solid rgba(30, 58, 95, 0.18);
+  border-radius: 10px;
+  padding: 16px;
+  text-align: center;
+}
+
+.workbench-btn-primary {
+  background: linear-gradient(135deg, #1e3a5f, #2b527d);
+  border: 1px solid rgba(30, 58, 95, 0.65);
+  color: #f8f5ee;
+  border-radius: 10px;
+  transition: all 180ms ease;
+}
+
+.workbench-btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 16px rgba(30, 58, 95, 0.2);
+}
+
+.workbench-btn-secondary {
+  background: #fffdfa;
+  border: 2px solid rgba(61, 61, 61, 0.35);
+  color: #2a3240;
+  border-radius: 10px;
+  transition: all 180ms ease;
+}
+
+.workbench-btn-secondary:hover {
+  border-color: rgba(30, 58, 95, 0.45);
+  color: #1e3a5f;
+}
+
+@keyframes workbench-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

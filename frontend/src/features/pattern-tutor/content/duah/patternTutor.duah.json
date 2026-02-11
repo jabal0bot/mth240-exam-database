@@ -1,0 +1,664 @@
+{
+  "schema_version": "1.0.0",
+  "source_policy": "duah-first",
+  "patterns": [
+    {
+      "pattern_id": "pattern_ibp_presub",
+      "duah_source": {
+        "lecture": "Lecture 01 + Lecture 02",
+        "section": "IBP (Vol 2 Sec 3.1)",
+        "notes": "Choose u/dv using LIATE, but perform simplification substitutions first when structure demands it."
+      },
+      "exam_cues": [
+        "Transcendental expression contains sqrt(x)",
+        "A visible 1/sqrt(x) factor can cancel under substitution"
+      ],
+      "decision_steps": [
+        {
+          "id": "pre_sub_detect",
+          "prompt": "What is the first move before selecting u and dv?",
+          "examCue": "The integrand has sqrt(x) inside exponent or trig and a 1/sqrt(x) factor.",
+          "duahAnchor": "L2 strategy: simplify/transform to an easier integral before applying IBP.",
+          "options": [
+            {
+              "id": "a",
+              "text": "Set w = sqrt(x) first",
+              "isCorrect": true,
+              "whyCorrect": "This removes the radical structure and converts to a standard form.",
+              "whyWrong": ""
+            },
+            {
+              "id": "b",
+              "text": "Apply LIATE immediately with u = trig part",
+              "isCorrect": false,
+              "whyCorrect": "",
+              "whyWrong": "Choosing u/dv before simplifying can make v hard to integrate."
+            },
+            {
+              "id": "c",
+              "text": "Expand the exponential as a series",
+              "isCorrect": false,
+              "whyCorrect": "",
+              "whyWrong": "Series expansion is unnecessary and not the taught method here."
+            }
+          ]
+        },
+        {
+          "id": "ibp_classify",
+          "prompt": "After substitution, what pattern is most likely?",
+          "examCue": "You now see e^(aw) times sin(bw) or cos(bw).",
+          "duahAnchor": "L2 repeated IBP and cyclic structure handling.",
+          "options": [
+            {
+              "id": "a",
+              "text": "Cyclic IBP requiring two rounds then solve for I",
+              "isCorrect": true,
+              "whyCorrect": "This product typically returns to the original integral after two IBPs.",
+              "whyWrong": ""
+            },
+            {
+              "id": "b",
+              "text": "Direct u-sub only",
+              "isCorrect": false,
+              "whyCorrect": "",
+              "whyWrong": "No single substitution completes this integral."
+            },
+            {
+              "id": "c",
+              "text": "Partial fractions",
+              "isCorrect": false,
+              "whyCorrect": "",
+              "whyWrong": "This is not a rational-function decomposition case."
+            }
+          ]
+        },
+        {
+          "id": "finish_step",
+          "prompt": "What closes the solution correctly?",
+          "examCue": "Original integral reappears after algebra.",
+          "duahAnchor": "L2: isolate original integral when cyclic repetition occurs.",
+          "options": [
+            {
+              "id": "a",
+              "text": "Collect I terms and isolate I explicitly",
+              "isCorrect": true,
+              "whyCorrect": "Cyclic IBP requires algebraic isolation of the original integral.",
+              "whyWrong": ""
+            },
+            {
+              "id": "b",
+              "text": "Stop after second IBP",
+              "isCorrect": false,
+              "whyCorrect": "",
+              "whyWrong": "Stopping early leaves an unsolved occurrence of I."
+            },
+            {
+              "id": "c",
+              "text": "Differentiate both sides to check only",
+              "isCorrect": false,
+              "whyCorrect": "",
+              "whyWrong": "Checking is useful, but not a completion method."
+            }
+          ]
+        }
+      ],
+      "common_mistakes": [
+        "Applying LIATE before simplifying the radical structure",
+        "Failing to isolate the original integral in cyclic cases"
+      ],
+      "fast_checks": [
+        "If substitution removes sqrt(x), do it first",
+        "If I reappears, solve algebraically for I"
+      ]
+    },
+    {
+      "pattern_id": "pattern_improper_log_power",
+      "duah_source": {
+        "lecture": "Lecture 07 + Lecture 01",
+        "section": "Improper Integrals + IBP",
+        "notes": "Define as a limit first, then use IBP with LIATE preference for logarithms."
+      },
+      "exam_cues": [
+        "Upper bound is infinity",
+        "ln(x) appears with power in denominator"
+      ],
+      "decision_steps": [
+        {
+          "id": "limit_setup",
+          "prompt": "What is the first required rewrite?",
+          "examCue": "Integral has infinite interval.",
+          "duahAnchor": "L7 definitions: improper integral over infinite interval must be a limit.",
+          "options": [
+            {
+              "id": "a",
+              "text": "Rewrite as lim(t->infinity) integral from 1 to t",
+              "isCorrect": true,
+              "whyCorrect": "Improper integrals must be evaluated by limit definitions.",
+              "whyWrong": ""
+            },
+            {
+              "id": "b",
+              "text": "Compute antiderivative and plug infinity directly",
+              "isCorrect": false,
+              "whyCorrect": "",
+              "whyWrong": "Direct substitution at infinity is invalid without a limit."
+            },
+            {
+              "id": "c",
+              "text": "Use comparison test immediately",
+              "isCorrect": false,
+              "whyCorrect": "",
+              "whyWrong": "Comparison may help for convergence, but this pattern is solved directly."
+            }
+          ]
+        },
+        {
+          "id": "ibp_choice",
+          "prompt": "Which IBP choice follows Duah LIATE guidance?",
+          "examCue": "Integrand includes ln(x).",
+          "duahAnchor": "L1 LIATE places logarithmic functions first for u.",
+          "options": [
+            {
+              "id": "a",
+              "text": "u = ln(x), dv = x^(-p) dx",
+              "isCorrect": true,
+              "whyCorrect": "This differentiates ln(x) to 1/x and simplifies the integral.",
+              "whyWrong": ""
+            },
+            {
+              "id": "b",
+              "text": "u = x^(-p), dv = ln(x) dx",
+              "isCorrect": false,
+              "whyCorrect": "",
+              "whyWrong": "Integrating ln(x) as dv creates a harder expression."
+            },
+            {
+              "id": "c",
+              "text": "u = 1/x, dv = x^(1-p) dx",
+              "isCorrect": false,
+              "whyCorrect": "",
+              "whyWrong": "This is not the structured IBP setup taught for this form."
+            }
+          ]
+        },
+        {
+          "id": "limit_finish",
+          "prompt": "How do you finish the boundary term with ln(t)/t^(p-1)?",
+          "examCue": "You have an indeterminate infinity/infinity-type ratio.",
+          "duahAnchor": "L7: use l'Hopital where appropriate on limit terms.",
+          "options": [
+            {
+              "id": "a",
+              "text": "Apply l'Hopital to show it tends to 0 for p>1",
+              "isCorrect": true,
+              "whyCorrect": "This proves the boundary contribution vanishes.",
+              "whyWrong": ""
+            },
+            {
+              "id": "b",
+              "text": "Assume it is 0 without proof",
+              "isCorrect": false,
+              "whyCorrect": "",
+              "whyWrong": "The convergence argument requires explicit limit evaluation."
+            },
+            {
+              "id": "c",
+              "text": "Use trig substitution",
+              "isCorrect": false,
+              "whyCorrect": "",
+              "whyWrong": "Not relevant to logarithmic improper limits."
+            }
+          ]
+        }
+      ],
+      "common_mistakes": [
+        "Skipping limit definition for improper integral",
+        "Wrong LIATE choice for u",
+        "Dropping boundary limit justification"
+      ],
+      "fast_checks": [
+        "Always write the limit first",
+        "ln(x) should usually be u in IBP"
+      ]
+    },
+    {
+      "pattern_id": "pattern_pfd_form_only",
+      "duah_source": {
+        "lecture": "Lecture 05 + Lecture 06",
+        "section": "Partial Fraction Decomposition",
+        "notes": "Set up decomposition template correctly by factor type and multiplicity."
+      },
+      "exam_cues": [
+        "Rational function with factorized denominator",
+        "Prompt asks for setup/form only"
+      ],
+      "decision_steps": [
+        {
+          "id": "precheck",
+          "prompt": "What check comes before decomposition?",
+          "examCue": "Numerator and denominator degrees are visible.",
+          "duahAnchor": "L5-L6: classify proper vs improper first.",
+          "options": [
+            {
+              "id": "a",
+              "text": "Determine if rational function is proper or improper",
+              "isCorrect": true,
+              "whyCorrect": "Improper forms need division before PFD.",
+              "whyWrong": ""
+            },
+            {
+              "id": "b",
+              "text": "Immediately assign constants to all factors",
+              "isCorrect": false,
+              "whyCorrect": "",
+              "whyWrong": "This skips a required classification step."
+            },
+            {
+              "id": "c",
+              "text": "Integrate denominator first",
+              "isCorrect": false,
+              "whyCorrect": "",
+              "whyWrong": "PFD is algebraic decomposition, not direct integration."
+            }
+          ]
+        },
+        {
+          "id": "factor_templates",
+          "prompt": "Which template is correct for repeated linear and irreducible quadratic factors?",
+          "examCue": "Denominator contains (x-a)^n and (x^2+bx+c)^m.",
+          "duahAnchor": "L5: linear factors use constants; irreducible quadratics use linear numerators.",
+          "options": [
+            {
+              "id": "a",
+              "text": "Use A/(x-a)^k sequence and (Bx+C)/(x^2+bx+c)^j sequence",
+              "isCorrect": true,
+              "whyCorrect": "Matches Duah setup by factor type and multiplicity.",
+              "whyWrong": ""
+            },
+            {
+              "id": "b",
+              "text": "Use only constants over every quadratic factor",
+              "isCorrect": false,
+              "whyCorrect": "",
+              "whyWrong": "Quadratic irreducible factors require linear numerators."
+            },
+            {
+              "id": "c",
+              "text": "Use one term per factor regardless of repetition",
+              "isCorrect": false,
+              "whyCorrect": "",
+              "whyWrong": "Repeated factors require a full power ladder."
+            }
+          ]
+        },
+        {
+          "id": "form_only_finish",
+          "prompt": "If asked for form only, what is the correct endpoint?",
+          "examCue": "Question explicitly says not to solve constants.",
+          "duahAnchor": "L5-L6 assessment style: set correct decomposition form.",
+          "options": [
+            {
+              "id": "a",
+              "text": "Stop after writing the full decomposition template",
+              "isCorrect": true,
+              "whyCorrect": "You satisfy the requested output without unnecessary algebra.",
+              "whyWrong": ""
+            },
+            {
+              "id": "b",
+              "text": "Solve all constants anyway",
+              "isCorrect": false,
+              "whyCorrect": "",
+              "whyWrong": "This wastes time and ignores instruction scope."
+            },
+            {
+              "id": "c",
+              "text": "Convert to decimal approximation",
+              "isCorrect": false,
+              "whyCorrect": "",
+              "whyWrong": "Not part of PFD setup tasks."
+            }
+          ]
+        }
+      ],
+      "common_mistakes": [
+        "Not checking proper vs improper first",
+        "Wrong numerator type above irreducible quadratics",
+        "Omitting repeated-factor ladders"
+      ],
+      "fast_checks": [
+        "Linear factor -> constant numerator",
+        "Irreducible quadratic -> linear numerator"
+      ]
+    },
+    {
+      "pattern_id": "pattern_de_hidden_linear",
+      "duah_source": {
+        "lecture": "Lecture 09",
+        "section": "First-Order Linear Differential Equations",
+        "notes": "Put in standard linear form y' + P(x)y = Q(x), then integrating factor."
+      },
+      "exam_cues": [
+        "y' has a coefficient not equal to 1",
+        "Equation is not in standard linear form"
+      ],
+      "decision_steps": [
+        {
+          "id": "standard_form",
+          "prompt": "What must be done before integrating factor?",
+          "examCue": "Leading coefficient multiplies y'.",
+          "duahAnchor": "L9 Step 1: write equation in standard first-order linear form.",
+          "options": [
+            {
+              "id": "a",
+              "text": "Divide through by coefficient of y' to get y' + P(x)y = Q(x)",
+              "isCorrect": true,
+              "whyCorrect": "Integrating factor formula assumes standard form.",
+              "whyWrong": ""
+            },
+            {
+              "id": "b",
+              "text": "Separate variables immediately",
+              "isCorrect": false,
+              "whyCorrect": "",
+              "whyWrong": "Not all linear equations are separable in original form."
+            },
+            {
+              "id": "c",
+              "text": "Differentiate both sides",
+              "isCorrect": false,
+              "whyCorrect": "",
+              "whyWrong": "This increases order and is not the taught path."
+            }
+          ]
+        },
+        {
+          "id": "integrating_factor",
+          "prompt": "How is the integrating factor defined?",
+          "examCue": "You have identified P(x).",
+          "duahAnchor": "L9: I(x) = e^(integral P(x) dx).",
+          "options": [
+            {
+              "id": "a",
+              "text": "I(x) = exp(integral P(x) dx)",
+              "isCorrect": true,
+              "whyCorrect": "This is the canonical integrating-factor formula.",
+              "whyWrong": ""
+            },
+            {
+              "id": "b",
+              "text": "I(x) = integral Q(x) dx",
+              "isCorrect": false,
+              "whyCorrect": "",
+              "whyWrong": "Integrating factor depends on P(x), not Q(x)."
+            },
+            {
+              "id": "c",
+              "text": "I(x) = P(x) * Q(x)",
+              "isCorrect": false,
+              "whyCorrect": "",
+              "whyWrong": "No such product rule exists for this method."
+            }
+          ]
+        },
+        {
+          "id": "product_derivative",
+          "prompt": "After multiplying by I(x), what structure should appear?",
+          "examCue": "Left-hand side combines y and y' terms.",
+          "duahAnchor": "L9 product-rule conversion to exact derivative.",
+          "options": [
+            {
+              "id": "a",
+              "text": "d/dx[I(x)y] equals transformed right-hand side",
+              "isCorrect": true,
+              "whyCorrect": "That exact derivative is the point of integrating factor.",
+              "whyWrong": ""
+            },
+            {
+              "id": "b",
+              "text": "d/dx[y/I(x)]",
+              "isCorrect": false,
+              "whyCorrect": "",
+              "whyWrong": "This is not the standard transformed derivative."
+            },
+            {
+              "id": "c",
+              "text": "Second derivative y'' appears",
+              "isCorrect": false,
+              "whyCorrect": "",
+              "whyWrong": "Method should keep equation first order."
+            }
+          ]
+        }
+      ],
+      "common_mistakes": [
+        "Forgetting to put equation in standard form first",
+        "Using Q(x) instead of P(x) in integrating factor",
+        "Not recognizing product derivative after multiplying"
+      ],
+      "fast_checks": [
+        "Standard form first",
+        "I(x) always built from P(x)"
+      ]
+    },
+    {
+      "pattern_id": "pattern_improper_stealth",
+      "duah_source": {
+        "lecture": "Lecture 07",
+        "section": "Improper Integrals",
+        "notes": "Finite bounds can still be improper if integrand is undefined or infinite at boundary/interior point."
+      },
+      "exam_cues": [
+        "Bounds are finite",
+        "Denominator becomes zero at endpoint or interior point"
+      ],
+      "decision_steps": [
+        {
+          "id": "domain_check",
+          "prompt": "What reveals this is improper despite finite bounds?",
+          "examCue": "Function is undefined at c in [a,b].",
+          "duahAnchor": "L7: FTC fails when function is not defined / has infinite discontinuity.",
+          "options": [
+            {
+              "id": "a",
+              "text": "Check denominator/definition at all critical points in interval",
+              "isCorrect": true,
+              "whyCorrect": "Improper status comes from discontinuity, not only infinite interval.",
+              "whyWrong": ""
+            },
+            {
+              "id": "b",
+              "text": "Assume finite interval means proper integral",
+              "isCorrect": false,
+              "whyCorrect": "",
+              "whyWrong": "Finite intervals can still contain infinite discontinuities."
+            },
+            {
+              "id": "c",
+              "text": "Only check endpoints",
+              "isCorrect": false,
+              "whyCorrect": "",
+              "whyWrong": "Interior singularities also make the integral improper."
+            }
+          ]
+        },
+        {
+          "id": "split_rule",
+          "prompt": "What is the required setup when singularity c lies inside [a,b]?",
+          "examCue": "c is interior point of discontinuity.",
+          "duahAnchor": "L7: split integral into two limits at c.",
+          "options": [
+            {
+              "id": "a",
+              "text": "Split into [a,c) and (c,b] and evaluate both limits",
+              "isCorrect": true,
+              "whyCorrect": "Convergence requires both one-sided improper integrals.",
+              "whyWrong": ""
+            },
+            {
+              "id": "b",
+              "text": "Use one two-sided limit only",
+              "isCorrect": false,
+              "whyCorrect": "",
+              "whyWrong": "One-sided behaviors can differ; both must be checked."
+            },
+            {
+              "id": "c",
+              "text": "Principal value is enough",
+              "isCorrect": false,
+              "whyCorrect": "",
+              "whyWrong": "Course method is standard convergence definition, not principal value."
+            }
+          ]
+        },
+        {
+          "id": "convergence_decision",
+          "prompt": "When is the original integral convergent?",
+          "examCue": "You computed both one-sided limits.",
+          "duahAnchor": "L7 convergence criterion for split improper integrals.",
+          "options": [
+            {
+              "id": "a",
+              "text": "Only if both one-sided improper integrals converge",
+              "isCorrect": true,
+              "whyCorrect": "Both pieces must exist as real finite values.",
+              "whyWrong": ""
+            },
+            {
+              "id": "b",
+              "text": "If at least one side converges",
+              "isCorrect": false,
+              "whyCorrect": "",
+              "whyWrong": "Any divergent side makes the full integral divergent."
+            },
+            {
+              "id": "c",
+              "text": "If antiderivative exists symbolically",
+              "isCorrect": false,
+              "whyCorrect": "",
+              "whyWrong": "Symbolic antiderivative does not bypass improper limit criteria."
+            }
+          ]
+        }
+      ],
+      "common_mistakes": [
+        "Treating finite-bound integrals as automatically proper",
+        "Not splitting at interior singularities",
+        "Declaring convergence from one side only"
+      ],
+      "fast_checks": [
+        "Check domain on whole interval",
+        "Split and test each side"
+      ]
+    },
+    {
+      "pattern_id": "pattern_trig_reduction",
+      "duah_source": {
+        "lecture": "Lecture 03",
+        "section": "Trigonometric Integrals (Vol 2 Sec 3.2)",
+        "notes": "Use odd/even power strategies and identity conversions before integration."
+      },
+      "exam_cues": [
+        "Power of tan/sec appears",
+        "Need identity conversion before direct integration"
+      ],
+      "decision_steps": [
+        {
+          "id": "power_case",
+          "prompt": "For tan^4(x), which strategy case applies first?",
+          "examCue": "Even power of tangent.",
+          "duahAnchor": "L3 even-power strategy: convert using identities.",
+          "options": [
+            {
+              "id": "a",
+              "text": "Peel tan^2 and convert tan^2 = sec^2 - 1",
+              "isCorrect": true,
+              "whyCorrect": "This turns integrand into terms manageable by substitution and repetition.",
+              "whyWrong": ""
+            },
+            {
+              "id": "b",
+              "text": "Apply half-angle to tan directly",
+              "isCorrect": false,
+              "whyCorrect": "",
+              "whyWrong": "Half-angle is not the primary taught path for pure tan powers."
+            },
+            {
+              "id": "c",
+              "text": "Use integration by parts first",
+              "isCorrect": false,
+              "whyCorrect": "",
+              "whyWrong": "Identity reduction is the intended first step."
+            }
+          ]
+        },
+        {
+          "id": "sub_choice",
+          "prompt": "After conversion, what substitution typically appears?",
+          "examCue": "You now have tan terms with sec^2 factor.",
+          "duahAnchor": "L3: u-sub with u = tan(x) when sec^2(x)dx appears.",
+          "options": [
+            {
+              "id": "a",
+              "text": "u = tan(x)",
+              "isCorrect": true,
+              "whyCorrect": "du = sec^2(x)dx matches the converted structure.",
+              "whyWrong": ""
+            },
+            {
+              "id": "b",
+              "text": "u = sec(x)",
+              "isCorrect": false,
+              "whyCorrect": "",
+              "whyWrong": "This is possible in other cases but not the direct match here."
+            },
+            {
+              "id": "c",
+              "text": "u = x",
+              "isCorrect": false,
+              "whyCorrect": "",
+              "whyWrong": "No simplification from identity structure."
+            }
+          ]
+        },
+        {
+          "id": "repeat_cycle",
+          "prompt": "If a lower tan power remains, what do you do?",
+          "examCue": "Residual tan^2 pattern still visible.",
+          "duahAnchor": "L3 strategy repeats until basic antiderivative forms appear.",
+          "options": [
+            {
+              "id": "a",
+              "text": "Repeat identity reduction on remaining tan^2 term",
+              "isCorrect": true,
+              "whyCorrect": "Reduction is iterative for higher powers.",
+              "whyWrong": ""
+            },
+            {
+              "id": "b",
+              "text": "Stop and leave integral unsimplified",
+              "isCorrect": false,
+              "whyCorrect": "",
+              "whyWrong": "Incomplete solution under exam standards."
+            },
+            {
+              "id": "c",
+              "text": "Switch to partial fractions",
+              "isCorrect": false,
+              "whyCorrect": "",
+              "whyWrong": "Not a rational decomposition problem in x."
+            }
+          ]
+        }
+      ],
+      "common_mistakes": [
+        "Not classifying odd/even trig-power case first",
+        "Missing the identity conversion before substitution"
+      ],
+      "fast_checks": [
+        "Even tan powers: convert with tan^2 = sec^2 - 1",
+        "Look for sec^2 dx to trigger u = tan(x)"
+      ]
+    }
+  ]
+}

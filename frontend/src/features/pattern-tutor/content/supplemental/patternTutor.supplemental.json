@@ -1,0 +1,78 @@
+{
+  "schema_version": "1.0.0",
+  "source_policy": "duah-first",
+  "patterns": [
+    {
+      "pattern_id": "pattern_ibp_presub",
+      "role": "supplemental_only",
+      "override_allowed": false,
+      "source_name": "OpenStax Calculus Vol 2 Sec 3.1",
+      "source_url": "https://openstax.org/books/calculus-volume-2/pages/3-1-integration-by-parts",
+      "examples": [
+        "Extra cyclic IBP variant with e^(ax)cos(bx)",
+        "Extra product-choice drill for LIATE exceptions"
+      ],
+      "conflict_check": "No conflict with Duah-first sequence: simplify structure before committing to IBP choices."
+    },
+    {
+      "pattern_id": "pattern_improper_log_power",
+      "role": "supplemental_only",
+      "override_allowed": false,
+      "source_name": "OpenStax Calculus Vol 2 Sec 3.7",
+      "source_url": "https://openstax.org/books/calculus-volume-2/pages/3-7-improper-integrals",
+      "examples": [
+        "Variant with x^p(ln x)^q denominator for convergence comparison",
+        "Boundary-limit practice with l'Hopital"
+      ],
+      "conflict_check": "No conflict: supports Duah requirement to define via limits first."
+    },
+    {
+      "pattern_id": "pattern_pfd_form_only",
+      "role": "supplemental_only",
+      "override_allowed": false,
+      "source_name": "OpenStax Calculus Vol 2 Sec 3.4",
+      "source_url": "https://openstax.org/books/calculus-volume-2/pages/3-4-partial-fractions",
+      "examples": [
+        "Expanded decomposition templates for mixed repeated factors",
+        "Improper-to-proper long-division pre-step example"
+      ],
+      "conflict_check": "No conflict: aligns with Duah proper/improper classification first."
+    },
+    {
+      "pattern_id": "pattern_de_hidden_linear",
+      "role": "supplemental_only",
+      "override_allowed": false,
+      "source_name": "OpenStax Calculus Vol 2 Sec 4.5",
+      "source_url": "https://openstax.org/books/calculus-volume-2/pages/4-5-first-order-linear-equations",
+      "examples": [
+        "Integrating-factor drill with non-constant P(x)",
+        "Applied linear-model setup variant"
+      ],
+      "conflict_check": "No conflict: standard-form then integrating-factor sequence preserved."
+    },
+    {
+      "pattern_id": "pattern_improper_stealth",
+      "role": "supplemental_only",
+      "override_allowed": false,
+      "source_name": "OpenStax Calculus Vol 2 Sec 3.7",
+      "source_url": "https://openstax.org/books/calculus-volume-2/pages/3-7-improper-integrals",
+      "examples": [
+        "Interior singularity split examples",
+        "Endpoint singularity one-sided limit examples"
+      ],
+      "conflict_check": "No conflict: same convergence criterion requiring all pieces to converge."
+    },
+    {
+      "pattern_id": "pattern_trig_reduction",
+      "role": "supplemental_only",
+      "override_allowed": false,
+      "source_name": "OpenStax Calculus Vol 2 Sec 3.2",
+      "source_url": "https://openstax.org/books/calculus-volume-2/pages/3-2-trigonometric-integrals",
+      "examples": [
+        "tan-sec odd/even case split drills",
+        "Product-to-sum enrichment examples"
+      ],
+      "conflict_check": "No conflict: preserves Duah odd/even strategy-first classification."
+    }
+  ]
+}

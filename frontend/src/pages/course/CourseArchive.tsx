@@ -13,7 +13,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Archive, GraduationCap } from 'lucide-react';
-import { apiPost, apiGet } from '../../lib/api';
+import { apiPost, apiGet, ApiError } from '../../lib/api';
 import ModeSelector, { type ModeId } from '../../components/archive/ModeSelector';
 import { TechniqueGrid } from '../../components/archive/TechniqueGrid';
 import ExamOptionCard from '../../components/archive/ExamOptionCard';
@@ -269,11 +269,17 @@ export default function CourseArchive() {
       }
 
       navigate(`/course/${slug}/archive/midterm/${config.id}`);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Failed to start midterm:', err);
-      if (err?.response?.status === 402) {
+      if (err instanceof ApiError && err.status === 402) {
         navigate('/upgrade');
+        return;
       }
+      if (err instanceof ApiError) {
+        alert(err.message || 'Unable to start midterm right now.');
+        return;
+      }
+      alert('Unable to start midterm right now.');
     }
   };
 

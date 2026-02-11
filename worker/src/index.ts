@@ -2065,6 +2065,16 @@ app.get('/api/questions/:id', requireAuth, async (c) => {
   return c.json({ question: q });
 });
 
+function normalizeCourseId(raw: string | undefined): string {
+  const value = (raw || 'calc2').toLowerCase();
+  const aliases: Record<string, string> = {
+    mth240: 'calc2',
+    'calculus-2': 'calc2',
+    calculus2: 'calc2',
+  };
+  return aliases[value] || value;
+}
+
 // Midterm presets configuration
 app.get('/api/midterm/presets', async (c) => {
   return c.json({
@@ -2136,7 +2146,7 @@ app.get('/api/midterm/presets', async (c) => {
 // Practice midterm with configurable weights
 app.post('/api/midterm/generate', requireAuth, async (c) => {
   const body = await json<any>(c);
-  const courseId = body.course_id || 'calc2';
+  const courseId = normalizeCourseId(body.course_id);
 
   // Support both old difficulty param and new config param
   const config = body.config;
@@ -2217,7 +2227,17 @@ app.post('/api/midterm/generate', requireAuth, async (c) => {
   const excludeTechniques = filters.excludeTechniques || [];
   const minExamFrequency = filters.minExamFrequency ?? 0;
 
-  let query = 'SELECT q.*, t.name as topic_name FROM exam_questions q LEFT JOIN topics t ON q.topic_id = t.id WHERE q.course_id = ?';
+  let query = `
+    SELECT q.*, t.name as topic_name
+    FROM exam_questions q
+    LEFT JOIN topics t ON q.topic_id = t.id
+    LEFT JOIN exams e ON q.exam_id = e.id
+    WHERE q.course_id = ?
+      AND (
+        LOWER(COALESCE(q.source_exam_type, '')) LIKE '%midterm%'
+        OR LOWER(COALESCE(e.exam_type, '')) LIKE '%midterm%'
+      )
+  `;
   const queryParams: any[] = [courseId];
 
   if (includeSections && includeSections.length > 0) {
@@ -2233,6 +2253,10 @@ app.post('/api/midterm/generate', requireAuth, async (c) => {
 
   const allQuestions = await c.env.DB.prepare(query).bind(...queryParams).all();
   let candidates = (allQuestions.results || []) as any[];
+
+  if (candidates.length === 0) {
+    return c.json({ error: 'No midterm exam-bank questions available for this course' }, 404);
+  }
 
   if (focusTechniques.length > 0) {
     candidates = candidates.filter(q => {

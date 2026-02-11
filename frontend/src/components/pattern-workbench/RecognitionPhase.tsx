@@ -1,177 +1,170 @@
-// RecognitionPhase.tsx - Clean, premium design with clear visual hierarchy
-import { useState, useEffect } from 'react';
-import { Lightbulb, Eye, CheckCircle2, XCircle, ArrowRight, EyeOff } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Eye, CheckCircle2, XCircle, EyeOff, Sparkles, RotateCcw, BookOpenCheck } from 'lucide-react';
 import type { Pattern } from '../../types/pattern';
 import LatexRenderer from '../LatexRenderer';
+import ContinueButton, { ContinueButtonContainer } from './ContinueButton';
+import { getDuahTutorDataset, getDuahPatternContent } from '../../features/pattern-tutor';
 
 interface RecognitionPhaseProps {
   pattern: Pattern;
+  courseId: string;
   onComplete: () => void;
 }
 
-const DISTRACTOR_OPTIONS = [
-  { latex: '$\\int \\frac{1}{x^2 + 1} \\, dx$', isCorrect: false },
-  { latex: '$\\int e^{x} \\sin(x) \\, dx$', isCorrect: false },
-  { latex: '$\\int \\ln(x) \\, dx$', isCorrect: false },
-  { latex: '$\\int x^2 e^{x} \\, dx$', isCorrect: false },
-  { latex: '$\\int \\frac{\\ln(x)}{x} \\, dx$', isCorrect: false },
-];
-
 function shuffleArray<T>(array: T[]): T[] {
   const shuffled = [...array];
-  for (let i = shuffled.length - 1; i > 0; i--) {
+  for (let i = shuffled.length - 1; i > 0; i -= 1) {
     const j = Math.floor(Math.random() * (i + 1));
     [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
   }
   return shuffled;
 }
 
-export default function RecognitionPhase({ pattern, onComplete }: RecognitionPhaseProps) {
+export default function RecognitionPhase({ pattern, courseId, onComplete }: RecognitionPhaseProps) {
   const [signalRevealed, setSignalRevealed] = useState(false);
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [quizComplete, setQuizComplete] = useState(false);
   const [attemptCount, setAttemptCount] = useState(0);
-  const [quizOptions, setQuizOptions] = useState<Array<{latex: string, isCorrect: boolean}>>([]);
 
-  // Initialize quiz options only when attemptCount changes
-  useEffect(() => {
-    const correct = { latex: pattern.canonical_form_latex, isCorrect: true };
-    const shuffledDistractors = shuffleArray(DISTRACTOR_OPTIONS).slice(0, 3);
-    setQuizOptions(shuffleArray([correct, ...shuffledDistractors]));
-  }, [pattern.canonical_form_latex, attemptCount]);
+  const duahPattern = useMemo(() => getDuahPatternContent(pattern.id, courseId), [pattern.id, courseId]);
+
+  const cueOptions = useMemo(() => {
+    const correctCue = duahPattern?.exam_cues[0] || pattern.identification_signal;
+    const allCues = getDuahTutorDataset(courseId).patterns
+      .filter((record) => record.pattern_id !== pattern.id)
+      .flatMap((record) => record.exam_cues)
+      .filter((cue) => cue !== correctCue);
+
+    const distractors = shuffleArray(allCues).slice(0, 3);
+    const options = [{ text: correctCue, isCorrect: true }, ...distractors.map((text) => ({ text, isCorrect: false }))];
+
+    return shuffleArray(options);
+  }, [attemptCount, duahPattern?.exam_cues, pattern.id, pattern.identification_signal, courseId]);
+
+  const selected = selectedOption !== null ? cueOptions[selectedOption] : null;
 
   const handleOptionSelect = (index: number) => {
-    if (quizComplete || selectedOption !== null) return;
-    if (index < 0 || index >= quizOptions.length) return;
+    if (quizComplete || selectedOption !== null) {
+      return;
+    }
+    if (index < 0 || index >= cueOptions.length) {
+      return;
+    }
+
     setSelectedOption(index);
-    if (quizOptions[index]?.isCorrect) {
+    if (cueOptions[index]?.isCorrect) {
       setQuizComplete(true);
     }
   };
 
   const handleTryAgain = () => {
     setSelectedOption(null);
-    setAttemptCount(prev => prev + 1);
+    setAttemptCount((previous) => previous + 1);
   };
 
   return (
-    <div className="space-y-6">
-      {/* Phase 1: Recognition - Clean Card Design */}
-      <div className="bg-white rounded-lg border-2 border-blueprint-navy/20 shadow-lg overflow-hidden">
-        {/* Card Header */}
-        <div className="bg-blueprint-navy/5 px-6 py-4 border-b-2 border-blueprint-navy/10">
+    <div className="space-y-6 workbench-stage">
+      <div className="workbench-card">
+        <div className="workbench-header px-6 py-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-blueprint-navy flex items-center justify-center">
-              <Eye className="w-5 h-5 text-white" />
+            <div className="w-10 h-10 rounded-lg bg-white flex items-center justify-center">
+              <Eye className="w-5 h-5 text-[#1E3A5F]" />
             </div>
             <div>
-              <h3 className="font-serif text-lg font-bold text-ink-black">
-                Step 1: Learn the Identification Signal
-              </h3>
-              <p className="font-mono text-xs text-pencil-gray uppercase tracking-wider">
-                Recognize this pattern on exams
+              <h3 className="font-serif text-lg font-bold text-white">Step 1: Duah Signal Recognition</h3>
+              <p className="font-mono text-xs text-white/80 uppercase tracking-wider">
+                Detect the professor cue before solving
               </p>
             </div>
           </div>
         </div>
 
-        {/* Card Body */}
         <div className="p-6 space-y-6">
-          {/* Hidden Signal - Click to Reveal */}
           {!signalRevealed ? (
             <button
               onClick={() => setSignalRevealed(true)}
-              className="w-full bg-paper-cream rounded-lg border-2 border-dashed border-blueprint-navy/30 p-8 text-center hover:border-blueprint-navy/50 hover:bg-paper-cream/80 transition-all group"
+              className="w-full rounded-lg border-2 border-dashed border-blueprint-navy/35 bg-paper-aged p-8 text-center hover:border-blueprint-navy hover:bg-paper-cream transition-all group"
             >
-              <EyeOff className="w-8 h-8 text-blueprint-navy/40 mx-auto mb-3" />
-              <p className="font-mono text-sm text-blueprint-navy/60 uppercase tracking-wider mb-2">
-                Hidden Identification Signal
+              <EyeOff className="w-10 h-10 text-[#1E3A5F]/60 mx-auto mb-3" />
+              <p className="font-mono text-sm text-[#1E3A5F] uppercase tracking-wider mb-2 font-semibold">
+                Hidden Cue
               </p>
-              <p className="text-pencil-gray text-sm mb-4">
-                Click to reveal how to spot this pattern
-              </p>
-              <span className="inline-block px-6 py-2 bg-blueprint-navy text-white rounded font-mono text-sm uppercase tracking-wider group-hover:bg-blueprint-navy/90 transition-colors">
-                Reveal Signal
+              <p className="text-[#333333] text-sm mb-4">Reveal the exact trigger to identify this exam pattern.</p>
+              <span className="inline-flex items-center gap-2 px-6 py-3 workbench-btn-primary font-mono text-sm uppercase tracking-wider shadow-md">
+                <Sparkles className="w-4 h-4" />
+                Reveal Cue
               </span>
             </button>
           ) : (
-            <div className="bg-highlighter-yellow/20 rounded-lg border-2 border-highlighter-yellow/50 p-6">
+            <div className="workbench-cue p-6">
               <div className="flex items-center gap-2 mb-3">
-                <Eye className="w-5 h-5 text-ink-black" />
-                <span className="font-mono text-xs text-ink-black uppercase tracking-wider font-semibold">
-                  Identification Signal
-                </span>
+                <BookOpenCheck className="w-5 h-5 text-[#1E3A5F]" />
+                <span className="font-mono text-xs text-[#1E3A5F] uppercase tracking-wider font-bold">Duah Cue</span>
               </div>
-              <div className="text-ink-black text-lg leading-relaxed">
-                <LatexRenderer tex={pattern.identification_signal} />
-              </div>
+              <p className="text-[#1a1a1a] text-lg leading-relaxed">
+                {duahPattern?.exam_cues[0] || pattern.identification_signal}
+              </p>
+              {duahPattern?.duah_source && (
+                <p className="text-[#1E3A5F] mt-3 font-mono text-xs uppercase tracking-wider">
+                  Source: {duahPattern.duah_source.lecture} · {duahPattern.duah_source.section}
+                </p>
+              )}
             </div>
           )}
 
-          {/* Canonical Form - Always Visible */}
-          <div className="bg-paper-cream rounded-lg border border-pencil-gray/20 p-5">
-            <span className="font-mono text-xs text-blueprint-navy uppercase tracking-wider block mb-3 font-semibold">
-              Canonical Form (What to Look For)
+          <div className="bg-paper-aged rounded-lg border border-[#333333]/20 p-5">
+            <span className="font-mono text-xs text-[#1E3A5F] uppercase tracking-wider block mb-3 font-bold">
+              Canonical Form
             </span>
-            <div className="text-ink-black font-mono text-xl bg-white p-4 rounded border border-pencil-gray/10">
+            <div className="text-[#1a1a1a] font-mono text-xl bg-white p-4 rounded border border-[#333333]/10">
               <LatexRenderer tex={pattern.canonical_form_latex} />
             </div>
           </div>
         </div>
       </div>
 
-      {/* Pattern Matching Quiz - Only shown after reveal */}
       {signalRevealed && (
-        <div className="bg-white rounded-lg border-2 border-blueprint-navy/20 shadow-lg overflow-hidden">
-          {/* Quiz Header */}
-          <div className="bg-green-50 px-6 py-4 border-b-2 border-green-200">
+        <div className="workbench-card">
+          <div className="workbench-header px-6 py-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-green-500 flex items-center justify-center">
-                <Lightbulb className="w-5 h-5 text-white" />
+              <div className="w-10 h-10 rounded-lg bg-white flex items-center justify-center">
+                <Eye className="w-5 h-5 text-blueprint-navy" />
               </div>
               <div>
-                <h3 className="font-serif text-lg font-bold text-ink-black">
-                  Step 2: Pattern Recognition Quiz
-                </h3>
-                <p className="font-mono text-xs text-green-700 uppercase tracking-wider">
-                  Select the matching pattern
+                <h3 className="font-serif text-lg font-bold text-white">Step 2: Cue Classification</h3>
+                <p className="font-mono text-xs text-white/80 uppercase tracking-wider">
+                  Pick the cue that matches this pattern
                 </p>
               </div>
             </div>
           </div>
 
-          {/* Quiz Body */}
           <div className="p-6 space-y-4">
-            <p className="text-ink-black font-medium">
-              Which integral follows the identification signal you just learned?
-            </p>
+            <p className="text-[#1a1a1a] font-medium text-lg">Which cue best signals this pattern on an exam?</p>
 
-            {/* Quiz Options */}
             <div className="space-y-3">
-              {quizOptions.map((option, index) => (
+              {cueOptions.map((option, index) => (
                 <button
                   key={`${attemptCount}-${index}`}
                   onClick={() => handleOptionSelect(index)}
                   disabled={selectedOption !== null}
                   className={`
-                    w-full p-4 rounded-lg border-2 text-left transition-all duration-200
+                    w-full p-4 text-left transition-all duration-200 workbench-option
                     ${selectedOption === index
                       ? option.isCorrect
-                        ? 'bg-green-50 border-green-500 shadow-md'
-                        : 'bg-red-50 border-red-500 shadow-md'
+                        ? 'workbench-option-correct shadow-md'
+                        : 'workbench-option-wrong shadow-md'
                       : selectedOption !== null && option.isCorrect
-                        ? 'bg-green-50 border-green-500'
-                        : 'bg-white border-pencil-gray/30 hover:border-blueprint-navy hover:bg-blueprint-navy/5'
+                        ? 'workbench-option-correct'
+                        : ''
                     }
                     ${selectedOption !== null && index !== selectedOption && !option.isCorrect ? 'opacity-40' : ''}
                   `}
                 >
-                  <div className="flex items-center justify-between">
-                    <div className="text-ink-black text-lg">
-                      <LatexRenderer tex={option.latex} />
-                    </div>
+                  <div className="flex items-center justify-between gap-4">
+                    <p className="text-[#1a1a1a] text-base">{option.text}</p>
                     {selectedOption === index && (
-                      <div className="flex-shrink-0 ml-4">
+                      <div className="flex-shrink-0">
                         {option.isCorrect ? (
                           <CheckCircle2 className="w-6 h-6 text-green-600" />
                         ) : (
@@ -184,51 +177,29 @@ export default function RecognitionPhase({ pattern, onComplete }: RecognitionPha
               ))}
             </div>
 
-            {/* Feedback */}
-            {selectedOption !== null && (
-              <div className="mt-4">
-                {quizOptions[selectedOption]?.isCorrect ? (
-                  <div className="p-4 bg-green-100 border-2 border-green-500 rounded-lg">
-                    <p className="text-green-900 font-bold">
-                      Correct! You recognized the {pattern.name} pattern.
-                    </p>
-                  </div>
-                ) : (
-                  <div className="p-4 bg-red-100 border-2 border-red-500 rounded-lg">
-                    <p className="text-red-900 font-bold mb-2">Not quite. Remember:</p>
-                    <div className="text-red-800">
-                      <LatexRenderer tex={pattern.identification_signal} />
-                    </div>
-                    <button
-                      onClick={handleTryAgain}
-                      className="mt-4 px-6 py-2 bg-red-600 text-white rounded font-mono text-sm uppercase tracking-wider hover:bg-red-700 transition-colors"
-                    >
-                      Try Again
-                    </button>
-                  </div>
-                )}
+            {selected && !selected.isCorrect && (
+              <div className="p-4 bg-red-50 border-2 border-red-300 rounded-lg">
+                <p className="text-red-900 font-bold mb-2 text-lg">Not quite.</p>
+                <p className="text-red-800">Re-focus on the main Duah cue before moving forward.</p>
+                <button
+                  onClick={handleTryAgain}
+                  className="mt-4 px-6 py-3 workbench-btn-secondary font-mono text-sm uppercase tracking-wider inline-flex items-center gap-2"
+                >
+                  <RotateCcw className="w-4 h-4" />
+                  Try Again
+                </button>
               </div>
             )}
 
-            {/* Complete Button - Prominent and always visible when complete */}
             {quizComplete && (
-              <div className="mt-6 pt-6 border-t-2 border-green-200 bg-green-50/50 -mx-6 -mb-6 px-6 pb-6">
-                <div className="flex items-center gap-3 mb-3">
-                  <div className="w-8 h-8 rounded-full bg-green-500 flex items-center justify-center">
-                    <CheckCircle2 className="w-5 h-5 text-white" />
-                  </div>
-                  <span className="font-serif text-lg font-bold text-green-800">
-                    Recognition Complete!
-                  </span>
-                </div>
-                <button
+              <ContinueButtonContainer title="Recognition Complete!" variant="success">
+                <ContinueButton
+                  label="Continue to Strategy Phase"
                   onClick={onComplete}
-                  className="w-full px-6 py-4 bg-blueprint-navy text-white rounded-lg font-mono text-sm uppercase tracking-wider hover:bg-blueprint-navy/90 transition-colors flex items-center justify-center gap-2 shadow-lg border-2 border-blueprint-navy"
-                >
-                  Continue to Strategy Phase
-                  <ArrowRight className="w-5 h-5" />
-                </button>
-              </div>
+                  variant="recognition"
+                  isFinal
+                />
+              </ContinueButtonContainer>
             )}
           </div>
         </div>

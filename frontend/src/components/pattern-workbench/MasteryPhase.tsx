@@ -1,5 +1,5 @@
 // MasteryPhase.tsx - Clean completion celebration with stats
-import { Trophy, RotateCcw, ArrowRight, Eye, BookOpen, Calculator, CheckCircle2, Clock, Target } from 'lucide-react';
+import { Trophy, RotateCcw, Eye, BookOpen, Calculator, CheckCircle2, Clock, Target, ArrowRight } from 'lucide-react';
 import type { Pattern } from '../../types/pattern';
 
 interface MasteryPhaseProps {
@@ -29,13 +29,13 @@ export default function MasteryPhase({
   const accuracy = questionsAnswered > 0 ? Math.round((practiceScore / questionsAnswered) * 100) : 0;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 workbench-stage">
       {/* Success Hero Card */}
-      <div className="bg-white rounded-lg border-2 border-green-500/30 shadow-lg overflow-hidden">
+      <div className="workbench-card">
         <div className="p-8 text-center">
           {/* Trophy Icon */}
           <div className="relative inline-block mb-6">
-            <div className="w-24 h-24 rounded-full bg-gradient-to-br from-green-400 to-green-600 border-4 border-white shadow-xl flex items-center justify-center">
+            <div className="w-24 h-24 rounded-full bg-gradient-to-br from-[#c9a961] to-[#1e3a5f] border-4 border-white shadow-xl flex items-center justify-center">
               <Trophy className="w-12 h-12 text-white" />
             </div>
           </div>
@@ -55,7 +55,7 @@ export default function MasteryPhase({
       {/* Stats Grid */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {/* Time Stat */}
-        <div className="bg-white rounded-lg border-2 border-blueprint-navy/10 p-4 text-center">
+        <div className="workbench-stat-card">
           <div className="w-12 h-12 rounded-full bg-blueprint-navy/10 flex items-center justify-center mx-auto mb-3">
             <Clock className="w-6 h-6 text-blueprint-navy" />
           </div>
@@ -68,20 +68,20 @@ export default function MasteryPhase({
         </div>
 
         {/* Accuracy Stat */}
-        <div className="bg-white rounded-lg border-2 border-green-500/20 p-4 text-center">
-          <div className="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-3">
-            <Target className="w-6 h-6 text-green-600" />
+        <div className="workbench-stat-card">
+          <div className="w-12 h-12 rounded-full bg-[#c9a961]/20 flex items-center justify-center mx-auto mb-3">
+            <Target className="w-6 h-6 text-blueprint-navy" />
           </div>
           <span className="font-mono text-xs text-pencil-gray uppercase tracking-wider block mb-1">
             Accuracy
           </span>
-          <span className="font-serif text-2xl font-bold text-green-600">
+          <span className="font-serif text-2xl font-bold text-blueprint-navy">
             {accuracy}%
           </span>
         </div>
 
         {/* Questions Stat */}
-        <div className="bg-white rounded-lg border-2 border-blueprint-navy/10 p-4 text-center">
+        <div className="workbench-stat-card">
           <div className="w-12 h-12 rounded-full bg-blueprint-navy/10 flex items-center justify-center mx-auto mb-3">
             <Calculator className="w-6 h-6 text-blueprint-navy" />
           </div>
@@ -94,22 +94,22 @@ export default function MasteryPhase({
         </div>
 
         {/* Score Stat */}
-        <div className="bg-white rounded-lg border-2 border-green-500/20 p-4 text-center">
-          <div className="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-3">
-            <CheckCircle2 className="w-6 h-6 text-green-600" />
+        <div className="workbench-stat-card">
+          <div className="w-12 h-12 rounded-full bg-[#c9a961]/20 flex items-center justify-center mx-auto mb-3">
+            <CheckCircle2 className="w-6 h-6 text-blueprint-navy" />
           </div>
           <span className="font-mono text-xs text-pencil-gray uppercase tracking-wider block mb-1">
             Correct
           </span>
-          <span className="font-serif text-2xl font-bold text-green-600">
+          <span className="font-serif text-2xl font-bold text-blueprint-navy">
             {practiceScore}
           </span>
         </div>
       </div>
 
       {/* Phase Completion Summary */}
-      <div className="bg-white rounded-lg border-2 border-blueprint-navy/20 shadow-lg overflow-hidden">
-        <div className="bg-blueprint-navy/5 px-6 py-4 border-b-2 border-blueprint-navy/10">
+      <div className="workbench-card">
+        <div className="workbench-subheader px-6 py-4">
           <h3 className="font-serif text-lg font-bold text-ink-black">
             Completion Summary
           </h3>
@@ -157,7 +157,7 @@ export default function MasteryPhase({
       </div>
 
       {/* Pattern Mastery Certificate */}
-      <div className="bg-white rounded-lg border-2 border-blueprint-navy/20 shadow-lg overflow-hidden">
+      <div className="workbench-card">
         <div className="p-8 text-center">
           <span className="font-mono text-xs text-pencil-gray uppercase tracking-wider block mb-2">
             Engineering Library Archive
@@ -186,14 +186,14 @@ export default function MasteryPhase({
       <div className="flex flex-col sm:flex-row gap-4">
         <button
           onClick={onPracticeAgain}
-          className="flex-1 px-6 py-4 bg-white border-2 border-pencil-gray/30 text-pencil-gray rounded-lg font-mono text-sm uppercase tracking-wider hover:border-pencil-gray/60 transition-colors flex items-center justify-center gap-2"
+          className="flex-1 px-6 py-4 workbench-btn-secondary font-mono text-sm uppercase tracking-wider flex items-center justify-center gap-2"
         >
           <RotateCcw className="w-4 h-4" />
           Review Again
         </button>
         <button
           onClick={onNextPattern}
-          className="flex-1 px-6 py-4 bg-blueprint-navy text-white rounded-lg font-mono text-sm uppercase tracking-wider hover:bg-blueprint-navy/90 transition-colors flex items-center justify-center gap-2"
+          className="flex-1 px-6 py-4 workbench-btn-primary font-mono text-sm uppercase tracking-wider flex items-center justify-center gap-2"
         >
           Back to Archive
           <ArrowRight className="w-4 h-4" />

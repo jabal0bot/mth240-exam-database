@@ -1,6 +1,6 @@
 // BlueprintHero.tsx - Hero section with blueprint-style phase navigation
 import { motion } from 'framer-motion';
-import { ArrowLeft, Eye, BookOpen, Calculator, Trophy, CheckCircle2 } from 'lucide-react';
+import { ArrowLeft, Eye, BookOpen, Calculator, Trophy, CheckCircle2, Lock } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import type { Pattern } from '../../types/pattern';
 import type { PatternPhase } from '../../hooks/usePatternProgress';
@@ -58,7 +58,7 @@ export default function BlueprintHero({
   if (practiceComplete) phaseStatus.practice = 'complete';
 
   return (
-    <div className="relative bg-paper-cream border-b-2 border-blueprint-navy/20">
+    <div className="relative bg-paper-cream border-b-2 border-blueprint-navy/20 workbench-stage">
       {/* Blueprint grid background */}
       <div
         className="absolute inset-0 pointer-events-none"
@@ -141,7 +141,7 @@ export default function BlueprintHero({
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: DURATION.slow, ease: EASING.entrance, delay: 0.3 }}
-            className="bg-white rounded border-2 border-blueprint-navy/10 p-6 shadow-sm min-w-[280px]"
+            className="workbench-card p-6 min-w-[280px]"
           >
             <span className="font-mono text-xs text-pencil-gray uppercase tracking-wider block mb-3">
               Canonical Form
@@ -175,14 +175,14 @@ export default function BlueprintHero({
                   onClick={() => status !== 'locked' && onPhaseChange(phase.id)}
                   disabled={status === 'locked'}
                   className={`
-                    relative flex items-center gap-3 px-5 py-3 rounded border-2 transition-all duration-300
+                    workbench-nav-tab
                     ${isActive
-                      ? 'bg-blueprint-navy border-blueprint-navy text-white shadow-lg'
+                      ? 'workbench-nav-tab-active'
                       : status === 'complete'
-                        ? 'bg-white border-green-500/50 text-green-700 hover:border-green-500'
+                        ? 'workbench-nav-tab-complete'
                         : status === 'locked'
-                          ? 'bg-pencil-gray/5 border-pencil-gray/10 text-pencil-gray/40 cursor-not-allowed'
-                          : 'bg-white border-pencil-gray/20 text-pencil-gray hover:border-blueprint-navy/30'
+                          ? 'workbench-nav-tab-locked'
+                          : ''
                     }
                   `}
                 >
@@ -204,7 +204,7 @@ export default function BlueprintHero({
                   {/* Locked indicator */}
                   {status === 'locked' && (
                     <span className="absolute -top-1 -right-1 w-4 h-4 bg-pencil-gray/20 rounded-full flex items-center justify-center">
-                      <span className="text-[10px]">🔒</span>
+                      <Lock className="w-2.5 h-2.5 text-pencil-gray" />
                     </span>
                   )}
 

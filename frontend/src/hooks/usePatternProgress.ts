@@ -83,7 +83,9 @@ export function usePatternProgress(patternId: string) {
   const completeStrategyStep = useCallback((stepNumber: number) => {
     setProgress((prev) => ({
       ...prev,
-      strategyStepsCompleted: [...prev.strategyStepsCompleted, stepNumber],
+      strategyStepsCompleted: prev.strategyStepsCompleted.includes(stepNumber)
+        ? prev.strategyStepsCompleted
+        : [...prev.strategyStepsCompleted, stepNumber],
     }));
   }, []);
 
@@ -131,6 +133,15 @@ export function usePatternProgress(patternId: string) {
     });
   }, [patternId]);
 
+  const resetPractice = useCallback(() => {
+    setProgress((prev) => ({
+      ...prev,
+      currentPhase: 'practice',
+      practiceScore: 0,
+      practiceQuestionsAnswered: 0,
+    }));
+  }, []);
+
   const setPhase = useCallback((phase: PatternPhase) => {
     setProgress((prev) => ({
       ...prev,
@@ -147,6 +158,7 @@ export function usePatternProgress(patternId: string) {
     completePractice,
     completeMastery,
     resetProgress,
+    resetPractice,
     setPhase,
   };
 }

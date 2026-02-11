@@ -1,11 +1,13 @@
-// PracticePhase.tsx - Clean multiple choice quiz with clear feedback
-import { useState, useEffect } from 'react';
-import { Calculator, CheckCircle2, XCircle, ArrowRight, ArrowLeft, RotateCcw, Eye } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { Calculator, CheckCircle2, XCircle, ArrowLeft, RotateCcw, AlertTriangle } from 'lucide-react';
 import type { Pattern } from '../../types/pattern';
 import LatexRenderer from '../LatexRenderer';
+import ContinueButton, { ContinueButtonContainer } from './ContinueButton';
+import { getDuahPatternContent, getPatternPracticeQuestions } from '../../features/pattern-tutor';
 
 interface PracticePhaseProps {
   pattern: Pattern;
+  courseId: string;
   practiceScore: number;
   questionsAnswered: number;
   onAnswer: (isCorrect: boolean) => void;
@@ -13,310 +15,386 @@ interface PracticePhaseProps {
   onBack: () => void;
 }
 
-interface Question {
+interface GuidedQuestion {
   id: string;
-  question_text: string;
-  solution_steps: string;
-  answer: string;
+  questionText: string;
+  solutionSteps: string;
   difficulty: number;
   points: number;
+  steps: Array<{
+    id: string;
+    prompt: string;
+    examCue: string;
+    options: Array<{ id: string; text: string; isCorrect: boolean; whyCorrect: string; whyWrong: string }>;
+  }>;
 }
 
-const REQUIRED_CORRECT = 3;
-const TOTAL_QUESTIONS = 4;
+const REQUIRED_CORRECT_DECISIONS = 6;
+const FETCH_LIMIT = 3;
 
-// Fixed options - no shuffling to prevent re-rendering issues
-const OPTIONS = [
-  { text: 'Use the strategy from this pattern', isCorrect: true },
-  { text: 'Try a different approach', isCorrect: false },
-  { text: 'Skip and come back later', isCorrect: false },
-  { text: 'Use integration by parts directly', isCorrect: false },
-];
+function fallbackQuestion(pattern: Pattern, courseId: string): GuidedQuestion {
+  const duah = getDuahPatternContent(pattern.id, courseId);
+
+  return {
+    id: 'fallback',
+    questionText: `Evaluate and classify: ${pattern.canonical_form_latex}`,
+    solutionSteps: [pattern.strategy.step_1, pattern.strategy.step_2, pattern.strategy.step_3, pattern.strategy.step_4]
+      .filter(Boolean)
+      .join('\n\n'),
+    difficulty: 3,
+    points: 10,
+    steps:
+      duah?.decision_steps.map((step) => ({
+        id: step.id,
+        prompt: step.prompt,
+        examCue: step.examCue,
+        options: step.options,
+      })) || [],
+  };
+}
 
 export default function PracticePhase({
   pattern,
+  courseId,
   practiceScore,
   questionsAnswered,
   onAnswer,
   onComplete,
   onBack,
 }: PracticePhaseProps) {
-  const [questions, setQuestions] = useState<Question[]>([]);
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [selectedOption, setSelectedOption] = useState<number | null>(null);
-  const [showSolution, setShowSolution] = useState(false);
+  const [questions, setQuestions] = useState<GuidedQuestion[]>([]);
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+  const [currentStepIndex, setCurrentStepIndex] = useState(0);
+  const [selectedOptionId, setSelectedOptionId] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<string | null>(null);
+  const [showFeedback, setShowFeedback] = useState(false);
+  const [isCorrectSelection, setIsCorrectSelection] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Fetch questions on mount
   useEffect(() => {
-    async function fetchQuestions() {
+    let cancelled = false;
+
+    async function loadQuestions() {
       try {
         setIsLoading(true);
-        // Mock questions based on pattern
-        const mockQuestions: Question[] = [
-          {
-            id: 'q1',
-            question_text: pattern.exam_references?.length > 0
-              ? `From ${pattern.exam_references[0].split(',')[0]}: Evaluate ${pattern.canonical_form_latex}`
-              : `Evaluate ${pattern.canonical_form_latex}`,
-            solution_steps: pattern.strategy.step_1 + '\n\n' + pattern.strategy.step_2,
-            answer: 'See solution steps',
-            difficulty: 3,
-            points: 10,
-          },
-          {
-            id: 'q2',
-            question_text: 'Practice: Apply the strategy to a similar problem.',
-            solution_steps: pattern.strategy.step_1,
-            answer: 'Solution varies',
-            difficulty: 2,
-            points: 8,
-          },
-          {
-            id: 'q3',
-            question_text: 'Challenge: Solve with a variation.',
-            solution_steps: pattern.strategy.step_2 + '\n\n' + (pattern.strategy.step_3 || ''),
-            answer: 'See solution',
-            difficulty: 4,
-            points: 12,
-          },
-          {
-            id: 'q4',
-            question_text: 'Final check: Master the pattern.',
-            solution_steps: 'Use all steps of the strategy.',
-            answer: 'Complete solution',
-            difficulty: 3,
-            points: 10,
-          },
-        ];
+        setError(null);
 
-        setQuestions(mockQuestions);
-      } catch (err) {
-        setError('Failed to load practice questions');
+        const apiQuestions = await getPatternPracticeQuestions(
+          courseId,
+          pattern.related_techniques ?? [],
+          FETCH_LIMIT
+        );
+
+        const duah = getDuahPatternContent(pattern.id, courseId);
+        const decisionSteps =
+          duah?.decision_steps.map((step) => ({
+            id: step.id,
+            prompt: step.prompt,
+            examCue: step.examCue,
+            options: step.options,
+          })) ?? [];
+
+        const mapped: GuidedQuestion[] = apiQuestions.map((question, index) => ({
+          id: question.id,
+          questionText: question.question_text,
+          solutionSteps: question.solution_steps,
+          difficulty: question.difficulty ?? 3,
+          points: question.points ?? 10,
+          steps: decisionSteps.length
+            ? decisionSteps
+            : [
+                {
+                  id: `fallback-${index + 1}`,
+                  prompt: 'What is your next best solving move for this pattern?',
+                  examCue: pattern.identification_signal,
+                  options: [
+                    {
+                      id: 'a',
+                      text: 'Follow the pattern strategy in order.',
+                      isCorrect: true,
+                      whyCorrect: 'This keeps your method aligned with the known exam pattern.',
+                      whyWrong: '',
+                    },
+                    {
+                      id: 'b',
+                      text: 'Ignore pattern cues and start random manipulation.',
+                      isCorrect: false,
+                      whyCorrect: '',
+                      whyWrong: 'Random manipulations increase exam-time errors.',
+                    },
+                    {
+                      id: 'c',
+                      text: 'Jump to final answer form without setup.',
+                      isCorrect: false,
+                      whyCorrect: '',
+                      whyWrong: 'Skipping setup causes avoidable grading penalties.',
+                    },
+                  ],
+                },
+              ],
+        }));
+
+        const payload = mapped.length ? mapped : [fallbackQuestion(pattern, courseId)];
+
+        if (!cancelled) {
+          setQuestions(payload);
+        }
+      } catch (loadError) {
+        if (!cancelled) {
+          setQuestions([fallbackQuestion(pattern, courseId)]);
+          setError('Loaded fallback practice set because live question fetch failed.');
+        }
       } finally {
-        setIsLoading(false);
+        if (!cancelled) {
+          setIsLoading(false);
+        }
       }
     }
 
-    fetchQuestions();
-  }, [pattern]);
+    loadQuestions();
 
-  const currentQuestion = questions[currentIndex];
-  const canComplete = practiceScore >= REQUIRED_CORRECT;
-  const isLastQuestion = currentIndex >= questions.length - 1;
-  const progress = ((questionsAnswered) / TOTAL_QUESTIONS) * 100;
+    return () => {
+      cancelled = true;
+    };
+  }, [courseId, pattern]);
 
-  const handleOptionSelect = (index: number) => {
-    if (showSolution) return;
-    setSelectedOption(index);
+  const currentQuestion = questions[currentQuestionIndex];
+  const currentStep = currentQuestion?.steps[currentStepIndex];
+
+  const totalDecisions = useMemo(
+    () => questions.reduce((total, question) => total + question.steps.length, 0),
+    [questions]
+  );
+
+  const progress = totalDecisions > 0 ? Math.min(100, (questionsAnswered / totalDecisions) * 100) : 0;
+  const canComplete = practiceScore >= REQUIRED_CORRECT_DECISIONS;
+
+  const isLastQuestion = currentQuestionIndex >= questions.length - 1;
+  const isLastStep = Boolean(currentQuestion && currentStepIndex >= currentQuestion.steps.length - 1);
+
+  const resetStepFeedback = () => {
+    setSelectedOptionId(null);
+    setFeedback(null);
+    setShowFeedback(false);
+    setIsCorrectSelection(false);
   };
 
-  const handleCheckAnswer = () => {
-    if (selectedOption === null) return;
-    const isCorrect = selectedOption === 0; // First option is always correct in our mock
-    setShowSolution(true);
+  const handleCheckDecision = () => {
+    if (!currentStep || !selectedOptionId || showFeedback) {
+      return;
+    }
+
+    const selected = currentStep.options.find((option) => option.id === selectedOptionId);
+    if (!selected) {
+      return;
+    }
+
+    const isCorrect = selected.isCorrect;
+    setIsCorrectSelection(isCorrect);
+    setFeedback(isCorrect ? selected.whyCorrect : selected.whyWrong);
+    setShowFeedback(true);
     onAnswer(isCorrect);
   };
 
-  const handleNextQuestion = () => {
-    if (isLastQuestion) {
-      if (canComplete) {
-        onComplete();
-      }
-    } else {
-      setCurrentIndex((prev) => prev + 1);
-      setSelectedOption(null);
-      setShowSolution(false);
-    }
+  const handleRetryDecision = () => {
+    resetStepFeedback();
   };
 
-  const handleRetry = () => {
-    setSelectedOption(null);
-    setShowSolution(false);
+  const handleAdvance = () => {
+    if (!currentQuestion || !currentStep || !showFeedback || !isCorrectSelection) {
+      return;
+    }
+
+    if (!isLastStep) {
+      setCurrentStepIndex((previous) => previous + 1);
+      resetStepFeedback();
+      return;
+    }
+
+    if (!isLastQuestion) {
+      setCurrentQuestionIndex((previous) => previous + 1);
+      setCurrentStepIndex(0);
+      resetStepFeedback();
+      return;
+    }
+
+    if (canComplete) {
+      onComplete();
+    }
   };
 
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <div className="font-serif text-lg text-pencil-gray">
-          Loading practice questions...
-        </div>
+        <div className="font-serif text-lg text-pencil-gray">Loading guided practice...</div>
       </div>
     );
   }
 
-  if (error) {
+  if (!currentQuestion || !currentStep) {
     return (
       <div className="p-6 bg-red-50 border-2 border-red-200 rounded-lg text-center">
-        <p className="text-red-800 mb-4">{error}</p>
-        <button
-          onClick={onBack}
-          className="px-4 py-2 bg-blueprint-navy text-white rounded font-mono text-sm"
-        >
-          Go Back
-        </button>
+        <p className="text-red-800 mb-4">No guided practice data available.</p>
+        <ContinueButton label="Back" onClick={onBack} variant="practice" />
       </div>
     );
-  }
-
-  if (!currentQuestion) {
-    return null;
   }
 
   return (
-    <div className="space-y-6">
-      {/* Header Card */}
-      <div className="bg-white rounded-lg border-2 border-blueprint-navy/20 shadow-lg overflow-hidden">
-        <div className="bg-blueprint-navy/5 px-6 py-4 border-b-2 border-blueprint-navy/10">
-          <div className="flex items-center justify-between">
+    <div className="space-y-6 workbench-stage">
+      <div className="workbench-card">
+        <div className="workbench-header px-6 py-4">
+          <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-stamp-red flex items-center justify-center">
+              <div className="w-10 h-10 rounded-lg bg-blueprint-navy flex items-center justify-center">
                 <Calculator className="w-5 h-5 text-white" />
               </div>
               <div>
-                <h3 className="font-serif text-lg font-bold text-ink-black">
-                  Step 4: Practice Quiz
-                </h3>
-                <p className="font-mono text-xs text-pencil-gray uppercase tracking-wider">
-                  Question {Math.min(currentIndex + 1, questions.length)} of {questions.length}
+                <h3 className="font-serif text-lg font-bold text-white">Step 4: Guided Solver</h3>
+                <p className="font-mono text-xs text-white/80 uppercase tracking-wider">
+                  Question {currentQuestionIndex + 1}/{questions.length} · Decision {currentStepIndex + 1}/
+                  {currentQuestion.steps.length}
                 </p>
               </div>
             </div>
 
-            {/* Score */}
             <div className="text-right">
-              <div className="font-mono text-sm text-pencil-gray">Score</div>
-              <div className={`font-serif text-2xl font-bold ${
-                canComplete ? 'text-green-600' : 'text-ink-black'
-              }`}>
+              <div className="font-mono text-sm text-white/80">Correct Decisions</div>
+              <div className={`font-serif text-2xl font-bold ${canComplete ? 'text-green-300' : 'text-white'}`}>
                 {practiceScore}/{questionsAnswered}
               </div>
-              <div className="font-mono text-xs text-pencil-gray">
-                Need {REQUIRED_CORRECT} correct
-              </div>
+              <div className="font-mono text-xs text-white/70">Need {REQUIRED_CORRECT_DECISIONS} correct</div>
             </div>
           </div>
         </div>
 
-        {/* Progress Bar */}
         <div className="p-4">
-          <div className="h-2 bg-pencil-gray/10 rounded-full overflow-hidden">
-            <div
-              className="h-full bg-blueprint-navy transition-all duration-500"
-              style={{ width: `${progress}%` }}
-            />
+          <div className="workbench-progress-track">
+            <div className="workbench-progress-fill" style={{ width: `${progress}%` }} />
           </div>
         </div>
       </div>
 
-      {/* Question Card */}
-      <div className="bg-white rounded-lg border-2 border-blueprint-navy/20 shadow-lg overflow-hidden">
-        <div className="p-6">
-          {/* Question Text */}
-          <div className="mb-6">
-            <div className="text-ink-black text-lg mb-4">
-              <LatexRenderer tex={currentQuestion.question_text} />
+      <div className="workbench-card">
+        <div className="p-6 space-y-5">
+          {error && (
+            <div className="p-3 rounded-lg border border-amber-300 bg-amber-50 text-amber-900 text-sm flex items-start gap-2">
+              <AlertTriangle className="w-4 h-4 mt-0.5" />
+              <p>{error}</p>
             </div>
-            <div className="flex items-center gap-4 text-sm text-pencil-gray">
-              <span>Difficulty: {'★'.repeat(currentQuestion.difficulty)}</span>
-              <span>Points: {currentQuestion.points}</span>
+          )}
+
+          <div>
+            <p className="font-mono text-xs uppercase tracking-wider text-pencil-gray mb-2">Live Exam Stem</p>
+            <div className="text-ink-black text-lg">
+              <LatexRenderer tex={currentQuestion.questionText} />
             </div>
           </div>
 
-          {/* Options */}
+          <div className="rounded-lg border border-blueprint-navy/20 bg-blueprint-navy/5 p-4">
+            <p className="font-mono text-xs uppercase tracking-wider text-blueprint-navy mb-1">Decision Prompt</p>
+            <p className="font-semibold text-ink-black">{currentStep.prompt}</p>
+            <p className="text-sm text-pencil-gray mt-2">
+              <span className="workbench-badge mr-2">Exam Cue</span>
+              {currentStep.examCue}
+            </p>
+          </div>
+
           <div className="space-y-3">
-            {OPTIONS.map((option, index) => (
-              <button
-                key={index}
-                onClick={() => handleOptionSelect(index)}
-                disabled={showSolution}
-                className={`w-full p-4 rounded-lg border-2 text-left transition-all duration-200 ${
-                  selectedOption === index
-                    ? showSolution
-                      ? index === 0
-                        ? 'bg-green-50 border-green-500'
-                        : 'bg-red-50 border-red-500'
-                      : 'bg-blueprint-navy/5 border-blueprint-navy'
-                    : 'bg-paper-cream border-pencil-gray/20 hover:border-blueprint-navy/40'
-                } ${showSolution && index === 0 ? 'bg-green-50 border-green-500' : ''}`}
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-ink-black font-medium">{option.text}</span>
-                  {showSolution && (
-                    <div>
-                      {index === 0 ? (
-                        <CheckCircle2 className="w-5 h-5 text-green-500" />
-                      ) : selectedOption === index ? (
-                        <XCircle className="w-5 h-5 text-red-500" />
-                      ) : null}
-                    </div>
-                  )}
-                </div>
-              </button>
-            ))}
+            {currentStep.options.map((option) => {
+              const selected = option.id === selectedOptionId;
+              return (
+                <button
+                  key={option.id}
+                  onClick={() => setSelectedOptionId(option.id)}
+                  disabled={showFeedback}
+                  className={`w-full p-4 text-left transition-all workbench-option ${
+                    selected
+                      ? showFeedback
+                        ? option.isCorrect
+                          ? 'workbench-option-correct'
+                          : 'workbench-option-wrong'
+                        : 'bg-blueprint-navy/5 border-blueprint-navy'
+                      : ''
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-4">
+                    <span className="text-ink-black font-medium">{option.text}</span>
+                    {showFeedback && selected &&
+                      (option.isCorrect ? (
+                        <CheckCircle2 className="w-5 h-5 text-green-600" />
+                      ) : (
+                        <XCircle className="w-5 h-5 text-red-600" />
+                      ))}
+                  </div>
+                </button>
+              );
+            })}
           </div>
 
-          {/* Solution */}
-          {showSolution && (
-            <div className="mt-6 p-4 bg-paper-cream rounded-lg border-2 border-pencil-gray/20">
-              <div className="flex items-center gap-2 mb-3">
-                <Eye className="w-4 h-4 text-blueprint-navy" />
-                <span className="font-mono text-xs text-pencil-gray uppercase tracking-wider font-semibold">
-                  Solution
-                </span>
-              </div>
-              <div className="prose prose-sm max-w-none text-ink-black">
-                <LatexRenderer tex={currentQuestion.solution_steps} />
+          {showFeedback && feedback && (
+            <div
+              className={`p-4 rounded-lg border-2 ${
+                isCorrectSelection ? 'bg-green-50 border-green-300 text-green-800' : 'bg-red-50 border-red-300 text-red-800'
+              }`}
+            >
+              <p className="font-semibold">{isCorrectSelection ? 'Correct decision.' : 'Incorrect decision.'}</p>
+              <p className="mt-1 text-sm">{feedback}</p>
+            </div>
+          )}
+
+          {showFeedback && isCorrectSelection && (
+            <div className="p-4 rounded-lg border border-pencil-gray/20 bg-paper-cream">
+              <p className="font-mono text-xs uppercase tracking-wider text-pencil-gray mb-2">Reference Solution</p>
+              <div className="text-sm text-ink-black">
+                <LatexRenderer tex={currentQuestion.solutionSteps || pattern.strategy.step_1} />
               </div>
             </div>
           )}
 
-          {/* Action Buttons */}
-          <div className="mt-6 flex gap-3">
-            {!showSolution ? (
-              <button
-                onClick={handleCheckAnswer}
-                disabled={selectedOption === null}
-                className={`flex-1 px-6 py-3 rounded-lg font-mono text-sm uppercase tracking-wider transition-colors ${
-                  selectedOption !== null
-                    ? 'bg-blueprint-navy text-white hover:bg-blueprint-navy/90'
-                    : 'bg-pencil-gray/20 text-pencil-gray cursor-not-allowed'
-                }`}
-              >
-                Check Answer
-              </button>
-            ) : (
+          <div className="flex gap-3">
+            {!showFeedback ? (
+              <ContinueButton
+                label="Check Decision"
+                onClick={handleCheckDecision}
+                variant="practice"
+                disabled={selectedOptionId === null}
+              />
+            ) : isCorrectSelection ? (
               <>
-                <button
-                  onClick={handleRetry}
-                  className="px-4 py-3 bg-white border-2 border-pencil-gray/30 text-pencil-gray rounded-lg font-mono text-sm uppercase tracking-wider hover:border-pencil-gray/60 transition-colors flex items-center gap-2"
-                >
-                  <RotateCcw className="w-4 h-4" />
-                  Retry
-                </button>
-                <button
-                  onClick={handleNextQuestion}
-                  className="flex-1 px-6 py-3 bg-blueprint-navy text-white rounded-lg font-mono text-sm uppercase tracking-wider hover:bg-blueprint-navy/90 transition-colors flex items-center justify-center gap-2"
-                >
-                  {isLastQuestion ? (canComplete ? 'Complete Practice' : 'Finish') : 'Next Question'}
-                  <ArrowRight className="w-4 h-4" />
-                </button>
+                {isLastQuestion && isLastStep && canComplete ? (
+                  <ContinueButtonContainer variant="success">
+                    <ContinueButton label="Complete Practice" onClick={handleAdvance} variant="practice" isFinal />
+                  </ContinueButtonContainer>
+                ) : (
+                  <ContinueButton
+                    label={isLastStep ? 'Next Question' : 'Next Decision'}
+                    onClick={handleAdvance}
+                    variant="practice"
+                  />
+                )}
               </>
+            ) : (
+              <ContinueButton
+                label="Retry Decision"
+                onClick={handleRetryDecision}
+                variant="practice"
+                icon={<RotateCcw className="w-4 h-4" />}
+              />
             )}
           </div>
+
+          {isLastQuestion && isLastStep && showFeedback && isCorrectSelection && !canComplete && (
+            <div className="rounded-lg p-4 border border-amber-300 bg-amber-50 text-amber-900 text-sm">
+              Need more correct decisions before mastery. Retry this pattern to improve readiness.
+            </div>
+          )}
         </div>
       </div>
 
-      {/* Navigation */}
       <div className="flex gap-3">
-        <button
-          onClick={onBack}
-          className="flex-1 px-6 py-3 bg-white border-2 border-pencil-gray/30 text-pencil-gray rounded-lg font-mono text-sm uppercase tracking-wider hover:border-pencil-gray/60 transition-colors flex items-center justify-center gap-2"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          Back to Strategy
-        </button>
+        <ContinueButton label="Back to Strategy" onClick={onBack} variant="practice" icon={<ArrowLeft className="w-4 h-4" />} />
       </div>
     </div>
   );

@@ -2,11 +2,17 @@ import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Timer, Lightbulb, EyeOff, CheckCircle } from 'lucide-react';
-import { apiPost } from '../../lib/api';
+import { apiPost, ApiError } from '../../lib/api';
 import LatexRenderer, { LatexDisplay } from '../../components/LatexRenderer';
 import { PRESETS } from '../../data/midtermPresets';
 import type { MidtermWeightingConfig } from '../../types/midterm';
 import { EASING, DURATION, STAGGER } from '../../lib/animations';
+import { resolveDuahHintEntry, getMidtermLearningLinks } from '../../lib/midtermHinting';
+import type { DuahHintStage } from '../../data/duahHintBank';
+import { useUserPlan } from '../../hooks/useUserPlan';
+import { PremiumCoachingPanel } from '../../components/midterm/PremiumCoachingPanel';
+import { resolveDecisionItem } from '../../lib/midtermDecisioning';
+import { PremiumDecisionCheck } from '../../components/midterm/PremiumDecisionCheck';
 
 // Readonly interfaces (react:components)
 interface Question {
@@ -14,6 +20,7 @@ interface Question {
   readonly question_text: string;
   readonly solution_steps: string;
   readonly answer?: string;
+  readonly topic_id?: string;
   readonly topic_name?: string;
   readonly points?: number;
   readonly difficulty?: number;
@@ -132,6 +139,8 @@ export default function CourseMidterm() {
   const [completed, setCompleted] = useState<Set<number>>(new Set());
   const [timeElapsed, setTimeElapsed] = useState(0);
   const [configMeta, setConfigMeta] = useState<{ name: string; questionCount: number } | null>(null);
+  const [activeHintStage, setActiveHintStage] = useState<DuahHintStage>('recognition');
+  const { isUnlimited } = useUserPlan();
 
   // Get question count from config, presets, or default
   const getDefaultQuestionCount = () => {
@@ -202,7 +211,7 @@ export default function CourseMidterm() {
         }
 
         if (!config && !['easy', 'medium', 'hard'].includes(difficulty || '')) {
-          config = PRESETS.balanced;
+          config = PRESETS.standard;
         }
 
         const requestBody = config
@@ -216,12 +225,15 @@ export default function CourseMidterm() {
           sessionStorage.setItem('midterm_config', JSON.stringify(config));
           setConfigMeta({ name: config.name, questionCount: config.questionCount });
         }
-      } catch (err) {
+      } catch (err: unknown) {
         console.error(err);
+        if (err instanceof ApiError && err.status === 402) {
+          navigate('/upgrade');
+        }
       }
     };
     if (slug && difficulty) load();
-  }, [slug, difficulty]);
+  }, [slug, difficulty, navigate]);
 
   // Timer
   useEffect(() => {
@@ -238,6 +250,13 @@ export default function CourseMidterm() {
   };
 
   const current = questions[currentQuestion - 1];
+  const hintEntry = current ? resolveDuahHintEntry(slug, current) : null;
+  const decisionItem = current ? resolveDecisionItem(slug, current) : null;
+  const learningLinks = current ? getMidtermLearningLinks(slug, current) : {};
+
+  useEffect(() => {
+    setActiveHintStage('recognition');
+  }, [currentQuestion]);
 
   const handleNext = () => {
     if (currentQuestion < totalQuestions) {
@@ -556,6 +575,27 @@ export default function CourseMidterm() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      <PremiumDecisionCheck
+        key={current?.id ?? currentQuestion}
+        isUnlimited={isUnlimited}
+        decisionItem={decisionItem}
+      />
+
+      <PremiumCoachingPanel
+        isUnlimited={isUnlimited}
+        hintEntry={hintEntry}
+        activeHintStage={activeHintStage}
+        onHintStageChange={setActiveHintStage}
+        links={learningLinks}
+        onUpgrade={() => navigate('/upgrade')}
+        onOpenTopicAnalysis={() => {
+          if (learningLinks.topicAnalysisPath) navigate(learningLinks.topicAnalysisPath);
+        }}
+        onOpenPatternWorkbench={() => {
+          if (learningLinks.patternPath) navigate(learningLinks.patternPath);
+        }}
+      />
     </motion.div>
   );
 }
