@@ -30,9 +30,15 @@
 ### MVP Features (Must Have)
 
 1. **User Authentication**
-   - Email/password signup
+   - Email/password login (session-based with Bearer tokens)
    - 5 free credits per month (starts on registration)
    - Session persistence
+
+#### Recently Completed Features
+
+- **Pattern Workbench** - Interactive tool for analyzing question patterns across exams
+- **IBP 3-Type Content** - Integration by Parts topic analysis with 3-Type classification system
+- **Midterm Session Persistence** - Save and resume midterm sessions with `user_midterms` table
 
 2. **Exam Analysis Dashboard**
    - Topic frequency analysis (which topics appear most often)
@@ -71,6 +77,17 @@
 - Peer comparison ("X students are studying this topic now")
 - Mobile app
 - Multiple courses (Calc 1, Calc 3, Physics, etc.)
+
+### Features Not Yet Implemented
+
+The following features are currently not implemented and represent known gaps:
+
+| Feature | Status | Notes |
+|---------|--------|-------|
+| User Registration | Not Implemented | No `/api/auth/register` endpoint exists; users must be created manually |
+| User Progress Tracking | Not Implemented | No `user_progress` table or tracking system |
+| Rate Limiting | Not Implemented | Security risk - no request throttling on API endpoints |
+| Complete Stripe Integration | Placeholder Only | Basic structure exists but not fully wired for payments |
 
 ---
 
@@ -141,7 +158,7 @@
 
 | Risk | Mitigation |
 |------|------------|
-| AI-generated solutions are wrong | Manual review of all quessolutionstions before deployment |
+| AI-generated solutions are wrong | Manual review of all questions before deployment |
 | Low conversion (free → paid) | Optimize paywall timing, A/B test pricing |
 
 ---
@@ -168,7 +185,7 @@
 
 ---
 
-## 10. Decisions Made
+## 11. Decisions Made
 
 - **NO money-back guarantee** - Too risky for MVP
 - **NO partnerships** - Direct to student marketing only

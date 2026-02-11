@@ -356,7 +356,7 @@
     letter-spacing: 0.05em;
     text-transform: uppercase;
     border: 2px solid currentColor;
-    border-radius: 4px;
+    border-radius: 2px;
     position: absolute;
     pointer-events: none;
     user-select: none;

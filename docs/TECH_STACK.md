@@ -1,13 +1,14 @@
 # Tech Stack Document
 
-> **Last Updated:** 2026-02-06
-> **Version:** 1.2
-> **Status:** Frozen for MVP
+> **Last Updated:** 2026-02-11
+> **Version:** 1.3
+> **Status:** Active
 
 ---
 
 ## Change Log
 
+**v1.3:** Updated dependencies and documented Radix UI primitives
 **v1.2:** Upgraded frontend tooling to Tailwind CSS 4 + @tailwindcss/vite
 **v1.1:** Updated frontend from Svelte to React + GSAP based on existing codebase
 
@@ -62,17 +63,70 @@ tailwindcss: ^4.0.0
 
 ### Animations: GSAP + ScrollTrigger
 ```
-gsap: ^3.12.0
+gsap: ^3.14.2
+@gsap/react: ^2.1.2
 ```
 - Pinned scroll sections with snap
 - Timeline-based entrance/exit animations
 - Smooth scrubbing on scroll
 - Global scroll snap for pinned sections
+- React integration via @gsap/react
 
 ### Icons: Lucide React
 ```
-lucide-react: ^0.474.0
+lucide-react: ^0.562.0
 ```
+
+### Additional Dependencies
+```
+framer-motion: ^12.34.0
+katex: ^0.16.28
+react-katex: ^3.1.0
+zod: ^4.3.5
+react-hook-form: ^7.70.0
+sonner: ^2.0.7
+recharts: ^2.15.4
+cmdk: ^1.1.1
+```
+- **framer-motion**: Declarative animations and gestures
+- **katex**: Math rendering for LaTeX
+- **react-katex**: React wrapper for KaTeX
+- **zod**: Schema validation for TypeScript
+- **react-hook-form**: Form state management
+- **sonner**: Toast notifications
+- **recharts**: Data visualization charts
+- **cmdk**: Command palette component
+
+### Radix UI Primitives
+```
+@radix-ui/react-accordion: ^1.2.0
+@radix-ui/react-alert-dialog: ^1.1.0
+@radix-ui/react-avatar: ^1.1.0
+@radix-ui/react-checkbox: ^1.1.0
+@radix-ui/react-collapsible: ^1.1.0
+@radix-ui/react-dialog: ^1.1.0
+@radix-ui/react-dropdown-menu: ^2.1.0
+@radix-ui/react-hover-card: ^1.1.0
+@radix-ui/react-label: ^2.1.0
+@radix-ui/react-menubar: ^1.1.0
+@radix-ui/react-navigation-menu: ^1.2.0
+@radix-ui/react-popover: ^1.1.0
+@radix-ui/react-progress: ^1.1.0
+@radix-ui/react-radio-group: ^1.2.0
+@radix-ui/react-scroll-area: ^1.1.0
+@radix-ui/react-select: ^2.1.0
+@radix-ui/react-separator: ^1.1.0
+@radix-ui/react-slider: ^1.2.0
+@radix-ui/react-switch: ^1.1.0
+@radix-ui/react-tabs: ^1.1.0
+@radix-ui/react-toast: ^1.2.0
+@radix-ui/react-toggle: ^1.1.0
+@radix-ui/react-toggle-group: ^1.1.0
+@radix-ui/react-tooltip: ^1.1.0
+```
+- Unstyled, accessible UI primitives
+- Used as base for custom components
+- Full keyboard navigation support
 
 ---
 
@@ -97,12 +151,12 @@ Built into Cloudflare Workers - no client needed
 - Password hashing via PBKDF2 (Web Crypto)
 - Opaque session tokens stored in D1
 
-### Payments: Stripe
+### Payments: Stripe (Planned)
 ```
-stripe: ^17.0.0
+stripe: (not yet installed)
 ```
-- Checkout hosted pages
-- Webhook handling in Workers
+- Checkout hosted pages (planned)
+- Webhook handling in Workers (planned)
 - PCI compliance handled by Stripe
 
 ## Infrastructure
@@ -118,9 +172,9 @@ stripe: ^17.0.0
 - DDoS protection
 - Analytics included
 
-### Error Tracking: Sentry (free tier)
+### Error Tracking: Sentry (Planned)
 ```
-@sentry/react: ^8.0.0
+@sentry/react: (not yet installed)
 ```
 
 ### Analytics: Cloudflare Web Analytics
@@ -155,10 +209,12 @@ typescript: ~5.9.3
   "dependencies": {
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "gsap": "^3.12.0",
-    "lucide-react": "^0.474.0",
-    "stripe": "^17.0.0",
-    "openai": "^4.0.0"
+    "gsap": "^3.14.2",
+    "lucide-react": "^0.562.0",
+    "framer-motion": "^12.34.0",
+    "katex": "^0.16.28",
+    "zod": "^4.3.5",
+    "react-hook-form": "^7.70.0"
   },
   "devDependencies": {
     "vite": "^7.2.4",
@@ -167,7 +223,7 @@ typescript: ~5.9.3
     "@tailwindcss/vite": "^4.0.0",
     "typescript": "~5.9.3",
     "eslint": "^9.x",
-    "wrangler": "^3.0.0"
+    "wrangler": "^3.107.0"
   }
 }
 ```
@@ -238,14 +294,29 @@ async function apiFetch(endpoint: string, options?: RequestInit) {
 ### Key Endpoints
 | Endpoint | Usage | Credit Cost |
 |----------|-------|-------------|
+| `GET /api/health` | Health check | Free |
 | `POST /api/auth/login` | User login | Free |
 | `GET /api/auth/me` | Get current user | Free |
 | `GET /api/courses` | List courses | Free |
+| `GET /api/courses/:id` | Get course details | Free |
+| `GET /api/courses/:id/topics` | List course topics | Free |
+| `GET /api/courses/:id/questions` | List course questions | Auth |
 | `GET /api/courses/:id/analysis` | Exam analysis | 2 credits |
+| `GET /api/courses/:id/analysis-detailed` | Detailed topic analysis | Auth |
+| `GET /api/topics/:topicId` | Get topic details | Auth |
 | `GET /api/questions` | List questions (browse) | Auth |
 | `GET /api/questions/:id` | Single question | Auth |
 | `GET /api/credits/balance` | Check credits | Free |
-| `POST /api/credits/purchase` | Initiate Stripe checkout (placeholder) | Free |
+| `POST /api/credits/purchase` | Initiate Stripe checkout | Free |
+| `POST /api/midterm/generate` | Generate midterm | 2-4 credits |
+| `GET /api/midterm/presets` | List midterm presets | Free |
+| `GET /api/midterm/:id` | Get saved midterm | Auth |
+| `POST /api/midterm/:id/progress` | Update midterm progress | Auth |
+| `GET /api/user/midterms` | List user's saved midterms | Auth |
+| `GET /api/user/stats` | Get user statistics | Auth |
+| `GET /api/featured-question` | Public featured question | Free |
+| `POST /api/contact` | Contact form submission | Free |
+| `POST /api/webhooks/stripe` | Stripe webhook handler | Free |
 
 ---
 
@@ -254,7 +325,21 @@ async function apiFetch(endpoint: string, options?: RequestInit) {
 ```
 frontend/
 ├── src/
-│   ├── sections/           # Page sections (Hero, Pricing, etc.)
+│   ├── components/         # Reusable UI components
+│   │   ├── ui/             # Base UI components (Button, Card, Dialog, etc.)
+│   │   ├── LatexRenderer.tsx
+│   │   ├── ErrorApology.tsx
+│   │   └── ...
+│   ├── pages/              # Route pages
+│   │   ├── course/         # Course-specific pages
+│   │   │   ├── CourseAnalysis.tsx
+│   │   │   ├── CourseArchive.tsx
+│   │   │   ├── TopicAnalysisDetail.tsx
+│   │   │   └── QuestionDetail.tsx
+│   │   ├── LoginPage.tsx
+│   │   ├── MidtermGenerator.tsx
+│   │   └── ...
+│   ├── sections/           # Landing page sections
 │   │   ├── Navigation.tsx
 │   │   ├── HeroSection.tsx
 │   │   ├── ProblemSection.tsx
@@ -264,6 +349,10 @@ frontend/
 │   │   ├── SocialProof.tsx
 │   │   ├── Pricing.tsx
 │   │   └── Footer.tsx
+│   ├── contexts/           # React contexts
+│   │   └── AuthContext.tsx # Global auth state
+│   ├── data/               # Static data & metadata
+│   │   └── techniqueMetadata.ts
 │   ├── lib/
 │   │   └── api.ts          # API client
 │   ├── hooks/
@@ -274,8 +363,15 @@ frontend/
 ├── public/
 │   └── hero-exam.jpg
 ├── index.html
-├── tailwind.config.js
+├── tailwind.config.js      # Tailwind CSS configuration
 ├── vite.config.ts
+└── package.json
+
+worker/
+├── src/
+│   ├── index.ts            # Main API (Hono + D1)
+│   └── data/               # Static content JSONs
+├── wrangler.toml
 └── package.json
 ```
 
@@ -288,9 +384,9 @@ frontend/
 | Cloudflare Workers | 100k/day | 50k/day | $0 |
 | D1 | 5GB, 100k queries/day | 1GB, 50k queries/day | $0 |
 | Cloudflare Pages | Unlimited | 1 site | $0 |
-| OpenAI API | - | $50-100 | ~$75 |
-| Stripe | - | $500 revenue | ~$15 (2.9% + $0.30) |
-| **Total** | | | **~$90/month** |
+| OpenAI API | - | Not currently used | $0 |
+| Stripe | - | Placeholder only | $0 |
+| **Total** | | | **~$0/month** |
 
 ---
 

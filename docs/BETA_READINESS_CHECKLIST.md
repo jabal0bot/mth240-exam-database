@@ -1,6 +1,6 @@
 # Beta Readiness Checklist
 
-**Last Updated:** 2026-02-07
+**Last Updated:** 2026-02-11
 **Target Beta Launch:** TBD
 
 ---
@@ -9,11 +9,36 @@
 
 | Category | Status | Completion |
 |----------|--------|------------|
-| Core Features | 🟡 In Progress | 75% |
+| Core Features | 🟡 In Progress | 78% |
 | Content | 🟡 In Progress | 60% |
 | Payments | 🔴 Not Ready | 20% |
 | Testing | 🔴 Not Started | 0% |
 | Deployment | 🟡 Ready | 80% |
+
+---
+
+## Critical Blockers (P0)
+
+| Blocker | Status | Impact | Priority |
+|---------|--------|--------|----------|
+| Rate Limiting | 🔴 Not Implemented | Security risk - API vulnerable to abuse | P0 |
+| Stripe Integration | 🔴 Placeholder only | Cannot process payments - blocks monetization | P0 |
+| User Registration | 🔴 No endpoint | Cannot acquire new users - growth blocked | P0 |
+
+**Action Required:** These blockers must be resolved before beta launch.
+
+---
+
+## Recent Completions
+
+| Feature | Status | Notes |
+|---------|--------|-------|
+| Pattern Workbench | ✅ Complete | Premium feature for advanced users |
+| IBP 3-Type Content | ✅ Complete | Integration by Parts classification system |
+| Error Handling | ✅ Complete | Improved error boundaries and user feedback |
+| Password Change | ✅ Complete | User can update password from account settings |
+| Account Deletion | ✅ Complete | Full account removal with data cleanup |
+| Midterm Session Persistence | ✅ Complete | Resumable midterms saved to user_midterms table |
 
 ---
 
@@ -56,7 +81,7 @@
 | Weighted selection | ✅ Complete | Recency, repetition, coverage, difficulty |
 | Custom configuration | ✅ Complete | Sliders + save to localStorage |
 | Exam Simulation preset | ✅ Complete | Covers all 8 midterm topics |
-| Session persistence | 🟡 Partial | Saved to user_midterms table |
+| Session persistence | ✅ Complete | Saved to user_midterms table |
 
 **Midterm Topic Coverage (8 sections – Integration + Differential Equations only):**
 - 3.1 Integration by Parts ✅
@@ -310,5 +335,5 @@ return c.json({
 
 ---
 
-**Last Updated:** 2026-02-07
-**Next Review:** After payment decision
+**Last Updated:** 2026-02-11
+**Next Review:** After critical blockers resolved

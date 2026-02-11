@@ -1,6 +1,6 @@
 # Claude AI Project Guide - Arkived (Exam Prep Platform)
 
-**Last Updated**: 2026-02-09
+**Last Updated**: 2026-02-11
 
 ## Quick Reference
 
@@ -25,10 +25,24 @@ exam-prep-platform/
 │   │   ├── components/          # Reusable UI components
 │   │   ├── pages/               # Route pages
 │   │   │   ├── course/          # Course-specific pages
-│   │   │   │   ├── TopicAnalysisDetail.tsx  # Topic briefing page
-│   │   │   │   ├── CourseAnalysis.tsx       # Course overview
-│   │   │   │   └── CourseArchive.tsx        # Question browser
-│   │   │   └── LoginPage.tsx   # Auth page
+│   │   │   │   ├── CourseHome.tsx              # Course landing page
+│   │   │   │   ├── CourseArchive.tsx           # Question browser
+│   │   │   │   ├── CourseMidterm.tsx           # Midterm generator
+│   │   │   │   ├── CourseAnalysis.tsx          # Course overview
+│   │   │   │   ├── CourseAnalysisChapter.tsx   # Chapter detail view
+│   │   │   │   ├── TopicAnalysisDetail.tsx     # Topic briefing page
+│   │   │   │   ├── PatternWorkbench.tsx        # Pattern practice tool
+│   │   │   │   ├── TechniqueMastery.tsx        # Technique drill-down
+│   │   │   │   └── QuestionPage.tsx            # Individual question view
+│   │   │   ├── LoginPage.tsx    # Auth page
+│   │   │   ├── SignupPage.tsx   # Registration page
+│   │   │   ├── DashboardPage.tsx # User dashboard
+│   │   │   ├── ProfilePage.tsx  # User profile settings
+│   │   │   ├── UpgradePage.tsx  # Subscription/payment page
+│   │   │   ├── SuccessPage.tsx  # Payment success
+│   │   │   ├── PrivacyPage.tsx  # Privacy policy
+│   │   │   ├── TermsPage.tsx    # Terms of service
+│   │   │   └── LandingPage.tsx  # Marketing landing
 │   │   ├── sections/            # Landing page sections
 │   │   ├── data/                # Static data & metadata
 │   │   │   └── techniqueMetadata.ts  # Topic analysis data
@@ -103,7 +117,7 @@ font-mono        // Code, math formulas
 - 5 free credits/month (rolling 30-day reset)
 - 1 credit = 1 question view OR 1 topic bundle (3 questions)
 - Midterm presets cost 2-4 credits based on question count
-- Unlimited plan: $12 one-time
+- Unlimited plan: $20/month
 
 ### 2. Question Database
 - 33 questions from 5 MTH240 exams (2015-2025)
@@ -141,20 +155,51 @@ font-mono        // Code, math formulas
 | Endpoint | Method | Auth | Description |
 |----------|--------|------|-------------|
 | `/api/health` | GET | No | Health check |
+| `/api/stats` | GET | No | Public platform stats |
+| `/api/featured-question` | GET | No | Public featured question |
+| `/api/contact` | POST | No | Contact form submission |
 | `/api/auth/login` | POST | No | User login |
+| `/api/auth/logout` | POST | Yes | Logout user |
 | `/api/auth/me` | GET | Yes | Get current user |
 | `/api/credits/balance` | GET | Yes | Get credit balance |
-| `/api/courses` | GET | Yes | List courses |
-| `/api/courses/:id` | GET | Yes | Get course details |
-| `/api/courses/:id/topics` | GET | Yes | List topics |
-| `/api/courses/:id/questions` | GET | Yes | List questions |
+| `/api/credits/transactions` | GET | Yes | Get transaction history |
+| `/api/credits/purchase` | POST | Yes | Purchase credits |
+| `/api/user/stats` | GET | Yes | Get user statistics |
+| `/api/user/delete-account` | POST | Yes | Delete user account |
+| `/api/user/request-password-change` | POST | Yes | Request password change code |
+| `/api/user/change-password` | POST | Yes | Change password |
+| `/api/courses` | GET | No | List courses (public) |
 | `/api/courses/:id/analysis` | GET | Yes | Course analysis |
 | `/api/courses/:id/analysis-detailed` | GET | Yes | Detailed topic analysis |
+| `/api/courses/:id/topics` | GET | Yes | List topics (auth) |
+| `/api/courses/:id/topics/public` | GET | No | List topics (public) |
+| `/api/courses/:id/exams` | GET | Yes | List exams for course |
+| `/api/courses/:id/questions` | GET | Yes | List questions for course |
+| `/api/courses/:id/stats` | GET | Yes | Course statistics |
+| `/api/courses/:id/techniques/:techniqueId/count` | GET | No | Get technique question count |
+| `/api/courses/:courseId/topics/:topicId` | GET | Yes | Get topic details |
+| `/api/courses/:courseId/topics/:topicId/ibp-types` | GET | No | Get IBP type classifications |
+| `/api/topics` | GET | No | List all topics |
+| `/api/topics/:topicId/public` | GET | No | Public topic details |
+| `/api/questions` | GET | Yes | List questions |
+| `/api/questions/:id` | GET | Yes | Get question by ID |
+| `/api/questions/public` | GET | No | Public question list |
+| `/api/questions/bundle` | POST | Yes | Get question bundle |
+| `/api/questions/practice` | POST | Yes | Get practice questions |
+| `/api/exams/:examId/questions` | GET | Yes | Get questions for exam |
+| `/api/midterm/presets` | GET | No | List midterm presets |
 | `/api/midterm/generate` | POST | Yes | Generate midterm |
-| `/api/midterm/presets` | GET | Yes | List midterm presets |
-| `/api/topics/:topicId` | GET | Yes | Get topic details |
-| `/api/contact` | POST | No | Contact form |
-| `/api/featured-question` | GET | No | Public featured question |
+| `/api/midterm/saved` | GET | Yes | List saved midterms |
+| `/api/midterm/:id` | GET | Yes | Get saved midterm |
+| `/api/midterm/:id/progress` | POST | Yes | Update midterm progress |
+| `/api/pattern-workbench/patterns` | GET | No | List pattern workbench patterns |
+| `/api/pattern-workbench/patterns/:patternId` | GET | No | Get pattern details |
+| `/api/stripe/create-checkout` | POST | Yes | Create Stripe checkout session |
+| `/api/stripe/webhook` | POST | No | Stripe webhook handler |
+| `/api/admin/seed-mth240` | POST | Admin | Seed MTH240 data |
+| `/api/admin/seed-pattern-workbench` | POST | Admin | Seed pattern workbench |
+| `/api/admin/create-test-users` | POST | Admin | Create test users |
+| `/init` | POST | Admin | Initialize database |
 
 ---
 
@@ -164,14 +209,58 @@ font-mono        // Code, math formulas
 ```sql
 CREATE TABLE users (
   id TEXT PRIMARY KEY,
+  name TEXT,
   email TEXT UNIQUE NOT NULL,
   password_hash TEXT NOT NULL,
   credits INTEGER DEFAULT 5,
-  has_unlimited INTEGER DEFAULT 0,
-  unlimited_until TEXT,
-  credits_reset_at TEXT,
   plan TEXT DEFAULT 'free',
-  created_at TEXT
+  monthly_credits INTEGER DEFAULT 5,
+  has_unlimited INTEGER DEFAULT 0,
+  unlimited_until INTEGER,
+  credits_reset_at INTEGER,
+  stripe_customer_id TEXT,
+  stripe_subscription_id TEXT,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+### sessions
+```sql
+CREATE TABLE sessions (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  expires_at TIMESTAMP NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+```
+
+### courses
+```sql
+CREATE TABLE courses (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  description TEXT,
+  exam_count INTEGER DEFAULT 0,
+  is_active BOOLEAN DEFAULT TRUE,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+### exams
+```sql
+CREATE TABLE exams (
+  id TEXT PRIMARY KEY,
+  course_id TEXT NOT NULL,
+  year INTEGER NOT NULL,
+  semester TEXT,
+  exam_type TEXT NOT NULL,
+  total_points INTEGER,
+  exam_date INTEGER,
+  upload_date INTEGER,
+  processed BOOLEAN DEFAULT FALSE,
+  FOREIGN KEY (course_id) REFERENCES courses(id)
 );
 ```
 
@@ -179,25 +268,101 @@ CREATE TABLE users (
 ```sql
 CREATE TABLE topics (
   id TEXT PRIMARY KEY,
-  course_id TEXT,
-  name TEXT,
-  section TEXT,
-  description TEXT
+  course_id TEXT NOT NULL,
+  name TEXT NOT NULL,
+  slug TEXT NOT NULL,
+  category TEXT NOT NULL,
+  difficulty INTEGER CHECK (difficulty BETWEEN 1 AND 5),
+  frequency_score DECIMAL(3,2),
+  avg_points DECIMAL(4,1),
+  total_appearances INTEGER DEFAULT 0,
+  FOREIGN KEY (course_id) REFERENCES courses(id) ON DELETE CASCADE
 );
 ```
 
-### questions
+### exam_questions
 ```sql
-CREATE TABLE questions (
+CREATE TABLE exam_questions (
   id TEXT PRIMARY KEY,
-  course_id TEXT,
-  topic_id TEXT,
-  exam_id TEXT,
-  question_number INTEGER,
-  question_text TEXT,
-  solution_steps TEXT,  -- JSON string
-  difficulty INTEGER,
-  techniques TEXT       -- JSON array
+  exam_id TEXT NOT NULL,
+  course_id TEXT NOT NULL,
+  question_number TEXT NOT NULL,
+  question_text TEXT NOT NULL,
+  solution_steps TEXT NOT NULL,
+  answer TEXT NOT NULL,
+  topic_id TEXT NOT NULL,
+  section TEXT NOT NULL CHECK(section IN ('3.1', '3.2', '3.3', '3.4', '3.7', '4.1', '4.2', '4.5')),
+  techniques TEXT NOT NULL,
+  points INTEGER NOT NULL,
+  difficulty INTEGER CHECK(difficulty BETWEEN 1 AND 5),
+  is_tricky INTEGER DEFAULT 0,
+  estimated_time INTEGER,
+  has_subparts INTEGER DEFAULT 0,
+  subparts_json TEXT,
+  canonical_form TEXT,
+  similar_to_exams TEXT,
+  source_exam_year INTEGER NOT NULL,
+  source_exam_type TEXT NOT NULL,
+  source_points INTEGER NOT NULL,
+  source_type TEXT DEFAULT 'exam_archive',
+  is_generated INTEGER DEFAULT 0,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (exam_id) REFERENCES exams(id) ON DELETE CASCADE,
+  FOREIGN KEY (course_id) REFERENCES courses(id),
+  FOREIGN KEY (topic_id) REFERENCES topics(id)
+);
+```
+
+### user_midterms
+```sql
+CREATE TABLE user_midterms (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  course_id TEXT NOT NULL,
+  name TEXT,
+  question_ids TEXT NOT NULL,
+  answers TEXT,
+  current_index INTEGER DEFAULT 0,
+  completed INTEGER DEFAULT 0,
+  score INTEGER,
+  time_spent INTEGER DEFAULT 0,
+  created_at INTEGER DEFAULT (strftime('%s', 'now')),
+  updated_at INTEGER DEFAULT (strftime('%s', 'now')),
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+```
+
+### credit_transactions
+```sql
+CREATE TABLE credit_transactions (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  amount INTEGER NOT NULL,
+  type TEXT NOT NULL,
+  description TEXT,
+  stripe_payment_intent_id TEXT,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+```
+
+### pattern_workbench_patterns
+```sql
+CREATE TABLE pattern_workbench_patterns (
+  id TEXT PRIMARY KEY,
+  course_id TEXT NOT NULL,
+  name TEXT NOT NULL,
+  description TEXT NOT NULL,
+  canonical_form_latex TEXT NOT NULL,
+  identification_signal TEXT NOT NULL,
+  frequency TEXT NOT NULL,
+  strategy_json TEXT NOT NULL,
+  exam_references_json TEXT NOT NULL,
+  related_techniques_json TEXT NOT NULL,
+  source_meta_json TEXT NOT NULL,
+  tutor_json TEXT,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 ```
 
@@ -207,17 +372,35 @@ CREATE TABLE questions (
 
 ### Add a New Question
 ```sql
-INSERT INTO questions (id, course_id, topic_id, exam_id, question_number, question_text, solution_steps, difficulty, techniques)
-VALUES (
+INSERT INTO exam_questions (
+  id, exam_id, course_id, question_number, question_text, solution_steps, answer,
+  topic_id, section, techniques, points, difficulty, is_tricky, estimated_time,
+  has_subparts, subparts_json, canonical_form, similar_to_exams,
+  source_exam_year, source_exam_type, source_points, source_type, is_generated
+) VALUES (
   'q_id',
-  'calc2',
-  'integration_by_parts',
   'exam_id',
-  1,
+  'calc2',
+  '1',
   '$\int x^2 e^{3x} dx$',
   '[{"step": 1, "content": "Use integration by parts..."}]',
+  '$\\frac{e^{3x}}{27}(9x^2 - 6x + 2) + C$',
+  'integration_by_parts',
+  '3.1',
+  '["integration_by_parts", "tabular_method"]',
+  10,
   3,
-  '["integration_by_parts", "tabular_method"]'
+  0,
+  300,
+  0,
+  NULL,
+  'x^n * e^(ax)',
+  NULL,
+  2024,
+  'Midterm 1',
+  10,
+  'exam_archive',
+  0
 );
 ```
 
@@ -234,7 +417,7 @@ theme: {
     colors: {
       'paper-cream': '#F5F1E8',
       'blueprint-navy': '#1E3A5F',
-      'stamp-red': '#B85450',
+      'stamp-red': '#C53030',
       // ...
     }
   }
@@ -285,11 +468,13 @@ import ErrorApology from '../components/ErrorApology';
 
 ### Commit Message Format
 ```
-[CLAUDE] type: brief description
+type: brief description
 
 - Detail 1
 - Detail 2
 ```
+
+Types: `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`
 
 ### Before Committing
 ```bash
@@ -315,24 +500,23 @@ git push origin main
 
 ---
 
-## Current Work (2026-02-08)
+## Current Work (2026-02-11)
 
-### IBP 3-Type Redesign
-**Plan**: `docs/plans/2026-02-08-ibp-3type-redesign.md`
+### Premium Pattern Workbench + Redeployable Worker Bundle
+**Status**: Recently shipped
 
-Redesigning the Integration by Parts topic analysis with a 3-Type classification system:
+**Features**:
+- Premium pattern workbench with 8 canonical integration patterns
+- Interactive pattern cards with identification signals and step-by-step strategies
+- Redeployable worker bundle for easy Cloudflare deployment
+- Enhanced midterm generator with saved session support
+- Improved LaTeX renderer stability and fallback behavior
 
-| Type | Name | Recognition Signal | Color |
-|------|------|-------------------|-------|
-| Type 1 | Power Reduction | Polynomial × Exp/Trig | Red |
-| Type 2 | Algebraic Creation | Log/InvTrig | Navy |
-| Type 3 | Cyclic | Exp × Sin/Cos | Yellow |
-
-**Components Being Created**:
-- `IBPTypeSelector` - Type switcher pills
-- `IBPTypeContent` - Type-specific content
-- `DecisionTree` - Interactive diagnostic
-- `ManipulationToolbox` - Type 2 algebraic tools
+**Key Components**:
+- `PatternWorkbench` - Interactive pattern exploration tool
+- `PatternCard` - Visual pattern display with difficulty badges
+- `PatternTutor` - AI-guided pattern learning
+- `PatternMini` - Compact pattern preview for topic pages
 
 ---
 

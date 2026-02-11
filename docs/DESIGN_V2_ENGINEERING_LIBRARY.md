@@ -24,8 +24,8 @@
 - Paper cream: `#F5F1E8` (main background)
 - Paper aged: `#EDE8DC` (cards)
 - Ink black: `#1A1A2E` (primary text)
-- Pencil gray: `#4A5568` (secondary text, borders)
-- Blueprint navy: `#1A365D` (headlines, CTAs, borders)
+- Pencil gray: `#3D3D3D` (secondary text, borders)
+- Blueprint navy: `#1E3A5F` (headlines, CTAs, borders)
 - Stamp red: `#C53030` (stamps, warnings, badges)
 - Highlighter yellow: `#F4D03F` at 40% opacity (subtle highlights - NOT bright)
 
@@ -164,7 +164,7 @@ include a contact form
 
 ### Cards/Containers
 - Background: `#EDE8DC` (slightly aged paper)
-- Border: 1px solid `#4A5568` (pencil gray)
+- Border: 1px solid `#3D3D3D` (pencil gray)
 - Border-radius: 2px (sharp, technical)
 - Shadow: 1px 1px 0 rgba(0,0,0,0.1) (subtle, like a stacked paper)
 
@@ -175,7 +175,7 @@ include a contact form
 
 ### Buttons
 **Primary (btn-blueprint):**
-- Background: `#1A365D` (blueprint navy)
+- Background: `#1E3A5F` (blueprint navy)
 - Text: `#F5F1E8` (cream)
 - Border-radius: 2px
 - Font: JetBrains Mono, uppercase, letter-spacing 0.04em
@@ -183,7 +183,7 @@ include a contact form
 
 **Secondary:**
 - Background: transparent
-- Border: 1.5px solid `#4A5568`
+- Border: 1.5px solid `#3D3D3D`
 - Text: `#1A1A2E`
 - Hover: background fills to `#EDE8DC`
 
@@ -192,6 +192,68 @@ include a contact form
 - **Date Stamp:** Navy border, slight rotation (-2deg), monospace font
 - **Exam Stamp (red):** Red border (`#C53030`), rotation (-8deg), bold uppercase
 - **Ruler:** Horizontal divider with tick marks (repeating linear gradient)
+
+---
+
+## shadcn/ui Override Documentation
+
+The project uses shadcn/ui components with custom CSS variable overrides to match the Engineering Library aesthetic. These are defined in `frontend/src/index.css`.
+
+### CSS Variable Mapping
+
+| shadcn Variable | HSL Value | Maps to Design Token |
+|-----------------|-----------|---------------------|
+| `--background` | 45 28% 94% | paper-cream |
+| `--foreground` | 240 29% 14% | ink-black |
+| `--card` | 42 24% 90% | paper-aged |
+| `--card-foreground` | 240 29% 14% | ink-black |
+| `--popover` | 42 24% 90% | paper-aged |
+| `--primary` | 212 52% 24% | blueprint-navy |
+| `--primary-foreground` | 45 28% 94% | paper-cream |
+| `--secondary` | 42 24% 90% | paper-aged |
+| `--muted` | 42 15% 85% | paper-aged (darker) |
+| `--muted-foreground` | 0 0% 24% | pencil-gray |
+| `--accent` | 47 88% 60% | highlighter-yellow |
+| `--destructive` | 6 63% 46% | stamp-red |
+| `--border` | 0 0% 24% | pencil-gray |
+| `--ring` | 212 52% 24% | blueprint-navy |
+| `--radius` | 0.25rem | 2px (technical sharpness) |
+
+### Component Overrides
+
+When using shadcn components, apply these utility classes to maintain design consistency:
+
+```tsx
+// Button - Primary
+<Button className="btn-blueprint">
+  Action Text
+</Button>
+
+// Button - Secondary
+<Button variant="outline" className="border-pencil-gray text-ink-black">
+  Secondary Action
+</Button>
+
+// Card
+<Card className="index-card">
+  <CardContent>...</CardContent>
+</Card>
+
+// Input
+<Input className="bg-paper-aged border-pencil-gray" />
+
+// Dialog
+<DialogContent className="bg-paper-cream border-pencil-gray">
+  ...
+</DialogContent>
+```
+
+### Key Differences from Default shadcn
+
+1. **Border Radius**: Reduced to 2px (0.25rem) for technical/engineering feel
+2. **Colors**: Warm paper tones instead of pure grays
+3. **Typography**: Source Serif 4 for headlines, Inter for body, JetBrains Mono for data
+4. **Shadows**: Minimal, paper-like shadows instead of heavy elevation
 
 ---
 

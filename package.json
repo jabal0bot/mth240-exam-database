@@ -1,0 +1,10 @@
+{
+  "name": "arkived-exam-prep",
+  "version": "1.0.0",
+  "description": "Arkived - Exam Prep Platform",
+  "scripts": {
+    "docs:validate": "bash docs/.scripts/validate-docs.sh",
+    "docs:check-versions": "node docs/.scripts/check-versions.js"
+  },
+  "private": true
+}
