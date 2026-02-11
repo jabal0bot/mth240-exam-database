@@ -766,10 +766,10 @@ app.post('/api/admin/seed-mth240', requireAdmin, async (c) => {
         (id, exam_id, course_id, question_number, question_text, solution_steps, answer,
          topic_id, section, techniques, points, difficulty, is_tricky, estimated_time,
          canonical_form, similar_to_exams, source_type, source_exam_year, source_exam_type, source_points)
-        VALUES (?, ?, 'calc2', ?, ?, ?, 'See solution',
+        VALUES (?, ?, 'calc2', ?, ?, ?, ?,
                 ?, ?, ?, ?, ?, ?, ?, ?, ?, 'exam_archive', ?, ?, ?)
       `).bind(
-        q.id, q.exam_id, q.q_num, q.text, q.solution,
+        q.id, q.exam_id, q.q_num, q.text, q.solution, q.solution,
         q.topic, q.section, q.tech, q.points, q.diff, q.tricky, q.time,
         q.canon, q.similar, examInfo?.year ?? 0, examInfo?.exam_type ?? 'Unknown', q.points
       ).run();

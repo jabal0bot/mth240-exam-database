@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { RotateCcw, CheckCircle2, Lightbulb, ArrowRight, GitBranch } from 'lucide-react';
 import type { DecisionTreeStep } from './types';
 import { getColorScheme } from './types';
+import LatexRenderer from '../LatexRenderer';
 
 interface TopicDecisionTreeTabProps {
   decisionTree?: DecisionTreeStep[];
@@ -193,16 +194,16 @@ export default function TopicDecisionTreeTab({
           /* Question View */
           <div className="space-y-6">
             {/* Question Card */}
-            <div className="decision-node bg-white border-2 border-blueprint-navy rounded-sm p-8 relative">
+            <div className="decision-node bg-paper-aged/70 border-2 border-blueprint-navy rounded-sm p-8 relative">
               {/* Corner marks */}
               <div className="absolute top-3 left-3 w-4 h-4 border-t-2 border-l-2 border-blueprint-navy/30" />
               <div className="absolute top-3 right-3 w-4 h-4 border-t-2 border-r-2 border-blueprint-navy/30" />
               <div className="absolute bottom-3 left-3 w-4 h-4 border-b-2 border-l-2 border-blueprint-navy/30" />
               <div className="absolute bottom-3 right-3 w-4 h-4 border-b-2 border-r-2 border-blueprint-navy/30" />
 
-              <p className="font-sans text-xl text-ink-black mb-8 text-center leading-relaxed">
-                {decisionTree![currentStep].question}
-              </p>
+              <div className="font-sans text-xl text-ink-black mb-8 text-center leading-relaxed">
+                <LatexRenderer tex={decisionTree![currentStep].question} />
+              </div>
 
               <div className="flex justify-center gap-4">
                 <button
@@ -214,7 +215,7 @@ export default function TopicDecisionTreeTab({
                 </button>
                 <button
                   onClick={() => handleAnswer('no')}
-                  className="stamp-button stamp-button-no px-10 py-4 border-2 border-pencil-gray/40 text-ink-black font-condensed text-sm uppercase tracking-wide bg-white"
+                  className="stamp-button stamp-button-no px-10 py-4 border-2 border-pencil-gray/40 text-ink-black font-condensed text-sm uppercase tracking-wide bg-paper-cream"
                   style={{ transform: 'rotate(1deg)' }}
                 >
                   No
@@ -279,7 +280,9 @@ export default function TopicDecisionTreeTab({
             {professorTips.map((tip, idx) => (
               <li key={idx} className="flex items-start gap-3">
                 <span className="font-mono text-yellow-600 text-sm">•</span>
-                <span className="font-sans text-sm text-ink-black">{tip}</span>
+                <span className="font-sans text-sm text-ink-black">
+                  <LatexRenderer tex={tip} />
+                </span>
               </li>
             ))}
           </ul>
@@ -298,7 +301,7 @@ export default function TopicDecisionTreeTab({
               <button
                 key={pattern.id}
                 onClick={() => onPatternSelect(pattern.id)}
-                className="flex items-center gap-3 p-3 bg-white rounded-sm border border-pencil-gray/20 hover:border-blueprint-navy/30 transition-colors text-left"
+                className="flex items-center gap-3 p-3 bg-paper-cream/60 rounded-sm border border-pencil-gray/20 hover:border-blueprint-navy/30 transition-colors text-left"
               >
                 <div
                   className={`w-8 h-8 rounded flex items-center justify-center flex-shrink-0 ${colorScheme.bgLight}`}

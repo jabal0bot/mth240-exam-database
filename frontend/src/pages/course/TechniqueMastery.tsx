@@ -22,6 +22,8 @@ import {
   List,
   Award,
   ArrowRight,
+  Wrench,
+  ExternalLink,
 } from 'lucide-react';
 import LatexRenderer from '../../components/LatexRenderer';
 import LoadingState from '../../components/LoadingState';
@@ -41,12 +43,20 @@ import {
 } from '../../features/technique-mastery/scoring';
 import ExamStyleDrillSession from '../../components/technique/ExamStyleDrillSession';
 import TechniqueConnectionsPanel from '../../components/technique/TechniqueConnectionsPanel';
+import { buildTechniquePracticeRoute } from '../../data/techniques/routing';
 
 // =============================================================================
 // TYPES
 // =============================================================================
 
-type TabId = 'overview' | 'algorithm' | 'examples' | 'errors' | 'drills' | 'cheat-sheet';
+type TabId =
+  | 'overview'
+  | 'algorithm'
+  | 'toolbox'
+  | 'examples'
+  | 'errors'
+  | 'drills'
+  | 'cheat-sheet';
 
 interface TabDef {
   id: TabId;
@@ -163,10 +173,16 @@ export default function TechniqueMastery() {
             content={content}
             slug={slug || ''}
             onViewCheatSheet={handleViewCheatSheet}
+            onStartLibraryPractice={() => {
+              if (!slug) return;
+              navigate(buildTechniquePracticeRoute(slug, content.id));
+            }}
           />
         )}
 
         {activeTab === 'algorithm' && <AlgorithmTab content={content} />}
+
+        {activeTab === 'toolbox' && <ManipulationToolboxTab content={content} />}
 
         {activeTab === 'examples' && (
           <ExamplesTab content={content} onViewExample={handleViewExample} />
@@ -213,7 +229,7 @@ function TechniqueHeader({ content, progress, onBack }: TechniqueHeaderProps) {
   const config = masteryConfig[masteryLevel];
 
   return (
-    <header className="bg-white border-b border-pencil-gray/20">
+    <header className="bg-paper-aged border-b border-pencil-gray/20">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         {/* Back Button */}
         <button
@@ -259,6 +275,7 @@ function TabNavigation({ activeTab, onTabChange }: TabNavigationProps) {
   const tabs: TabDef[] = [
     { id: 'overview', label: 'Overview', icon: <BookOpen className="w-4 h-4" /> },
     { id: 'algorithm', label: 'Algorithm', icon: <List className="w-4 h-4" /> },
+    { id: 'toolbox', label: 'Manipulation Toolbox', icon: <Wrench className="w-4 h-4" /> },
     { id: 'examples', label: 'Examples', icon: <GraduationCap className="w-4 h-4" /> },
     { id: 'errors', label: 'Common Errors', icon: <AlertTriangle className="w-4 h-4" /> },
     { id: 'drills', label: 'Practice Drills', icon: <Target className="w-4 h-4" /> },
@@ -300,9 +317,10 @@ interface OverviewTabProps {
   content: TechniqueContent;
   slug: string;
   onViewCheatSheet: () => void;
+  onStartLibraryPractice: () => void;
 }
 
-function OverviewTab({ content, slug, onViewCheatSheet }: OverviewTabProps) {
+function OverviewTab({ content, slug, onViewCheatSheet, onStartLibraryPractice }: OverviewTabProps) {
   const { recognition, masteryCriteria } = content;
 
   return (
@@ -376,7 +394,7 @@ function OverviewTab({ content, slug, onViewCheatSheet }: OverviewTabProps) {
       </section>
 
       {/* Time Estimate & Quick Actions */}
-      <div className="grid md:grid-cols-2 gap-4">
+      <div className="grid md:grid-cols-3 gap-4">
         <div className="bg-paper-aged p-4 rounded-lg border border-pencil-gray/20">
           <div className="flex items-center gap-3">
             <Clock className="w-5 h-5 text-blueprint-navy" />
@@ -399,6 +417,21 @@ function OverviewTab({ content, slug, onViewCheatSheet }: OverviewTabProps) {
             </div>
           </div>
         </button>
+
+        <button
+          onClick={onStartLibraryPractice}
+          className="bg-blueprint-navy text-paper-cream p-4 rounded-lg border border-blueprint-navy/70 hover:bg-blueprint-navy/90 transition-colors text-left"
+        >
+          <div className="flex items-center gap-3">
+            <ExternalLink className="w-5 h-5 text-paper-cream/90" />
+            <div>
+              <p className="text-xs uppercase tracking-wide text-paper-cream/70">
+                Question Library
+              </p>
+              <p className="font-medium text-paper-cream">Start Topic-Sorted Practice</p>
+            </div>
+          </div>
+        </button>
       </div>
 
       {/* Mastery Criteria */}
@@ -409,15 +442,15 @@ function OverviewTab({ content, slug, onViewCheatSheet }: OverviewTabProps) {
         </h2>
 
         <div className="grid md:grid-cols-3 gap-4 mb-6">
-          <div className="text-center p-4 bg-white rounded-lg">
+          <div className="text-center p-4 bg-paper-aged rounded-lg">
             <p className="text-2xl font-bold text-blueprint-navy">{masteryCriteria.recognitionSpeed}</p>
             <p className="text-sm text-pencil-gray">Recognition Speed</p>
           </div>
-          <div className="text-center p-4 bg-white rounded-lg">
+          <div className="text-center p-4 bg-paper-aged rounded-lg">
             <p className="text-2xl font-bold text-blueprint-navy">{masteryCriteria.executionSpeed}</p>
             <p className="text-sm text-pencil-gray">Execution Speed</p>
           </div>
-          <div className="text-center p-4 bg-white rounded-lg">
+          <div className="text-center p-4 bg-paper-aged rounded-lg">
             <p className="text-2xl font-bold text-blueprint-navy">{masteryCriteria.accuracyTarget}</p>
             <p className="text-sm text-pencil-gray">Accuracy Target</p>
           </div>
@@ -494,7 +527,7 @@ function AlgorithmTab({ content }: { content: TechniqueContent }) {
           {algorithm.steps.map((step) => (
             <div
               key={step.stepNumber}
-              className="bg-white p-5 rounded-lg border border-pencil-gray/20"
+              className="bg-paper-aged p-5 rounded-lg border border-pencil-gray/20"
             >
               <div className="flex items-start gap-4">
                 <div className="flex-shrink-0 w-8 h-8 rounded-full bg-blueprint-navy text-white flex items-center justify-center font-medium text-sm">
@@ -535,6 +568,93 @@ function AlgorithmTab({ content }: { content: TechniqueContent }) {
 }
 
 // =============================================================================
+// MANIPULATION TOOLBOX TAB
+// =============================================================================
+
+function ManipulationToolboxTab({ content }: { content: TechniqueContent }) {
+  const tools = content.manipulationToolbox ?? [];
+
+  if (tools.length === 0) {
+    return (
+      <section className="index-card p-6">
+        <h2 className="font-serif text-xl font-semibold text-ink-black mb-3 flex items-center gap-2">
+          <Wrench className="w-5 h-5 text-blueprint-navy" />
+          Manipulation Toolbox
+        </h2>
+        <p className="text-pencil-gray">
+          No manipulation tools are attached to this technique yet.
+        </p>
+      </section>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <section className="index-card p-6">
+        <h2 className="font-serif text-xl font-semibold text-ink-black mb-2 flex items-center gap-2">
+          <Wrench className="w-5 h-5 text-blueprint-navy" />
+          Manipulation Toolbox
+        </h2>
+        <p className="text-pencil-gray text-sm">
+          Use these algebraic rewrites before committing to the primary technique. They are the
+          highest-yield setup moves from lecture notes and exam error patterns.
+        </p>
+      </section>
+
+      <div className="space-y-5">
+        {tools.map((tool, index) => (
+          <article
+            key={tool.id}
+            className="index-card p-6 border-l-4 border-l-blueprint-navy/70"
+          >
+            <div className="flex items-start justify-between gap-3 mb-4">
+              <div>
+                <p className="text-xs uppercase tracking-wide text-blueprint-navy/70 mb-1">
+                  Tool {String(index + 1).padStart(2, '0')}
+                </p>
+                <h3 className="font-serif text-lg font-semibold text-ink-black">{tool.label}</h3>
+              </div>
+              {tool.duahAnchor ? (
+                <span className="px-2 py-1 rounded border border-blueprint-navy/30 text-xs text-blueprint-navy bg-blueprint-navy/5">
+                  {tool.duahAnchor}
+                </span>
+              ) : null}
+            </div>
+
+            <div className="grid md:grid-cols-2 gap-4 mb-4">
+              <div className="rounded-lg border border-pencil-gray/20 bg-paper-aged/60 p-4">
+                <p className="text-xs uppercase tracking-wide text-pencil-gray mb-2">Trigger</p>
+                <LatexRenderer tex={tool.trigger} className="text-sm text-ink-black" />
+              </div>
+              <div className="rounded-lg border border-pencil-gray/20 bg-paper-aged/60 p-4">
+                <p className="text-xs uppercase tracking-wide text-pencil-gray mb-2">Move</p>
+                <LatexRenderer tex={tool.move} className="text-sm text-ink-black" />
+              </div>
+            </div>
+
+            <div className="grid md:grid-cols-2 gap-4 mb-4">
+              <div className="rounded-lg border border-pencil-gray/20 bg-paper-cream p-4">
+                <p className="text-xs uppercase tracking-wide text-pencil-gray mb-2">Before</p>
+                <LatexRenderer tex={tool.before} className="text-base" />
+              </div>
+              <div className="rounded-lg border border-pencil-gray/20 bg-paper-cream p-4">
+                <p className="text-xs uppercase tracking-wide text-pencil-gray mb-2">After</p>
+                <LatexRenderer tex={tool.after} className="text-base" />
+              </div>
+            </div>
+
+            <div className="rounded-lg border border-highlighter-yellow/40 bg-highlighter-yellow/10 p-4">
+              <p className="text-xs uppercase tracking-wide text-amber-700 mb-2">Why it Works</p>
+              <LatexRenderer tex={tool.whyItWorks} className="text-sm text-ink-black" />
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// =============================================================================
 // EXAMPLES TAB
 // =============================================================================
 
@@ -561,7 +681,7 @@ function ExamplesTab({ content, onViewExample }: ExamplesTabProps) {
       {content.workedExamples.map((example, index) => (
         <div
           key={index}
-          className="bg-white rounded-lg border border-pencil-gray/20 overflow-hidden"
+          className="bg-paper-aged rounded-lg border border-pencil-gray/20 overflow-hidden"
         >
           {/* Example Header */}
           <button
@@ -641,7 +761,7 @@ function ErrorsTab({ content }: { content: TechniqueContent }) {
       {content.commonErrors.map((error, index) => (
         <div
           key={index}
-          className="bg-white rounded-lg border border-pencil-gray/20 overflow-hidden"
+          className="bg-paper-aged rounded-lg border border-pencil-gray/20 overflow-hidden"
         >
           {/* Symptom */}
           <div className="p-5 border-b border-red-100 bg-red-50">
@@ -950,7 +1070,7 @@ function RecognitionDrill({ content, onComplete, onExit }: RecognitionDrillProps
       </div>
 
       {/* Question */}
-      <div className="bg-white p-6 rounded-lg border border-pencil-gray/20 mb-6">
+      <div className="bg-paper-aged p-6 rounded-lg border border-pencil-gray/20 mb-6">
         <p className="text-pencil-gray text-sm mb-4">Which technique should you use?</p>
         <div className="bg-paper-cream p-4 rounded-lg mb-6">
           <LatexRenderer tex={currentQuestion.integral} className="text-xl" />
@@ -970,10 +1090,10 @@ function RecognitionDrill({ content, onComplete, onExit }: RecognitionDrillProps
               } else if (isSelected) {
                 buttonClass += 'bg-red-50 border-red-500 text-red-800';
               } else {
-                buttonClass += 'bg-white border-pencil-gray/20 text-pencil-gray';
+                buttonClass += 'bg-paper-aged border-pencil-gray/20 text-pencil-gray';
               }
             } else {
-              buttonClass += 'bg-white border-pencil-gray/20 hover:border-blueprint-navy/50 hover:bg-paper-cream';
+              buttonClass += 'bg-paper-aged border-pencil-gray/20 hover:border-blueprint-navy/50 hover:bg-paper-cream';
             }
 
             return (
@@ -1077,7 +1197,7 @@ function ExecutionDrill({ content, onComplete, onExit }: ExecutionDrillProps) {
       </div>
 
       {/* Problem */}
-      <div className="bg-white p-6 rounded-lg border border-pencil-gray/20 mb-6">
+      <div className="bg-paper-aged p-6 rounded-lg border border-pencil-gray/20 mb-6">
         <div className="flex items-center gap-2 mb-4">
           <span className={`px-2 py-0.5 rounded text-xs font-medium ${
             currentProblem.difficulty === 'Easy' ? 'bg-green-100 text-green-700' :

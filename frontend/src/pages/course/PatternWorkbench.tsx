@@ -60,7 +60,7 @@ function ErrorState({ onBack }: { onBack: () => void }) {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3 }}
           onClick={onBack}
-          className="px-4 py-2 workbench-btn-primary font-mono text-sm uppercase tracking-wider"
+          className="workbench-btn-base workbench-btn-primary"
         >
           Go Back
         </motion.button>

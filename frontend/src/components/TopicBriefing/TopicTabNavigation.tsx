@@ -34,8 +34,8 @@ export default function TopicTabNavigation({ patterns, activeTab, onTabChange }:
   const colorMap: Record<string, string> = {
     'stamp-red': '#C53030',
     'blueprint-navy': '#1E3A5F',
-    'yellow-600': '#B7791F',
-    'purple-600': '#7C3AED',
+    'amber-700': '#92400E',
+    'slate-600': '#475569',
   };
 
   return (

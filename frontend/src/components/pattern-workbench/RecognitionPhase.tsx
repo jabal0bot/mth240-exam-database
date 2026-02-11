@@ -94,7 +94,7 @@ export default function RecognitionPhase({ pattern, onComplete }: RecognitionPha
                 Hidden Cue
               </p>
               <p className="text-[#333333] text-sm mb-4">Reveal the exact trigger to identify this exam pattern.</p>
-              <span className="inline-flex items-center gap-2 px-6 py-3 workbench-btn-primary font-mono text-sm uppercase tracking-wider shadow-md">
+              <span className="workbench-btn-base workbench-btn-primary shadow-md">
                 <Sparkles className="w-4 h-4" />
                 Reveal Cue
               </span>
@@ -187,7 +187,7 @@ export default function RecognitionPhase({ pattern, onComplete }: RecognitionPha
                 <p className="text-[#6a2f2a]">Re-focus on the main Duah cue before moving forward.</p>
                 <button
                   onClick={handleTryAgain}
-                  className="mt-4 px-6 py-3 workbench-btn-secondary font-mono text-sm uppercase tracking-wider inline-flex items-center gap-2"
+                  className="mt-4 workbench-btn-base workbench-btn-secondary"
                 >
                   <RotateCcw className="w-4 h-4" />
                   Try Again

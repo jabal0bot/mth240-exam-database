@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { Search, SlidersHorizontal, ArrowUpDown } from 'lucide-react';
 import { apiGet } from '../../lib/api';
+import { normalizeLibrarySort, resolveTopicFilter } from '../../lib/topic-routing';
 import { FilterPills } from './FilterPills';
 import { QuestionCard } from './QuestionCard';
 import { QuestionLibrarySkeleton } from './ArchiveSkeleton';
@@ -31,6 +32,8 @@ type SortOption = 'newest' | 'difficulty' | 'topic';
 export interface QuestionLibraryProps {
   readonly courseId: string;
   readonly onQuestionClick: (questionId: string) => void;
+  readonly initialTopicId?: string;
+  readonly initialSort?: SortOption;
 }
 
 /**
@@ -88,7 +91,12 @@ const itemVariants = {
  * - Loading state using ArchiveSkeleton
  * - Staggered entrance animations
  */
-export function QuestionLibrary({ courseId, onQuestionClick }: QuestionLibraryProps) {
+export function QuestionLibrary({
+  courseId,
+  onQuestionClick,
+  initialTopicId,
+  initialSort,
+}: QuestionLibraryProps) {
   // State
   const [questions, setQuestions] = useState<Question[]>([]);
   const [topics, setTopics] = useState<TopicOption[]>([]);
@@ -99,7 +107,9 @@ export function QuestionLibrary({ courseId, onQuestionClick }: QuestionLibraryPr
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTopics, setSelectedTopics] = useState<string[]>([]);
   const [selectedDifficulties, setSelectedDifficulties] = useState<string[]>([]);
-  const [sortBy, setSortBy] = useState<SortOption>('newest');
+  const [sortBy, setSortBy] = useState<SortOption>(
+    initialSort ?? normalizeLibrarySort(null, Boolean(initialTopicId))
+  );
 
   // Debounced search
   const debouncedSearch = useDebounce(searchQuery, 300);
@@ -158,6 +168,34 @@ export function QuestionLibrary({ courseId, onQuestionClick }: QuestionLibraryPr
     { id: 'Medium', label: 'Medium' },
     { id: 'Hard', label: 'Hard' },
   ];
+
+  useEffect(() => {
+    const normalizedSort = normalizeLibrarySort(
+      initialSort,
+      Boolean(initialTopicId)
+    );
+    setSortBy(normalizedSort);
+  }, [initialSort, initialTopicId]);
+
+  useEffect(() => {
+    if (!initialTopicId) {
+      setSelectedTopics([]);
+      return;
+    }
+
+    if (topics.length === 0) {
+      return;
+    }
+
+    const resolvedTopic = resolveTopicFilter(
+      initialTopicId,
+      topics.map((topic) => topic.id),
+    );
+
+    if (resolvedTopic) {
+      setSelectedTopics([resolvedTopic]);
+    }
+  }, [initialTopicId, topics]);
 
   // Filter and sort questions
   const filteredQuestions = useMemo(() => {

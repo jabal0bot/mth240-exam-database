@@ -32,4 +32,39 @@ describe('ExamStyleDrillSession', () => {
 
     expect(onComplete).toHaveBeenCalledWith(1);
   });
+
+  it('supports guided coach MCQ flow before self-assessment', async () => {
+    const user = userEvent.setup();
+    const onComplete = vi.fn();
+    const guidedProblems: ExamStyleProblem[] = [
+      {
+        ...problems[0],
+        coachSteps: [
+          {
+            prompt: 'Which first move is best?',
+            options: [
+              { text: 'Classify form and endpoint behavior', isCorrect: true, feedback: 'Correct first move.' },
+              { text: 'Apply random substitution immediately', isCorrect: false, feedback: 'Too early.' },
+            ],
+          },
+        ],
+      },
+    ];
+
+    render(
+      <ExamStyleDrillSession
+        problems={guidedProblems}
+        onComplete={onComplete}
+        onExit={() => {}}
+      />
+    );
+
+    await user.click(screen.getByRole('button', { name: /show strategy/i }));
+    await user.click(screen.getByRole('button', { name: /classify form and endpoint behavior/i }));
+    await user.click(screen.getByRole('button', { name: /continue to self-assessment/i }));
+    await user.click(screen.getByRole('button', { name: /got it right/i }));
+    await user.click(screen.getByRole('button', { name: /finish/i }));
+
+    expect(onComplete).toHaveBeenCalledWith(1);
+  });
 });

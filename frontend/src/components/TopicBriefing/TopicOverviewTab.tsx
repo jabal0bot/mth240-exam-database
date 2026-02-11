@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import { Target, ArrowRight, Layers, Zap, BookOpen, CheckCircle2 } from 'lucide-react';
 import type { TopicContent, TopicPattern } from './types';
 import { getColorScheme } from './types';
+import LatexRenderer from '../LatexRenderer';
 
 interface TopicOverviewTabProps {
   content: TopicContent;
@@ -54,9 +55,9 @@ function PatternCard({
       </div>
 
       {/* Recognition Signal */}
-      <p className="font-sans text-sm text-pencil-gray mb-4 leading-relaxed">
-        {pattern.recognition_signal}
-      </p>
+      <div className="font-sans text-sm text-pencil-gray mb-4 leading-relaxed">
+        <LatexRenderer tex={pattern.recognition_signal} />
+      </div>
 
       {/* Footer */}
       <div className="flex items-center justify-between pt-3 border-t border-pencil-gray/10">
@@ -134,7 +135,7 @@ function ConfidenceChecklist({ items }: { items: string[] }) {
                 checked.has(idx) ? 'text-pencil-gray line-through' : 'text-ink-black'
               }`}
             >
-              {item}
+              <LatexRenderer tex={item} />
             </span>
           </li>
         ))}
@@ -187,7 +188,7 @@ export default function TopicOverviewTab({ content, onPatternSelect }: TopicOver
                 {content.study_strategy!.decision_tree!.map((step, idx) => (
                   <div
                     key={idx}
-                    className="flex items-start gap-4 p-4 bg-white/60 border border-pencil-gray/10 rounded-sm"
+                    className="flex items-start gap-4 p-4 bg-paper-aged/60 border border-pencil-gray/20 rounded-sm"
                   >
                     <div className="flex-shrink-0 w-8 h-8 rounded-sm bg-blueprint-navy/10 border-2 border-blueprint-navy/20 flex items-center justify-center">
                       <span className="font-mono text-sm font-bold text-blueprint-navy">
@@ -195,18 +196,20 @@ export default function TopicOverviewTab({ content, onPatternSelect }: TopicOver
                       </span>
                     </div>
                     <div className="flex-1">
-                      <p className="font-sans text-sm text-ink-black leading-relaxed mb-2">
-                        {step.question}
-                      </p>
+                      <div className="font-sans text-sm text-ink-black leading-relaxed mb-2">
+                        <LatexRenderer tex={step.question} />
+                      </div>
                       <div className="flex gap-4 text-xs">
                         {step.yes && (
                           <span className="text-green-700">
-                            <span className="font-mono font-bold">YES:</span> {step.yes}
+                            <span className="font-mono font-bold">YES:</span>{' '}
+                            <LatexRenderer tex={step.yes} />
                           </span>
                         )}
                         {step.no && (
                           <span className="text-stamp-red">
-                            <span className="font-mono font-bold">NO:</span> {step.no}
+                            <span className="font-mono font-bold">NO:</span>{' '}
+                            <LatexRenderer tex={step.no} />
                           </span>
                         )}
                       </div>
@@ -225,7 +228,9 @@ export default function TopicOverviewTab({ content, onPatternSelect }: TopicOver
                 {content.study_strategy!.professor_tips!.map((tip, idx) => (
                   <div key={idx} className="flex items-start gap-3 p-3 bg-yellow-50/50 border border-yellow-200/50 rounded-sm">
                     <Zap className="w-4 h-4 text-yellow-600 flex-shrink-0 mt-0.5" />
-                    <p className="font-sans text-sm text-ink-black">{tip}</p>
+                    <p className="font-sans text-sm text-ink-black">
+                      <LatexRenderer tex={tip} />
+                    </p>
                   </div>
                 ))}
               </div>
@@ -271,7 +276,7 @@ export default function TopicOverviewTab({ content, onPatternSelect }: TopicOver
             return (
               <div
                 key={pattern.id}
-                className="flex items-start gap-3 p-3 bg-white rounded-sm border border-pencil-gray/20"
+                className="flex items-start gap-3 p-3 bg-paper-cream/60 rounded-sm border border-pencil-gray/20"
               >
                 <div className={`w-8 h-8 rounded flex items-center justify-center flex-shrink-0 ${colorScheme.bgLight}`}>
                   <span className={`font-mono text-sm font-bold ${colorScheme.color}`}>
@@ -282,9 +287,9 @@ export default function TopicOverviewTab({ content, onPatternSelect }: TopicOver
                   <p className="font-condensed text-xs uppercase tracking-wide text-pencil-gray">
                     {pattern.name}
                   </p>
-                  <p className="font-sans text-sm text-ink-black leading-snug break-words">
-                    {pattern.recognition_signal}
-                  </p>
+                  <div className="font-sans text-sm text-ink-black leading-snug break-words">
+                    <LatexRenderer tex={pattern.recognition_signal} />
+                  </div>
                 </div>
               </div>
             );

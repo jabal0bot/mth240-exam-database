@@ -11,6 +11,7 @@ import { type IBPTypeContent as IBPTypeContentData } from '../../data/ibpTypes';
 import IBPBriefingPage from '../../components/IBP/IBPBriefingPage';
 import TopicBriefingPage from '../../components/TopicBriefing/TopicBriefingPage';
 import type { TopicContent } from '../../components/TopicBriefing/types';
+import { enrichTopicContent } from '../../components/TopicBriefing/enrichTopicContent';
 import IBP_CONTENT_JSON from '../../../../topic analysis data/ibp.json' with { type: 'json' };
 import {
   EASING,
@@ -45,12 +46,12 @@ const URL_TO_DB_TOPIC_MAP: Record<string, string> = {
 
 // Map topic IDs to their JSON content
 const TOPIC_CONTENT_MAP: Record<string, TopicContent> = {
-  'improper_integrals': IMPROPER_INTEGRALS_JSON as unknown as TopicContent,
-  'trig_integrals': TRIG_INTEGRALS_JSON as unknown as TopicContent,
-  'trig_substitution': TRIG_SUB_JSON as unknown as TopicContent,
-  'partial_fractions': PARTIAL_FRACTIONS_JSON as unknown as TopicContent,
-  'separable_de': SEPARABLE_DE_JSON as unknown as TopicContent,
-  'first_order_linear_de': LINEAR_DE_JSON as unknown as TopicContent,
+  'improper_integrals': enrichTopicContent(IMPROPER_INTEGRALS_JSON as unknown as TopicContent),
+  'trig_integrals': enrichTopicContent(TRIG_INTEGRALS_JSON as unknown as TopicContent),
+  'trig_substitution': enrichTopicContent(TRIG_SUB_JSON as unknown as TopicContent),
+  'partial_fractions': enrichTopicContent(PARTIAL_FRACTIONS_JSON as unknown as TopicContent),
+  'separable_de': enrichTopicContent(SEPARABLE_DE_JSON as unknown as TopicContent),
+  'first_order_linear_de': enrichTopicContent(LINEAR_DE_JSON as unknown as TopicContent),
 };
 
 interface Pattern {

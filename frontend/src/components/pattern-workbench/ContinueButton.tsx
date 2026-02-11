@@ -55,25 +55,25 @@ const ContinueButton = memo(function ContinueButton({
     recognition: {
       bg: 'workbench-btn-primary',
       hoverBg: '',
-      ring: 'focus:ring-[#1A1A2E]/30',
+      ring: 'focus:ring-stamp-red/30',
       shadow: 'shadow-black/20',
     },
     strategy: {
       bg: 'workbench-btn-primary',
       hoverBg: '',
-      ring: 'focus:ring-[#1A1A2E]/30',
+      ring: 'focus:ring-stamp-red/30',
       shadow: 'shadow-black/20',
     },
     practice: {
       bg: 'workbench-btn-primary',
       hoverBg: '',
-      ring: 'focus:ring-[#1A1A2E]/30',
+      ring: 'focus:ring-stamp-red/30',
       shadow: 'shadow-black/20',
     },
     mastery: {
       bg: 'workbench-btn-primary',
       hoverBg: '',
-      ring: 'focus:ring-[#1A1A2E]/30',
+      ring: 'focus:ring-stamp-red/30',
       shadow: 'shadow-black/20',
     },
   };
@@ -85,7 +85,7 @@ const ContinueButton = memo(function ContinueButton({
       onClick={handleClick}
       disabled={disabled || loading}
       className={`
-        w-full px-6 py-4 rounded-lg font-mono text-sm uppercase tracking-wider
+        w-full workbench-btn-base
         flex items-center justify-center gap-3
         transition-all duration-200 ease-out
         ${disabled
