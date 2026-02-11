@@ -67,6 +67,12 @@ const difficultyColors = {
   hard: 'bg-red-500',
 };
 
+const presetSurfaceColor = (presetId: string): string => {
+  if (presetId === 'quick') return '#d97706'; // amber-600
+  if (presetId === 'deep') return '#c53030'; // stamp-red
+  return '#1e3a5f'; // blueprint-navy
+};
+
 export default function ExamOptionCard({
   preset,
   userCredits,
@@ -111,8 +117,9 @@ export default function ExamOptionCard({
           <motion.div
             className={`
               w-12 h-12 rounded flex items-center justify-center flex-shrink-0
-              ${preset.color} shadow-sm
+              shadow-sm
             `}
+            style={{ backgroundColor: presetSurfaceColor(preset.id), color: '#f5f1e8' }}
             variants={iconVariants}
           >
             {Icon}
@@ -244,15 +251,16 @@ export default function ExamOptionCard({
         <div className="flex gap-3">
           <motion.button
             onClick={onStart}
-            disabled={!hasEnoughCredits}
-              className={`
+            disabled={!canStart}
+            className={`
               flex-1 font-condensed text-sm uppercase tracking-wide
-              py-2.5 px-4 rounded
+              py-2.5 px-4 rounded border
               ${canStart
-                ? 'bg-stamp-red text-white hover:bg-stamp-red/90'
-                : 'bg-paper-aged text-pencil-gray border border-pencil-gray/30 cursor-not-allowed'
+                ? 'border-transparent'
+                : 'bg-paper-aged text-pencil-gray border-pencil-gray/30 cursor-not-allowed'
               }
             `}
+            style={canStart ? { backgroundColor: 'var(--stamp-red)', color: 'var(--paper-cream)' } : undefined}
             whileHover={canStart ? { scale: 1.02 } : {}}
             whileTap={canStart ? { scale: 0.98 } : {}}
           >

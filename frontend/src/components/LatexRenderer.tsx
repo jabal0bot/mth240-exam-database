@@ -145,6 +145,27 @@ const isPrice = (text: string): boolean => {
 };
 
 /**
+ * Wrap bare sqrt/frac commands with inline math delimiters when users/content
+ * forget the surrounding $...$.
+ */
+const autoWrapBareLatexCommands = (text: string): string => {
+  const bareCommand = /\\?(sqrt|frac)\s*(\{[^{}]+\}|\([^()]+\))(\s*\{[^{}]+\})?/g;
+  const segments = text.split(/((?<!\\)\$[^$]*(?<!\\)\$)/g);
+
+  return segments
+    .map((segment) => {
+      // Keep already-delimited math segments intact.
+      if (segment.startsWith('$') && segment.endsWith('$')) return segment;
+
+      return segment.replace(bareCommand, (_full, cmd, partA, partB = '') => {
+        const normalized = `\\${cmd}${partA}${partB}`;
+        return `$${normalized}$`;
+      });
+    })
+    .join('');
+};
+
+/**
  * Safe LaTeX component that handles errors
  */
 function SafeInlineMath({ math }: { math: string }) {
@@ -330,7 +351,7 @@ const LatexRenderer = React.memo(function LatexRenderer({ tex, className = '' }:
   if (!tex) return null;
 
   // Normalize literal \n to actual newlines for processing
-  const normalizedTex = tex.replace(/\\n/g, '\n');
+  const normalizedTex = autoWrapBareLatexCommands(tex.replace(/\\n/g, '\n'));
   const hasLatexDelimiters = normalizedTex.includes('$');
   const parts = useMemo(
     () => (hasLatexDelimiters ? parseLatexText(normalizedTex) : []),
@@ -370,7 +391,7 @@ export function LatexDisplay({ tex, className = '' }: LatexRendererProps) {
   if (!tex) return null;
 
   // Normalize literal \n to actual newlines
-  const normalizedTex = tex.replace(/\\n/g, '\n');
+  const normalizedTex = autoWrapBareLatexCommands(tex.replace(/\\n/g, '\n'));
   const hasLatexDelimiters = normalizedTex.includes('$');
   const parts = useMemo(
     () => (hasLatexDelimiters ? parseLatexText(normalizedTex) : []),
