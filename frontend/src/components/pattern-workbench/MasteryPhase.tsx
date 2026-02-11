@@ -2,7 +2,7 @@
 import { motion } from 'framer-motion';
 import { Trophy, RotateCcw, ArrowRight, Eye, BookOpen, Calculator, CheckCircle2, Clock, Target } from 'lucide-react';
 import type { Pattern } from '../../types/pattern';
-import { fadeInUp, staggerContainer, EASING, DURATION } from '../../lib/animations';
+import { safeFadeInUp, safeStaggerContainer, useReducedMotion } from '../../lib/animations';
 
 interface MasteryPhaseProps {
   pattern: Pattern;
@@ -29,17 +29,20 @@ export default function MasteryPhase({
   onNextPattern,
 }: MasteryPhaseProps) {
   const accuracy = questionsAnswered > 0 ? Math.round((practiceScore / questionsAnswered) * 100) : 0;
+  const reducedMotion = useReducedMotion();
+  const containerVariants = reducedMotion ? undefined : safeStaggerContainer();
+  const itemVariants = reducedMotion ? undefined : safeFadeInUp;
 
   return (
     <motion.div
       initial="hidden"
       animate="visible"
-      variants={staggerContainer}
-      className="space-y-8"
+      variants={containerVariants}
+      className={`space-y-8 ${reducedMotion ? 'reduced-motion' : ''}`}
     >
       {/* Success Hero */}
       <motion.div
-        variants={fadeInUp}
+        variants={itemVariants}
         className="text-center py-8"
       >
         {/* Animated Trophy */}
@@ -92,21 +95,11 @@ export default function MasteryPhase({
           ))}
         </motion.div>
 
-        <motion.h2
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3 }}
-          className="font-serif text-3xl font-bold text-ink-black mb-3"
-        >
+        <h2 className="font-serif text-3xl font-bold text-ink-black mb-3">
           Pattern Mastered!
-        </motion.h2>
+        </h2>
 
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4 }}
-          className="text-pencil-gray text-lg max-w-md mx-auto"
-        >
+        <p className="text-pencil-gray text-lg max-w-md mx-auto">
           You've completed the workbench for{' '}
           <span className="text-blueprint-navy font-semibold">{pattern.name}</span>.
           <br />
@@ -116,7 +109,7 @@ export default function MasteryPhase({
 
       {/* Stats Grid */}
       <motion.div
-        variants={fadeInUp}
+        variants={itemVariants}
         className="grid grid-cols-2 md:grid-cols-4 gap-4"
       >
         {/* Time Stat */}
@@ -174,8 +167,8 @@ export default function MasteryPhase({
 
       {/* Phase Completion Summary */}
       <motion.div
-        variants={fadeInUp}
-        className="bg-white rounded-lg border-2 border-blueprint-navy/10 p-6"
+        variants={itemVariants}
+        className="blueprint-card blueprint-premium"
       >
         <h3 className="font-serif text-lg font-semibold text-ink-black mb-4">
           Completion Summary
@@ -224,14 +217,14 @@ export default function MasteryPhase({
 
       {/* Pattern Mastery Certificate */}
       <motion.div
-        variants={fadeInUp}
-        className="relative bg-paper-cream rounded-lg border-2 border-blueprint-navy/20 p-8 overflow-hidden"
+        variants={itemVariants}
+        className="relative blueprint-card blueprint-premium overflow-hidden"
       >
         {/* Blueprint corner marks */}
-        <div className="absolute top-2 left-2 w-4 h-4 border-t-2 border-l-2 border-blueprint-navy/30" />
-        <div className="absolute top-2 right-2 w-4 h-4 border-t-2 border-r-2 border-blueprint-navy/30" />
-        <div className="absolute bottom-2 left-2 w-4 h-4 border-b-2 border-l-2 border-blueprint-navy/30" />
-        <div className="absolute bottom-2 right-2 w-4 h-4 border-b-2 border-r-2 border-blueprint-navy/30" />
+        <div className="blueprint-corner-tl" />
+        <div className="blueprint-corner-tr" />
+        <div className="blueprint-corner-bl" />
+        <div className="blueprint-corner-br" />
 
         <div className="text-center">
           <span className="font-mono text-xs text-pencil-gray uppercase tracking-wider block mb-2">
@@ -259,7 +252,7 @@ export default function MasteryPhase({
 
       {/* Action Buttons */}
       <motion.div
-        variants={fadeInUp}
+        variants={itemVariants}
         className="flex flex-col sm:flex-row gap-4"
       >
         <button

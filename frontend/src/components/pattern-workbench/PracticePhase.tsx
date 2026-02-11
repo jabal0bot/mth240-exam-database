@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Calculator, CheckCircle2, XCircle, ArrowRight, ArrowLeft, RotateCcw, Eye } from 'lucide-react';
 import type { Pattern } from '../../types/pattern';
 import LatexRenderer from '../LatexRenderer';
-import { fadeInUp, staggerContainer } from '../../lib/animations';
+import { safeFadeInUp, safeStaggerContainer, useReducedMotion } from '../../lib/animations';
 import { apiGet } from '../../lib/api';
 
 interface PracticePhaseProps {
@@ -177,15 +177,19 @@ export default function PracticePhase({
   const options = OPTIONS;
   const progress = ((questionsAnswered) / TOTAL_QUESTIONS) * 100;
 
+  const reducedMotion = useReducedMotion();
+  const containerVariants = reducedMotion ? undefined : safeStaggerContainer();
+  const itemVariants = reducedMotion ? undefined : safeFadeInUp;
+
   return (
     <motion.div
       initial="hidden"
       animate="visible"
-      variants={staggerContainer}
-      className="space-y-6"
+      variants={containerVariants}
+      className={`space-y-6 ${reducedMotion ? 'reduced-motion' : ''}`}
     >
       {/* Header */}
-      <motion.div variants={fadeInUp} className="flex items-center justify-between"
+      <motion.div variants={itemVariants} className="flex items-center justify-between"
       >
         <div className="flex items-center gap-3">
           <div className="p-2 rounded bg-stamp-red/10">
@@ -216,7 +220,7 @@ export default function PracticePhase({
       </motion.div>
 
       {/* Progress Bar */}
-      <motion.div variants={fadeInUp}
+      <motion.div variants={itemVariants}
       >
         <div className="h-2 bg-pencil-gray/10 rounded-full overflow-hidden"
         >
@@ -230,7 +234,7 @@ export default function PracticePhase({
       </motion.div>
 
       {/* Question Card */}
-      <motion.div variants={fadeInUp} className="bg-white rounded border-2 border-blueprint-navy/10 p-6 shadow-sm"
+      <motion.div variants={itemVariants} className="blueprint-card blueprint-premium"
       >
         {/* Question Text */}
         <div className="mb-6"
@@ -291,10 +295,12 @@ export default function PracticePhase({
         <AnimatePresence>
           {showSolution && (
             <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              className="mt-6 p-4 bg-paper-cream rounded border border-pencil-gray/20"
+              initial={{ opacity: 0, scale: 0.98 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.98 }}
+              transition={{ duration: 0.2 }}
+              style={{ willChange: 'transform, opacity' }}
+              className="mt-6 p-4 bg-paper-cream rounded border border-pencil-gray/20 origin-top"
             >
               <div className="flex items-center gap-2 mb-2"
               >
@@ -347,7 +353,7 @@ export default function PracticePhase({
       </motion.div>
 
       {/* Navigation */}
-      <motion.div variants={fadeInUp} className="flex gap-3"
+      <motion.div variants={itemVariants} className="flex gap-3"
       >
         <button
           onClick={onBack}
