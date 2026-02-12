@@ -66,11 +66,13 @@ export const topicMetaSchema = z.object({
 });
 
 // Decision tree step schema
+const decisionTreeBranchSchema = z.string().nullable().optional().transform((value) => value ?? undefined);
+
 export const decisionTreeStepSchema = z.object({
   step: z.number(),
   question: z.string(),
-  yes: z.string().optional(),
-  no: z.string().optional(),
+  yes: decisionTreeBranchSchema,
+  no: decisionTreeBranchSchema,
 });
 
 // Study strategy schema
