@@ -5,12 +5,12 @@ import type { MidtermLearningLinks } from '../../lib/midtermHinting';
 import { DURATION, EASING } from '../../lib/animations';
 
 interface PremiumCoachingPanelProps {
-  readonly isUnlimited: boolean;
+  readonly isUnlimited?: boolean;
   readonly hintEntry: DuahHintEntry | null;
   readonly activeHintStage: DuahHintStage;
   readonly onHintStageChange: (stage: DuahHintStage) => void;
   readonly links: MidtermLearningLinks;
-  readonly onUpgrade: () => void;
+  readonly onUpgrade?: () => void;
   readonly onOpenTopicAnalysis: () => void;
   readonly onOpenPatternWorkbench: () => void;
 }
@@ -46,29 +46,15 @@ export function PremiumCoachingPanel({
         </h3>
       </div>
 
-      {!isUnlimited && (
-        <div className="bg-paper-aged border border-pencil-gray/20 p-4">
-          <p className="font-sans text-sm text-ink-black mb-3">
-            Guided hints and cross-links are available on the Unlimited tier.
-          </p>
-          <button
-            onClick={onUpgrade}
-            className="btn-blueprint text-xs"
-          >
-            Unlock Unlimited Coaching
-          </button>
-        </div>
-      )}
-
-      {isUnlimited && !hintEntry && (
+      {!hintEntry && (
         <div className="bg-paper-aged border border-pencil-gray/20 p-4">
           <p className="font-sans text-sm text-ink-black">
-            Premium hint guidance is not mapped for this question yet.
+            Guided hints are not available for this question yet.
           </p>
         </div>
       )}
 
-      {isUnlimited && hintEntry && (
+      {hintEntry && (
         <div className="space-y-4">
           <div className="flex flex-wrap gap-2">
             {(Object.keys(hintStageLabels) as DuahHintStage[]).map((stage) => (

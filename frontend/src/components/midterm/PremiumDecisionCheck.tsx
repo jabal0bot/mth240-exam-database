@@ -10,7 +10,7 @@ interface PremiumDecisionCheckProps {
 export function PremiumDecisionCheck({ isUnlimited, decisionItem }: PremiumDecisionCheckProps) {
   const [selectedOptionId, setSelectedOptionId] = useState<string | null>(null);
 
-  if (!isUnlimited || !decisionItem) return null;
+  if (!decisionItem) return null;
 
   const isAnswered = selectedOptionId !== null;
   const isCorrect = selectedOptionId === decisionItem.correctOptionId;

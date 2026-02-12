@@ -98,11 +98,7 @@ export default function LoginPage() {
           </div>
         </div>
 
-        <div className="flex items-center justify-between">
-          <label className="flex items-center gap-2 cursor-pointer">
-            <input type="checkbox" className="rounded border-pencil-gray/30" />
-            <span className="font-sans text-pencil-gray text-sm">Remember me</span>
-          </label>
+        <div className="flex items-center justify-end">
           <span className="font-sans text-blueprint-navy text-sm">Forgot password?</span>
         </div>
 

@@ -43,6 +43,7 @@ interface ExamSimulationSectionProps {
   readonly savedMidtermsLoading: boolean;
   readonly onRefreshSavedMidterms: () => void;
   readonly onResumeMidterm: (id: string) => void;
+  readonly onDeleteMidterm: (id: string) => void;
   readonly onStartPreset: (preset: PresetConfig) => void;
   readonly onStartCustom: (config: MidtermWeightingConfig) => void;
 }
@@ -119,6 +120,7 @@ function ExamSimulationSection({
   savedMidtermsLoading,
   onRefreshSavedMidterms,
   onResumeMidterm,
+  onDeleteMidterm,
   onStartPreset,
   onStartCustom,
 }: ExamSimulationSectionProps) {
@@ -176,6 +178,7 @@ function ExamSimulationSection({
         isLoading={savedMidtermsLoading}
         onResume={onResumeMidterm}
         onRefresh={onRefreshSavedMidterms}
+        onDelete={onDeleteMidterm}
       />
 
       {/* Preset Cards Grid with staggered animations */}
@@ -353,6 +356,19 @@ export default function CourseArchive() {
     }
   };
 
+  const deleteMidterm = async (midtermId: string) => {
+    if (!confirm('Are you sure you want to delete this midterm? This action cannot be undone.')) {
+      return;
+    }
+    try {
+      await apiPost(`/api/midterm/${midtermId}/delete`, {});
+      setSavedMidterms(prev => prev.filter(m => m.id !== midtermId));
+    } catch (err) {
+      console.error('Failed to delete midterm:', err);
+      alert('Failed to delete midterm. Please try again.');
+    }
+  };
+
   // Handle technique selection - navigate to technique mastery page
   const handleSelectTechnique = (techniqueId: string) => {
     navigate(`/course/${slug}/technique/${techniqueId}`);
@@ -437,6 +453,7 @@ export default function CourseArchive() {
                 savedMidtermsLoading={savedMidtermsLoading}
                 onRefreshSavedMidterms={loadSavedMidterms}
                 onResumeMidterm={resumeMidterm}
+                onDeleteMidterm={deleteMidterm}
                 onStartPreset={startMidterm}
                 onStartCustom={startMidterm}
               />

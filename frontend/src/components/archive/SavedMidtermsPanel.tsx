@@ -1,4 +1,4 @@
-import { Clock3, PlayCircle, RefreshCw } from 'lucide-react';
+import { Clock3, PlayCircle, RefreshCw, Trash2 } from 'lucide-react';
 
 export interface SavedMidtermItem {
   id: string;
@@ -15,6 +15,7 @@ interface SavedMidtermsPanelProps {
   readonly isLoading: boolean;
   readonly onResume: (id: string) => void;
   readonly onRefresh: () => void;
+  readonly onDelete?: (id: string) => void;
 }
 
 const formatElapsed = (seconds: number) => {
@@ -37,6 +38,7 @@ export function SavedMidtermsPanel({
   isLoading,
   onResume,
   onRefresh,
+  onDelete,
 }: SavedMidtermsPanelProps) {
   return (
     <section className="mb-8 rounded border border-pencil-gray/20 bg-paper-aged/40 p-4">
@@ -67,32 +69,50 @@ export function SavedMidtermsPanel({
       )}
 
       {!isLoading && sessions.length > 0 && (
-        <ul className="space-y-2">
-          {sessions.map((session) => (
-            <li
-              key={session.id}
-              className="flex items-center justify-between rounded border border-pencil-gray/15 bg-paper-cream px-3 py-2"
-            >
-              <div>
-                <p className="font-serif text-base text-ink-black">
-                  {formatTemplate(session.template_type)}
-                </p>
-                <p className="font-mono text-xs text-pencil-gray">
-                  Q {Math.min(session.current_question_index + 1, Math.max(1, session.question_count))}
-                  /{session.question_count} · <Clock3 className="mb-0.5 inline h-3 w-3" />{' '}
-                  {formatElapsed(session.time_spent_seconds)}
-                </p>
-              </div>
-              <button
-                onClick={() => onResume(session.id)}
-                className="inline-flex items-center gap-1 rounded bg-blueprint-navy px-3 py-1.5 font-condensed text-xs uppercase tracking-wide text-paper-cream hover:bg-ink-black"
+        <>
+          {sessions.length >= 3 && (
+            <div className="mb-3 p-2 bg-yellow-50 border border-yellow-200 rounded text-sm text-yellow-800">
+              Maximum of 3 midterms allowed. Delete old ones to create new sessions.
+            </div>
+          )}
+          <ul className="space-y-2">
+            {sessions.map((session) => (
+              <li
+                key={session.id}
+                className="flex items-center justify-between rounded border border-pencil-gray/15 bg-paper-cream px-3 py-2"
               >
-                <PlayCircle className="h-3.5 w-3.5" />
-                Resume
-              </button>
-            </li>
-          ))}
-        </ul>
+                <div>
+                  <p className="font-serif text-base text-ink-black">
+                    {formatTemplate(session.template_type)}
+                  </p>
+                  <p className="font-mono text-xs text-pencil-gray">
+                    Q {Math.min(session.current_question_index + 1, Math.max(1, session.question_count))}
+                    /{session.question_count} · <Clock3 className="mb-0.5 inline h-3 w-3" />{' '}
+                    {formatElapsed(session.time_spent_seconds)}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  {onDelete && (
+                    <button
+                      onClick={() => onDelete(session.id)}
+                      className="inline-flex items-center gap-1 rounded border border-stamp-red/30 px-2 py-1.5 font-condensed text-xs uppercase tracking-wide text-stamp-red hover:bg-stamp-red hover:text-paper-cream transition-colors"
+                      title="Delete midterm"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                  <button
+                    onClick={() => onResume(session.id)}
+                    className="inline-flex items-center gap-1 rounded bg-blueprint-navy px-3 py-1.5 font-condensed text-xs uppercase tracking-wide text-paper-cream hover:bg-ink-black"
+                  >
+                    <PlayCircle className="h-3.5 w-3.5" />
+                    Resume
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
     </section>
   );

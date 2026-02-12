@@ -3,133 +3,133 @@
   "meta": {
     "display_name": "Trigonometric Integrals",
     "course_context": "Calculus 2 (MTH240 - Section 3.2)",
-    "professor_methodology": "Content is strictly divided into 'Category 1' (Sin/Cos) and 'Category 2' (Sec/Tan). Success relies entirely on checking the 'Parity' (Odd vs. Even) of the exponents to choose the correct 'u' to save.",
+    "professor_methodology": "Two main families: Sin/Cos and Sec/Tan. Success depends on checking whether exponents are Odd or Even to determine the substitution strategy.",
     "core_formula": "\\sin^2 x + \\cos^2 x = 1, \\quad \\tan^2 x + 1 = \\sec^2 x",
-    "description": "Strategies for integrating powers of trig functions. You must first Identify the Category, then the Parity of the powers."
+    "description": "Strategies for integrating powers of trig functions. First identify the function family, then check the parity (odd/even) of the exponents to choose your approach."
   },
   "patterns": [
     {
       "id": "cat1_sincos_odd",
-      "name": "Category 1: Sin/Cos Odd Power (The 'Save One' Strat)",
-      "recognition_signal": "Sin/Cos product where at least ONE power is ODD.",
+      "name": "Sin/Cos: Odd Power Strategy",
+      "recognition_signal": "$\\int \\sin^m(x) \\cos^n(x) \\, dx$ where at least one exponent is ODD.",
       "canonical_forms": [
         "\\int \\sin^3(x) \\cos^n(x) \\, dx",
         "\\int \\cos^5(x) \\, dx",
         "\\int \\sin^3(x) \\, dx"
       ],
-      "logic": "If a power is ODD, we can 'peel off' exactly one factor to serve as the 'du' term. The remaining even power converts easily using Pythagorean identities.",
+      "logic": "When a power is odd, reserve one factor to serve as the differential $du$. The remaining even power converts using Pythagorean identities to match the substitution variable.",
       "efficiency_trick": {
-        "name": "Save the Odd Man Out",
-        "trigger": "Odd Exponent (m or n is odd)",
+        "name": "Save One, Convert the Rest",
+        "trigger": "Odd exponent detected ($m$ or $n$ is odd)",
         "steps": [
-          "1. IDENTIFY: Which power is odd? (If both, pick either. Smaller is usually easier).",
-          "2. SAVE: Reserve one factor next to dx (e.g., \\sin(x) dx). This is your 'du'.",
-          "3. CONVERT: Change the rest of that term to the OPPOSITE function using \\sin^2 = 1-\\cos^2.",
-          "4. SUBSTITUTE: Set u = the opposite function."
+          "**Identify:** Which power is odd? (If both, pick the smaller one for easier algebra).",
+          "**Reserve:** Keep one factor next to $dx$ (e.g., $\\sin(x) \\, dx$) — this becomes your $du$.",
+          "**Convert:** Change the remaining even power using $\\sin^2(x) = 1 - \\cos^2(x)$ or $\\cos^2(x) = 1 - \\sin^2(x)$.",
+          "**Substitute:** Set $u$ equal to the opposite function."
         ]
       },
       "common_pitfalls": [
         {
-          "name": "Sign Blindness",
-          "description": "If you save \\sin(x) dx, then u = \\cos(x) and du = -\\sin(x) dx. Students frequently forget to put the negative sign in front of the integral."
+          "name": "Sign Errors",
+          "description": "If you save $\\sin(x) \\, dx$, then $u = \\cos(x)$ and $du = -\\sin(x) \\, dx$. Don't forget the negative sign when substituting."
         },
         {
-          "name": "Converting the Wrong Term",
-          "description": "Trying to convert the even power term (e.g., \\cos^2) introduces square roots. Always convert the term that WAS odd."
+          "name": "Wrong Term Conversion",
+          "description": "Trying to convert the even power introduces square roots. Always convert the term that HAD the odd power."
         }
       ],
       "worked_example": {
-        "title": "General Odd Power Solution",
-        "problem_latex": "\\int \\sin^3(x) \\cos^n(x) \\, dx",
-        "context_source": "Generalization of LN_02 Category 1",
+        "title": "Odd Power Solution",
+        "problem_latex": "\\int \\sin^3(x) \\cos^2(x) \\, dx",
+        "context_source": "Standard odd power case",
         "solution_steps": [
           {
             "step": 1,
-            "action": "Save Factor",
-            "reasoning": "Power of sin is 3 (ODD). Peel off one sin(x) to be the derivative.",
-            "latex": "\\int \\sin^2(x) \\cos^n(x) \\cdot \\sin(x) \\, dx"
+            "action": "Reserve Factor",
+            "reasoning": "Power of $\\sin$ is 3 (odd). Save one $\\sin(x)$ to be part of $du$.",
+            "latex": "\\int \\sin^2(x) \\cos^2(x) \\cdot \\sin(x) \\, dx"
           },
           {
             "step": 2,
-            "action": "Convert Identity",
-            "reasoning": "Convert the remaining \\sin^2(x) to cosines so everything matches 'u'.",
-            "latex": "\\int (1 - \\cos^2(x)) \\cos^n(x) \\cdot \\sin(x) \\, dx"
+            "action": "Apply Identity",
+            "reasoning": "Convert $\\sin^2(x)$ to $1 - \\cos^2(x)$ so everything is in terms of $\\cos$.",
+            "latex": "\\int (1 - \\cos^2(x)) \\cos^2(x) \\cdot \\sin(x) \\, dx"
           },
           {
             "step": 3,
-            "action": "Substitution",
-            "reasoning": "Let u = \\cos(x). Don't forget the negative sign in du.",
-            "latex": "u = \\cos(x), \\quad du = -\\sin(x) \\, dx \\implies -du = \\sin(x) \\, dx"
+            "action": "Substitute",
+            "reasoning": "Let $u = \\cos(x)$, so $du = -\\sin(x) \\, dx$ or $-du = \\sin(x) \\, dx$.",
+            "latex": "u = \\cos(x), \\quad -du = \\sin(x) \\, dx"
           },
           {
             "step": 4,
-            "action": "Integrate",
-            "latex": "-\\int (1 - u^2) u^n \\, du = -\\int (u^n - u^{n+2}) \\, du"
+            "action": "Integrate in $u$",
+            "latex": "-\\int (1 - u^2) u^2 \\, du = -\\int (u^2 - u^4) \\, du = -\\left( \\frac{u^3}{3} - \\frac{u^5}{5} \\right) + C"
           },
           {
             "step": 5,
             "action": "Final Answer",
-            "latex": "= -\\left( \\frac{u^{n+1}}{n+1} - \\frac{u^{n+3}}{n+3} \\right) + C = \\frac{\\cos^{n+3}(x)}{n+3} - \\frac{\\cos^{n+1}(x)}{n+1} + C"
+            "latex": "= \\frac{\\cos^5(x)}{5} - \\frac{\\cos^3(x)}{3} + C"
           }
         ]
       }
     },
     {
       "id": "cat1_sincos_even",
-      "name": "Category 1: Sin/Cos Even Powers (The Half-Angle Grind)",
-      "recognition_signal": "Sin/Cos product where BOTH powers are EVEN.",
+      "name": "Sin/Cos: Even Powers (Half-Angle Method)",
+      "recognition_signal": "$\\int \\sin^m(x) \\cos^n(x) \\, dx$ where BOTH exponents are EVEN.",
       "canonical_forms": [
         "\\int \\sin^2(x) \\cos^2(x) \\, dx",
         "\\int \\cos^4(x) \\, dx",
         "\\int \\sin^2(x) \\, dx"
       ],
-      "logic": "No single factor exists for 'du'. You must strictly use Half-Angle formulas to reduce the powers step-by-step until linear terms remain.",
+      "logic": "With all even powers, there is no single factor to reserve for $du$. Use Half-Angle identities to reduce powers step-by-step until you obtain linear trigonometric terms.",
       "efficiency_trick": {
-        "name": "Power Down Protocol",
-        "trigger": "All Exponents are Even",
+        "name": "Half-Angle Power Reduction",
+        "trigger": "All exponents are even",
         "steps": [
-          "1. FORMULA: Replace \\sin^2(x) with \\frac{1 - \\cos(2x)}{2}.",
-          "2. FORMULA: Replace \\cos^2(x) with \\frac{1 + \\cos(2x)}{2}.",
-          "3. EXPAND: FOIL the terms. You will likely get a new \\cos^2(2x).",
-          "4. REPEAT: Apply the formula again to \\cos^2(2x) (argument becomes 4x)."
+          "**Identity:** Replace $\\sin^2(x)$ with $\\frac{1 - \\cos(2x)}{2}$.",
+          "**Identity:** Replace $\\cos^2(x)$ with $\\frac{1 + \\cos(2x)}{2}$.",
+          "**Expand:** Distribute and simplify. You may get a new $\\cos^2(2x)$ term.",
+          "**Repeat:** Apply the formula again if needed (the argument becomes $4x$, then $8x$, etc.)."
         ]
       },
       "common_pitfalls": [
         {
-          "name": "Coefficient Fatigue",
-          "description": "Dropping the 1/2, 1/4, or 1/8 fractions is the #1 error source. Write large and clear."
+          "name": "Lost Coefficients",
+          "description": "Track the $\\frac{1}{2}$ factors carefully. Each half-angle substitution introduces a $\\frac{1}{2}$, so $\\sin^2(x)\\cos^2(x)$ becomes $\\frac{1}{4}(1 - \\cos^2(2x))$."
         },
         {
           "name": "Argument Doubling",
-          "description": "Forgetting that applying the formula to \\cos^2(2x) results in \\cos(4x), not \\cos(2x)."
+          "description": "When applying to $\\cos^2(2x)$, the result is $\\frac{1 + \\cos(4x)}{2}$ — the argument doubles each time."
         }
       ],
       "worked_example": {
-        "title": "Even Power Expansion",
+        "title": "Even Power Solution",
         "problem_latex": "\\int \\cos^2(x) \\, dx",
-        "context_source": "Standard Even Case",
+        "context_source": "Standard even power case",
         "solution_steps": [
           {
             "step": 1,
-            "action": "Apply Half-Angle",
-            "reasoning": "Power is even. No 'save' possible. Must degrade power.",
+            "action": "Apply Half-Angle Identity",
+            "reasoning": "Power is even. Must reduce power using identity.",
             "latex": "\\int \\frac{1 + \\cos(2x)}{2} \\, dx"
           },
           {
             "step": 2,
-            "action": "Split Integral",
-            "reasoning": "Pull out the 1/2 coefficient.",
-            "latex": "\\frac{1}{2} \\int (1 + \\cos(2x)) \\, dx = \\frac{1}{2} \\int 1 \\, dx + \\frac{1}{2} \\int \\cos(2x) \\, dx"
+            "action": "Distribute",
+            "reasoning": "Split into two integrals and factor out $\\frac{1}{2}$.",
+            "latex": "\\frac{1}{2} \\int 1 \\, dx + \\frac{1}{2} \\int \\cos(2x) \\, dx"
           },
           {
             "step": 3,
             "action": "Integrate",
-            "reasoning": "Integral of \\cos(kx) is (1/k)\\sin(kx).",
+            "reasoning": "Remember $\\int \\cos(kx) \\, dx = \\frac{1}{k}\\sin(kx)$.",
             "latex": "\\frac{1}{2}x + \\frac{1}{2} \\cdot \\frac{1}{2}\\sin(2x) + C"
           },
           {
             "step": 4,
-            "action": "Final Answer",
+            "action": "Simplify",
             "latex": "= \\frac{1}{2}x + \\frac{1}{4}\\sin(2x) + C"
           }
         ]
@@ -137,65 +137,63 @@
     },
     {
       "id": "cat2_sectan_cases",
-      "name": "Category 2: Sec/Tan (The 3 Types)",
-      "recognition_signal": "Powers of Secant and Tangent.",
+      "name": "Sec/Tan: The Three Cases",
+      "recognition_signal": "Integrals involving powers of $\\sec(x)$ and $\\tan(x)$.",
       "canonical_forms": [
-        "\\int \\sec^4(x) \\tan^2(x) \\, dx",
-        "\\int \\sec^3(x) \\tan^3(x) \\, dx",
-        "\\int \\tan^4(x) \\, dx"
+        "\\int \\sec^m(x) \\tan^n(x) \\, dx"
       ],
-      "logic": "Your professor explicitly splits this into 3 Types (LN_02 Page 4). You must match the case to the derivative pair.",
+      "logic": "Secant and tangent derivatives are linked: $\\frac{d}{dx}\\tan(x) = \\sec^2(x)$ and $\\frac{d}{dx}\\sec(x) = \\sec(x)\\tan(x)$. Match your strategy to which derivative pair is available.",
       "efficiency_trick": {
-        "name": "The Sec/Tan Flowchart",
-        "trigger": "Sec/Tan Mixture",
+        "name": "Sec/Tan Strategy Guide",
+        "trigger": "Powers of $\\sec$ and $\\tan$",
         "steps": [
-          "Type 1 (Secant Even): Save \\sec^2(x). Let u = \\tan(x).",
-          "Type 2 (Tangent Odd): Save \\sec(x)\\tan(x). Let u = \\sec(x).",
-          "Type 3 (Tan Only/Neither): Peel off \\tan^2(x) and convert to (\\sec^2(x) - 1)."
+          "**Case 1:** If $\\sec(x)$ has EVEN power $\\geq 2$ — save $\\sec^2(x) \\, dx$, let $u = \\tan(x)$.",
+          "**Case 2:** If $\\tan(x)$ has ODD power $\\geq 1$ — save $\\sec(x)\\tan(x) \\, dx$, let $u = \\sec(x)$.",
+          "**Case 3:** If only $\\tan(x)$ with even power (or $\\sec$ odd only) — convert $\\tan^2(x) = \\sec^2(x) - 1$ and reduce recursively."
         ]
       },
       "common_pitfalls": [
         {
-          "name": "Identity Confusion",
-          "description": "Remember: \\tan^2(x) + 1 = \\sec^2(x). Students often write 1 - \\sec^2(x), which is wrong."
+          "name": "Identity Direction",
+          "description": "Remember: $\\tan^2(x) + 1 = \\sec^2(x)$, so $\\tan^2(x) = \\sec^2(x) - 1$. Don't reverse the subtraction."
         },
         {
-          "name": "The 'Trap' Case (Sec Odd / Tan Even)",
-          "description": "e.g., \\sec^3 x. Neither standard u-sub works. This usually requires Integration by Parts (Cyclic)."
+          "name": "The $\\sec^3(x)$ Integral",
+          "description": "When $\\sec(x)$ is odd AND $\\tan(x)$ is even (like $\\sec^3(x)$), standard substitutions fail. Use Integration by Parts (cyclic method)."
         }
       ],
       "worked_example": {
-        "title": "Type 3 Solution (Tan Only)",
+        "title": "Case 3: Reducing $\\tan^4(x)$",
         "problem_latex": "\\int \\tan^4(x) \\, dx",
-        "context_source": "LN_02 Page 4 Example",
+        "context_source": "Tangent-only reduction example",
         "solution_steps": [
           {
             "step": 1,
-            "action": "Identify Type",
-            "reasoning": "Power of Secant is 0 (Even), but u=\\tan x needs \\sec^2. Try 'Peel Off' method for Type 3.",
+            "action": "Identify Strategy",
+            "reasoning": "Only $\\tan(x)$ present with even power. This is Case 3 — use $\\tan^2(x) = \\sec^2(x) - 1$.",
             "latex": "\\int \\tan^2(x) \\cdot \\tan^2(x) \\, dx"
           },
           {
             "step": 2,
-            "action": "Convert Identity",
-            "reasoning": "Replace one \\tan^2 with (\\sec^2 - 1).",
-            "latex": "\\int \\tan^2(x) (\\sec^2(x) - 1) \\, dx = \\int \\tan^2(x)\\sec^2(x) \\, dx - \\int \\tan^2(x) \\, dx"
+            "action": "Convert One Factor",
+            "reasoning": "Replace one $\\tan^2(x)$ with $\\sec^2(x) - 1$.",
+            "latex": "\\int \\tan^2(x)(\\sec^2(x) - 1) \\, dx = \\int \\tan^2(x)\\sec^2(x) \\, dx - \\int \\tan^2(x) \\, dx"
           },
           {
             "step": 3,
-            "action": "Integrate First Term",
-            "reasoning": "First term is simple u-sub (u=\\tan x, du=\\sec^2 x).",
+            "action": "First Integral: Substitute",
+            "reasoning": "With $u = \\tan(x)$, we have $du = \\sec^2(x) \\, dx$.",
             "latex": "\\int u^2 \\, du = \\frac{1}{3}\\tan^3(x)"
           },
           {
             "step": 4,
-            "action": "Process Second Term",
-            "reasoning": "Repeat the process for \\tan^2 x.",
-            "latex": "-\\int (\\sec^2(x) - 1) \\, dx = -(\\tan(x) - x)"
+            "action": "Second Integral: Convert Again",
+            "reasoning": "Apply the identity again to the remaining $\\tan^2(x)$.",
+            "latex": "-\\int (\\sec^2(x) - 1) \\, dx = -(\\tan(x) - x) = -\\tan(x) + x"
           },
           {
             "step": 5,
-            "action": "Final Answer",
+            "action": "Combine Results",
             "latex": "= \\frac{1}{3}\\tan^3(x) - \\tan(x) + x + C"
           }
         ]
@@ -206,32 +204,32 @@
     "decision_tree": [
       {
         "step": 1,
-        "question": "Is it Category 1 (Sin/Cos)?",
-        "yes": "Check Parity. If ANY Odd -> Save One. If ALL Even -> Half Angle.",
-        "no": "Go to Step 2."
+        "question": "Does the integral contain $\\sin(x)$ or $\\cos(x)$?",
+        "yes": "Check parity of exponents. If ANY odd: Save One strategy. If ALL even: Half-Angle method.",
+        "no": "Continue to Step 2."
       },
       {
         "step": 2,
-        "question": "Is it Category 2 (Sec/Tan)?",
-        "yes": "Check Secant Power. Is it EVEN? -> Type 1 (Save \\sec^2). Is Tangent ODD? -> Type 2 (Save \\sec\\tan).",
-        "no": "Check for 'Tan Only' (Type 3)."
+        "question": "Does it contain $\\sec(x)$ or $\\tan(x)$?",
+        "yes": "Check: $\\sec$ even power $\\rightarrow$ Case 1. $\\tan$ odd power $\\rightarrow$ Case 2. Otherwise $\\rightarrow$ Case 3.",
+        "no": "Consider other techniques (substitution, by parts, etc.)."
       },
       {
         "step": 3,
-        "question": "Is it the Trap Case (Sec Odd / Tan Even)?",
-        "yes": "DANGER. Standard subs fail. Use Integration by Parts (Cyclic) on \\sec^3.",
-        "no": "Proceed with substitution."
+        "question": "Is it $\\sec^3(x)$ or similar (sec odd, tan even)?",
+        "yes": "Standard substitutions won't work. Use Integration by Parts with cyclic reduction.",
+        "no": "Proceed with the appropriate substitution strategy."
       }
     ],
     "professor_tips": [
-      "For Sec/Tan Type 3 (Tan only), you usually have to expand and split the integral multiple times (recursive reduction).",
-      "Don't forget: Integral of \\tan(x) is \\ln|\\sec x| (or -\\ln|\\cos x|). Integral of \\sec(x) is \\ln|\\sec x + \\tan x|."
+      "For Case 3 (tan-only), you may need to apply the reduction identity multiple times.",
+      "Memorize: $\\int \\tan(x) \\, dx = \\ln|\\sec(x)|$ and $\\int \\sec(x) \\, dx = \\ln|\\sec(x) + \\tan(x)|$."
     ]
   },
   "confidence_checklist": [
-    "I can choose the correct 'u' for Sin/Cos in <5 seconds.",
-    "I have memorized the Half-Angle identities (Sin^2 and Cos^2).",
-    "I know the 3 derivatives: \\tan \\to \\sec^2, \\sec \\to \\sec\\tan, \\cot \\to -\\csc^2.",
-    "I can handle the 'Tan Only' reduction without getting lost in signs."
+    "I can identify whether to use the 'Save One' or 'Half-Angle' strategy in under 5 seconds.",
+    "I have memorized the Half-Angle identities for $\\sin^2(x)$ and $\\cos^2(x)$.",
+    "I know the derivatives: $\\tan(x) \\to \\sec^2(x)$, $\\sec(x) \\to \\sec(x)\\tan(x)$.",
+    "I can handle recursive reduction for tangent-only integrals without sign errors."
   ]
 }

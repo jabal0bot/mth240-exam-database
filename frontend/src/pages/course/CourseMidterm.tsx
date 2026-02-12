@@ -9,7 +9,6 @@ import type { MidtermWeightingConfig } from '../../types/midterm';
 import { EASING, DURATION, STAGGER } from '../../lib/animations';
 import { resolveDuahHintEntry, getMidtermLearningLinks } from '../../lib/midtermHinting';
 import type { DuahHintStage } from '../../data/duahHintBank';
-import { useUserPlan } from '../../hooks/useUserPlan';
 import { PremiumCoachingPanel } from '../../components/midterm/PremiumCoachingPanel';
 import { resolveDecisionItem } from '../../lib/midtermDecisioning';
 import { PremiumDecisionCheck } from '../../components/midterm/PremiumDecisionCheck';
@@ -140,7 +139,6 @@ export default function CourseMidterm() {
   const [timeElapsed, setTimeElapsed] = useState(0);
   const [configMeta, setConfigMeta] = useState<{ name: string; questionCount: number } | null>(null);
   const [activeHintStage, setActiveHintStage] = useState<DuahHintStage>('recognition');
-  const { isUnlimited } = useUserPlan();
   const [midtermId, setMidtermId] = useState<string | null>(null);
   const currentQuestionRef = useRef(1);
   const timeElapsedRef = useRef(0);
@@ -637,17 +635,14 @@ export default function CourseMidterm() {
 
       <PremiumDecisionCheck
         key={current?.id ?? currentQuestion}
-        isUnlimited={isUnlimited}
         decisionItem={decisionItem}
       />
 
       <PremiumCoachingPanel
-        isUnlimited={isUnlimited}
         hintEntry={hintEntry}
         activeHintStage={activeHintStage}
         onHintStageChange={setActiveHintStage}
         links={learningLinks}
-        onUpgrade={() => navigate('/upgrade')}
         onOpenTopicAnalysis={() => {
           if (learningLinks.topicAnalysisPath) navigate(learningLinks.topicAnalysisPath);
         }}

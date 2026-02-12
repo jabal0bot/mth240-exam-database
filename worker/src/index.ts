@@ -712,6 +712,36 @@ app.post('/api/admin/seed-mth240', requireAdmin, async (c) => {
       ('2025_summer_midterm', 'calc2', 'MTH240', 2025, 'Summer', 'Midterm', 40, 1751088000, 'medium')
     `);
 
+    // Insert topics for MTH240
+    await db.prepare(`
+      INSERT OR IGNORE INTO topics (id, course_id, name, slug, category, difficulty, section, total_appearances)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    `).bind('integration_by_parts', 'calc2', 'Integration by Parts', 'integration-by-parts', 'integration', 3, '3.1', 8).run();
+    await db.prepare(`
+      INSERT OR IGNORE INTO topics (id, course_id, name, slug, category, difficulty, section, total_appearances)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    `).bind('trig_integrals', 'calc2', 'Trigonometric Integrals', 'trigonometric-integrals', 'integration', 3, '3.2', 6).run();
+    await db.prepare(`
+      INSERT OR IGNORE INTO topics (id, course_id, name, slug, category, difficulty, section, total_appearances)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    `).bind('trig_substitution', 'calc2', 'Trigonometric Substitution', 'trigonometric-substitution', 'integration', 4, '3.3', 5).run();
+    await db.prepare(`
+      INSERT OR IGNORE INTO topics (id, course_id, name, slug, category, difficulty, section, total_appearances)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    `).bind('partial_fractions', 'calc2', 'Partial Fractions', 'partial-fractions', 'integration', 3, '3.4', 4).run();
+    await db.prepare(`
+      INSERT OR IGNORE INTO topics (id, course_id, name, slug, category, difficulty, section, total_appearances)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    `).bind('improper_integrals', 'calc2', 'Improper Integrals', 'improper-integrals', 'integration', 4, '3.7', 5).run();
+    await db.prepare(`
+      INSERT OR IGNORE INTO topics (id, course_id, name, slug, category, difficulty, section, total_appearances)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    `).bind('separable_de', 'calc2', 'Separable Differential Equations', 'separable-des', 'differential_equations', 3, '4.2', 5).run();
+    await db.prepare(`
+      INSERT OR IGNORE INTO topics (id, course_id, name, slug, category, difficulty, section, total_appearances)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    `).bind('first_order_linear_de', 'calc2', 'First-Order Linear DEs', 'first-order-linear-des', 'differential_equations', 4, '4.5', 4).run();
+
     // Insert sample questions (key ones - full set can be imported via SQL file)
     const questions = [
       {
@@ -2696,6 +2726,22 @@ app.post('/api/midterm/:id/progress', requireAuth, async (c) => {
   } catch (error) {
     console.error('Failed to save midterm progress', error);
     return c.json({ error: 'Unable to save progress' }, 500);
+  }
+});
+
+app.post('/api/midterm/:id/delete', requireAuth, async (c) => {
+  const userId = c.get('userId') as string;
+  const midtermId = c.req.param('id');
+
+  try {
+    await c.env.DB.prepare(
+      `DELETE FROM user_midterms WHERE id = ? AND user_id = ?`
+    ).bind(midtermId, userId).run();
+
+    return c.json({ success: true });
+  } catch (error) {
+    console.error('Failed to delete midterm', error);
+    return c.json({ error: 'Unable to delete midterm' }, 500);
   }
 });
 

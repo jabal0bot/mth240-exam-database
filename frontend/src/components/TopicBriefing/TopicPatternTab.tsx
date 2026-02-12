@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { AlertTriangle, Zap, ChevronDown, Info, ExternalLink, FileQuestion } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { TopicPattern, ColorScheme } from './types';
-import { LatexDisplay } from '../LatexRenderer';
+import LatexRenderer, { LatexDisplay } from '../LatexRenderer';
 
 interface TopicPatternTabProps {
   pattern: TopicPattern;
@@ -61,7 +61,7 @@ function EfficiencyTrick({
       {trick.trigger && (
         <div className="mb-3">
           <span className="inline-block px-2 py-1 bg-paper-cream border border-pencil-gray/20 rounded-sm font-mono text-xs text-pencil-gray">
-            Trigger: {trick.trigger}
+            Trigger: <LatexRenderer tex={trick.trigger} />
           </span>
         </div>
       )}
@@ -77,7 +77,7 @@ function EfficiencyTrick({
               <span className={`font-mono text-sm ${colorScheme.color} font-bold flex-shrink-0`}>
                 {idx + 1}.
               </span>
-              <span className="font-sans text-sm text-ink-black">{step}</span>
+              <span className="font-sans text-sm text-ink-black"><LatexRenderer tex={step} /></span>
             </li>
           ))}
         </ol>
@@ -249,7 +249,9 @@ function Pitfalls({ pitfalls }: { pitfalls?: TopicPattern['pitfalls'] }) {
               <p className="font-sans font-semibold text-sm text-ink-black mb-1">
                 {pitfall.name}
               </p>
-              <p className="font-sans text-sm text-pencil-gray">{pitfall.description}</p>
+              <p className="font-sans text-sm text-pencil-gray">
+                <LatexRenderer tex={pitfall.description} />
+              </p>
             </div>
           </li>
         ))}
@@ -345,7 +347,9 @@ function WorkedExample({
                     {step.action}
                   </p>
                   {step.reasoning && (
-                    <p className="font-sans text-xs text-pencil-gray mb-2">{step.reasoning}</p>
+                    <p className="font-sans text-xs text-pencil-gray mb-2">
+                      <LatexRenderer tex={step.reasoning} />
+                    </p>
                   )}
                   <div className="p-3 bg-white rounded-sm border border-pencil-gray/20">
                     <LatexDisplay tex={`$$${step.latex}$$`} />
@@ -440,7 +444,7 @@ export default function TopicPatternTab({ pattern, colorScheme, courseId }: Topi
             Recognition Signal
           </h2>
         </div>
-        <p className="font-sans text-lg text-ink-black">{pattern.recognition_signal}</p>
+        <p className="font-sans text-lg text-ink-black"><LatexRenderer tex={pattern.recognition_signal} /></p>
       </div>
 
       {/* Canonical Forms */}
@@ -451,7 +455,7 @@ export default function TopicPatternTab({ pattern, colorScheme, courseId }: Topi
         <h2 className="font-condensed text-xs uppercase tracking-wide text-blueprint-navy mb-3">
           The Logic
         </h2>
-        <p className="font-sans text-lg text-ink-black leading-relaxed">{pattern.logic}</p>
+        <p className="font-sans text-lg text-ink-black leading-relaxed"><LatexRenderer tex={pattern.logic} /></p>
       </div>
 
       {/* Efficiency Trick */}
