@@ -11,9 +11,12 @@ module.exports = {
         'ink-black': '#1A1A2E',
         'pencil-gray': '#3D3D3D',
         'blueprint-navy': '#1E3A5F',
+        'blueprint-light': '#E8EEF4',
         'highlighter-yellow': '#F4D03F',
         'red-pen': '#C0392B',
         'stamp-red': '#C53030',
+        'forest-green': '#22543D',
+        'gold-stamp': '#D69E2E',
 
         /* Master Craftsman's Codex Palette */
         'codex': {
