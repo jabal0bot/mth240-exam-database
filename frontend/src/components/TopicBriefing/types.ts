@@ -20,39 +20,66 @@ export interface TopicMeta {
   description: string;
 }
 
+export interface Pitfall {
+  name: string;
+  description: string;
+}
+
+export interface EfficiencyTrick {
+  name: string;
+  trigger: string;
+  steps?: string[];
+  description?: string;
+  manipulation_toolbox?: string[];
+}
+
+export interface WorkedExample {
+  title: string;
+  problem_latex: string;
+  context_source?: string;
+  solution_steps: Array<{
+    step?: number;
+    action: string;
+    reasoning?: string;
+    latex: string;
+  }>;
+}
+
+export interface RelatedQuestion {
+  question_id: string;
+  exam_year: string;
+  question_number: number;
+  preview_latex: string;
+  difficulty: number; // 1-5, validated at runtime by Zod schema
+}
+
+/**
+ * TopicPattern represents a single pattern within a topic.
+ *
+ * NOTE: When using with raw JSON data, always pass through normalizePattern()
+ * from schemas.ts first. This ensures:
+ * - pitfalls/common_pitfalls are normalized to pitfalls
+ * - Optional arrays have consistent defaults
+ */
 export interface TopicPattern {
   id: string;
   name: string;
   recognition_signal: string;
   canonical_forms: string[];
   logic: string;
-  efficiency_trick?: {
-    name: string;
-    trigger: string;
-    steps?: string[];
-    description?: string;
-    manipulation_toolbox?: string[];
-  };
-  pitfalls?: Array<{
-    name: string;
-    description: string;
-  }>;
-  // Some JSONs use common_pitfalls instead of pitfalls
-  common_pitfalls?: Array<{
-    name: string;
-    description: string;
-  }>;
-  worked_example?: {
-    title: string;
-    problem_latex: string;
-    context_source?: string;
-    solution_steps: Array<{
-      step?: number;
-      action: string;
-      reasoning?: string;
-      latex: string;
-    }>;
-  };
+  efficiency_trick?: EfficiencyTrick;
+  /**
+   * Pitfalls for this pattern. After normalization via normalizePattern(),
+   * this will contain both 'pitfalls' and 'common_pitfalls' from source data.
+   */
+  pitfalls?: Pitfall[];
+  /**
+   * @deprecated Use 'pitfalls' instead. This field is normalized into 'pitfalls'
+   * by the normalizePattern() function in schemas.ts.
+   */
+  common_pitfalls?: Pitfall[];
+  worked_example?: WorkedExample;
+  related_questions?: RelatedQuestion[];
 }
 
 export interface DecisionTreeStep {

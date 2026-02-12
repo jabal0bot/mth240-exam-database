@@ -46,6 +46,9 @@ coverage/
 # Local database
 semantic-memory.db
 
+# Claude Code session memory (auto-generated)
+.claude/memory/
+
 # Design reference (local only)
 UI-choose design/
 

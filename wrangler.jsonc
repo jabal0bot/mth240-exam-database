@@ -1,7 +1,7 @@
 {
   "$schema": "./worker/node_modules/wrangler/config-schema.json",
   "name": "arkived",
-  "main": "worker/src/index.ts",
+  "main": "./worker/src/index.ts",
   "compatibility_date": "2025-02-05",
   "vars": {
     "ENVIRONMENT": "development"
@@ -14,7 +14,7 @@
     }
   ],
   "assets": {
-    "directory": "worker/public",
+    "directory": "./worker/public",
     "binding": "ASSETS"
   }
 }

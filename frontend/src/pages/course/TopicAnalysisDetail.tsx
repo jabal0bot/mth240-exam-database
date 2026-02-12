@@ -11,6 +11,7 @@ import { type IBPTypeContent as IBPTypeContentData } from '../../data/ibpTypes';
 import IBPBriefingPage from '../../components/IBP/IBPBriefingPage';
 import TopicBriefingPage from '../../components/TopicBriefing/TopicBriefingPage';
 import type { TopicContent } from '../../components/TopicBriefing/types';
+import { validateTopicContent, normalizeTopicContent } from '../../components/TopicBriefing/schemas';
 import IBP_CONTENT_JSON from '../../../../topic analysis data/ibp.json' with { type: 'json' };
 import {
   EASING,
@@ -43,14 +44,20 @@ const URL_TO_DB_TOPIC_MAP: Record<string, string> = {
   'integration_by_parts': 'integration_by_parts',
 };
 
-// Map topic IDs to their JSON content
+// Validate and normalize topic JSON content at load time
+function loadTopicContent(json: unknown): TopicContent {
+  const validated = validateTopicContent(json);
+  return normalizeTopicContent(validated);
+}
+
+// Map topic IDs to their validated JSON content
 const TOPIC_CONTENT_MAP: Record<string, TopicContent> = {
-  'improper_integrals': IMPROPER_INTEGRALS_JSON as unknown as TopicContent,
-  'trig_integrals': TRIG_INTEGRALS_JSON as unknown as TopicContent,
-  'trig_substitution': TRIG_SUB_JSON as unknown as TopicContent,
-  'partial_fractions': PARTIAL_FRACTIONS_JSON as unknown as TopicContent,
-  'separable_de': SEPARABLE_DE_JSON as unknown as TopicContent,
-  'first_order_linear_de': LINEAR_DE_JSON as unknown as TopicContent,
+  'improper_integrals': loadTopicContent(IMPROPER_INTEGRALS_JSON),
+  'trig_integrals': loadTopicContent(TRIG_INTEGRALS_JSON),
+  'trig_substitution': loadTopicContent(TRIG_SUB_JSON),
+  'partial_fractions': loadTopicContent(PARTIAL_FRACTIONS_JSON),
+  'separable_de': loadTopicContent(SEPARABLE_DE_JSON),
+  'first_order_linear_de': loadTopicContent(LINEAR_DE_JSON),
 };
 
 interface Pattern {

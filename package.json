@@ -4,7 +4,10 @@
   "description": "Arkived - Exam Prep Platform",
   "scripts": {
     "docs:validate": "bash docs/.scripts/validate-docs.sh",
-    "docs:check-versions": "node docs/.scripts/check-versions.js"
+    "docs:check-versions": "node docs/.scripts/check-versions.js",
+    "install:worker": "cd worker && npm install",
+    "postinstall": "npm run install:worker",
+    "deploy": "cd worker && npx wrangler deploy"
   },
   "private": true
 }

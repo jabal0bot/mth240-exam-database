@@ -1,6 +1,7 @@
 import 'katex/dist/katex.min.css';
 import { InlineMath, BlockMath } from 'react-katex';
 import React, { useState, useMemo, Component, type ReactNode } from 'react';
+import ErrorReportButton from './ErrorReportButton';
 
 // Utility to render text with line breaks
 const renderTextWithLineBreaks = (text: string): ReactNode => {
@@ -25,6 +26,7 @@ interface ErrorBoundaryProps {
 
 interface ErrorBoundaryState {
   hasError: boolean;
+  error?: Error;
 }
 
 /**
@@ -36,12 +38,12 @@ class LatexErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryStat
     this.state = { hasError: false };
   }
 
-  static getDerivedStateFromError(): ErrorBoundaryState {
-    return { hasError: true };
+  static getDerivedStateFromError(error: Error): ErrorBoundaryState {
+    return { hasError: true, error };
   }
 
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
-    console.warn('KaTeX rendering error:', error, errorInfo);
+    console.warn('[LaTeX Error Boundary] KaTeX rendering error:', error.message, errorInfo);
   }
 
   render() {
@@ -100,7 +102,7 @@ const preprocessLatex = (tex: string): string => {
 
     return processed;
   } catch (error) {
-    console.warn('LaTeX preprocessing failed, using raw expression:', error);
+    console.warn('[LaTeX Preprocess] LaTeX preprocessing failed, using raw expression:', error);
     return tex;
   }
 };
@@ -145,11 +147,13 @@ const isPrice = (text: string): boolean => {
 };
 
 /**
- * Wrap bare sqrt/frac commands with inline math delimiters when users/content
+ * Wrap bare LaTeX commands with inline math delimiters when users/content
  * forget the surrounding $...$.
+ * Now handles: sqrt, frac, int, lim, sum, prod, partial, alpha, beta, theta, pi, and more
  */
 const autoWrapBareLatexCommands = (text: string): string => {
-  const bareCommand = /\\?(sqrt|frac)\s*(\{[^{}]+\}|\([^()]+\))(\s*\{[^{}]+\})?/g;
+  // Extended list of commands that should be wrapped
+  const bareCommand = /\\?(sqrt|frac|int|lim|sum|prod|partial|alpha|beta|theta|pi|gamma|delta|epsilon|zeta|eta|iota|kappa|lambda|mu|nu|xi|omicron|rho|sigma|tau|upsilon|phi|chi|psi|omega|infty|pm|cdot|times|div|leq|geq|neq|approx|sim|propto|left|right|big|Big|bigg|Bigg)\b(\s*(?:\{[^{}]*\}|\([^()]*\)|\[[^\[\]]*\]))*/g;
   // Preserve both display ($$...$$) and inline ($...$) regions so we only auto-wrap
   // truly bare command fragments outside explicit math delimiters.
   const segments = text.split(/((?<!\\)\$\$[\s\S]*?(?<!\\)\$\$|(?<!\\)\$[^$]*(?<!\\)\$)/g);
@@ -227,10 +231,44 @@ const autoWrapBareLatexCommands = (text: string): string => {
 };
 
 /**
- * Safe LaTeX component that handles errors
+ * Styled fallback component for LaTeX render errors
+ */
+interface LatexErrorFallbackProps {
+  math: string;
+  displayMode?: boolean;
+  errorMessage?: string;
+  errorType?: 'delimiter' | 'render' | 'unknown';
+}
+
+function LatexErrorFallback({ math, displayMode = false, errorMessage = 'Invalid LaTeX', errorType = 'unknown' }: LatexErrorFallbackProps) {
+  const baseClasses = displayMode
+    ? 'font-mono text-sm text-stamp-red/80 bg-stamp-red/5 px-3 py-2 rounded my-2 border border-stamp-red/20'
+    : 'font-mono text-sm text-stamp-red/80 bg-stamp-red/5 px-1.5 py-0.5 rounded border border-stamp-red/20';
+
+  const displayMath = displayMode ? `$$${math}$$` : `$${math}$`;
+
+  return (
+    <span className={`inline-flex items-center gap-1.5 group ${displayMode ? 'block w-full' : ''}`}>
+      <code
+        className={baseClasses}
+        title={`${errorType === 'delimiter' ? 'Unbalanced delimiters' : errorMessage}`}
+      >
+        {displayMath}
+      </code>
+      <ErrorReportButton
+        content={math}
+        error={errorMessage}
+        context={`LatexRenderer${displayMode ? ' (Display)' : ' (Inline)'}`}
+      />
+    </span>
+  );
+}
+
+/**
+ * Safe LaTeX component that handles errors with graceful degradation
  */
 function SafeInlineMath({ math }: { math: string }) {
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   // Preprocess the math
   const processedMath = useMemo(() => {
@@ -241,40 +279,61 @@ function SafeInlineMath({ math }: { math: string }) {
   // Check for balanced delimiters
   const isValid = useMemo(() => hasBalancedDelimiters(processedMath), [processedMath]);
 
-  if (error || !isValid) {
+  // Log errors in development
+  if (error && import.meta.env.DEV) {
+    console.warn('[SafeInlineMath] LaTeX render error:', {
+      original: math,
+      processed: processedMath,
+      error,
+    });
+  }
+
+  if (!isValid) {
     return (
-      <span
-        className="font-mono text-sm text-stamp-red/70 bg-stamp-red/5 px-1.5 py-0.5 rounded"
-        title={!isValid ? 'Unbalanced delimiters' : 'Invalid LaTeX'}
-      >
-        ${math}$
-      </span>
+      <LatexErrorFallback
+        math={math}
+        displayMode={false}
+        errorMessage="Unbalanced delimiters in LaTeX expression"
+        errorType="delimiter"
+      />
+    );
+  }
+
+  if (error) {
+    return (
+      <LatexErrorFallback
+        math={math}
+        displayMode={false}
+        errorMessage={error}
+        errorType="render"
+      />
     );
   }
 
   return (
     <LatexErrorBoundary
       fallback={
-        <span
-          className="font-mono text-sm text-stamp-red/70 bg-stamp-red/5 px-1.5 py-0.5 rounded"
-          title="Invalid LaTeX"
-        >
-          ${math}$
-        </span>
+        <LatexErrorFallback
+          math={math}
+          displayMode={false}
+          errorMessage="KaTeX rendering failed"
+          errorType="render"
+        />
       }
     >
       <InlineMath
         math={processedMath}
-        renderError={(err) => {
-          console.warn('Inline math render error:', err, 'for:', processedMath);
-          setError(true);
+        renderError={(err: Error) => {
+          const errorMsg = err instanceof Error ? err.message : String(err);
+          console.warn('[KaTeX Inline] Render error:', errorMsg, 'for:', processedMath);
+          setError(errorMsg);
           return (
-            <span
-              className="font-mono text-sm text-stamp-red/70 bg-stamp-red/5 px-1.5 py-0.5 rounded"
-              title="Invalid LaTeX"
-            >
-              ${math}$
-            </span>
+            <LatexErrorFallback
+              math={math}
+              displayMode={false}
+              errorMessage={errorMsg}
+              errorType="render"
+            />
           );
         }}
       />
@@ -283,10 +342,10 @@ function SafeInlineMath({ math }: { math: string }) {
 }
 
 /**
- * Safe BlockMath component that handles errors
+ * Safe BlockMath component that handles errors with graceful degradation
  */
 function SafeBlockMath({ math }: { math: string }) {
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   // Preprocess the math
   const processedMath = useMemo(() => {
@@ -297,40 +356,61 @@ function SafeBlockMath({ math }: { math: string }) {
   // Check for balanced delimiters
   const isValid = useMemo(() => hasBalancedDelimiters(processedMath), [processedMath]);
 
-  if (error || !isValid) {
+  // Log errors in development
+  if (error && import.meta.env.DEV) {
+    console.warn('[SafeBlockMath] LaTeX render error:', {
+      original: math,
+      processed: processedMath,
+      error,
+    });
+  }
+
+  if (!isValid) {
     return (
-      <div
-        className="font-mono text-sm text-stamp-red/70 bg-stamp-red/5 px-2 py-1 rounded my-2"
-        title={!isValid ? 'Unbalanced delimiters' : 'Invalid LaTeX'}
-      >
-        $${math}$$
-      </div>
+      <LatexErrorFallback
+        math={math}
+        displayMode={true}
+        errorMessage="Unbalanced delimiters in LaTeX expression"
+        errorType="delimiter"
+      />
+    );
+  }
+
+  if (error) {
+    return (
+      <LatexErrorFallback
+        math={math}
+        displayMode={true}
+        errorMessage={error}
+        errorType="render"
+      />
     );
   }
 
   return (
     <LatexErrorBoundary
       fallback={
-        <div
-          className="font-mono text-sm text-stamp-red/70 bg-stamp-red/5 px-2 py-1 rounded my-2"
-          title="Invalid LaTeX"
-        >
-          $${math}$$
-        </div>
+        <LatexErrorFallback
+          math={math}
+          displayMode={true}
+          errorMessage="KaTeX rendering failed"
+          errorType="render"
+        />
       }
     >
       <BlockMath
         math={processedMath}
-        renderError={(err) => {
-          console.warn('Block math render error:', err, 'for:', processedMath);
-          setError(true);
+        renderError={(err: Error) => {
+          const errorMsg = err instanceof Error ? err.message : String(err);
+          console.warn('[KaTeX Block] Render error:', errorMsg, 'for:', processedMath);
+          setError(errorMsg);
           return (
-            <div
-              className="font-mono text-sm text-stamp-red/70 bg-stamp-red/5 px-2 py-1 rounded my-2"
-              title="Invalid LaTeX"
-            >
-              $${math}$$
-            </div>
+            <LatexErrorFallback
+              math={math}
+              displayMode={true}
+              errorMessage={errorMsg}
+              errorType="render"
+            />
           );
         }}
       />
@@ -428,13 +508,39 @@ const LatexRenderer = React.memo(function LatexRenderer({ tex, className = '' }:
     <span className={className}>
       {parts.map((part, index) => {
         if (part.type === 'latex') {
-          return <SafeInlineMath key={index} math={part.content} />;
+          // Each LaTeX segment is wrapped in its own error boundary
+          // so one failure doesn't break the entire content
+          return (
+            <LatexErrorBoundary
+              key={index}
+              fallback={
+                <LatexErrorFallback
+                  math={part.content}
+                  displayMode={false}
+                  errorMessage="Segment render failed"
+                />
+              }
+            >
+              <SafeInlineMath math={part.content} />
+            </LatexErrorBoundary>
+          );
         }
         if (part.type === 'display') {
           // For inline renderer, display math still renders inline but with block styling
           return (
             <span key={index} className="inline-block my-2">
-              <SafeBlockMath math={part.content} />
+              <LatexErrorBoundary
+                key={index}
+                fallback={
+                  <LatexErrorFallback
+                    math={part.content}
+                    displayMode={true}
+                    errorMessage="Display math render failed"
+                  />
+                }
+              >
+                <SafeBlockMath math={part.content} />
+              </LatexErrorBoundary>
             </span>
           );
         }
@@ -475,22 +581,56 @@ export function LatexDisplay({ tex, className = '' }: LatexRendererProps) {
   if (isBlock && parts.length === 1 && parts[0].type === 'display') {
     return (
       <div className={className}>
-        <SafeBlockMath math={parts[0].content} />
+        <LatexErrorBoundary
+          fallback={
+            <LatexErrorFallback
+              math={parts[0].content}
+              displayMode={true}
+              errorMessage="Block render failed"
+            />
+          }
+        >
+          <SafeBlockMath math={parts[0].content} />
+        </LatexErrorBoundary>
       </div>
     );
   }
 
-  // Mixed content - render each part appropriately
+  // Mixed content - render each part appropriately with individual error boundaries
   return (
     <div className={className}>
       {parts.map((part, index) => {
         if (part.type === 'latex') {
-          return <SafeInlineMath key={index} math={part.content} />;
+          return (
+            <LatexErrorBoundary
+              key={index}
+              fallback={
+                <LatexErrorFallback
+                  math={part.content}
+                  displayMode={false}
+                  errorMessage="Inline segment render failed"
+                />
+              }
+            >
+              <SafeInlineMath math={part.content} />
+            </LatexErrorBoundary>
+          );
         }
         if (part.type === 'display') {
           return (
             <div key={index} className="my-4">
-              <SafeBlockMath math={part.content} />
+              <LatexErrorBoundary
+                key={index}
+                fallback={
+                  <LatexErrorFallback
+                    math={part.content}
+                    displayMode={true}
+                    errorMessage="Display segment render failed"
+                  />
+                }
+              >
+                <SafeBlockMath math={part.content} />
+              </LatexErrorBoundary>
             </div>
           );
         }
