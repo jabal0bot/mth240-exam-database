@@ -25,7 +25,7 @@ function getSecondaryTechniques(problem: unknown): string[] {
 function renderValue(value: string) {
   if (!value.trim()) return <span className="text-pencil-gray/70">Not provided.</span>;
   return looksLikeMath(value) ? (
-    <LatexRenderer tex={value} className="text-sm text-ink-black" showReportButton={false} />
+    <LatexRenderer tex={value} className="text-sm text-ink-black" />
   ) : (
     <span className="text-sm text-ink-black">{value}</span>
   );

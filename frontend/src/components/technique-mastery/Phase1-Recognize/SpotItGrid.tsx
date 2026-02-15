@@ -113,7 +113,6 @@ export default function SpotItGrid({ items, techniqueName, onComplete }: SpotItG
                 <LatexRenderer
                   tex={item.latex}
                   className="text-base leading-relaxed text-ink-black sm:text-lg"
-                  showReportButton={false}
                 />
               </div>
 

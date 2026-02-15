@@ -198,7 +198,6 @@ export default function RecognitionQuiz({ questions, onComplete }: RecognitionQu
                     <LatexRenderer
                       tex={option}
                       className="text-sm text-ink-black"
-                      showReportButton={false}
                     />
                   </div>
                 </motion.button>
