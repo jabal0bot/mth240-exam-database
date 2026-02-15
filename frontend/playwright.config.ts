@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const BASE_URL = process.env.PLAYWRIGHT_BASE_URL ?? 'http://127.0.0.1:4175';
+const port = Number(process.env.PLAYWRIGHT_PORT ?? 4175);
+const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? process.env.E2E_BASE_URL ?? `http://127.0.0.1:${port}`;
 
 export default defineConfig({
   testDir: './e2e',
@@ -9,9 +10,12 @@ export default defineConfig({
     timeout: 10_000,
   },
   fullyParallel: false,
+  retries: 0,
+  reporter: 'list',
   use: {
-    baseURL: BASE_URL,
+    baseURL,
     trace: 'retain-on-failure',
+    video: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
   projects: [
@@ -20,11 +24,11 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'] },
     },
   ],
-  webServer: process.env.PLAYWRIGHT_BASE_URL
+  webServer: process.env.PLAYWRIGHT_BASE_URL || process.env.E2E_BASE_URL
     ? undefined
     : {
-        command: 'npm run dev -- --host 127.0.0.1 --port 4175',
-        port: 4175,
+        command: `npm run dev -- --host 127.0.0.1 --port ${port}`,
+        port,
         timeout: 120_000,
         reuseExistingServer: !process.env.CI,
       },

@@ -6,6 +6,7 @@ import type { TopicPattern, ColorScheme } from '../components/TopicBriefing/type
 
 // Mock the LatexDisplay component
 vi.mock('../components/LatexRenderer', () => ({
+  default: ({ tex }: { tex: string }) => <span data-testid="latex">{tex}</span>,
   LatexDisplay: ({ tex }: { tex: string }) => <span data-testid="latex">{tex}</span>,
 }));
 
@@ -271,7 +272,7 @@ describe('TopicPatternTab', () => {
         </MemoryRouter>
       );
 
-      expect(screen.getByText('Trigger: When you see x^2')).toBeInTheDocument();
+      expect(screen.getByText(/Trigger:/)).toHaveTextContent('Trigger: When you see x^2');
     });
   });
 

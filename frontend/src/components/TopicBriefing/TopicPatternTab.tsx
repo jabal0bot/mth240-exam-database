@@ -67,7 +67,9 @@ function EfficiencyTrick({
       )}
 
       {trick.description && (
-        <p className="font-sans text-sm text-ink-black mb-4">{trick.description}</p>
+        <p className="font-sans text-sm text-ink-black mb-4">
+          <LatexRenderer tex={trick.description} />
+        </p>
       )}
 
       {trick.steps && (
@@ -269,7 +271,6 @@ function WorkedExample({
   colorScheme: ColorScheme;
 }) {
   const [visibleSteps, setVisibleSteps] = useState(0);
-  const [, setShowAll] = useState(false);
 
   const totalSteps = example.solution_steps.length;
   const hasMoreSteps = visibleSteps < totalSteps;
@@ -282,12 +283,10 @@ function WorkedExample({
 
   const showAllSteps = () => {
     setVisibleSteps(totalSteps);
-    setShowAll(true);
   };
 
   const resetSteps = () => {
     setVisibleSteps(0);
-    setShowAll(false);
   };
 
   // Get background color for step indicators

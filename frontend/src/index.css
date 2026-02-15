@@ -1099,6 +1099,244 @@
   }
 }
 
+@layer components {
+  .tm-graph-paper {
+    background-color: #f5efe1;
+    background-image:
+      linear-gradient(rgba(30, 58, 95, 0.11) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(30, 58, 95, 0.11) 1px, transparent 1px),
+      linear-gradient(rgba(30, 58, 95, 0.16) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(30, 58, 95, 0.16) 1px, transparent 1px);
+    background-size: 24px 24px, 24px 24px, 96px 96px, 96px 96px;
+    background-position: -1px -1px, -1px -1px, -1px -1px, -1px -1px;
+  }
+
+  .tm-graph-paper-soft {
+    background-color: #f8f3e8;
+    background-image:
+      linear-gradient(rgba(30, 58, 95, 0.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(30, 58, 95, 0.07) 1px, transparent 1px),
+      linear-gradient(rgba(30, 58, 95, 0.11) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(30, 58, 95, 0.11) 1px, transparent 1px);
+    background-size: 24px 24px, 24px 24px, 96px 96px, 96px 96px;
+    background-position: -1px -1px, -1px -1px, -1px -1px, -1px -1px;
+  }
+
+  .tm-graph-paper-warm {
+    background-color: #f2e8d3;
+    background-image:
+      linear-gradient(rgba(111, 85, 48, 0.11) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(111, 85, 48, 0.11) 1px, transparent 1px),
+      linear-gradient(rgba(111, 85, 48, 0.17) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(111, 85, 48, 0.17) 1px, transparent 1px);
+    background-size: 24px 24px, 24px 24px, 96px 96px, 96px 96px;
+    background-position: -1px -1px, -1px -1px, -1px -1px, -1px -1px;
+  }
+
+  .tm-surface {
+    border: 1px solid rgba(30, 58, 95, 0.22);
+    border-radius: 2px;
+    background-color: #f5efe1;
+    background-image:
+      linear-gradient(rgba(30, 58, 95, 0.11) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(30, 58, 95, 0.11) 1px, transparent 1px),
+      linear-gradient(rgba(30, 58, 95, 0.16) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(30, 58, 95, 0.16) 1px, transparent 1px);
+    background-size: 24px 24px, 24px 24px, 96px 96px, 96px 96px;
+    background-position: -1px -1px, -1px -1px, -1px -1px, -1px -1px;
+    box-shadow: 0 8px 18px rgba(20, 35, 56, 0.12);
+  }
+
+  .tm-surface-soft {
+    border: 1px solid rgba(30, 58, 95, 0.16);
+    border-radius: 2px;
+    background-color: #f8f3e8;
+    background-image:
+      linear-gradient(rgba(30, 58, 95, 0.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(30, 58, 95, 0.07) 1px, transparent 1px),
+      linear-gradient(rgba(30, 58, 95, 0.11) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(30, 58, 95, 0.11) 1px, transparent 1px);
+    background-size: 24px 24px, 24px 24px, 96px 96px, 96px 96px;
+    background-position: -1px -1px, -1px -1px, -1px -1px, -1px -1px;
+    box-shadow: 0 6px 14px rgba(20, 35, 56, 0.08);
+  }
+
+  .tm-ruled {
+    background-image: linear-gradient(transparent 96%, rgba(30, 58, 95, 0.11) 96%);
+    background-size: 100% 30px;
+  }
+
+  .tm-chip {
+    border: 1px solid rgba(30, 58, 95, 0.24);
+    background: rgba(255, 255, 255, 0.6);
+    border-radius: 2px;
+    font-family: 'IBM Plex Sans Condensed', sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--blueprint-navy);
+    padding: 4px 10px;
+  }
+
+  .tm-frame {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .tm-frame::before {
+    content: '';
+    position: absolute;
+    inset: 10px;
+    border: 1px dashed rgba(30, 58, 95, 0.18);
+    border-radius: 1px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .tm-frame::after {
+    content: '';
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    top: 14px;
+    height: 1px;
+    background: rgba(30, 58, 95, 0.2);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .tm-frame > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .tm-choice-card {
+    position: relative;
+    border: 1px solid rgba(30, 58, 95, 0.26);
+    border-radius: 2px;
+    background-color: rgba(255, 255, 255, 0.7);
+    box-shadow: 0 8px 14px rgba(20, 35, 56, 0.08);
+  }
+
+  .tm-choice-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 1px solid rgba(30, 58, 95, 0.1);
+    pointer-events: none;
+  }
+
+  .tm-choice-card:hover {
+    border-color: rgba(30, 58, 95, 0.42);
+    box-shadow: 0 10px 18px rgba(20, 35, 56, 0.11);
+  }
+
+  .tm-question-card {
+    position: relative;
+    border: 2px solid rgba(30, 58, 95, 0.26);
+    border-radius: 2px;
+    background-color: #f8f2e5;
+    box-shadow: 0 10px 20px rgba(20, 35, 56, 0.1);
+  }
+
+  .tm-question-card::before {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    border: 1px solid rgba(30, 58, 95, 0.14);
+    pointer-events: none;
+  }
+
+  .tm-question-card::after {
+    content: '';
+    position: absolute;
+    right: 10px;
+    top: 10px;
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(139, 115, 85, 0.45);
+    background: #d1b06b;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    pointer-events: none;
+  }
+
+  .tm-alert-error {
+    border: 1px solid rgba(197, 48, 48, 0.34);
+    border-left: 4px solid rgba(197, 48, 48, 0.72);
+    border-radius: 2px;
+    background-color: rgba(246, 227, 222, 0.78);
+  }
+
+  .tm-alert-success {
+    border: 1px solid rgba(42, 100, 75, 0.34);
+    border-left: 4px solid rgba(42, 100, 75, 0.7);
+    border-radius: 2px;
+    background-color: rgba(230, 242, 232, 0.82);
+  }
+
+  .tm-alert-info {
+    border: 1px solid rgba(153, 116, 47, 0.34);
+    border-left: 4px solid rgba(153, 116, 47, 0.68);
+    border-radius: 2px;
+    background-color: rgba(243, 228, 184, 0.8);
+  }
+
+  .tm-btn-primary {
+    border: 1px solid rgba(30, 58, 95, 0.4);
+    border-radius: 2px;
+    background: #1f456e;
+    color: #f5f1e8;
+    box-shadow:
+      0 8px 16px rgba(20, 40, 65, 0.25),
+      inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  }
+
+  .tm-btn-primary:hover {
+    background: #18395a;
+  }
+
+  .tm-btn-success {
+    border: 1px solid rgba(34, 84, 61, 0.45);
+    border-radius: 2px;
+    background: #2a644b;
+    color: #f5f1e8;
+    box-shadow:
+      0 8px 16px rgba(20, 50, 40, 0.24),
+      inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  }
+
+  .tm-btn-success:hover {
+    background: #23543f;
+  }
+
+  .tm-btn-accent {
+    border: 1px solid rgba(180, 120, 45, 0.45);
+    border-radius: 2px;
+    background: #d3a247;
+    color: #1a1a2e;
+    box-shadow:
+      0 8px 16px rgba(120, 90, 40, 0.2),
+      inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  }
+
+  .tm-btn-accent:hover {
+    background: #c4943d;
+  }
+
+  .tm-btn-outline {
+    border: 1px solid rgba(30, 58, 95, 0.3);
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.6);
+    color: var(--blueprint-navy);
+  }
+
+  .tm-btn-outline:hover {
+    border-color: rgba(30, 58, 95, 0.5);
+    background: rgba(232, 238, 244, 0.5);
+  }
+}
+
 /* Custom scrollbar - pencil style */
 ::-webkit-scrollbar {
   width: 10px;

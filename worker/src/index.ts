@@ -1197,6 +1197,123 @@ app.post('/api/user/change-password', requireAuth, async (c) => {
 });
 
 // ==========================================
+// TECHNIQUE MASTERY ENDPOINTS
+// ==========================================
+
+// Save technique mastery status
+app.post('/api/user/technique-mastered', requireAuth, async (c) => {
+  const userId = c.get('userId') as string;
+  const db = c.env.DB;
+
+  try {
+    const body = await c.req.json<{
+      techniqueId: string;
+      techniqueName: string;
+      masteryStatus: boolean;
+      stats: {
+        recognitionScore: number;
+        algorithmScore: number;
+        practiceAccuracy: number;
+        overallScore: number;
+        timeSpentMinutes: number;
+      };
+    }>();
+
+    const {
+      techniqueId,
+      techniqueName,
+      masteryStatus,
+      stats,
+    } = body;
+
+    // Ensure table exists
+    await db.prepare(`
+      CREATE TABLE IF NOT EXISTS user_technique_mastery (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id TEXT NOT NULL,
+        technique_id TEXT NOT NULL,
+        technique_name TEXT NOT NULL,
+        mastery_status INTEGER DEFAULT 0,
+        recognition_score INTEGER DEFAULT 0,
+        algorithm_score INTEGER DEFAULT 0,
+        practice_accuracy INTEGER DEFAULT 0,
+        overall_score INTEGER DEFAULT 0,
+        time_spent_minutes INTEGER DEFAULT 0,
+        completed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE(user_id, technique_id)
+      )
+    `).run();
+
+    // Insert or update mastery record
+    await db.prepare(`
+      INSERT INTO user_technique_mastery (
+        user_id, technique_id, technique_name, mastery_status,
+        recognition_score, algorithm_score, practice_accuracy,
+        overall_score, time_spent_minutes, completed_at, updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'), datetime('now'))
+      ON CONFLICT(user_id, technique_id) DO UPDATE SET
+        mastery_status = excluded.mastery_status,
+        recognition_score = excluded.recognition_score,
+        algorithm_score = excluded.algorithm_score,
+        practice_accuracy = excluded.practice_accuracy,
+        overall_score = excluded.overall_score,
+        time_spent_minutes = time_spent_minutes + excluded.time_spent_minutes,
+        updated_at = datetime('now')
+    `).bind(
+      userId,
+      techniqueId,
+      techniqueName,
+      masteryStatus ? 1 : 0,
+      stats.recognitionScore,
+      stats.algorithmScore,
+      stats.practiceAccuracy,
+      stats.overallScore,
+      stats.timeSpentMinutes || 0
+    ).run();
+
+    return c.json({
+      success: true,
+      message: masteryStatus ? 'Technique mastered!' : 'Progress saved',
+    });
+  } catch (error) {
+    console.error('Failed to save technique mastery:', error);
+    return c.json({ error: 'Failed to save mastery status' }, 500);
+  }
+});
+
+// Get user's technique mastery status
+app.get('/api/user/technique-mastery', requireAuth, async (c) => {
+  const userId = c.get('userId') as string;
+  const db = c.env.DB;
+
+  try {
+    const masteryRecords = await db.prepare(`
+      SELECT
+        technique_id,
+        technique_name,
+        mastery_status,
+        recognition_score,
+        algorithm_score,
+        practice_accuracy,
+        overall_score,
+        time_spent_minutes,
+        completed_at
+      FROM user_technique_mastery
+      WHERE user_id = ?
+      ORDER BY completed_at DESC
+    `).bind(userId).all();
+
+    return c.json({
+      techniques: masteryRecords.results || [],
+    });
+  } catch (error) {
+    console.error('Failed to get technique mastery:', error);
+    return c.json({ error: 'Failed to get mastery status' }, 500);
+  }
+});
+
+// ==========================================
 // STRIPE PAYMENT INTEGRATION (PLACEHOLDER)
 // ==========================================
 

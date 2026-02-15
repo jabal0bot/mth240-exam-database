@@ -5,12 +5,10 @@ import type { MidtermLearningLinks } from '../../lib/midtermHinting';
 import { DURATION, EASING } from '../../lib/animations';
 
 interface PremiumCoachingPanelProps {
-  readonly isUnlimited?: boolean;
   readonly hintEntry: DuahHintEntry | null;
   readonly activeHintStage: DuahHintStage;
   readonly onHintStageChange: (stage: DuahHintStage) => void;
   readonly links: MidtermLearningLinks;
-  readonly onUpgrade?: () => void;
   readonly onOpenTopicAnalysis: () => void;
   readonly onOpenPatternWorkbench: () => void;
 }
@@ -23,12 +21,10 @@ const hintStageLabels: Record<DuahHintStage, string> = {
 };
 
 export function PremiumCoachingPanel({
-  isUnlimited,
   hintEntry,
   activeHintStage,
   onHintStageChange,
   links,
-  onUpgrade,
   onOpenTopicAnalysis,
   onOpenPatternWorkbench,
 }: PremiumCoachingPanelProps) {

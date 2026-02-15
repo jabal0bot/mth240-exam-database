@@ -3,11 +3,10 @@ import { ShieldAlert, CheckCircle2, XCircle } from 'lucide-react';
 import type { MidtermDecisionItem } from '../../data/midtermDecisionBank';
 
 interface PremiumDecisionCheckProps {
-  readonly isUnlimited: boolean;
   readonly decisionItem: MidtermDecisionItem | null;
 }
 
-export function PremiumDecisionCheck({ isUnlimited, decisionItem }: PremiumDecisionCheckProps) {
+export function PremiumDecisionCheck({ decisionItem }: PremiumDecisionCheckProps) {
   const [selectedOptionId, setSelectedOptionId] = useState<string | null>(null);
 
   if (!decisionItem) return null;
