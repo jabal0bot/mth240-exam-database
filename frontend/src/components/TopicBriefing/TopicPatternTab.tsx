@@ -269,7 +269,7 @@ function WorkedExample({
   colorScheme: ColorScheme;
 }) {
   const [visibleSteps, setVisibleSteps] = useState(0);
-  const [showAll, setShowAll] = useState(false);
+  const [, setShowAll] = useState(false);
 
   const totalSteps = example.solution_steps.length;
   const hasMoreSteps = visibleSteps < totalSteps;

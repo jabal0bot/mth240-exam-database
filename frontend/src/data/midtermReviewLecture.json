@@ -1,0 +1,1326 @@
+{
+  "metadata": {
+    "course": "MTH240",
+    "document": "Lecture 11 Midterm Test Review",
+    "totalActivities": 10,
+    "topicsCovered": [
+      "Improper Integrals (FTC limitations)",
+      "Integration by Parts (cyclic integrals)",
+      "Trigonometric Integrals (odd powers + fractional exponents)",
+      "Weierstrass Substitution",
+      "Partial Fraction Decomposition",
+      "Completing the Square + Inverse Trig Integrals",
+      "Separable Differential Equations",
+      "First-Order Linear Differential Equations (Integrating Factor)",
+      "Applications: Linear Drag and Terminal Velocity",
+      "Modeling: Learning Curve Differential Equation"
+    ],
+    "sources": [
+      "MTH240 Lecture 11 Midterm Test Review (Without Answers)",
+      "MTH240 Lecture 11 Midterm Test Review Annotated Live Possible Solutions"
+    ]
+  },
+  "educationalDesign": {
+    "learningObjectives": [
+      "Students will diagnose when the Fundamental Theorem of Calculus cannot be applied because of discontinuities and will correctly evaluate (or reject) improper integrals using limits.",
+      "Students will solve cyclic integration-by-parts problems efficiently by naming the original integral, performing two IBP rounds, and algebraically isolating the original integral.",
+      "Students will recognize trig-integral patterns involving odd powers and fractional exponents and will convert the problem into a polynomial integral using identities and substitution.",
+      "Students will apply the Weierstrass substitution t=tan(x/2) to convert rational trig integrals into rational functions and integrate using partial fractions / standard log forms.",
+      "Students will decompose rational functions using partial fractions quickly (including cover-up via plugging roots) and integrate to logarithms correctly.",
+      "Students will identify irreducible quadratics and complete the square to use the arctan template correctly.",
+      "Students will solve separable and linear first-order differential equations, apply initial conditions, and express solutions in both implicit and explicit forms when helpful.",
+      "Students will interpret solutions in applied contexts (terminal velocity, learning curves) and connect the algebraic form to the qualitative graph/behavior."
+    ],
+    "reviewAndPrereqs": {
+      "sourceSection": {
+        "title": "Pre-requisites & Calculus I Review",
+        "locationInPdf": {
+          "withoutAnswersPdf": {
+            "sectionNames": [
+              "Pre-requisites from Calculus I",
+              "Review of Calculus I - Derivatives",
+              "Review of Calculus I - Integrals"
+            ],
+            "pageHints": [
+              "Pre-requisites (integral templates) appear before the Activities section",
+              "Derivative recall list spans multiple pages",
+              "Integral recall list includes inverse trig templates"
+            ]
+          }
+        }
+      },
+      "studentPurpose": {
+        "plainEnglish": "This section is the ‘warm-up drawer’ before the midterm review activities. It lists the exact derivative and integral templates the lecture assumes you can recall instantly, so you don’t waste time re-deriving basics during exam problems.",
+        "whyItMatters": [
+          "Most midterm errors are not from choosing the wrong Calculus II method—they come from missing a Calculus I pattern (like a log form, a chain-rule constant, or an inverse trig template).",
+          "These templates are the building blocks used repeatedly in the activities (especially improper integrals, IBP outcomes, and rational/trig forms)."
+        ],
+        "howToUseOnArkived": [
+          "If a student stalls in a worked example, link them back here using a ‘Prereq Stamp’ (Derivatives or Integrals).",
+          "Use as a ‘quick reference drawer’ in the Overview tab: students should be able to scan and recognize patterns in <10 seconds."
+        ]
+      },
+      "prerequisiteKnowledge": {
+        "calculusOneIntegralsExpected": [
+          {
+            "label": "Power Rule (basic)",
+            "katex": "\\int x^{n}\\,dx=\\frac{x^{n+1}}{n+1}+C,\\quad n\\neq-1",
+            "whenStudentsNeedIt": "Any time the integrand is a plain power of x or becomes one after algebra."
+          },
+          {
+            "label": "u-Substitution (chain rule in reverse)",
+            "katex": "\\int f\\left(g(x)\\right)g'(x)\\,dx=F\\left(g(x)\\right)+C",
+            "notes": "Here F is an antiderivative of f.",
+            "whenStudentsNeedIt": "Whenever a composition appears and the inner derivative is present (or differs by a constant)."
+          },
+          {
+            "label": "General Power of a Function",
+            "katex": "\\int \\left(f(x)\\right)^{n}f'(x)\\,dx=\\frac{\\left(f(x)\\right)^{n+1}}{n+1}+C,\\quad n\\neq-1",
+            "whenStudentsNeedIt": "When rewriting trig/rational expressions to create a direct substitution pattern."
+          },
+          {
+            "label": "Exponential with inner function",
+            "katex": "\\int e^{f(x)}f'(x)\\,dx=e^{f(x)}+C",
+            "whenStudentsNeedIt": "Often appears after IBP or in differential equations after separation."
+          },
+          {
+            "label": "General base a exponential",
+            "katex": "\\int a^{f(x)}f'(x)\\,dx=\\frac{a^{f(x)}}{\\ln a}+C,\\quad a>0,\\ a\\neq1",
+            "whenStudentsNeedIt": "When solutions involve growth/decay with base a (less common than e, but included)."
+          },
+          {
+            "label": "Log form",
+            "katex": "\\int \\frac{f'(x)}{f(x)}\\,dx=\\ln\\left|f(x)\\right|+C",
+            "whenStudentsNeedIt": "Any time you spot “derivative over itself” structure; critical for partial fractions + simplification."
+          }
+        ],
+        "calculusOneDerivativeRecall": {
+          "purpose": "These are the derivatives the lecture expects you to recall immediately for substitution, verification, and template recognition.",
+          "derivatives": [
+            {
+              "functionLatex": "y=f(x)",
+              "derivativeLatex": "\\frac{dy}{dx}=f'(x)"
+            },
+            {
+              "functionLatex": "y=k",
+              "derivativeLatex": "\\frac{dy}{dx}=0"
+            },
+            {
+              "functionLatex": "y=x^{n}",
+              "derivativeLatex": "\\frac{dy}{dx}=n x^{n-1}"
+            },
+            {
+              "functionLatex": "y=e^{x}",
+              "derivativeLatex": "\\frac{dy}{dx}=e^{x}"
+            },
+            {
+              "functionLatex": "y=\\ln x",
+              "derivativeLatex": "\\frac{dy}{dx}=\\frac{1}{x}"
+            },
+            {
+              "functionLatex": "y=\\sin x",
+              "derivativeLatex": "\\frac{dy}{dx}=\\cos x"
+            },
+            {
+              "functionLatex": "y=\\cos x",
+              "derivativeLatex": "\\frac{dy}{dx}=-\\sin x"
+            },
+            {
+              "functionLatex": "y=\\tan x",
+              "derivativeLatex": "\\frac{dy}{dx}=\\sec^{2}x"
+            },
+            {
+              "functionLatex": "y=\\cot x",
+              "derivativeLatex": "\\frac{dy}{dx}=-\\csc^{2}x"
+            },
+            {
+              "functionLatex": "y=\\sec x",
+              "derivativeLatex": "\\frac{dy}{dx}=\\sec x\\tan x"
+            },
+            {
+              "functionLatex": "y=\\csc x",
+              "derivativeLatex": "\\frac{dy}{dx}=-\\csc x\\cot x"
+            },
+            {
+              "functionLatex": "y=\\sin^{-1}x",
+              "derivativeLatex": "\\frac{dy}{dx}=\\frac{1}{\\sqrt{1-x^{2}}}"
+            },
+            {
+              "functionLatex": "y=\\cos^{-1}x",
+              "derivativeLatex": "\\frac{dy}{dx}=-\\frac{1}{\\sqrt{1-x^{2}}}"
+            },
+            {
+              "functionLatex": "y=\\tan^{-1}x",
+              "derivativeLatex": "\\frac{dy}{dx}=\\frac{1}{1+x^{2}}"
+            }
+          ],
+          "commonStudentQuestionsToPreempt": [
+            {
+              "question": "Do I have to memorize these?",
+              "answer": "Yes—because the Activities depend on instantly recognizing which template is being triggered after algebra or a substitution."
+            },
+            {
+              "question": "Why are inverse trig derivatives here?",
+              "answer": "Because trig substitution and certain rational integrals collapse into inverse trig forms (especially arctan and arcsin)."
+            }
+          ]
+        },
+        "calculusOneIntegralRecall": {
+          "purpose": "These are the integrals the lecture explicitly lists as recall. Students should treat them as direct pattern-matches.",
+          "integrals": [
+            {
+              "label": "Integral of 1",
+              "katex": "\\int 1\\,dx=x+C"
+            },
+            {
+              "label": "Power Rule",
+              "katex": "\\int x^{n}\\,dx=\\frac{x^{n+1}}{n+1}+C,\\quad n\\neq-1"
+            },
+            {
+              "label": "General power of function",
+              "katex": "\\int \\left(f(x)\\right)^{n}f'(x)\\,dx=\\frac{\\left(f(x)\\right)^{n+1}}{n+1}+C,\\quad n\\neq-1"
+            },
+            {
+              "label": "Exponential chain rule",
+              "katex": "\\int e^{f(x)}f'(x)\\,dx=e^{f(x)}+C"
+            },
+            {
+              "label": "a^{f(x)} chain rule",
+              "katex": "\\int a^{f(x)}f'(x)\\,dx=\\frac{a^{f(x)}}{\\ln a}+C,\\quad a>0,\\ a\\neq1"
+            },
+            {
+              "label": "Log form",
+              "katex": "\\int \\frac{f'(x)}{f(x)}\\,dx=\\ln\\left|f(x)\\right|+C"
+            },
+            {
+              "label": "Arctan template",
+              "katex": "\\int \\frac{1}{a^{2}+x^{2}}\\,dx=\\frac{1}{a}\\tan^{-1}\\left(\\frac{x}{a}\\right)+C"
+            },
+            {
+              "label": "Arcsin template",
+              "katex": "\\int \\frac{1}{a^{2}-x^{2}}\\,dx=\\sin^{-1}\\left(\\frac{x}{a}\\right)+C"
+            },
+            {
+              "label": "Arcsec template",
+              "katex": "\\int \\frac{1}{x\\sqrt{a^{2}-x^{2}}}\\,dx=\\frac{1}{a}\\sec^{-1}\\left(\\frac{x}{a}\\right)+C"
+            }
+          ],
+          "highValueConnectionsToActivities": [
+            {
+              "connectsTo": "Activity 1 (improper integral / log form)",
+              "explain": "The integrand is a log-type template once written properly, but the key issue is the integral is improper due to a vertical asymptote inside the interval."
+            },
+            {
+              "connectsTo": "Activity 2 (IBP leading to trig derivatives + exponential template)",
+              "explain": "After IBP, you rely on correct trig derivatives and algebra to solve for the original integral."
+            },
+            {
+              "connectsTo": "Activity 6 (complete the square → arctan template)",
+              "explain": "The quadratic becomes a square plus a constant, triggering the arctan template."
+            }
+          ]
+        }
+      }
+    },
+    "conceptMap": {
+      "Improper Integrals (Interior Discontinuity)": {
+        "summary": "An integral becomes improper if the integrand is undefined or unbounded at a point in the interval of integration. In that case, you must split the integral at the problem point and replace each piece with a limit.",
+        "whyItMatters": "If you apply FTC across a discontinuity, you can get a finite-looking number even when the integral actually diverges. On exams, this is a common trap: the *setup* (splitting + limits) is part of the correctness.",
+        "prerequisites": [
+          "Continuity on an interval",
+          "Logarithm antiderivatives",
+          "Limit evaluation and divergence"
+        ],
+        "connectedTo": [
+          "Logarithmic integrals",
+          "Convergence/divergence tests for improper integrals"
+        ],
+        "professorTips": [
+          "Always check the interval first: if the denominator hits 0 inside [a,b], FTC is not automatically allowed.",
+          "Split at the discontinuity and evaluate each limit separately; one side diverging means the whole integral diverges."
+        ]
+      },
+      "Integration by Parts (Cyclic)": {
+        "summary": "Some integrals return to themselves after doing integration by parts twice (often when multiplying e^x with sin/cos). The key move is to name the original integral and solve for it after the cycle reappears.",
+        "whyItMatters": "This is a high-efficiency midterm skill: done correctly, it’s a reliable 6–8 line method. Done incorrectly, students loop forever or lose signs and constants.",
+        "prerequisites": [
+          "Product rule",
+          "Integration by parts formula",
+          "Chain rule for sin/cos arguments"
+        ],
+        "connectedTo": [
+          "Tabular IBP (non-cyclic cases)",
+          "Complex-number shortcut (optional, not required here)"
+        ],
+        "professorTips": [
+          "Start with: “Let I = …” so when the same integral comes back you can isolate it.",
+          "Watch chain rule constants (the 3 in cos(3x+1))—most sign/constant errors come from that."
+        ]
+      },
+      "Trig Integrals with Fractional Exponents": {
+        "summary": "When an odd power of cosine is present, you can save one cos(theta)dtheta for du and convert the remaining cosine powers using 1−sin^2(theta). Fractional exponents behave like ordinary powers once you substitute u=sin(theta).",
+        "whyItMatters": "This problem looks ‘non-standard’ because of the cube root, but the strategy is the same as regular trig integrals: isolate a derivative pair and convert the rest into one trig function.",
+        "prerequisites": [
+          "Pythagorean identity",
+          "u-substitution",
+          "Power rule with fractional exponents"
+        ],
+        "connectedTo": [
+          "Standard trig integrals (odd/even power strategy)",
+          "Substitution patterns from earlier review"
+        ],
+        "professorTips": [
+          "Rewrite the cube root as an exponent early: (sin^2 theta)^(1/3)=sin^(2/3) theta.",
+          "Save one cos(theta) and convert the remaining cos^4(theta) using (1−sin^2 theta)^2."
+        ]
+      },
+      "Weierstrass Substitution": {
+        "summary": "Using t=tan(x/2), you can rewrite sin x, cos x, and dx as rational functions of t. This turns integrals like 1/(a+b cos x) into rational integrals in t that you can finish with algebra and log templates.",
+        "whyItMatters": "It’s a universal method for many rational trig integrals. If you recognize the pattern, it prevents dead-ends with identities and gives a clean mechanical path.",
+        "prerequisites": [
+          "Half-angle substitution identities",
+          "Rational algebra",
+          "Log templates for partial fractions"
+        ],
+        "connectedTo": [
+          "Partial fractions",
+          "Improper rational integrals"
+        ],
+        "professorTips": [
+          "Recall the three identities together: dx=2/(1+t^2) dt, sin x=2t/(1+t^2), cos x=(1−t^2)/(1+t^2).",
+          "After substitution, simplify before integrating; cancellations often happen immediately."
+        ]
+      },
+      "Partial Fractions (Distinct Linear Factors)": {
+        "summary": "If a rational function’s denominator factors into distinct linear terms, you can write it as a sum of simple fractions and integrate to logarithms. Plugging the roots is a fast way to solve for constants.",
+        "whyItMatters": "This is a guaranteed midterm technique. Students lose time by expanding systems instead of using the quick ‘plug-in’ method.",
+        "prerequisites": [
+          "Factoring quadratics",
+          "Algebraic manipulation",
+          "Log integrals"
+        ],
+        "connectedTo": [
+          "Weierstrass (often ends in rational integrals)",
+          "Improper rational integrals"
+        ],
+        "professorTips": [
+          "Factor first, then decompose. For 1/((x+3)(x−2)), plug x=2 and x=−3 to solve instantly."
+        ]
+      },
+      "Irreducible Quadratic → Completing the Square": {
+        "summary": "When the quadratic does not factor over the reals (discriminant < 0), completing the square rewrites it as (w+h)^2+a^2 so you can use the arctan template.",
+        "whyItMatters": "Students often try partial fractions even when factoring is impossible. Recognizing irreducibility saves time and points.",
+        "prerequisites": [
+          "Discriminant test",
+          "Completing the square",
+          "Arctan derivative/integral template"
+        ],
+        "connectedTo": [
+          "Separable DE arctan steps",
+          "Trig substitution/inverse trig forms"
+        ],
+        "professorTips": [
+          "Check b^2−4ac: if negative, treat it as irreducible and complete the square.",
+          "Rewrite the constant term as a perfect square: (sqrt(3)/2)^2=3/4."
+        ]
+      },
+      "Differential Equations (Separable vs Linear)": {
+        "summary": "Separable DEs can be rearranged into f(y)dy=g(t)dt and integrated directly. Linear DEs y'+p(t)y=q(t) require an integrating factor μ(t)=e^{∫p(t)dt}.",
+        "whyItMatters": "Midterm DE questions usually test method selection first. If you choose the wrong method, the algebra becomes messy or impossible.",
+        "prerequisites": [
+          "Basic integration templates",
+          "Log/arctan templates",
+          "Product rule recognition"
+        ],
+        "connectedTo": [
+          "Integrals of 1/(x^2+a^2)",
+          "Exponentials and limits"
+        ],
+        "professorTips": [
+          "Write the initial condition near the top and use it only after integrating (unless told otherwise).",
+          "For linear DEs, always identify p(t) and q(t) after dividing into standard form."
+        ]
+      }
+    }
+  },
+  "workedExamples": [
+    {
+      "id": "activity-1",
+      "activityNumber": 1,
+      "title": "FTC Misuse on an Improper Integral",
+      "patternHint": {
+        "title": "Log Integral Template",
+        "katex": "\\int \\frac{1}{x+a}\\,dx=\\ln\\left|x+a\\right|+C"
+      },
+      "topics": [
+        "Improper Integrals (Interior Discontinuity)",
+        "Logarithmic Antiderivatives",
+        "FTC Conditions"
+      ],
+      "questionLatex": "\\int_{1}^{6} \\frac{1}{x-4}\\, dx",
+      "educationalNotes": {
+        "conceptDemonstrated": "You cannot apply FTC across an interval containing a discontinuity; the integral must be treated as improper and checked for convergence.",
+        "keyInsight": "A single antiderivative evaluation from 1 to 6 can hide divergence at x=4; splitting + limits is required.",
+        "commonMisconception": "Students compute \\ln|x-4| from 1 to 6 and report a finite value.",
+        "professorEmphasis": "The integrand is improper on [1,6] because x=4 is inside the interval, so the integral must be split at 4 and evaluated as limits."
+      },
+      "solutionStrategy": "Identify the discontinuity inside the interval, split the integral at that point, and evaluate each piece as a limit. If either side diverges, the entire integral diverges.",
+      "steps": [
+        {
+          "stepNumber": 1,
+          "action": "Check continuity on the interval",
+          "latex": "\\text{The integrand }\\frac{1}{x-4}\\text{ is undefined at }x=4\\in[1,6].",
+          "explanation": "FTC requires the integrand to be continuous on the whole interval. Since the function is undefined at x=4, we must use the definition of an improper integral.",
+          "keyConcept": "FTC hypothesis (continuity)",
+          "watchOutFor": "Assuming any integrand with an antiderivative can be evaluated with FTC on [a,b]"
+        },
+        {
+          "stepNumber": 2,
+          "action": "Split at the discontinuity",
+          "latex": "\\int_{1}^{6}\\frac{1}{x-4}\\,dx=\\int_{1}^{4}\\frac{1}{x-4}\\,dx+\\int_{4}^{6}\\frac{1}{x-4}\\,dx",
+          "explanation": "An interior discontinuity forces a split; each piece becomes an improper integral with its own limit.",
+          "keyConcept": "Improper integral definition",
+          "watchOutFor": "Keeping a single integral from 1 to 6"
+        },
+        {
+          "stepNumber": 3,
+          "action": "Convert each piece into a limit",
+          "latex": "\\int_{1}^{4}\\frac{1}{x-4}\\,dx=\\lim_{t\\to4^-}\\int_{1}^{t}\\frac{1}{x-4}\\,dx",
+          "explanation": "Approach the discontinuity from the left with a one-sided limit. The right piece similarly uses t→4^+.",
+          "keyConcept": "One-sided limits",
+          "watchOutFor": "Using t→4 (two-sided) instead of one-sided"
+        },
+        {
+          "stepNumber": 4,
+          "action": "Integrate and evaluate the left limit",
+          "latex": "\\lim_{t\\to4^-}\\left[\\ln|x-4|\\right]_{1}^{t}=\\lim_{t\\to4^-}\\left(\\ln|t-4|-\\ln|1-4|\\right)",
+          "explanation": "The antiderivative is ln|x−4|. As t→4^−, ln|t−4|→−∞, so this piece diverges.",
+          "keyConcept": "Log divergence near 0",
+          "watchOutFor": "Treating ln|t−4| as finite at t=4"
+        },
+        {
+          "stepNumber": 5,
+          "action": "Conclude divergence",
+          "latex": "\\lim_{t\\to4^-}\\ln|t-4|=-\\infty \\Rightarrow \\int_{1}^{4}\\frac{1}{x-4}\\,dx\\text{ diverges }\\Rightarrow \\int_{1}^{6}\\frac{1}{x-4}\\,dx\\text{ diverges.}",
+          "explanation": "If either side diverges, the whole integral does not exist as a proper improper integral.",
+          "keyConcept": "Divergence criterion",
+          "watchOutFor": "Thinking the right-side divergence might 'cancel' the left-side divergence"
+        }
+      ],
+      "finalAnswerLatex": "\\text{Diverges (the integral does not exist).}",
+      "commonPitfalls": [
+        "Applying FTC without checking continuity on [1,6]",
+        "Not splitting at x=4",
+        "Using a two-sided limit instead of separate one-sided limits",
+        "Claiming ‘cancellation’ across an infinite discontinuity"
+      ],
+      "professorSolution": "Split at x=4 and evaluate with one-sided limits; the left limit goes to -\\infty, so the integral diverges.",
+      "tricksToMakeItFaster": [
+        "Before doing any antiderivative work, scan the denominator: if x=4 is inside the bounds, immediately mark it as improper and split.",
+        "You only need one side to diverge to conclude divergence—once ln|t-4| appears with t→4, you can stop."
+      ]
+    },
+    {
+      "id": "activity-2",
+      "activityNumber": 2,
+      "title": "Cyclic Integration by Parts: e^x cos(3x+1)",
+      "patternHint": {
+        "title": "Integration by Parts Identity",
+        "katex": "\\int u\\,dv=uv-\\int v\\,du"
+      },
+      "topics": [
+        "Integration by Parts (cyclic)",
+        "Chain Rule",
+        "Trig/Exponential Integrals"
+      ],
+      "questionLatex": "\\int e^{x}\\cos\\left(3x+1\\right)\\,dx",
+      "educationalNotes": {
+        "conceptDemonstrated": "Cyclic IBP where the original integral reappears after two integrations by parts.",
+        "keyInsight": "Name the integral I, do IBP twice, then algebraically isolate I.",
+        "commonMisconception": "Students do IBP once and stop, or they loop without recognizing the original integral returns.",
+        "professorEmphasis": "Write 'Let I=...' and be careful with the factor 3 from d/dx(3x+1)."
+      },
+      "solutionStrategy": "Let I be the integral. IBP with u=cos(3x+1), dv=e^x dx creates an integral with sin(3x+1). Do IBP again on that new integral to bring I back, then solve for I.",
+      "steps": [
+        {
+          "stepNumber": 1,
+          "action": "Name the integral",
+          "latex": "I=\\int e^{x}\\cos\\left(3x+1\\right)\\,dx",
+          "explanation": "Naming the integral is what makes the final 'rearrange and solve' step possible.",
+          "keyConcept": "Cyclic IBP setup",
+          "watchOutFor": "Not defining I, then not recognizing it when it returns"
+        },
+        {
+          "stepNumber": 2,
+          "action": "First IBP (choose u and dv)",
+          "latex": "u=\\cos\\left(3x+1\\right),\\; dv=e^{x}dx \\Rightarrow du=-3\\sin\\left(3x+1\\right)dx,\\; v=e^{x}",
+          "explanation": "Integrating e^x is trivial; differentiating cos(3x+1) keeps the same structure (just switches to sin and introduces a constant).",
+          "keyConcept": "IBP + chain rule constant",
+          "watchOutFor": "Forgetting the -3 in du"
+        },
+        {
+          "stepNumber": 3,
+          "action": "Apply IBP formula",
+          "latex": "I=e^{x}\\cos\\left(3x+1\\right)-\\int e^{x}\\left(-3\\sin\\left(3x+1\\right)\\right)dx=e^{x}\\cos\\left(3x+1\\right)+3\\int e^{x}\\sin\\left(3x+1\\right)dx",
+          "explanation": "The minus from IBP and the minus from du combine to make a plus.",
+          "keyConcept": "Sign management in IBP",
+          "watchOutFor": "Dropping a minus sign"
+        },
+        {
+          "stepNumber": 4,
+          "action": "Name the new integral",
+          "latex": "J=\\int e^{x}\\sin\\left(3x+1\\right)\\,dx",
+          "explanation": "This keeps the second IBP clean and makes the cycle obvious.",
+          "keyConcept": "Cyclic structure tracking",
+          "watchOutFor": "Trying to do the second IBP without isolating J"
+        },
+        {
+          "stepNumber": 5,
+          "action": "Second IBP on J",
+          "latex": "u=\\sin\\left(3x+1\\right),\\; dv=e^{x}dx \\Rightarrow du=3\\cos\\left(3x+1\\right)dx,\\; v=e^{x}",
+          "explanation": "Differentiating sin returns cos, which is exactly what we need to bring I back.",
+          "keyConcept": "Cycle completion",
+          "watchOutFor": "Missing the factor 3 again"
+        },
+        {
+          "stepNumber": 6,
+          "action": "Compute J and substitute I back in",
+          "latex": "J=e^{x}\\sin\\left(3x+1\\right)-\\int e^{x}\\left(3\\cos\\left(3x+1\\right)\\right)dx=e^{x}\\sin\\left(3x+1\\right)-3I",
+          "explanation": "The integral in the last term is exactly I.",
+          "keyConcept": "Recognizing the original integral",
+          "watchOutFor": "Not rewriting the repeated integral as I"
+        },
+        {
+          "stepNumber": 7,
+          "action": "Substitute J into the expression for I",
+          "latex": "I=e^{x}\\cos\\left(3x+1\\right)+3\\left(e^{x}\\sin\\left(3x+1\\right)-3I\\right)=e^{x}\\cos\\left(3x+1\\right)+3e^{x}\\sin\\left(3x+1\\right)-9I",
+          "explanation": "Now I appears on both sides, so we can solve for it.",
+          "keyConcept": "Algebraic isolation",
+          "watchOutFor": "Distribution errors (3⋅-3I)"
+        },
+        {
+          "stepNumber": 8,
+          "action": "Rearrange and solve for I",
+          "latex": "10I=e^{x}\\left(\\cos\\left(3x+1\\right)+3\\sin\\left(3x+1\\right)\\right)\\Rightarrow I=\\frac{e^{x}}{10}\\left(\\cos\\left(3x+1\\right)+3\\sin\\left(3x+1\\right)\\right)+C",
+          "explanation": "Collect like terms and divide by 10.",
+          "keyConcept": "Finish a cyclic IBP problem",
+          "watchOutFor": "Forgetting +C or dividing the whole right side by 10"
+        }
+      ],
+      "finalAnswerLatex": "\\frac{e^{x}}{10}\\left(\\cos\\left(3x+1\\right)+3\\sin\\left(3x+1\\right)\\right)+C",
+      "commonPitfalls": [
+        "Forgetting chain rule constants (3)",
+        "Losing signs when applying IBP",
+        "Failing to identify the returning integral as I",
+        "Not isolating I at the end"
+      ],
+      "professorSolution": "Two rounds of IBP with I and J, then rearrange: \\;\\int e^{x}\\cos(3x+1)dx=\\frac{e^{x}}{10}(\\cos(3x+1)+3\\sin(3x+1))+C.",
+      "tricksToMakeItFaster": [
+        "Write I on line 1. Write J on the first line where it appears. This prevents messy re-substitution.",
+        "When the original integral returns, immediately move it to the left and factor (e.g., I+9I=10I)."
+      ]
+    },
+    {
+      "id": "activity-3",
+      "activityNumber": 3,
+      "title": "Trig Integral with Cube Root: (sin^2)^(1/3) cos^5",
+      "patternHint": {
+        "title": "Power of a Function (u-sub) Template",
+        "katex": "\\int \\left(f(x)\\right)^{n}f'(x)\\,dx=\\frac{\\left(f(x)\\right)^{n+1}}{n+1}+C"
+      },
+      "topics": [
+        "Trig Integrals (odd power strategy)",
+        "Fractional Exponents",
+        "u-Substitution"
+      ],
+      "questionLatex": "\\int \\sqrt[3]{\\sin^{2}\\theta}\\cos^{5}\\theta\\, d\\theta",
+      "educationalNotes": {
+        "conceptDemonstrated": "Odd power of cosine enables u=sin(theta) substitution even with fractional exponents.",
+        "keyInsight": "Rewrite the cube root as a fractional exponent and treat it like a polynomial after substitution.",
+        "commonMisconception": "Students try to use trig substitution/identities without isolating a derivative pair (cos(theta)dtheta).",
+        "professorEmphasis": "Rewrite \\(\\sqrt[3]{\\sin^{2}\\theta}=\\sin^{2/3}\\theta\\), save one cos(theta), and convert the rest using \\(1-\\sin^{2}\\theta\\)."
+      },
+      "solutionStrategy": "Convert the cube root to an exponent, split cos^5 into cos^4·cos, convert cos^4 using (1−sin^2)^2, then use u=sin(theta).",
+      "steps": [
+        {
+          "stepNumber": 1,
+          "action": "Rewrite cube root as an exponent and split cosine power",
+          "latex": "\\sqrt[3]{\\sin^{2}\\theta}\\cos^{5}\\theta=\\sin^{2/3}\\theta\\cdot\\cos^{4}\\theta\\cdot\\cos\\theta",
+          "explanation": "The cube root form hides a simple power. Saving one cos(theta) prepares du=cos(theta)dtheta.",
+          "keyConcept": "Exponent rewriting + odd-power trig strategy",
+          "watchOutFor": "Leaving the radical form and getting stuck with substitution"
+        },
+        {
+          "stepNumber": 2,
+          "action": "Convert cos^4(theta) using the Pythagorean identity",
+          "latex": "\\cos^{4}\\theta=\\left(\\cos^{2}\\theta\\right)^{2}=\\left(1-\\sin^{2}\\theta\\right)^{2}",
+          "explanation": "With u=sin(theta), everything must become a function of sin(theta).",
+          "keyConcept": "Pythagorean identity",
+          "watchOutFor": "Using 1+sin^2(theta) (wrong identity)"
+        },
+        {
+          "stepNumber": 3,
+          "action": "Set up the substitution-ready integral",
+          "latex": "\\int \\sin^{2/3}\\theta\\left(1-\\sin^{2}\\theta\\right)^{2}\\cos\\theta\\, d\\theta",
+          "explanation": "Now the only remaining trig differential is cos(theta)dtheta, matching du.",
+          "keyConcept": "Preparing u-substitution",
+          "watchOutFor": "Forgetting the saved cos(theta)"
+        },
+        {
+          "stepNumber": 4,
+          "action": "Substitute u=sin(theta)",
+          "latex": "u=\\sin\\theta\\Rightarrow du=\\cos\\theta\\,d\\theta",
+          "explanation": "This converts the integral into a polynomial-like integral with fractional powers.",
+          "keyConcept": "u-substitution",
+          "watchOutFor": "Incorrect du (using sin instead of cos)"
+        },
+        {
+          "stepNumber": 5,
+          "action": "Expand and rewrite in powers of u",
+          "latex": "\\int u^{2/3}\\left(1-u^{2}\\right)^{2}du=\\int \\left(u^{2/3}-2u^{8/3}+u^{14/3}\\right)du",
+          "explanation": "Expanding gives a sum of power terms that integrate directly.",
+          "keyConcept": "Algebra expansion",
+          "watchOutFor": "Exponent arithmetic errors (e.g., 2/3+2=8/3)"
+        },
+        {
+          "stepNumber": 6,
+          "action": "Integrate term-by-term using the power rule",
+          "latex": "\\frac{3}{5}u^{5/3}-\\frac{6}{11}u^{11/3}+\\frac{3}{17}u^{17/3}+C",
+          "explanation": "Integrate u^p as u^{p+1}/(p+1).",
+          "keyConcept": "Power rule (fractional exponents)",
+          "watchOutFor": "Dividing by the wrong new exponent (p+1)"
+        },
+        {
+          "stepNumber": 7,
+          "action": "Back-substitute u=sin(theta)",
+          "latex": "\\frac{3}{5}\\sin^{5/3}\\theta-\\frac{6}{11}\\sin^{11/3}\\theta+\\frac{3}{17}\\sin^{17/3}\\theta+C",
+          "explanation": "Return to the original variable.",
+          "keyConcept": "Back-substitution",
+          "watchOutFor": "Leaving the answer in u"
+        }
+      ],
+      "finalAnswerLatex": "\\frac{3}{5}\\sin^{5/3}\\theta-\\frac{6}{11}\\sin^{11/3}\\theta+\\frac{3}{17}\\sin^{17/3}\\theta+C",
+      "commonPitfalls": [
+        "Misreading the integrand as 3\\sin^{2}\\theta instead of a cube root",
+        "Not rewriting the cube root as a fractional exponent",
+        "Not saving one cos(theta) for du",
+        "Exponent arithmetic errors during expansion"
+      ],
+      "professorSolution": "Rewrite as \\sin^{2/3}\\theta\\cos^{4}\\theta\\cos\\theta, convert \\cos^{4}=(1-\\sin^{2})^{2}, let u=\\sin\\theta, integrate powers to get \\frac{3}{5}\\sin^{5/3}\\theta-\\frac{6}{11}\\sin^{11/3}\\theta+\\frac{3}{17}\\sin^{17/3}\\theta+C.",
+      "tricksToMakeItFaster": [
+        "Translate radicals to exponents immediately; it makes the substitution path obvious.",
+        "Do not expand (1-u^2)^2 until after substitution—expanding in theta increases error risk."
+      ]
+    },
+    {
+      "id": "activity-4",
+      "activityNumber": 4,
+      "title": "Weierstrass Substitution: 1/(3+4 cos x)",
+      "patternHint": {
+        "title": "Weierstrass Setup Hint",
+        "katex": "\\int \\frac{1}{a+b\\sin x+c\\cos x}\\,dx\\quad(\\text{use }u=\\tan\\left(\\frac{x}{2}\\right))"
+      },
+      "topics": [
+        "Weierstrass Substitution",
+        "Rationalizing Trig",
+        "Log Template: 1/(a^2-x^2)"
+      ],
+      "questionLatex": "\\int \\frac{1}{3+4\\cos x}\\, dx",
+      "educationalNotes": {
+        "conceptDemonstrated": "Weierstrass substitution turns rational trig into a rational integral in u=tan(x/2).",
+        "keyInsight": "After substitution, the expression collapses to 2\\int 1/(7-u^2) du, which matches a standard log form.",
+        "commonMisconception": "Students attempt identities in x and get stuck; or they forget dx conversion.",
+        "professorEmphasis": "Use u=tan(x/2) and recall dx, sin x, cos x formulas from the notes; simplify before integrating."
+      },
+      "solutionStrategy": "Use u=tan(x/2) to rewrite cos x and dx. Simplify the denominator to a single rational expression, cancel factors, then integrate using the a^2−u^2 log formula.",
+      "steps": [
+        {
+          "stepNumber": 1,
+          "action": "State the substitution identities",
+          "latex": "u=\\tan\\left(\\frac{x}{2}\\right),\\quad dx=\\frac{2}{1+u^{2}}du,\\quad \\cos x=\\frac{1-u^{2}}{1+u^{2}}",
+          "explanation": "These are the core Weierstrass identities used to convert the integral into a rational one.",
+          "keyConcept": "Weierstrass substitution toolkit",
+          "watchOutFor": "Forgetting dx=2/(1+u^2) du"
+        },
+        {
+          "stepNumber": 2,
+          "action": "Substitute into the integral",
+          "latex": "\\int \\frac{1}{3+4\\cos x}dx=\\int \\frac{1}{3+4\\left(\\frac{1-u^{2}}{1+u^{2}}\\right)}\\cdot\\frac{2}{1+u^{2}}du",
+          "explanation": "Replace both cos x and dx, then combine into one rational expression.",
+          "keyConcept": "Substitution execution",
+          "watchOutFor": "Substituting cos x but leaving dx unchanged"
+        },
+        {
+          "stepNumber": 3,
+          "action": "Simplify the rational expression",
+          "latex": "=\\int \\frac{2}{3(1+u^{2})+4(1-u^{2})}du=\\int \\frac{2}{7-u^{2}}du=2\\int \\frac{1}{7-u^{2}}du",
+          "explanation": "A key efficiency move: simplify completely before trying to integrate.",
+          "keyConcept": "Algebraic simplification",
+          "watchOutFor": "Sign errors turning +4(1-u^2) into +4+4u^2"
+        },
+        {
+          "stepNumber": 4,
+          "action": "Use the standard log template",
+          "latex": "\\int \\frac{1}{a^{2}-u^{2}}du=\\frac{1}{2a}\\ln\\left|\\frac{a+u}{a-u}\\right|+C,\\quad a=\\sqrt{7}",
+          "explanation": "Recognize the exact form a^2-u^2 with a=\\sqrt{7}.",
+          "keyConcept": "Template recognition",
+          "watchOutFor": "Mistaking it for a^2+u^2 (arctan)"
+        },
+        {
+          "stepNumber": 5,
+          "action": "Integrate and back-substitute",
+          "latex": "2\\int \\frac{1}{7-u^{2}}du=\\frac{1}{\\sqrt{7}}\\ln\\left|\\frac{\\sqrt{7}+u}{\\sqrt{7}-u}\\right|+C=\\frac{1}{\\sqrt{7}}\\ln\\left|\\frac{\\sqrt{7}+\\tan\\left(\\frac{x}{2}\\right)}{\\sqrt{7}-\\tan\\left(\\frac{x}{2}\\right)}\\right|+C",
+          "explanation": "Apply the template and replace u with tan(x/2).",
+          "keyConcept": "Back-substitution",
+          "watchOutFor": "Dropping absolute values in the log"
+        }
+      ],
+      "finalAnswerLatex": "\\frac{1}{\\sqrt{7}}\\ln\\left|\\frac{\\sqrt{7}+\\tan\\left(\\frac{x}{2}\\right)}{\\sqrt{7}-\\tan\\left(\\frac{x}{2}\\right)}\\right|+C",
+      "commonPitfalls": [
+        "Forgetting the dx identity",
+        "Incorrect algebra simplifying to 7-u^2",
+        "Using arctan template instead of the log template for a^2-u^2"
+      ],
+      "professorSolution": "Weierstrass substitution u=tan(x/2) reduces it to 2\\int 1/(7-u^2) du, then use the log formula to get (1/\\sqrt7)ln|(\\sqrt7+u)/(\\sqrt7-u)|+C and back-substitute.",
+      "tricksToMakeItFaster": [
+        "Write the three Weierstrass identities as a mini-reference before you start; it prevents missing a piece.",
+        "After substitution, immediately multiply out 3(1+u^2)+4(1-u^2) to see the cancellation to 7-u^2."
+      ]
+    },
+    {
+      "id": "activity-5",
+      "activityNumber": 5,
+      "title": "Partial Fractions: 1/(x^2+x-6)",
+      "patternHint": {
+        "title": "Distinct Linear Factors Log Form",
+        "katex": "\\int \\frac{1}{(x-a)(x-b)}\\,dx=\\frac{1}{a-b}\\ln\\left|\\frac{x-a}{x-b}\\right|+C"
+      },
+      "topics": [
+        "Factoring Quadratics",
+        "Partial Fractions",
+        "Log Integrals"
+      ],
+      "questionLatex": "\\int \\frac{1}{x^{2}+x-6}\\, dx",
+      "educationalNotes": {
+        "conceptDemonstrated": "Distinct linear factors lead to a two-term partial fraction decomposition that integrates to logs.",
+        "keyInsight": "Plugging roots (cover-up style) solves constants instantly.",
+        "commonMisconception": "Students set up a full system by expanding instead of using x=2 and x=-3 immediately.",
+        "professorEmphasis": "Factor first: (x+3)(x-2). Then use x=2 and x=-3 to find A and B fast."
+      },
+      "solutionStrategy": "Factor the denominator, decompose into A/(x+3)+B/(x-2), solve A and B by substituting the roots, integrate each term to a log, and combine logs.",
+      "steps": [
+        {
+          "stepNumber": 1,
+          "action": "Factor the quadratic",
+          "latex": "x^{2}+x-6=(x+3)(x-2)",
+          "explanation": "Factoring reveals the linear factors needed for partial fractions.",
+          "keyConcept": "Factoring",
+          "watchOutFor": "Attempting decomposition before factoring"
+        },
+        {
+          "stepNumber": 2,
+          "action": "Set up partial fractions",
+          "latex": "\\frac{1}{(x+3)(x-2)}=\\frac{A}{x+3}+\\frac{B}{x-2}",
+          "explanation": "Distinct linear factors use constants in the numerators.",
+          "keyConcept": "PFD setup",
+          "watchOutFor": "Using Ax+B (unnecessary here)"
+        },
+        {
+          "stepNumber": 3,
+          "action": "Clear denominators",
+          "latex": "1=A(x-2)+B(x+3)",
+          "explanation": "Multiply by (x+3)(x-2) to create an identity you can solve.",
+          "keyConcept": "Identity method",
+          "watchOutFor": "Distribution errors"
+        },
+        {
+          "stepNumber": 4,
+          "action": "Plug x=2 to solve B",
+          "latex": "x=2:\\; 1=B(5)\\Rightarrow B=\\frac{1}{5}",
+          "explanation": "Choosing x=2 zeroes out the A-term instantly.",
+          "keyConcept": "Fast constant solving",
+          "watchOutFor": "Arithmetic mistakes (B=1/5)"
+        },
+        {
+          "stepNumber": 5,
+          "action": "Plug x=-3 to solve A",
+          "latex": "x=-3:\\; 1=A(-5)\\Rightarrow A=-\\frac{1}{5}",
+          "explanation": "Choosing x=-3 zeroes out the B-term instantly.",
+          "keyConcept": "Fast constant solving",
+          "watchOutFor": "Sign mistake (A should be negative)"
+        },
+        {
+          "stepNumber": 6,
+          "action": "Integrate term-by-term and combine logs",
+          "latex": "\\int\\left(-\\frac{1}{5}\\cdot\\frac{1}{x+3}+\\frac{1}{5}\\cdot\\frac{1}{x-2}\\right)dx=\\frac{1}{5}\\ln|x-2|-\\frac{1}{5}\\ln|x+3|+C=\\frac{1}{5}\\ln\\left|\\frac{x-2}{x+3}\\right|+C",
+          "explanation": "Each term integrates to a logarithm. Combine logs for a compact final answer.",
+          "keyConcept": "Log integration + log laws",
+          "watchOutFor": "Forgetting absolute value bars"
+        }
+      ],
+      "finalAnswerLatex": "\\frac{1}{5}\\ln\\left|\\frac{x-2}{x+3}\\right|+C",
+      "commonPitfalls": [
+        "Not factoring first",
+        "Sign error on A or B",
+        "Forgetting absolute values in ln",
+        "Forgetting the 1/5 factor"
+      ],
+      "professorSolution": "Decompose 1/((x+3)(x-2))= -1/5·1/(x+3)+1/5·1/(x-2), integrate to (1/5)ln|x-2|-(1/5)ln|x+3|+C.",
+      "tricksToMakeItFaster": [
+        "Use the plug-in method at the roots (x=2, x=-3) instead of solving a system.",
+        "Combine logs at the end to reduce clutter and minimize sign mistakes."
+      ]
+    },
+    {
+      "id": "activity-6",
+      "activityNumber": 6,
+      "title": "Irreducible Quadratic: Complete the Square → arctan",
+      "patternHint": {
+        "title": "Arctan Template",
+        "katex": "\\int \\frac{1}{a^{2}+x^{2}}\\,dx=\\frac{1}{a}\\tan^{-1}\\left(\\frac{x}{a}\\right)+C"
+      },
+      "topics": [
+        "Discriminant Test",
+        "Completing the Square",
+        "Arctan Template"
+      ],
+      "questionLatex": "\\int \\frac{7}{w^{2}+3w+3}\\, dw",
+      "educationalNotes": {
+        "conceptDemonstrated": "A quadratic with negative discriminant is irreducible; complete the square and use the arctan integral.",
+        "keyInsight": "Rewrite w^2+3w+3 as (w+3/2)^2+(sqrt(3)/2)^2 so the integral becomes a scaled arctan.",
+        "commonMisconception": "Trying partial fractions even though the quadratic doesn’t factor over the reals.",
+        "professorEmphasis": "Check b^2−4ac<0, then complete the square and use the arctan form."
+      },
+      "solutionStrategy": "Confirm irreducible quadratic (optional but recommended), complete the square to match u^2+a^2, then apply the arctan template with a shift substitution.",
+      "steps": [
+        {
+          "stepNumber": 1,
+          "action": "Recognize irreducibility (discriminant)",
+          "latex": "b^{2}-4ac=3^{2}-4(1)(3)=9-12=-3<0",
+          "explanation": "Negative discriminant means the quadratic has no real factors, so partial fractions over reals won’t apply.",
+          "keyConcept": "Discriminant test",
+          "watchOutFor": "Wasting time trying to factor"
+        },
+        {
+          "stepNumber": 2,
+          "action": "Complete the square",
+          "latex": "w^{2}+3w+3=\\left(w+\\frac{3}{2}\\right)^{2}+\\frac{3}{4}=\\left(w+\\frac{3}{2}\\right)^{2}+\\left(\\frac{\\sqrt{3}}{2}\\right)^{2}",
+          "explanation": "This converts the quadratic to the arctan-friendly form (something)^2 + a^2.",
+          "keyConcept": "Completing the square",
+          "watchOutFor": "Forgetting to add/subtract the same number"
+        },
+        {
+          "stepNumber": 3,
+          "action": "Rewrite the integral in template form",
+          "latex": "\\int\\frac{7}{\\left(w+\\frac{3}{2}\\right)^{2}+\\left(\\frac{\\sqrt{3}}{2}\\right)^{2}}\\,dw",
+          "explanation": "Now it matches \\int 1/(u^2+a^2) du after a shift substitution.",
+          "keyConcept": "Template matching",
+          "watchOutFor": "Trying u=w (no shift) and making the expression messy"
+        },
+        {
+          "stepNumber": 4,
+          "action": "Shift substitution",
+          "latex": "u=w+\\frac{3}{2}\\Rightarrow du=dw",
+          "explanation": "Removes the horizontal shift in the squared term.",
+          "keyConcept": "Shift substitution",
+          "watchOutFor": "Forgetting du=dw"
+        },
+        {
+          "stepNumber": 5,
+          "action": "Apply arctan template and simplify",
+          "latex": "7\\int\\frac{1}{u^{2}+\\left(\\frac{\\sqrt{3}}{2}\\right)^{2}}du=7\\cdot\\frac{2}{\\sqrt{3}}\\tan^{-1}\\left(\\frac{u}{\\frac{\\sqrt{3}}{2}}\\right)+C=\\frac{14}{\\sqrt{3}}\\tan^{-1}\\left(\\frac{2u}{\\sqrt{3}}\\right)+C",
+          "explanation": "Use \\int 1/(u^2+a^2)du=(1/a)arctan(u/a)+C and track the constant scaling carefully.",
+          "keyConcept": "Arctan integral scaling",
+          "watchOutFor": "Dropping the factor 2/\\sqrt{3}"
+        },
+        {
+          "stepNumber": 6,
+          "action": "Back-substitute u=w+3/2",
+          "latex": "\\frac{14}{\\sqrt{3}}\\tan^{-1}\\left(\\frac{2w+3}{\\sqrt{3}}\\right)+C",
+          "explanation": "Replace u and simplify the numerator.",
+          "keyConcept": "Back-substitution",
+          "watchOutFor": "Leaving u in the final answer"
+        }
+      ],
+      "finalAnswerLatex": "\\frac{14}{\\sqrt{3}}\\tan^{-1}\\left(\\frac{2w+3}{\\sqrt{3}}\\right)+C",
+      "commonPitfalls": [
+        "Trying to factor an irreducible quadratic",
+        "Completing the square incorrectly (wrong constant)",
+        "Forgetting the 1/a factor in the arctan template",
+        "Not shifting w→w+3/2"
+      ],
+      "professorSolution": "Complete the square: w^2+3w+3=(w+3/2)^2+3/4, then integrate to get (14/\\sqrt3) arctan((2w+3)/\\sqrt3)+C.",
+      "tricksToMakeItFaster": [
+        "Quick check: if b^2−4ac<0, commit to completing the square immediately.",
+        "Rewrite 3/4 as (\\sqrt3/2)^2 so the arctan template is visible instantly."
+      ]
+    },
+    {
+      "id": "activity-7",
+      "activityNumber": 7,
+      "title": "Separable IVP with arctan on both sides",
+      "topics": [
+        "Separable Differential Equations",
+        "Arctan Template",
+        "Applying Initial Conditions"
+      ],
+      "questionLatex": "\\frac{dy}{dt}=\\frac{y^{2}+4}{t^{2}+16},\\quad y\\left(4\\right)=2",
+      "educationalNotes": {
+        "conceptDemonstrated": "Separable DE leading to inverse tangent functions and an initial condition producing a specific constant.",
+        "keyInsight": "Integrate 1/(y^2+4) and 1/(t^2+16) using the arctan template; then apply the initial condition cleanly.",
+        "commonMisconception": "Students forget the 1/a factors (1/2 and 1/4) or apply the initial condition before integrating.",
+        "professorEmphasis": "Mark the initial condition (t=4, y=2) and treat this as separable immediately."
+      },
+      "solutionStrategy": "Separate variables, integrate both sides using the arctan template, then apply y(4)=2 to solve for the constant. Optionally solve for y explicitly using tan.",
+      "steps": [
+        {
+          "stepNumber": 1,
+          "action": "Separate variables",
+          "latex": "\\frac{1}{y^{2}+4}dy=\\frac{1}{t^{2}+16}dt",
+          "explanation": "All y terms go to one side and all t terms to the other.",
+          "keyConcept": "Separation of variables",
+          "watchOutFor": "Carrying dt or dy incorrectly"
+        },
+        {
+          "stepNumber": 2,
+          "action": "Integrate both sides (arctan template)",
+          "latex": "\\int\\frac{1}{y^{2}+4}dy=\\int\\frac{1}{t^{2}+16}dt",
+          "explanation": "Both sides match \\int 1/(x^2+a^2) dx.",
+          "keyConcept": "Recognizing arctan form",
+          "watchOutFor": "Using ln instead of arctan"
+        },
+        {
+          "stepNumber": 3,
+          "action": "Write the integrated form with correct scaling",
+          "latex": "\\frac{1}{2}\\tan^{-1}\\left(\\frac{y}{2}\\right)=\\frac{1}{4}\\tan^{-1}\\left(\\frac{t}{4}\\right)+C",
+          "explanation": "Because a=2 on the left and a=4 on the right, the prefactors are 1/2 and 1/4.",
+          "keyConcept": "Template constants",
+          "watchOutFor": "Forgetting the prefactors"
+        },
+        {
+          "stepNumber": 4,
+          "action": "Apply the initial condition",
+          "latex": "y(4)=2\\Rightarrow \\frac{1}{2}\\tan^{-1}(1)=\\frac{1}{4}\\tan^{-1}(1)+C",
+          "explanation": "Substitute t=4 and y=2 so both arguments become 1.",
+          "keyConcept": "Using the IVP condition",
+          "watchOutFor": "Plugging into the differential equation instead of the integrated equation"
+        },
+        {
+          "stepNumber": 5,
+          "action": "Solve for C using tan^{-1}(1)=pi/4",
+          "latex": "\\frac{1}{2}\\cdot\\frac{\\pi}{4}=\\frac{1}{4}\\cdot\\frac{\\pi}{4}+C\\Rightarrow C=\\frac{\\pi}{16}",
+          "explanation": "Compute the constant carefully; this is where many small fraction errors happen.",
+          "keyConcept": "Constant solving",
+          "watchOutFor": "Fraction arithmetic with pi"
+        },
+        {
+          "stepNumber": 6,
+          "action": "Write the implicit (or simplified) solution",
+          "latex": "\\frac{1}{2}\\tan^{-1}\\left(\\frac{y}{2}\\right)=\\frac{1}{4}\\tan^{-1}\\left(\\frac{t}{4}\\right)+\\frac{\\pi}{16}",
+          "explanation": "This form is already a valid final answer for many exams.",
+          "keyConcept": "Implicit solutions",
+          "watchOutFor": "Unnecessary algebra that introduces errors"
+        },
+        {
+          "stepNumber": 7,
+          "action": "Optional explicit solution (solve for y)",
+          "latex": "\\tan^{-1}\\left(\\frac{y}{2}\\right)=\\frac{1}{2}\\tan^{-1}\\left(\\frac{t}{4}\\right)+\\frac{\\pi}{8}\\Rightarrow \\frac{y}{2}=\\tan\\left(\\frac{1}{2}\\tan^{-1}\\left(\\frac{t}{4}\\right)+\\frac{\\pi}{8}\\right)",
+          "explanation": "Multiply by 2 and apply tan to both sides to solve for y.",
+          "keyConcept": "Explicit solving",
+          "watchOutFor": "Forgetting to multiply the constant by 2"
+        }
+      ],
+      "finalAnswerLatex": "\\tan^{-1}\\left(\\frac{y}{2}\\right)=\\frac{1}{2}\\tan^{-1}\\left(\\frac{t}{4}\\right)+\\frac{\\pi}{8}",
+      "commonPitfalls": [
+        "Forgetting the 1/2 or 1/4 prefactors",
+        "Using ln instead of arctan",
+        "Applying the initial condition too early",
+        "Not scaling the constant correctly when multiplying both sides"
+      ],
+      "professorSolution": "Separate and integrate to (1/2)arctan(y/2)=(1/4)arctan(t/4)+C, use y(4)=2 to get C=pi/16, then simplify to arctan(y/2)=(1/2)arctan(t/4)+pi/8.",
+      "tricksToMakeItFaster": [
+        "Keep the solution implicit until the end; many exam questions accept it and it reduces algebra errors.",
+        "Write the arctan template once and plug in a=2 and a=4 directly to avoid scaling mistakes."
+      ]
+    },
+    {
+      "id": "activity-8",
+      "activityNumber": 8,
+      "title": "Linear IVP: t^3 y' + 3 t^2 y = cos t",
+      "topics": [
+        "Linear Differential Equations",
+        "Integrating Factor",
+        "Product Derivative"
+      ],
+      "questionLatex": "t^{3}\\frac{dy}{dt}+3t^{2}y=\\cos t,\\quad y\\left(\\pi\\right)=0",
+      "educationalNotes": {
+        "conceptDemonstrated": "Convert to standard linear form and use integrating factor; note a major simplification occurs because μ(t)=t^3 cancels the right-side t^3.",
+        "keyInsight": "After multiplying by μ=t^3, the right side becomes just cos t, making the integration immediate.",
+        "commonMisconception": "Students forget to divide by t^3 first, or compute the integrating factor incorrectly (e.g., e^{3t} instead of t^3).",
+        "professorEmphasis": "Identify q(t)=cos(t)/t^3 and compute IF: e^{∫3/t dt}=t^3."
+      },
+      "solutionStrategy": "Divide by t^3, compute μ(t)=e^{∫(3/t)dt}=t^3, rewrite left side as d/dt(t^3 y), integrate, then apply y(π)=0.",
+      "steps": [
+        {
+          "stepNumber": 1,
+          "action": "Put into standard linear form",
+          "latex": "\\frac{dy}{dt}+\\frac{3}{t}y=\\frac{\\cos t}{t^{3}}",
+          "explanation": "Divide every term by t^3 so the equation matches y'+p(t)y=q(t).",
+          "keyConcept": "Standard form",
+          "watchOutFor": "Dividing only some terms"
+        },
+        {
+          "stepNumber": 2,
+          "action": "Compute integrating factor",
+          "latex": "\\mu(t)=e^{\\int \\frac{3}{t}dt}=e^{3\\ln|t|}=t^{3}",
+          "explanation": "Because ∫3/t dt = 3 ln|t|, the exponential simplifies to a power.",
+          "keyConcept": "Integrating factor",
+          "watchOutFor": "Turning e^{3 ln|t|} into 3t instead of t^3"
+        },
+        {
+          "stepNumber": 3,
+          "action": "Multiply the equation by μ(t) and rewrite as a derivative",
+          "latex": "t^{3}\\frac{dy}{dt}+3t^{2}y=\\cos t\\Rightarrow \\frac{d}{dt}\\left(t^{3}y\\right)=\\cos t",
+          "explanation": "This is the product rule in reverse: d/dt(t^3 y)=t^3 y' + 3t^2 y.",
+          "keyConcept": "Exact derivative recognition",
+          "watchOutFor": "Not recognizing the left side as a derivative"
+        },
+        {
+          "stepNumber": 4,
+          "action": "Integrate both sides",
+          "latex": "t^{3}y=\\int \\cos t\\,dt=\\sin t + C",
+          "explanation": "Once simplified, the integral is immediate.",
+          "keyConcept": "Direct integration",
+          "watchOutFor": "Forgetting +C"
+        },
+        {
+          "stepNumber": 5,
+          "action": "Solve for y and apply the initial condition",
+          "latex": "y=\\frac{\\sin t + C}{t^{3}},\\quad 0=y(\\pi)=\\frac{\\sin\\pi + C}{\\pi^{3}}=\\frac{C}{\\pi^{3}}\\Rightarrow C=0",
+          "explanation": "Use y(π)=0 to eliminate C.",
+          "keyConcept": "Initial conditions",
+          "watchOutFor": "Plugging into t^3 y = sin t + C incorrectly"
+        },
+        {
+          "stepNumber": 6,
+          "action": "Final solution",
+          "latex": "y=\\frac{\\sin t}{t^{3}}",
+          "explanation": "Clean final form after applying the initial condition.",
+          "keyConcept": "Final expression",
+          "watchOutFor": "Leaving an unnecessary constant"
+        }
+      ],
+      "finalAnswerLatex": "y=\\frac{\\sin t}{t^{3}}",
+      "commonPitfalls": [
+        "Not dividing by t^3 first",
+        "Wrong integrating factor (e^{3t} instead of t^3)",
+        "Not rewriting as d/dt(t^3 y)",
+        "Forgetting the initial condition"
+      ],
+      "professorSolution": "Divide to y'+(3/t)y=cos t/t^3, IF=t^3, so (t^3 y)'=cos t, integrate: t^3 y=sin t + C, apply y(pi)=0 => C=0, so y=sin t/t^3.",
+      "tricksToMakeItFaster": [
+        "When you see y' coefficient t^3 and the next term 3t^2 y, suspect it is already (t^3 y)'—that recognition skips the IF computation.",
+        "After multiplying by μ, simplify q(t)·μ immediately; here it collapses to cos t."
+      ]
+    },
+    {
+      "id": "activity-9a",
+      "activityNumber": 9,
+      "part": "a",
+      "title": "Linear Drag Model: Solve for v(t)",
+      "topics": [
+        "Linear DE",
+        "Separable Alternative",
+        "Exponential Decay",
+        "Initial Condition (rest)"
+      ],
+      "questionLatex": "m\\frac{dv}{dt}=mg-cv,\\quad v(0)=0",
+      "educationalNotes": {
+        "conceptDemonstrated": "The drag model produces a first-order linear DE with a steady-state (terminal) velocity mg/c.",
+        "keyInsight": "Solution has the form steady-state + transient: v(t)=mg/c + A e^{-ct/m}.",
+        "commonMisconception": "Students swap m and c in the exponent or forget the steady-state term.",
+        "professorEmphasis": "This can be solved as a linear DE or as a separable DE; both paths lead to v= (mg/c)(1-e^{-ct/m})."
+      },
+      "solutionStrategy": "Rewrite as v' + (c/m)v = g and solve via integrating factor (or separation). Use v(0)=0 to determine the constant and express the answer in factored form.",
+      "steps": [
+        {
+          "stepNumber": 1,
+          "action": "Rewrite in standard linear form",
+          "latex": "m\\frac{dv}{dt}=mg-cv\\Rightarrow \\frac{dv}{dt}+\\frac{c}{m}v=g",
+          "explanation": "Divide by m so it matches v' + p v = q.",
+          "keyConcept": "Standard linear form",
+          "watchOutFor": "Dropping the c/m factor"
+        },
+        {
+          "stepNumber": 2,
+          "action": "Compute integrating factor",
+          "latex": "\\mu(t)=e^{\\int \\frac{c}{m}dt}=e^{\\frac{c}{m}t}",
+          "explanation": "Integrating factor for constant coefficient p(t)=c/m.",
+          "keyConcept": "Integrating factor",
+          "watchOutFor": "Putting a negative sign in μ"
+        },
+        {
+          "stepNumber": 3,
+          "action": "Multiply through and rewrite as a product derivative",
+          "latex": "\\frac{d}{dt}\\left(ve^{\\frac{c}{m}t}\\right)=ge^{\\frac{c}{m}t}",
+          "explanation": "Left side becomes (μv)' by design.",
+          "keyConcept": "Exact derivative",
+          "watchOutFor": "Not rewriting the derivative"
+        },
+        {
+          "stepNumber": 4,
+          "action": "Integrate both sides",
+          "latex": "ve^{\\frac{c}{m}t}=\\int ge^{\\frac{c}{m}t}dt=\\frac{mg}{c}e^{\\frac{c}{m}t}+C",
+          "explanation": "Integrate e^{(c/m)t} by dividing by c/m, which multiplies by m/c.",
+          "keyConcept": "Exponential integration scaling",
+          "watchOutFor": "Using m/c instead of c/m in the exponent"
+        },
+        {
+          "stepNumber": 5,
+          "action": "Solve for v(t)",
+          "latex": "v(t)=\\frac{mg}{c}+Ce^{-\\frac{c}{m}t}",
+          "explanation": "Multiply by e^{-ct/m} to isolate v.",
+          "keyConcept": "General solution form (steady + transient)",
+          "watchOutFor": "Incorrect sign in the exponent"
+        },
+        {
+          "stepNumber": 6,
+          "action": "Apply v(0)=0 (dropped from rest)",
+          "latex": "0=v(0)=\\frac{mg}{c}+C\\Rightarrow C=-\\frac{mg}{c}",
+          "explanation": "Initial condition fixes the transient amplitude.",
+          "keyConcept": "Initial condition",
+          "watchOutFor": "Using v(0)=mg/c by mistake"
+        },
+        {
+          "stepNumber": 7,
+          "action": "Write the factored final answer",
+          "latex": "v(t)=\\frac{mg}{c}\\left(1-e^{-\\frac{c}{m}t}\\right)",
+          "explanation": "Factored form highlights the approach to terminal velocity mg/c.",
+          "keyConcept": "Interpretation-ready form",
+          "watchOutFor": "Algebra mistakes when factoring"
+        }
+      ],
+      "finalAnswerLatex": "v(t)=\\frac{mg}{c}\\left(1-e^{-\\frac{c}{m}t}\\right)",
+      "commonPitfalls": [
+        "Swapping m and c in the exponent",
+        "Forgetting the steady-state term mg/c",
+        "Not applying v(0)=0",
+        "Sign error leading to e^{+ct/m} growth"
+      ],
+      "professorSolution": "Solve (as separable or linear) to get v(t)=mg/c (1-e^{-ct/m}).",
+      "tricksToMakeItFaster": [
+        "Memorize the steady+transient structure for constant-coefficient linear DEs: v = v_{ss}+A e^{-kt}. Here v_{ss}=mg/c and k=c/m.",
+        "If you separate variables, keep the log step tight: ln|g-(c/m)v| becomes exponential quickly once you apply v(0)=0."
+      ]
+    },
+    {
+      "id": "activity-9b",
+      "activityNumber": 9,
+      "part": "b",
+      "title": "Terminal Velocity from the Limit",
+      "topics": [
+        "Limits",
+        "Exponential Decay",
+        "Model Interpretation"
+      ],
+      "questionLatex": "\\text{Given }v(t)=\\frac{mg}{c}\\left(1-e^{-\\frac{c}{m}t}\\right),\\;\\text{find }\\lim_{t\\to\\infty}v(t).",
+      "educationalNotes": {
+        "conceptDemonstrated": "Terminal velocity is the steady-state limit as t→∞.",
+        "keyInsight": "Exponential decay term goes to 0, leaving mg/c.",
+        "commonMisconception": "Students say 0 because they confuse terminal velocity with initial velocity.",
+        "professorEmphasis": "Take the limit; e^{-ct/m}→0, so the limiting velocity is mg/c."
+      },
+      "solutionStrategy": "Use the fact that e^{-kt}→0 as t→∞ for k>0, then simplify.",
+      "steps": [
+        {
+          "stepNumber": 1,
+          "action": "Set up the limit",
+          "latex": "\\lim_{t\\to\\infty}v(t)=\\lim_{t\\to\\infty}\\frac{mg}{c}\\left(1-e^{-\\frac{c}{m}t}\\right)",
+          "explanation": "Terminal velocity is defined by the long-time behavior.",
+          "keyConcept": "Terminal/steady-state behavior",
+          "watchOutFor": "Taking the limit before identifying the decaying term"
+        },
+        {
+          "stepNumber": 2,
+          "action": "Evaluate the exponential limit",
+          "latex": "\\lim_{t\\to\\infty}e^{-\\frac{c}{m}t}=0",
+          "explanation": "Since c/m>0, the exponent is negative and grows in magnitude, so the exponential decays.",
+          "keyConcept": "Exponential decay limit",
+          "watchOutFor": "Claiming the exponential diverges"
+        },
+        {
+          "stepNumber": 3,
+          "action": "Conclude the terminal velocity",
+          "latex": "\\lim_{t\\to\\infty}v(t)=\\frac{mg}{c}\\left(1-0\\right)=\\frac{mg}{c}",
+          "explanation": "The transient disappears, leaving the steady-state value.",
+          "keyConcept": "Terminal velocity",
+          "watchOutFor": "Dropping the mg/c constant"
+        }
+      ],
+      "finalAnswerLatex": "\\frac{mg}{c}",
+      "commonPitfalls": [
+        "Confusing terminal velocity with initial velocity",
+        "Forgetting e^{-kt}→0",
+        "Inverting the ratio to c/(mg)"
+      ],
+      "professorSolution": "\\lim_{t\\to\\infty} (mg/c)(1-e^{-ct/m}) = mg/c.",
+      "tricksToMakeItFaster": [
+        "Any solution written as (constant)(1 - e^{-kt}) has terminal value equal to the constant.",
+        "Write ‘as t→∞, e^{-kt}→0’ as a one-line justification."
+      ]
+    },
+    {
+      "id": "activity-10",
+      "activityNumber": 10,
+      "title": "Learning Curve Model: P' = k(M - P)",
+      "topics": [
+        "Linear DE",
+        "Exponential Approach to Equilibrium",
+        "Qualitative Graphing"
+      ],
+      "questionLatex": "\\frac{dP}{dt}=k\\left(M-P(t)\\right)",
+      "educationalNotes": {
+        "conceptDemonstrated": "A first-order linear DE modeling approach to a maximum performance level M.",
+        "keyInsight": "Solution P(t)=M+Ce^{-kt} approaches M as t increases, matching the idea of a learning curve leveling off.",
+        "commonMisconception": "Using e^{kt} growth (wrong sign) or dropping the steady-state term M.",
+        "professorEmphasis": "Solve it as a linear DE: P'+kP=kM, IF=e^{kt}, and graph using the parameter C."
+      },
+      "solutionStrategy": "Rewrite as P'+kP=kM, use integrating factor e^{kt}, integrate, then solve for P. Interpret the constant C to understand starting level and the curve’s approach to M.",
+      "steps": [
+        {
+          "stepNumber": 1,
+          "action": "Rewrite in linear form",
+          "latex": "\\frac{dP}{dt}=k(M-P)\\Rightarrow \\frac{dP}{dt}+kP=kM",
+          "explanation": "Move -kP to the left to match P'+pP=q.",
+          "keyConcept": "Linear DE standard form",
+          "watchOutFor": "Sign error when moving terms"
+        },
+        {
+          "stepNumber": 2,
+          "action": "Compute integrating factor",
+          "latex": "\\mu(t)=e^{\\int k\\,dt}=e^{kt}",
+          "explanation": "With constant coefficient k, IF is e^{kt}.",
+          "keyConcept": "Integrating factor",
+          "watchOutFor": "Using e^{-kt} as μ (wrong)"
+        },
+        {
+          "stepNumber": 3,
+          "action": "Multiply and rewrite as a derivative",
+          "latex": "\\frac{d}{dt}\\left(Pe^{kt}\\right)=kMe^{kt}",
+          "explanation": "Left side becomes (μP)' by design.",
+          "keyConcept": "Product derivative",
+          "watchOutFor": "Forgetting the derivative rewrite"
+        },
+        {
+          "stepNumber": 4,
+          "action": "Integrate and solve for P",
+          "latex": "Pe^{kt}=\\int kMe^{kt}dt=Me^{kt}+C\\Rightarrow P(t)=M+Ce^{-kt}",
+          "explanation": "The integral of kMe^{kt} is Me^{kt} (the k cancels).",
+          "keyConcept": "Efficient exponential integration",
+          "watchOutFor": "Leaving an extra k or using e^{kt} in the final term"
+        },
+        {
+          "stepNumber": 5,
+          "action": "Graph/interpretation cues",
+          "latex": "\\text{If }k>0,\\;\\lim_{t\\to\\infty}P(t)=M.\\;\\text{The sign of }C\\text{ sets whether the curve starts below or above }M.",
+          "explanation": "This connects the formula to the ‘levels off’ learning curve behavior.",
+          "keyConcept": "Qualitative behavior",
+          "watchOutFor": "Graphing e^{+kt} which would explode upward"
+        }
+      ],
+      "finalAnswerLatex": "P(t)=M+Ce^{-kt}",
+      "commonPitfalls": [
+        "Wrong sign in exponent (e^{kt})",
+        "Forgetting the equilibrium level M",
+        "Not recognizing k cancels in the integral",
+        "Sketching a curve that diverges instead of leveling off"
+      ],
+      "professorSolution": "P'+kP=kM, IF=e^{kt}, so (Pe^{kt})'=kMe^{kt} ⇒ Pe^{kt}=Me^{kt}+C ⇒ P=M+Ce^{-kt}.",
+      "tricksToMakeItFaster": [
+        "When you see P' = k(M-P), immediately think ‘approach to equilibrium’: solution is M + (initial offset) e^{-kt}.",
+        "For graphing, pick sample constants (e.g., M=1, k=1, C=-1) to visualize the leveling behavior quickly."
+      ]
+    }
+  ],
+  "algebraicManipulation": {
+    "techniques": [
+      {
+        "name": "Split at the discontinuity (improper integral setup)",
+        "whenToUse": "When the integrand is undefined or unbounded at a point inside the interval of integration.",
+        "howItWorks": [
+          "Find the problematic point c in (a,b).",
+          "Rewrite the integral as \\int_a^c + \\int_c^b.",
+          "Replace each with the appropriate one-sided limit."
+        ],
+        "whyStudentsStruggle": "They treat definite integrals as ‘plug-in an antiderivative’ problems and forget FTC has conditions.",
+        "practiceRecommendation": "Train a pre-check habit: scan denominators for zeros and radicals/logs for domain issues before integrating."
+      },
+      {
+        "name": "Cover-up / plug-in method for constants in partial fractions",
+        "whenToUse": "When you have 1/((x-a)(x-b)) or similar with distinct linear factors.",
+        "howItWorks": [
+          "Set 1=A(x-b)+B(x-a).",
+          "Plug x=a to kill the B-term, plug x=b to kill the A-term."
+        ],
+        "whyStudentsStruggle": "They expand into a system and make algebra mistakes, losing time.",
+        "practiceRecommendation": "Do 10 quick drills where you solve A and B only by plugging roots."
+      },
+      {
+        "name": "Completing the square to expose the arctan template",
+        "whenToUse": "When you have \\int 1/(quadratic) and the quadratic is irreducible (discriminant < 0).",
+        "howItWorks": [
+          "Rewrite ax^2+bx+c into a(x+h)^2+a^2 form.",
+          "Use u=x+h, then apply \\int 1/(u^2+a^2) du."
+        ],
+        "whyStudentsStruggle": "They don’t recognize irreducibility, or they forget the correct constant to add/subtract.",
+        "practiceRecommendation": "Practice completing the square and immediately rewriting constants as perfect squares."
+      },
+      {
+        "name": "Weierstrass substitution simplification",
+        "whenToUse": "Integrals of the form \\int R(\\sin x,\\cos x)dx where R is rational, especially 1/(a+b\\cos x).",
+        "howItWorks": [
+          "Use u=tan(x/2), rewrite dx and cos x as rational functions of u.",
+          "Simplify fully—many (1+u^2) factors cancel—then integrate in u."
+        ],
+        "whyStudentsStruggle": "They forget one of the identities (usually dx) or they stop simplifying too early.",
+        "practiceRecommendation": "Write the three identities from memory and do 3 simplification-only problems (no integration) to build speed."
+      }
+    ],
+    "commonMistakes": [
+      {
+        "mistake": "Using FTC on an interval where the integrand is not continuous",
+        "whyItsWrong": "FTC requires continuity; otherwise the definite integral must be defined via improper limits and may diverge.",
+        "fix": "Split at discontinuities and evaluate one-sided limits.",
+        "preventionStrategy": "Make ‘domain scan’ step zero on every definite integral."
+      },
+      {
+        "mistake": "Dropping chain rule constants in trig arguments",
+        "whyItsWrong": "d/dx[cos(3x+1)] introduces a factor of 3; missing it changes coefficients and the final answer.",
+        "fix": "Differentiate the inside first, write it next to du.",
+        "preventionStrategy": "Box the inside derivative (e.g., (3x+1)'=3) when doing IBP or substitution."
+      },
+      {
+        "mistake": "Using the wrong template: arctan vs log for a^2−u^2",
+        "whyItsWrong": "\\int 1/(a^2+u^2) gives arctan; \\int 1/(a^2-u^2) gives a log form.",
+        "fix": "Check the sign between a^2 and u^2 before choosing the template.",
+        "preventionStrategy": "Write both templates on your scratch paper and circle the sign (+ or −)."
+      }
+    ]
+  },
+  "examStrategy": {
+    "timeManagement": [
+      "Start with quick method-selection checks: continuity (improper), factorability (partial fractions vs complete square), separable vs linear.",
+      "For long IBP cycles, commit to the I/J method immediately; don’t expand into messy algebra mid-way."
+    ],
+    "questionPrioritization": [
+      "Fast wins: Activity 5 (plug roots), Activity 6 (complete square), Activity 8 (spot (t^3 y)' form).",
+      "Medium: Activity 2 (cyclic IBP) once you control signs.",
+      "Concept trap: Activity 1 (FTC misuse) — do the continuity check first."
+    ],
+    "checkingWork": [
+      "For Activity 2, differentiate your final answer quickly: product rule should reproduce e^x cos(3x+1).",
+      "For Activity 9, check behavior: v(0)=0 and v(t) increases toward mg/c.",
+      "For Activity 10, check long-term behavior: P(t) should approach M (not blow up)."
+    ]
+  }
+}

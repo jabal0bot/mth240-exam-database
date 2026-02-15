@@ -43,7 +43,7 @@ export default function TopicBriefingPage({ content, courseId }: TopicBriefingPa
   const [activeTab, setActiveTab] = useState<string>('overview');
   const [isBookmarked, setIsBookmarked] = useState<boolean>(false);
   const [showTOC, setShowTOC] = useState<boolean>(true);
-  const [error, setError] = useState<string | null>(null);
+  const [, setError] = useState<string | null>(null);
 
   // Load bookmark status on mount
   useEffect(() => {

@@ -179,19 +179,20 @@ export function QuestionLibrary({ courseId, onQuestionClick }: QuestionLibraryPr
       result = result.filter((q) => selectedDifficulties.includes(q.difficulty));
     }
 
-    // Sort
-    result.sort((a, b) => {
-      switch (sortBy) {
-        case 'newest':
-          return b.year - a.year;
-        case 'difficulty':
-          const diffOrder = { Easy: 1, Medium: 2, Hard: 3 };
-          return diffOrder[a.difficulty] - diffOrder[b.difficulty];
-        case 'topic':
-          return a.topicName.localeCompare(b.topicName);
-        default:
-          return 0;
-      }
+      // Sort
+      result.sort((a, b) => {
+        switch (sortBy) {
+          case 'newest':
+            return b.year - a.year;
+          case 'difficulty': {
+            const diffOrder = { Easy: 1, Medium: 2, Hard: 3 };
+            return diffOrder[a.difficulty] - diffOrder[b.difficulty];
+          }
+          case 'topic':
+            return a.topicName.localeCompare(b.topicName);
+          default:
+            return 0;
+        }
     });
 
     return result;

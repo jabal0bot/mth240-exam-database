@@ -82,15 +82,11 @@ export default function ProfilePage() {
   const [showChangePasswordModal, setShowChangePasswordModal] = useState(false);
 
   const handleDeleteAccount = async () => {
-    try {
-      await deleteAccount();
-      // Clear local storage and redirect to home
-      localStorage.removeItem('session');
-      navigate('/', { replace: true });
-      window.location.reload(); // Force reload to clear all state
-    } catch (err: any) {
-      throw err; // Let modal handle the error
-    }
+    await deleteAccount();
+    // Clear local storage and redirect to home
+    localStorage.removeItem('session');
+    navigate('/', { replace: true });
+    window.location.reload(); // Force reload to clear all state
   };
 
   useEffect(() => {

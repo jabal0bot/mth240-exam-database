@@ -1,0 +1,45 @@
+- generic [ref=e3]:
+  - complementary [ref=e4]:
+    - generic [ref=e5]:
+      - link "Back to Dashboard" [ref=e6] [cursor=pointer]:
+        - /url: /dashboard
+        - img [ref=e7]
+        - generic [ref=e9]: Back to Dashboard
+      - heading "Calculus 2" [level=2] [ref=e10]
+      - generic [ref=e11]: Calc II
+    - navigation [ref=e12]:
+      - list [ref=e13]:
+        - listitem [ref=e14]:
+          - link "Course Home" [ref=e15] [cursor=pointer]:
+            - /url: /course/mth240
+            - img [ref=e16]
+            - text: Course Home
+        - listitem [ref=e19]:
+          - link "Analysis" [ref=e20] [cursor=pointer]:
+            - /url: /course/mth240/analysis
+            - img [ref=e21]
+            - text: Analysis
+        - listitem [ref=e23]:
+          - link "Archive" [ref=e24] [cursor=pointer]:
+            - /url: /course/mth240/archive
+            - img [ref=e25]
+            - text: Archive
+    - generic [ref=e28]:
+      - link "0 credits" [ref=e29] [cursor=pointer]:
+        - /url: /upgrade
+        - img [ref=e30]
+        - generic [ref=e32]: 0 credits
+      - generic [ref=e33]:
+        - link "Profile" [ref=e34] [cursor=pointer]:
+          - /url: /profile
+          - img [ref=e35]
+          - generic [ref=e38]: Profile
+        - button "Sign out" [ref=e39] [cursor=pointer]
+      - generic [ref=e41]: "SYS: ONLINE • DOC: 0082-C2"
+  - main [ref=e42]:
+    - generic [ref=e54]:
+      - generic [ref=e55]: Error No. ANALYSIS-ERROR
+      - img [ref=e57]
+      - heading "Analysis Error" [level=2] [ref=e59]
+      - paragraph [ref=e60]: Failed to load analysis data. Please try again.
+      - button "Retry" [ref=e61] [cursor=pointer]

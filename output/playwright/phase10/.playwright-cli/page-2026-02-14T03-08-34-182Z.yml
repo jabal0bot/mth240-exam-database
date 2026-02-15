@@ -1,0 +1,320 @@
+- generic [ref=e3]:
+  - complementary [ref=e4]:
+    - generic [ref=e5]:
+      - link "Back to Dashboard" [ref=e6] [cursor=pointer]:
+        - /url: /dashboard
+        - img [ref=e7]
+        - generic [ref=e9]: Back to Dashboard
+      - heading "Calculus 2" [level=2] [ref=e10]
+      - generic [ref=e11]: Calc II
+    - navigation [ref=e12]:
+      - list [ref=e13]:
+        - listitem [ref=e14]:
+          - link "Course Home" [ref=e15] [cursor=pointer]:
+            - /url: /course/mth240
+            - img [ref=e16]
+            - text: Course Home
+        - listitem [ref=e19]:
+          - link "Analysis" [ref=e20] [cursor=pointer]:
+            - /url: /course/mth240/analysis
+            - img [ref=e21]
+            - text: Analysis
+        - listitem [ref=e23]:
+          - link "Archive" [ref=e24] [cursor=pointer]:
+            - /url: /course/mth240/archive
+            - img [ref=e25]
+            - text: Archive
+    - generic [ref=e28]:
+      - link "0 credits" [ref=e29] [cursor=pointer]:
+        - /url: /upgrade
+        - img [ref=e30]
+        - generic [ref=e32]: 0 credits
+      - generic [ref=e33]:
+        - link "Profile" [ref=e34] [cursor=pointer]:
+          - /url: /profile
+          - img [ref=e35]
+          - generic [ref=e38]: Profile
+        - button "Sign out" [ref=e39] [cursor=pointer]
+      - generic [ref=e41]: "SYS: ONLINE • DOC: 0082-C2"
+  - main [ref=e42]:
+    - generic [ref=e45]:
+      - generic [ref=e47]:
+        - generic [ref=e48]:
+          - img [ref=e49]
+          - generic [ref=e51]: mth240
+          - generic [ref=e52]: /
+          - link "Analysis" [ref=e53] [cursor=pointer]:
+            - /url: /course/mth240/analysis
+          - generic [ref=e54]: /
+          - generic [ref=e55]: Midterm Review
+        - generic [ref=e56]:
+          - generic [ref=e57]:
+            - heading "Midterm Review" [level=1] [ref=e58]:
+              - text: Midterm
+              - text: Review
+            - paragraph [ref=e59]: Comprehensive study materials with 11 worked activities, algebraic techniques, and practice quizzes.
+          - link "Back to Analysis" [ref=e61] [cursor=pointer]:
+            - /url: /course/mth240/analysis
+            - img [ref=e62]
+            - text: Back to Analysis
+      - generic [ref=e66]:
+        - button "Overview" [ref=e67] [cursor=pointer]: Overview
+        - button "Worked Examples" [ref=e69] [cursor=pointer]
+        - button "Algebraic Manipulation" [ref=e70] [cursor=pointer]
+        - button "Quiz" [ref=e71] [cursor=pointer]
+      - main [ref=e72]:
+        - generic [ref=e75]:
+          - generic [ref=e76]:
+            - generic [ref=e77]:
+              - img [ref=e79]
+              - heading "Learning Objectives" [level=2] [ref=e83]
+            - paragraph [ref=e84]: "By completing this midterm review, you will be able to:"
+            - generic [ref=e85]:
+              - generic [ref=e86]:
+                - generic [ref=e87]: "1"
+                - paragraph [ref=e88]: Students will diagnose when the Fundamental Theorem of Calculus cannot be applied because of discontinuities and will correctly evaluate (or reject) improper integrals using limits.
+              - generic [ref=e89]:
+                - generic [ref=e90]: "2"
+                - paragraph [ref=e91]: Students will solve cyclic integration-by-parts problems efficiently by naming the original integral, performing two IBP rounds, and algebraically isolating the original integral.
+              - generic [ref=e92]:
+                - generic [ref=e93]: "3"
+                - paragraph [ref=e94]: Students will recognize trig-integral patterns involving odd powers and fractional exponents and will convert the problem into a polynomial integral using identities and substitution.
+              - generic [ref=e95]:
+                - generic [ref=e96]: "4"
+                - paragraph [ref=e97]: Students will apply the Weierstrass substitution t=tan(x/2) to convert rational trig integrals into rational functions and integrate using partial fractions / standard log forms.
+              - generic [ref=e98]:
+                - generic [ref=e99]: "5"
+                - paragraph [ref=e100]: Students will decompose rational functions using partial fractions quickly (including cover-up via plugging roots) and integrate to logarithms correctly.
+              - generic [ref=e101]:
+                - generic [ref=e102]: "6"
+                - paragraph [ref=e103]: Students will identify irreducible quadratics and complete the square to use the arctan template correctly.
+              - generic [ref=e104]:
+                - generic [ref=e105]: "7"
+                - paragraph [ref=e106]: Students will solve separable and linear first-order differential equations, apply initial conditions, and express solutions in both implicit and explicit forms when helpful.
+              - generic [ref=e107]:
+                - generic [ref=e108]: "8"
+                - paragraph [ref=e109]: Students will interpret solutions in applied contexts (terminal velocity, learning curves) and connect the algebraic form to the qualitative graph/behavior.
+          - generic [ref=e110]:
+            - generic [ref=e111]:
+              - img [ref=e113]
+              - heading "Navigation Tips" [level=2] [ref=e116]
+            - generic [ref=e117]:
+              - generic [ref=e118]:
+                - generic [ref=e119]:
+                  - img [ref=e120]
+                  - generic [ref=e122]: Worked Examples
+                - paragraph [ref=e123]: 10 activities with step-by-step solutions and professor insights.
+              - generic [ref=e124]:
+                - generic [ref=e125]:
+                  - img [ref=e126]
+                  - generic [ref=e128]: Algebraic Techniques
+                - paragraph [ref=e129]: Common manipulation patterns and mistake prevention strategies.
+              - generic [ref=e130]:
+                - generic [ref=e131]:
+                  - img [ref=e132]
+                  - generic [ref=e135]: Practice Quiz
+                - paragraph [ref=e136]: Test your understanding with multiple choice questions covering all activities.
+              - generic [ref=e137]:
+                - generic [ref=e138]:
+                  - img [ref=e139]
+                  - generic [ref=e142]: Time Estimate
+                - paragraph [ref=e143]: 8–12 minutes for warmup quiz, plus time for activities.
+          - generic [ref=e144]:
+            - generic [ref=e145]:
+              - img [ref=e147]
+              - heading "Topics Covered" [level=2] [ref=e149]
+            - paragraph [ref=e150]: "Click any topic to view detailed briefings and practice materials:"
+            - generic [ref=e151]:
+              - link "Improper Integrals (FTC limitations)" [ref=e153] [cursor=pointer]:
+                - /url: /course/mth240/analysis/improper_integrals
+                - generic [ref=e155]: Improper Integrals (FTC limitations)
+                - img [ref=e157]
+              - link "Integration by Parts (cyclic integrals)" [ref=e160] [cursor=pointer]:
+                - /url: /course/mth240/analysis/integration_by_parts
+                - generic [ref=e162]: Integration by Parts (cyclic integrals)
+                - img [ref=e164]
+              - link "Trigonometric Integrals (odd powers + fractional exponents)" [ref=e167] [cursor=pointer]:
+                - /url: /course/mth240/analysis/trig_integrals
+                - generic [ref=e169]: Trigonometric Integrals (odd powers + fractional exponents)
+                - img [ref=e171]
+              - link "Weierstrass Substitution" [ref=e174] [cursor=pointer]:
+                - /url: /course/mth240/analysis/trig_substitution
+                - generic [ref=e176]: Weierstrass Substitution
+                - img [ref=e178]
+              - link "Partial Fraction Decomposition" [ref=e181] [cursor=pointer]:
+                - /url: /course/mth240/analysis/partial_fractions
+                - generic [ref=e183]: Partial Fraction Decomposition
+                - img [ref=e185]
+              - link "Completing the Square + Inverse Trig Integrals" [ref=e188] [cursor=pointer]:
+                - /url: /course/mth240/analysis/trig_substitution
+                - generic [ref=e190]: Completing the Square + Inverse Trig Integrals
+                - img [ref=e192]
+              - link "Separable Differential Equations" [ref=e195] [cursor=pointer]:
+                - /url: /course/mth240/analysis/separable_de
+                - generic [ref=e197]: Separable Differential Equations
+                - img [ref=e199]
+              - link "First-Order Linear Differential Equations (Integrating Factor)" [ref=e202] [cursor=pointer]:
+                - /url: /course/mth240/analysis/first_order_linear_de
+                - generic [ref=e204]: First-Order Linear Differential Equations (Integrating Factor)
+                - img [ref=e206]
+              - 'link "Applications: Linear Drag and Terminal Velocity" [ref=e209] [cursor=pointer]':
+                - /url: /course/mth240/analysis/first_order_linear_de
+                - generic [ref=e211]: "Applications: Linear Drag and Terminal Velocity"
+                - img [ref=e213]
+              - 'link "Modeling: Learning Curve Differential Equation" [ref=e216] [cursor=pointer]':
+                - /url: /course/mth240/analysis/separable_de
+                - generic [ref=e218]: "Modeling: Learning Curve Differential Equation"
+                - img [ref=e220]
+          - button "Calculus I Review Essential derivatives and integrals for midterm success" [ref=e224] [cursor=pointer]:
+            - generic [ref=e225]:
+              - img [ref=e227]
+              - generic [ref=e229]:
+                - heading "Calculus I Review" [level=3] [ref=e230]
+                - paragraph [ref=e231]: Essential derivatives and integrals for midterm success
+            - img [ref=e233]
+          - generic [ref=e235]:
+            - generic [ref=e236]:
+              - img [ref=e238]
+              - generic [ref=e241]:
+                - heading "Pre-Req Warmup Quiz" [level=2] [ref=e242]
+                - paragraph [ref=e243]: Test your Calculus I fundamentals before diving into the activities
+            - generic [ref=e244]:
+              - img
+              - img
+              - img
+              - img
+              - generic [ref=e245]:
+                - generic [ref=e247]:
+                  - generic [ref=e248]:
+                    - generic [ref=e249]:
+                      - img [ref=e250]
+                      - generic [ref=e253]: Pre-Req Warmup Quiz (Calc I Review)
+                    - heading "Problem 1 / 10" [level=1] [ref=e254]:
+                      - text: Problem 1
+                      - generic [ref=e255]: / 10
+                    - paragraph [ref=e256]: Checks the exact derivative/integral templates and constant-factor handling used throughout the midterm review activities.
+                  - generic [ref=e257]:
+                    - generic [ref=e258]:
+                      - generic [ref=e259]: Progress
+                      - generic [ref=e260]: 0 / 10 answered
+                    - generic [ref=e261]:
+                      - generic [ref=e262]: Score
+                      - text: —
+                    - generic [ref=e263]:
+                      - generic [ref=e264]: Skills
+                      - generic [ref=e265]: Template recognition (log/arctan/power), Chain-rule constants in integrals
+                    - generic [ref=e266]:
+                      - generic [ref=e267]: Status
+                      - text: Unanswered
+                - generic [ref=e268]:
+                  - button [ref=e269] [cursor=pointer]
+                  - button [ref=e270] [cursor=pointer]
+                  - button [ref=e271] [cursor=pointer]
+                  - button [ref=e272] [cursor=pointer]
+                  - button [ref=e273] [cursor=pointer]
+                  - button [ref=e274] [cursor=pointer]
+                  - button [ref=e275] [cursor=pointer]
+                  - button [ref=e276] [cursor=pointer]
+                  - button [ref=e277] [cursor=pointer]
+                  - button [ref=e278] [cursor=pointer]
+                - generic [ref=e279]:
+                  - img [ref=e282]
+                  - generic [ref=e288]:
+                    - generic:
+                      - generic: ∫
+                    - generic [ref=e290]:
+                      - generic [ref=e291]:
+                        - paragraph [ref=e292]: Which antiderivative is correct?
+                        - generic [ref=e294]:
+                          - generic [ref=e296]:
+                            - math [ref=e298]:
+                              - generic [ref=e301]: ∫
+                            - generic [ref=e303]: ∫
+                          - generic [ref=e305]:
+                            - math [ref=e307]:
+                              - generic [ref=e310]:
+                                - generic [ref=e311]: "1"
+                                - generic [ref=e312]:
+                                  - generic [ref=e313]: x
+                                  - generic [ref=e314]: −
+                                  - generic [ref=e315]: "4"
+                            - generic [ref=e322]:
+                              - generic [ref=e324]: x−4
+                              - generic [ref=e327]: "1"
+                          - generic [ref=e331]: \,dx
+                      - generic [ref=e332]:
+                        - button "A \\ln $\\left$ Report LaTeX rendering issue |x-4 $\\right$ Report LaTeX rendering issue |+C" [ref=e333] [cursor=pointer]:
+                          - generic [ref=e334]: A
+                          - generic [ref=e336]:
+                            - generic [ref=e337]: \ln
+                            - generic [ref=e338]:
+                              - code [ref=e339]: $\left$
+                              - button "Report LaTeX rendering issue" [ref=e340]:
+                                - img [ref=e341]
+                            - generic [ref=e343]: "|x-4"
+                            - generic [ref=e344]:
+                              - code [ref=e345]: $\right$
+                              - button "Report LaTeX rendering issue" [ref=e346]:
+                                - img [ref=e347]
+                            - generic [ref=e349]: "|+C"
+                        - button "B \\ln $\\left$ Report LaTeX rendering issue |x $\\right$ Report LaTeX rendering issue |-4+C" [ref=e350] [cursor=pointer]:
+                          - generic [ref=e351]: B
+                          - generic [ref=e353]:
+                            - generic [ref=e354]: \ln
+                            - generic [ref=e355]:
+                              - code [ref=e356]: $\left$
+                              - button "Report LaTeX rendering issue" [ref=e357]:
+                                - img [ref=e358]
+                            - generic [ref=e360]: "|x"
+                            - generic [ref=e361]:
+                              - code [ref=e362]: $\right$
+                              - button "Report LaTeX rendering issue" [ref=e363]:
+                                - img [ref=e364]
+                            - generic [ref=e366]: "|-4+C"
+                        - button "C +C" [ref=e367] [cursor=pointer]:
+                          - generic [ref=e368]: C
+                          - generic [ref=e370]:
+                            - generic [ref=e372]:
+                              - math [ref=e374]:
+                                - generic [ref=e377]:
+                                  - generic [ref=e378]: "1"
+                                  - generic [ref=e379]:
+                                    - generic [ref=e380]: x
+                                    - generic [ref=e381]: −
+                                    - generic [ref=e382]: "4"
+                              - generic [ref=e389]:
+                                - generic [ref=e391]: x−4
+                                - generic [ref=e394]: "1"
+                            - generic [ref=e398]: +C
+                        - button "D \\ln +C" [ref=e399] [cursor=pointer]:
+                          - generic [ref=e400]: D
+                          - generic [ref=e402]:
+                            - generic [ref=e403]: \ln
+                            - generic [ref=e405]:
+                              - math [ref=e407]:
+                                - generic [ref=e409]:
+                                  - generic [ref=e410]: (
+                                  - generic [ref=e411]: x
+                                  - generic [ref=e412]: −
+                                  - generic [ref=e413]: "4"
+                                  - generic [ref=e414]: )
+                              - generic [ref=e417]: (x − 4)
+                            - generic [ref=e418]: +C
+                - generic [ref=e419]:
+                  - button "Previous Problem" [disabled] [ref=e420] [cursor=pointer]:
+                    - img [ref=e422]
+                    - generic [ref=e424]:
+                      - generic [ref=e425]: Previous
+                      - text: Problem
+                  - button "Next Problem" [ref=e426] [cursor=pointer]:
+                    - generic [ref=e427]:
+                      - generic [ref=e428]: Next
+                      - text: Problem
+                    - img [ref=e430]
+          - paragraph [ref=e433]: "Document: Lecture 11 Midterm Test Review | 10 Activities | 10 Topics"
+      - generic [ref=e435]:
+        - generic [ref=e436]:
+          - generic [ref=e437]: Ref. MIDTERM-REVIEW-2025
+          - generic [ref=e438]: "|"
+          - generic [ref=e439]: 11 Activities
+        - generic [ref=e440]: Lecture 11 Midterm Test Review

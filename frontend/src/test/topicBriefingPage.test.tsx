@@ -27,7 +27,7 @@ vi.mock('../components/TopicBriefing/TopicHero', () => ({
 }));
 
 vi.mock('../components/TopicBriefing/TopicTabNavigation', () => ({
-  default: ({ activeTab, onTabChange }: { activeTab: string; onTabChange: (tab: string) => void }) => (
+  default: ({ onTabChange }: { activeTab: string; onTabChange: (tab: string) => void }) => (
     <div data-testid="tab-navigation">
       <button onClick={() => onTabChange('overview')}>Overview</button>
       <button onClick={() => onTabChange('pattern-1')}>Pattern 1</button>

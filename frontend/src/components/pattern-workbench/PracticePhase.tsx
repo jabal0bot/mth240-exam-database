@@ -149,7 +149,7 @@ export default function PracticePhase({
         if (!cancelled) {
           setQuestions(payload);
         }
-      } catch (loadError) {
+      } catch {
         if (!cancelled) {
           setQuestions([fallbackQuestion(pattern)]);
           setError('Loaded fallback practice set because live question fetch failed.');

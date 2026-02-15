@@ -179,6 +179,14 @@ export default function TopicAnalysisDetail() {
         setLoading(false);
         return;
       }
+
+      const localTopicContentAvailable = topicId === 'integration_by_parts' || !!TOPIC_CONTENT_MAP[topicId];
+      if (localTopicContentAvailable) {
+        setError(null);
+        setLoading(false);
+        return;
+      }
+
       try {
         setLoading(true);
         const data = await apiGet<TopicBriefing>(`/api/courses/${slug}/topics/${topicId}`);
@@ -223,26 +231,6 @@ export default function TopicAnalysisDetail() {
     );
   }
 
-  if (error || !briefing) {
-    return (
-      <div className="p-8 lg:p-12">
-        <div className="text-center py-16">
-          <p className="font-sans text-pencil-gray">Failed to load topic briefing.</p>
-          <button
-            onClick={() => window.location.reload()}
-            className="mt-4 text-blueprint-navy hover:underline"
-          >
-            Try again
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  const { topic, stats, patterns, techniques, pitfalls, examples, study_strategy, confidence_checklist, practice_recommendation, cross_topic_links, question_types } = briefing;
-  const frequencyPercentage = Math.round(stats.appearance_rate * 100);
-  const recency = getRecencyLabel(stats.recency_score);
-
   // Special handling for Integration by Parts - use premium IBP Briefing Page (golden reference)
   if (topicId === 'integration_by_parts') {
     return (
@@ -262,6 +250,26 @@ export default function TopicAnalysisDetail() {
       />
     );
   }
+
+  if (error || !briefing) {
+    return (
+      <div className="p-8 lg:p-12">
+        <div className="text-center py-16">
+          <p className="font-sans text-pencil-gray">Failed to load topic briefing.</p>
+          <button
+            onClick={() => window.location.reload()}
+            className="mt-4 text-blueprint-navy hover:underline"
+          >
+            Try again
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const { topic, stats, patterns, techniques, pitfalls, examples, study_strategy, confidence_checklist, practice_recommendation, cross_topic_links, question_types } = briefing;
+  const frequencyPercentage = Math.round(stats.appearance_rate * 100);
+  const recency = getRecencyLabel(stats.recency_score);
 
   return (
     <motion.div

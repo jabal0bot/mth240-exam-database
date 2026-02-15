@@ -1,0 +1,361 @@
+- generic [ref=e3]:
+  - complementary [ref=e4]:
+    - generic [ref=e5]:
+      - link "Back to Dashboard" [ref=e6] [cursor=pointer]:
+        - /url: /dashboard
+        - img [ref=e7]
+        - generic [ref=e9]: Back to Dashboard
+      - heading "Calculus 2" [level=2] [ref=e10]
+      - generic [ref=e11]: Calc II
+    - navigation [ref=e12]:
+      - list [ref=e13]:
+        - listitem [ref=e14]:
+          - link "Course Home" [ref=e15] [cursor=pointer]:
+            - /url: /course/mth240
+            - img [ref=e16]
+            - text: Course Home
+        - listitem [ref=e19]:
+          - link "Analysis" [ref=e20] [cursor=pointer]:
+            - /url: /course/mth240/analysis
+            - img [ref=e21]
+            - text: Analysis
+        - listitem [ref=e23]:
+          - link "Archive" [ref=e24] [cursor=pointer]:
+            - /url: /course/mth240/archive
+            - img [ref=e25]
+            - text: Archive
+    - generic [ref=e28]:
+      - link "0 credits" [ref=e29] [cursor=pointer]:
+        - /url: /upgrade
+        - img [ref=e30]
+        - generic [ref=e32]: 0 credits
+      - generic [ref=e33]:
+        - link "Profile" [ref=e34] [cursor=pointer]:
+          - /url: /profile
+          - img [ref=e35]
+          - generic [ref=e38]: Profile
+        - button "Sign out" [ref=e39] [cursor=pointer]
+      - generic [ref=e41]: "SYS: ONLINE • DOC: 0082-C2"
+  - main [ref=e42]:
+    - generic [ref=e45]:
+      - generic [ref=e47]:
+        - generic [ref=e48]:
+          - img [ref=e49]
+          - generic [ref=e51]: mth240
+          - generic [ref=e52]: /
+          - link "Analysis" [ref=e53] [cursor=pointer]:
+            - /url: /course/mth240/analysis
+          - generic [ref=e54]: /
+          - generic [ref=e55]: Midterm Review
+        - generic [ref=e56]:
+          - generic [ref=e57]:
+            - heading "Midterm Review" [level=1] [ref=e58]:
+              - text: Midterm
+              - text: Review
+            - paragraph [ref=e59]: Comprehensive study materials with 11 worked activities, algebraic techniques, and practice quizzes.
+          - link "Back to Analysis" [ref=e61] [cursor=pointer]:
+            - /url: /course/mth240/analysis
+            - img [ref=e62]
+            - text: Back to Analysis
+      - generic [ref=e66]:
+        - button "Overview" [ref=e67] [cursor=pointer]
+        - button "Worked Examples" [ref=e69] [cursor=pointer]
+        - button "Algebraic Manipulation" [active] [ref=e70] [cursor=pointer]: Algebraic Manipulation
+        - button "Quiz" [ref=e71] [cursor=pointer]
+      - main [ref=e72]:
+        - generic [ref=e1247]:
+          - generic [ref=e1249]:
+            - generic [ref=e1250]:
+              - img [ref=e1252]
+              - generic [ref=e1254]:
+                - heading "Algebraic Manipulation" [level=2] [ref=e1255]
+                - paragraph [ref=e1256]: Essential Techniques & Common Pitfalls
+            - paragraph [ref=e1257]: Master these algebraic techniques to avoid the most common errors on the midterm. Each technique includes step-by-step guidance and explains why students typically struggle. Review the common mistakes section to build defensive habits.
+          - generic [ref=e1258]:
+            - generic [ref=e1259]:
+              - img [ref=e1260]
+              - heading "Key Techniques" [level=3] [ref=e1262]
+              - generic [ref=e1264]: 4 techniques
+            - generic [ref=e1265]:
+              - generic [ref=e1268]:
+                - generic [ref=e1269]:
+                  - generic [ref=e1270]:
+                    - img [ref=e1271]
+                    - generic [ref=e1273]: Technique 1
+                  - heading "Split at the discontinuity (improper integral setup)" [level=3] [ref=e1274]:
+                    - generic [ref=e1275]: Split at the discontinuity (improper integral setup)
+                - generic [ref=e1276]:
+                  - generic [ref=e1277]:
+                    - img [ref=e1278]
+                    - generic [ref=e1280]: When to Use
+                  - paragraph [ref=e1281]:
+                    - generic [ref=e1282]: When the integrand is undefined or unbounded at a point inside the interval of integration.
+                - generic [ref=e1283]:
+                  - text: How It Works
+                  - list [ref=e1284]:
+                    - listitem [ref=e1285]:
+                      - generic [ref=e1287]: "1"
+                      - generic [ref=e1289]: Find the problematic point c in (a,b).
+                    - listitem [ref=e1290]:
+                      - generic [ref=e1292]: "2"
+                      - generic [ref=e1294]:
+                        - generic [ref=e1295]: Rewrite the integral as
+                        - generic [ref=e1297]:
+                          - math [ref=e1299]:
+                            - generic [ref=e1302]:
+                              - generic [ref=e1303]: ∫
+                              - generic [ref=e1304]: a
+                              - generic [ref=e1305]: c
+                          - generic [ref=e1308]:
+                            - text: ∫
+                            - generic [ref=e1312]:
+                              - generic [ref=e1313]: a
+                              - generic [ref=e1314]: c
+                        - generic [ref=e1318]: +
+                        - generic [ref=e1320]:
+                          - math [ref=e1322]:
+                            - generic [ref=e1325]:
+                              - generic [ref=e1326]: ∫
+                              - generic [ref=e1327]: c
+                              - generic [ref=e1328]: b
+                          - generic [ref=e1331]:
+                            - text: ∫
+                            - generic [ref=e1335]:
+                              - generic [ref=e1336]: c
+                              - generic [ref=e1337]: b
+                        - generic [ref=e1341]: .
+                    - listitem [ref=e1342]:
+                      - generic [ref=e1344]: "3"
+                      - generic [ref=e1346]: Replace each with the appropriate one-sided limit.
+                - generic [ref=e1347]:
+                  - generic [ref=e1348]:
+                    - img [ref=e1349]
+                    - generic [ref=e1351]: Why Students Struggle
+                  - paragraph [ref=e1352]:
+                    - generic [ref=e1353]: They treat definite integrals as ‘plug-in an antiderivative’ problems and forget FTC has conditions.
+                - generic [ref=e1354]:
+                  - text: Practice Recommendation
+                  - paragraph [ref=e1355]:
+                    - generic [ref=e1356]: "Train a pre-check habit: scan denominators for zeros and radicals/logs for domain issues before integrating."
+              - generic [ref=e1359]:
+                - generic [ref=e1360]:
+                  - generic [ref=e1361]:
+                    - img [ref=e1362]
+                    - generic [ref=e1364]: Technique 2
+                  - heading "Cover-up / plug-in method for constants in partial fractions" [level=3] [ref=e1365]:
+                    - generic [ref=e1366]: Cover-up / plug-in method for constants in partial fractions
+                - generic [ref=e1367]:
+                  - generic [ref=e1368]:
+                    - img [ref=e1369]
+                    - generic [ref=e1371]: When to Use
+                  - paragraph [ref=e1372]:
+                    - generic [ref=e1373]: When you have 1/((x-a)(x-b)) or similar with distinct linear factors.
+                - generic [ref=e1374]:
+                  - text: How It Works
+                  - list [ref=e1375]:
+                    - listitem [ref=e1376]:
+                      - generic [ref=e1378]: "1"
+                      - generic [ref=e1380]: Set 1=A(x-b)+B(x-a).
+                    - listitem [ref=e1381]:
+                      - generic [ref=e1383]: "2"
+                      - generic [ref=e1385]: Plug x=a to kill the B-term, plug x=b to kill the A-term.
+                - generic [ref=e1386]:
+                  - generic [ref=e1387]:
+                    - img [ref=e1388]
+                    - generic [ref=e1390]: Why Students Struggle
+                  - paragraph [ref=e1391]:
+                    - generic [ref=e1392]: They expand into a system and make algebra mistakes, losing time.
+                - generic [ref=e1393]:
+                  - text: Practice Recommendation
+                  - paragraph [ref=e1394]:
+                    - generic [ref=e1395]: Do 10 quick drills where you solve A and B only by plugging roots.
+              - generic [ref=e1398]:
+                - generic [ref=e1399]:
+                  - generic [ref=e1400]:
+                    - img [ref=e1401]
+                    - generic [ref=e1403]: Technique 3
+                  - heading "Completing the square to expose the arctan template" [level=3] [ref=e1404]:
+                    - generic [ref=e1405]: Completing the square to expose the arctan template
+                - generic [ref=e1406]:
+                  - generic [ref=e1407]:
+                    - img [ref=e1408]
+                    - generic [ref=e1410]: When to Use
+                  - paragraph [ref=e1411]:
+                    - generic [ref=e1412]:
+                      - generic [ref=e1413]: When you have
+                      - generic [ref=e1415]:
+                        - math [ref=e1417]:
+                          - generic [ref=e1420]: ∫
+                        - generic [ref=e1422]: ∫
+                      - generic [ref=e1423]: 1/(quadratic) and the quadratic is irreducible (discriminant < 0).
+                - generic [ref=e1424]:
+                  - text: How It Works
+                  - list [ref=e1425]:
+                    - listitem [ref=e1426]:
+                      - generic [ref=e1428]: "1"
+                      - generic [ref=e1430]: Rewrite ax^2+bx+c into a(x+h)^2+a^2 form.
+                    - listitem [ref=e1431]:
+                      - generic [ref=e1433]: "2"
+                      - generic [ref=e1435]:
+                        - generic [ref=e1436]: Use u=x+h, then apply
+                        - generic [ref=e1438]:
+                          - math [ref=e1440]:
+                            - generic [ref=e1443]: ∫
+                          - generic [ref=e1445]: ∫
+                        - generic [ref=e1446]: 1/(u^2+a^2) du.
+                - generic [ref=e1447]:
+                  - generic [ref=e1448]:
+                    - img [ref=e1449]
+                    - generic [ref=e1451]: Why Students Struggle
+                  - paragraph [ref=e1452]:
+                    - generic [ref=e1453]: They don’t recognize irreducibility, or they forget the correct constant to add/subtract.
+                - generic [ref=e1454]:
+                  - text: Practice Recommendation
+                  - paragraph [ref=e1455]:
+                    - generic [ref=e1456]: Practice completing the square and immediately rewriting constants as perfect squares.
+              - generic [ref=e1459]:
+                - generic [ref=e1460]:
+                  - generic [ref=e1461]:
+                    - img [ref=e1462]
+                    - generic [ref=e1464]: Technique 4
+                  - heading "Weierstrass substitution simplification" [level=3] [ref=e1465]:
+                    - generic [ref=e1466]: Weierstrass substitution simplification
+                - generic [ref=e1467]:
+                  - generic [ref=e1468]:
+                    - img [ref=e1469]
+                    - generic [ref=e1471]: When to Use
+                  - paragraph [ref=e1472]:
+                    - generic [ref=e1473]:
+                      - generic [ref=e1474]: Integrals of the form
+                      - generic [ref=e1476]:
+                        - math [ref=e1478]:
+                          - generic [ref=e1481]: ∫
+                        - generic [ref=e1483]: ∫
+                      - generic [ref=e1484]: R(\sin x,\cos x)dx where R is rational, especially 1/(a+b\cos x).
+                - generic [ref=e1485]:
+                  - text: How It Works
+                  - list [ref=e1486]:
+                    - listitem [ref=e1487]:
+                      - generic [ref=e1489]: "1"
+                      - generic [ref=e1491]: Use u=tan(x/2), rewrite dx and cos x as rational functions of u.
+                    - listitem [ref=e1492]:
+                      - generic [ref=e1494]: "2"
+                      - generic [ref=e1496]: Simplify fully—many (1+u^2) factors cancel—then integrate in u.
+                - generic [ref=e1497]:
+                  - generic [ref=e1498]:
+                    - img [ref=e1499]
+                    - generic [ref=e1501]: Why Students Struggle
+                  - paragraph [ref=e1502]:
+                    - generic [ref=e1503]: They forget one of the identities (usually dx) or they stop simplifying too early.
+                - generic [ref=e1504]:
+                  - text: Practice Recommendation
+                  - paragraph [ref=e1505]:
+                    - generic [ref=e1506]: Write the three identities from memory and do 3 simplification-only problems (no integration) to build speed.
+          - generic [ref=e1507]:
+            - generic [ref=e1508]:
+              - img [ref=e1509]
+              - heading "Common Mistakes" [level=3] [ref=e1511]
+              - generic [ref=e1513]: 3 alerts
+            - generic [ref=e1514]:
+              - generic [ref=e1515]:
+                - generic [ref=e1517]:
+                  - generic [ref=e1518]:
+                    - img [ref=e1520]
+                    - generic [ref=e1522]:
+                      - generic [ref=e1523]: Common Mistake 1
+                      - heading "Using FTC on an interval where the integrand is not continuous" [level=4] [ref=e1524]:
+                        - generic [ref=e1525]: Using FTC on an interval where the integrand is not continuous
+                  - generic [ref=e1526]:
+                    - generic [ref=e1527]:
+                      - img [ref=e1528]
+                      - generic [ref=e1532]: Why It's Wrong
+                    - paragraph [ref=e1533]:
+                      - generic [ref=e1534]: FTC requires continuity; otherwise the definite integral must be defined via improper limits and may diverge.
+                  - generic [ref=e1535]:
+                    - generic [ref=e1536]:
+                      - img [ref=e1537]
+                      - generic [ref=e1540]: How to Fix
+                    - paragraph [ref=e1541]:
+                      - generic [ref=e1542]: Split at discontinuities and evaluate one-sided limits.
+                  - generic [ref=e1543]:
+                    - generic [ref=e1544]:
+                      - img [ref=e1545]
+                      - generic [ref=e1547]: Prevention Strategy
+                    - paragraph [ref=e1548]:
+                      - generic [ref=e1549]: Make ‘domain scan’ step zero on every definite integral.
+                - generic [ref=e1550]: Watch Out
+              - generic [ref=e1551]:
+                - generic [ref=e1553]:
+                  - generic [ref=e1554]:
+                    - img [ref=e1556]
+                    - generic [ref=e1558]:
+                      - generic [ref=e1559]: Common Mistake 2
+                      - heading "Dropping chain rule constants in trig arguments" [level=4] [ref=e1560]:
+                        - generic [ref=e1561]: Dropping chain rule constants in trig arguments
+                  - generic [ref=e1562]:
+                    - generic [ref=e1563]:
+                      - img [ref=e1564]
+                      - generic [ref=e1568]: Why It's Wrong
+                    - paragraph [ref=e1569]:
+                      - generic [ref=e1570]: d/dx[cos(3x+1)] introduces a factor of 3; missing it changes coefficients and the final answer.
+                  - generic [ref=e1571]:
+                    - generic [ref=e1572]:
+                      - img [ref=e1573]
+                      - generic [ref=e1576]: How to Fix
+                    - paragraph [ref=e1577]:
+                      - generic [ref=e1578]: Differentiate the inside first, write it next to du.
+                  - generic [ref=e1579]:
+                    - generic [ref=e1580]:
+                      - img [ref=e1581]
+                      - generic [ref=e1583]: Prevention Strategy
+                    - paragraph [ref=e1584]:
+                      - generic [ref=e1585]: Box the inside derivative (e.g., (3x+1)'=3) when doing IBP or substitution.
+                - generic [ref=e1586]: Watch Out
+              - generic [ref=e1587]:
+                - generic [ref=e1589]:
+                  - generic [ref=e1590]:
+                    - img [ref=e1592]
+                    - generic [ref=e1594]:
+                      - generic [ref=e1595]: Common Mistake 3
+                      - 'heading "Using the wrong template: arctan vs log for a^2−u^2" [level=4] [ref=e1596]':
+                        - generic [ref=e1597]: "Using the wrong template: arctan vs log for a^2−u^2"
+                  - generic [ref=e1598]:
+                    - generic [ref=e1599]:
+                      - img [ref=e1600]
+                      - generic [ref=e1604]: Why It's Wrong
+                    - paragraph [ref=e1605]:
+                      - generic [ref=e1606]:
+                        - generic [ref=e1608]:
+                          - math [ref=e1610]:
+                            - generic [ref=e1613]: ∫
+                          - generic [ref=e1615]: ∫
+                        - generic [ref=e1616]: 1/(a^2+u^2) gives arctan;
+                        - generic [ref=e1618]:
+                          - math [ref=e1620]:
+                            - generic [ref=e1623]: ∫
+                          - generic [ref=e1625]: ∫
+                        - generic [ref=e1626]: 1/(a^2-u^2) gives a log form.
+                  - generic [ref=e1627]:
+                    - generic [ref=e1628]:
+                      - img [ref=e1629]
+                      - generic [ref=e1632]: How to Fix
+                    - paragraph [ref=e1633]:
+                      - generic [ref=e1634]: Check the sign between a^2 and u^2 before choosing the template.
+                  - generic [ref=e1635]:
+                    - generic [ref=e1636]:
+                      - img [ref=e1637]
+                      - generic [ref=e1639]: Prevention Strategy
+                    - paragraph [ref=e1640]:
+                      - generic [ref=e1641]: Write both templates on your scratch paper and circle the sign (+ or −).
+                - generic [ref=e1642]: Watch Out
+          - generic [ref=e1644]:
+            - generic [ref=e1646]: "!"
+            - paragraph [ref=e1648]:
+              - strong [ref=e1649]: "Study Tip:"
+              - text: Practice each technique with at least 3 different problems before the exam. The mistakes shown here represent the most common point deductions on midterms. When you encounter a problem, mentally check against these pitfalls before starting your solution.
+      - generic [ref=e446]:
+        - generic [ref=e447]:
+          - generic [ref=e448]: Ref. MIDTERM-REVIEW-2025
+          - generic [ref=e449]: "|"
+          - generic [ref=e450]: 11 Activities
+        - generic [ref=e451]: Lecture 11 Midterm Test Review

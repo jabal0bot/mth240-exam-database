@@ -560,7 +560,7 @@ export const TECHNIQUE_METADATA: Record<string, TechniqueMetadata> = {
   direct_integration: {
     id: 'direct_integration',
     displayName: 'Direct Integration',
-    description: 'Solving DEs of form $\frac{dy}{dx} = f(x)$ by direct integration: $y = \int f(x) \, dx + C$',
+    description: 'Solving DEs of form $\\frac{dy}{dx} = f(x)$ by direct integration: $y = \\int f(x) \\, dx + C$',
     commonTraps: [
       'Not recognizing when a DE is directly integrable (no y on right side)',
       'Forgetting the constant of integration +C',
@@ -619,7 +619,7 @@ export const TECHNIQUE_METADATA: Record<string, TechniqueMetadata> = {
   separation_of_variables: {
     id: 'separation_of_variables',
     displayName: 'Separation of Variables',
-    description: 'Rewriting $\frac{dy}{dx} = f(x)g(y)$ as $\frac{dy}{g(y)} = f(x) \, dx$ and integrating both sides',
+    description: 'Rewriting $\\frac{dy}{dx} = f(x)g(y)$ as $\\frac{dy}{g(y)} = f(x) \\, dx$ and integrating both sides',
     commonTraps: [
       'Not recognizing separable form — missing that terms can be factored',
       'Division by zero: losing solutions when dividing by g(y)',
