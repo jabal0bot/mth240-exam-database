@@ -1,5 +1,6 @@
 // schemas.ts - Zod schemas for runtime validation of topic content
 import { z } from 'zod';
+import type { TopicContent, TopicPattern } from './types';
 
 // Related question schema
 export const relatedQuestionSchema = z.object({
@@ -75,11 +76,14 @@ export const decisionTreeStepSchema = z.object({
   no: decisionTreeBranchSchema,
 });
 
-// Study strategy schema
-export const studyStrategySchema = z.object({
-  decision_tree: z.array(decisionTreeStepSchema).optional(),
-  professor_tips: z.array(z.string()).optional(),
-});
+// Study strategy schema (supports both object and string array formats)
+export const studyStrategySchema = z.union([
+  z.object({
+    decision_tree: z.array(decisionTreeStepSchema).optional(),
+    professor_tips: z.array(z.string()).optional(),
+  }),
+  z.array(z.string()),
+]);
 
 // Main topic content schema
 export const topicContentSchema = z.object({
@@ -125,7 +129,7 @@ export function safeValidateTopicContent(
  * - Merges common_pitfalls into pitfalls
  * - Ensures all optional arrays have default values
  */
-export function normalizePattern(pattern: ValidatedTopicPattern): ValidatedTopicPattern {
+export function normalizePattern(pattern: ValidatedTopicPattern): TopicPattern {
   return {
     ...pattern,
     // Normalize pitfalls: use common_pitfalls as fallback, ensure array exists
@@ -142,10 +146,17 @@ export function normalizePattern(pattern: ValidatedTopicPattern): ValidatedTopic
  * - Normalizes all patterns
  * - Ensures consistent structure
  */
-export function normalizeTopicContent(content: ValidatedTopicContent): ValidatedTopicContent {
+export function normalizeTopicContent(content: ValidatedTopicContent): TopicContent {
+  const normalizedStudyStrategy = Array.isArray(content.study_strategy)
+    ? {
+        decision_tree: [],
+        professor_tips: content.study_strategy,
+      }
+    : content.study_strategy ?? { decision_tree: [], professor_tips: [] };
+
   return {
     ...content,
     patterns: content.patterns.map(normalizePattern),
-    study_strategy: content.study_strategy ?? { decision_tree: [], professor_tips: [] },
+    study_strategy: normalizedStudyStrategy,
   };
 }

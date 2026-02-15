@@ -36,6 +36,7 @@ export default function RecognitionPhase({ pattern, onComplete }: RecognitionPha
   const duahPattern = pattern.tutor;
 
   const cueOptions = useMemo(() => {
+    void attemptCount;
     const correctCue = duahPattern?.exam_cues[0] || pattern.identification_signal;
     const allCues = DEFAULT_DISTRACTOR_CUES.filter((cue) => cue !== correctCue);
 

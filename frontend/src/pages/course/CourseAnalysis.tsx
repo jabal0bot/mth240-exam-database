@@ -1,7 +1,8 @@
 import { useEffect, useState, useRef } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Lock, ArrowRight, BookOpen, Compass, Grid3X3, AlertCircle } from 'lucide-react';
+import ManilaFolderCard from '../../components/MidtermReview/ManilaFolderCard';
 import { API_URL } from '../../lib/api';
 import type { Chapter, DetailedAnalysisResponse } from '../../types/analysis';
 import {
@@ -64,20 +65,99 @@ const arrowVariants = {
   hover: { x: 4, transition: { type: 'spring' as const, stiffness: 400 } },
 };
 
+const DEMO_FALLBACK_CHAPTERS: Chapter[] = [
+  {
+    id: 'integration',
+    name: 'Integration',
+    chapterNum: '3',
+    totalQuestions: 142,
+    frequencyScore: 0.84,
+    sections: [
+      {
+        id: 'integration_by_parts',
+        name: 'Integration by Parts',
+        sectionNum: '3.1',
+        totalQuestions: 38,
+        avgDifficulty: 3.1,
+        avgTime: 6,
+        frequency: 0.82,
+        techniques: [],
+      },
+      {
+        id: 'trig_integrals',
+        name: 'Trigonometric Integrals',
+        sectionNum: '3.2',
+        totalQuestions: 31,
+        avgDifficulty: 3.3,
+        avgTime: 7,
+        frequency: 0.75,
+        techniques: [],
+      },
+      {
+        id: 'partial_fractions',
+        name: 'Partial Fractions',
+        sectionNum: '3.3',
+        totalQuestions: 29,
+        avgDifficulty: 3.4,
+        avgTime: 7,
+        frequency: 0.69,
+        techniques: [],
+      },
+    ],
+  },
+  {
+    id: 'differential_equations',
+    name: 'Differential Equations',
+    chapterNum: '4',
+    totalQuestions: 119,
+    frequencyScore: 0.76,
+    sections: [
+      {
+        id: 'separable_de',
+        name: 'Separable Equations',
+        sectionNum: '4.1',
+        totalQuestions: 34,
+        avgDifficulty: 3,
+        avgTime: 6,
+        frequency: 0.78,
+        techniques: [],
+      },
+      {
+        id: 'first_order_linear_de',
+        name: 'First-Order Linear DE',
+        sectionNum: '4.2',
+        totalQuestions: 27,
+        avgDifficulty: 3.2,
+        avgTime: 7,
+        frequency: 0.7,
+        techniques: [],
+      },
+      {
+        id: 'applications_de',
+        name: 'Applied Differential Models',
+        sectionNum: '4.3',
+        totalQuestions: 21,
+        avgDifficulty: 3.4,
+        avgTime: 8,
+        frequency: 0.61,
+        techniques: [],
+      },
+    ],
+  },
+];
+
 export default function CourseAnalysis() {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const isDemo = searchParams.get('demo') === 'true';
   const [hasAccess, setHasAccess] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [chapters, setChapters] = useState<Chapter[]>([]);
   const [hoveredChapter, setHoveredChapter] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [reducedMotion, setReducedMotion] = useState(false);
+  const [reducedMotion] = useState(() => prefersReducedMotion());
   const containerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    setReducedMotion(prefersReducedMotion());
-  }, []);
 
   useEffect(() => {
     const load = async () => {
@@ -88,12 +168,25 @@ export default function CourseAnalysis() {
         });
 
         if (response.status === 402) {
+          if (isDemo) {
+            setHasAccess(true);
+            setChapters(DEMO_FALLBACK_CHAPTERS);
+            setIsLoading(false);
+            return;
+          }
           setHasAccess(false);
           setIsLoading(false);
           return;
         }
 
         if (!response.ok) {
+          if (isDemo) {
+            setHasAccess(true);
+            setChapters(DEMO_FALLBACK_CHAPTERS);
+            setError(null);
+            setIsLoading(false);
+            return;
+          }
           console.error('Failed to load analysis:', response.status);
           setError('Failed to load analysis data. Please try again.');
           setIsLoading(false);
@@ -102,16 +195,27 @@ export default function CourseAnalysis() {
 
         const data: DetailedAnalysisResponse = await response.json();
         setHasAccess(true);
-        setChapters(data.chapters || []);
+        if (isDemo && (!data.chapters || data.chapters.length === 0)) {
+          setChapters(DEMO_FALLBACK_CHAPTERS);
+        } else {
+          setChapters(data.chapters || []);
+        }
         setIsLoading(false);
       } catch (err) {
+        if (isDemo) {
+          setHasAccess(true);
+          setChapters(DEMO_FALLBACK_CHAPTERS);
+          setError(null);
+          setIsLoading(false);
+          return;
+        }
         console.error('Analysis load error:', err);
         setError('An unexpected error occurred. Please try again later.');
         setIsLoading(false);
       }
     };
     load();
-  }, [slug]);
+  }, [slug, isDemo]);
 
   const handleChapterClick = (chapterId: string) => {
     navigate(`/course/${slug}/analysis/chapter/${chapterId}`);
@@ -473,6 +577,13 @@ export default function CourseAnalysis() {
                   </motion.div>
                 );
               })}
+            </div>
+
+            {/* Midterm Review Card - Centered below chapter cards */}
+            <div className="mt-16 flex justify-center">
+              <div className="w-full max-w-3xl">
+                <ManilaFolderCard slug={slug || ''} />
+              </div>
             </div>
           </motion.div>
         </main>

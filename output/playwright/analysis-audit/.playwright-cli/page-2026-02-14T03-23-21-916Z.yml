@@ -1,0 +1,823 @@
+- generic [ref=e3]:
+  - complementary [ref=e4]:
+    - generic [ref=e5]:
+      - link "Back to Dashboard" [ref=e6] [cursor=pointer]:
+        - /url: /dashboard
+        - img [ref=e7]
+        - generic [ref=e9]: Back to Dashboard
+      - heading "Calculus 2" [level=2] [ref=e10]
+      - generic [ref=e11]: Calc II
+    - navigation [ref=e12]:
+      - list [ref=e13]:
+        - listitem [ref=e14]:
+          - link "Course Home" [ref=e15] [cursor=pointer]:
+            - /url: /course/mth240
+            - img [ref=e16]
+            - text: Course Home
+        - listitem [ref=e19]:
+          - link "Analysis" [ref=e20] [cursor=pointer]:
+            - /url: /course/mth240/analysis
+            - img [ref=e21]
+            - text: Analysis
+        - listitem [ref=e23]:
+          - link "Archive" [ref=e24] [cursor=pointer]:
+            - /url: /course/mth240/archive
+            - img [ref=e25]
+            - text: Archive
+    - generic [ref=e28]:
+      - link "0 credits" [ref=e29] [cursor=pointer]:
+        - /url: /upgrade
+        - img [ref=e30]
+        - generic [ref=e32]: 0 credits
+      - generic [ref=e33]:
+        - link "Profile" [ref=e34] [cursor=pointer]:
+          - /url: /profile
+          - img [ref=e35]
+          - generic [ref=e38]: Profile
+        - button "Sign out" [ref=e39] [cursor=pointer]
+      - generic [ref=e41]: "SYS: ONLINE • DOC: 0082-C2"
+  - main [ref=e42]:
+    - generic [ref=e209]:
+      - generic [ref=e211]:
+        - generic [ref=e212]:
+          - img [ref=e213]
+          - generic [ref=e215]: mth240
+          - generic [ref=e216]: /
+          - link "Analysis" [ref=e217] [cursor=pointer]:
+            - /url: /course/mth240/analysis
+          - generic [ref=e218]: /
+          - generic [ref=e219]: Midterm Review
+        - generic [ref=e220]:
+          - generic [ref=e221]:
+            - heading "Midterm Review" [level=1] [ref=e222]:
+              - text: Midterm
+              - text: Review
+            - paragraph [ref=e223]: Comprehensive study materials with 11 worked activities, algebraic techniques, and practice quizzes.
+          - link "Back to Analysis" [ref=e225] [cursor=pointer]:
+            - /url: /course/mth240/analysis
+            - img [ref=e226]
+            - text: Back to Analysis
+      - generic [ref=e230]:
+        - button "Overview" [ref=e231] [cursor=pointer]: Overview
+        - button "Worked Examples" [ref=e233] [cursor=pointer]
+        - button "Algebraic Manipulation" [ref=e234] [cursor=pointer]
+        - button "Quiz" [ref=e235] [cursor=pointer]
+      - main [ref=e236]:
+        - generic [ref=e239]:
+          - generic [ref=e240]:
+            - generic [ref=e241]:
+              - img [ref=e243]
+              - heading "Learning Objectives" [level=2] [ref=e247]
+            - paragraph [ref=e248]: "By completing this midterm review, you will be able to:"
+            - generic [ref=e249]:
+              - generic [ref=e250]:
+                - generic [ref=e251]: "1"
+                - paragraph [ref=e252]: Students will diagnose when the Fundamental Theorem of Calculus cannot be applied because of discontinuities and will correctly evaluate (or reject) improper integrals using limits.
+              - generic [ref=e253]:
+                - generic [ref=e254]: "2"
+                - paragraph [ref=e255]: Students will solve cyclic integration-by-parts problems efficiently by naming the original integral, performing two IBP rounds, and algebraically isolating the original integral.
+              - generic [ref=e256]:
+                - generic [ref=e257]: "3"
+                - paragraph [ref=e258]: Students will recognize trig-integral patterns involving odd powers and fractional exponents and will convert the problem into a polynomial integral using identities and substitution.
+              - generic [ref=e259]:
+                - generic [ref=e260]: "4"
+                - paragraph [ref=e261]: Students will apply the Weierstrass substitution t=tan(x/2) to convert rational trig integrals into rational functions and integrate using partial fractions / standard log forms.
+              - generic [ref=e262]:
+                - generic [ref=e263]: "5"
+                - paragraph [ref=e264]: Students will decompose rational functions using partial fractions quickly (including cover-up via plugging roots) and integrate to logarithms correctly.
+              - generic [ref=e265]:
+                - generic [ref=e266]: "6"
+                - paragraph [ref=e267]: Students will identify irreducible quadratics and complete the square to use the arctan template correctly.
+              - generic [ref=e268]:
+                - generic [ref=e269]: "7"
+                - paragraph [ref=e270]: Students will solve separable and linear first-order differential equations, apply initial conditions, and express solutions in both implicit and explicit forms when helpful.
+              - generic [ref=e271]:
+                - generic [ref=e272]: "8"
+                - paragraph [ref=e273]: Students will interpret solutions in applied contexts (terminal velocity, learning curves) and connect the algebraic form to the qualitative graph/behavior.
+          - generic [ref=e274]:
+            - generic [ref=e275]:
+              - img [ref=e277]
+              - heading "Navigation Tips" [level=2] [ref=e280]
+            - generic [ref=e281]:
+              - generic [ref=e282]:
+                - generic [ref=e283]:
+                  - img [ref=e284]
+                  - generic [ref=e286]: Worked Examples
+                - paragraph [ref=e287]: 10 activities with step-by-step solutions and professor insights.
+              - generic [ref=e288]:
+                - generic [ref=e289]:
+                  - img [ref=e290]
+                  - generic [ref=e292]: Algebraic Techniques
+                - paragraph [ref=e293]: Common manipulation patterns and mistake prevention strategies.
+              - generic [ref=e294]:
+                - generic [ref=e295]:
+                  - img [ref=e296]
+                  - generic [ref=e299]: Practice Quiz
+                - paragraph [ref=e300]: Test your understanding with multiple choice questions covering all activities.
+              - generic [ref=e301]:
+                - generic [ref=e302]:
+                  - img [ref=e303]
+                  - generic [ref=e306]: Time Estimate
+                - paragraph [ref=e307]: 8–12 minutes for warmup quiz, plus time for activities.
+          - generic [ref=e308]:
+            - generic [ref=e309]:
+              - img [ref=e311]
+              - heading "Topics Covered" [level=2] [ref=e313]
+            - paragraph [ref=e314]: "Click any topic to view detailed briefings and practice materials:"
+            - generic [ref=e315]:
+              - link "Improper Integrals (FTC limitations)" [ref=e317] [cursor=pointer]:
+                - /url: /course/mth240/analysis/improper_integrals?demo=true
+                - generic [ref=e319]: Improper Integrals (FTC limitations)
+                - img [ref=e321]
+              - link "Integration by Parts (cyclic integrals)" [ref=e324] [cursor=pointer]:
+                - /url: /course/mth240/analysis/integration_by_parts?demo=true
+                - generic [ref=e326]: Integration by Parts (cyclic integrals)
+                - img [ref=e328]
+              - link "Trigonometric Integrals (odd powers + fractional exponents)" [ref=e331] [cursor=pointer]:
+                - /url: /course/mth240/analysis/trig_integrals?demo=true
+                - generic [ref=e333]: Trigonometric Integrals (odd powers + fractional exponents)
+                - img [ref=e335]
+              - link "Weierstrass Substitution" [ref=e338] [cursor=pointer]:
+                - /url: /course/mth240/analysis/trig_substitution?demo=true
+                - generic [ref=e340]: Weierstrass Substitution
+                - img [ref=e342]
+              - link "Partial Fraction Decomposition" [ref=e345] [cursor=pointer]:
+                - /url: /course/mth240/analysis/partial_fractions?demo=true
+                - generic [ref=e347]: Partial Fraction Decomposition
+                - img [ref=e349]
+              - link "Completing the Square + Inverse Trig Integrals" [ref=e352] [cursor=pointer]:
+                - /url: /course/mth240/analysis/trig_substitution?demo=true
+                - generic [ref=e354]: Completing the Square + Inverse Trig Integrals
+                - img [ref=e356]
+              - link "Separable Differential Equations" [ref=e359] [cursor=pointer]:
+                - /url: /course/mth240/analysis/separable_de?demo=true
+                - generic [ref=e361]: Separable Differential Equations
+                - img [ref=e363]
+              - link "First-Order Linear Differential Equations (Integrating Factor)" [ref=e366] [cursor=pointer]:
+                - /url: /course/mth240/analysis/first_order_linear_de?demo=true
+                - generic [ref=e368]: First-Order Linear Differential Equations (Integrating Factor)
+                - img [ref=e370]
+              - 'link "Applications: Linear Drag and Terminal Velocity" [ref=e373] [cursor=pointer]':
+                - /url: /course/mth240/analysis/first_order_linear_de?demo=true
+                - generic [ref=e375]: "Applications: Linear Drag and Terminal Velocity"
+                - img [ref=e377]
+              - 'link "Modeling: Learning Curve Differential Equation" [ref=e380] [cursor=pointer]':
+                - /url: /course/mth240/analysis/separable_de?demo=true
+                - generic [ref=e382]: "Modeling: Learning Curve Differential Equation"
+                - img [ref=e384]
+          - generic [ref=e387]:
+            - button "Calculus I Review Essential derivatives and integrals for midterm success" [active] [ref=e388] [cursor=pointer]:
+              - generic [ref=e389]:
+                - img [ref=e391]
+                - generic [ref=e393]:
+                  - heading "Calculus I Review" [level=3] [ref=e394]
+                  - paragraph [ref=e395]: Essential derivatives and integrals for midterm success
+              - img [ref=e397]
+            - generic [ref=e617]:
+              - generic [ref=e618]:
+                - button "Derivatives" [ref=e619] [cursor=pointer]:
+                  - img [ref=e620]
+                  - text: Derivatives
+                - button "Integrals" [ref=e622] [cursor=pointer]:
+                  - img [ref=e623]
+                  - text: Integrals
+              - generic [ref=e625]:
+                - paragraph [ref=e626]: These are the derivatives the lecture expects you to recall immediately for substitution, verification, and template recognition.
+                - generic [ref=e627]:
+                  - generic [ref=e628]:
+                    - heading "Basic Functions" [level=4] [ref=e629]
+                    - generic [ref=e630]:
+                      - generic [ref=e631]:
+                        - generic [ref=e632]:
+                          - generic [ref=e634]: y=f(x)
+                          - img [ref=e636]
+                          - generic [ref=e641]:
+                            - math [ref=e643]:
+                              - generic [ref=e645]:
+                                - generic [ref=e646]:
+                                  - generic [ref=e647]:
+                                    - generic [ref=e648]: d
+                                    - generic [ref=e649]: "y"
+                                  - generic [ref=e650]:
+                                    - generic [ref=e651]: d
+                                    - generic [ref=e652]: x
+                                - generic [ref=e653]: =
+                                - generic [ref=e654]:
+                                  - generic [ref=e655]: f
+                                  - generic [ref=e656]: ′
+                                - generic [ref=e657]: (
+                                - generic [ref=e658]: x
+                                - generic [ref=e659]: )
+                            - generic [ref=e660]:
+                              - generic [ref=e661]:
+                                - generic [ref=e666]:
+                                  - generic [ref=e668]: dx
+                                  - generic [ref=e671]: dy
+                                - text: =
+                              - generic [ref=e675]:
+                                - generic [ref=e676]:
+                                  - text: f
+                                  - generic [ref=e682]: ′
+                                - text: (x)
+                        - generic [ref=e683]: "01"
+                      - generic [ref=e684]:
+                        - generic [ref=e685]:
+                          - generic [ref=e687]: y=k
+                          - img [ref=e689]
+                          - generic [ref=e694]:
+                            - math [ref=e696]:
+                              - generic [ref=e698]:
+                                - generic [ref=e699]:
+                                  - generic [ref=e700]:
+                                    - generic [ref=e701]: d
+                                    - generic [ref=e702]: "y"
+                                  - generic [ref=e703]:
+                                    - generic [ref=e704]: d
+                                    - generic [ref=e705]: x
+                                - generic [ref=e706]: =
+                                - generic [ref=e707]: "0"
+                            - generic [ref=e708]:
+                              - generic [ref=e709]:
+                                - generic [ref=e714]:
+                                  - generic [ref=e716]: dx
+                                  - generic [ref=e719]: dy
+                                - text: =
+                              - generic [ref=e723]: "0"
+                        - generic [ref=e724]: "02"
+                      - generic [ref=e725]:
+                        - generic [ref=e726]:
+                          - generic [ref=e728]: "y=x^{n}"
+                          - img [ref=e730]
+                          - generic [ref=e735]:
+                            - math [ref=e737]:
+                              - generic [ref=e739]:
+                                - generic [ref=e740]:
+                                  - generic [ref=e741]:
+                                    - generic [ref=e742]: d
+                                    - generic [ref=e743]: "y"
+                                  - generic [ref=e744]:
+                                    - generic [ref=e745]: d
+                                    - generic [ref=e746]: x
+                                - generic [ref=e747]: =
+                                - generic [ref=e748]: "n"
+                                - generic [ref=e749]:
+                                  - generic [ref=e750]: x
+                                  - generic [ref=e751]:
+                                    - generic [ref=e752]: "n"
+                                    - generic [ref=e753]: −
+                                    - generic [ref=e754]: "1"
+                            - generic [ref=e755]:
+                              - generic [ref=e756]:
+                                - generic [ref=e761]:
+                                  - generic [ref=e763]: dx
+                                  - generic [ref=e766]: dy
+                                - text: =
+                              - generic [ref=e770]:
+                                - text: "n"
+                                - generic [ref=e771]:
+                                  - text: x
+                                  - generic [ref=e777]: n−1
+                        - generic [ref=e778]: "03"
+                      - generic [ref=e779]:
+                        - generic [ref=e780]:
+                          - generic [ref=e782]: "y=e^{x}"
+                          - img [ref=e784]
+                          - generic [ref=e789]:
+                            - math [ref=e791]:
+                              - generic [ref=e793]:
+                                - generic [ref=e794]:
+                                  - generic [ref=e795]:
+                                    - generic [ref=e796]: d
+                                    - generic [ref=e797]: "y"
+                                  - generic [ref=e798]:
+                                    - generic [ref=e799]: d
+                                    - generic [ref=e800]: x
+                                - generic [ref=e801]: =
+                                - generic [ref=e802]:
+                                  - generic [ref=e803]: e
+                                  - generic [ref=e804]: x
+                            - generic [ref=e805]:
+                              - generic [ref=e806]:
+                                - generic [ref=e811]:
+                                  - generic [ref=e813]: dx
+                                  - generic [ref=e816]: dy
+                                - text: =
+                              - generic [ref=e821]:
+                                - text: e
+                                - generic [ref=e827]: x
+                        - generic [ref=e828]: "04"
+                      - generic [ref=e829]:
+                        - generic [ref=e830]:
+                          - generic [ref=e832]: y=\ln x
+                          - img [ref=e834]
+                          - generic [ref=e839]:
+                            - math [ref=e841]:
+                              - generic [ref=e843]:
+                                - generic [ref=e844]:
+                                  - generic [ref=e845]:
+                                    - generic [ref=e846]: d
+                                    - generic [ref=e847]: "y"
+                                  - generic [ref=e848]:
+                                    - generic [ref=e849]: d
+                                    - generic [ref=e850]: x
+                                - generic [ref=e851]: =
+                                - generic [ref=e852]:
+                                  - generic [ref=e853]: "1"
+                                  - generic [ref=e854]: x
+                            - generic [ref=e855]:
+                              - generic [ref=e856]:
+                                - generic [ref=e861]:
+                                  - generic [ref=e863]: dx
+                                  - generic [ref=e866]: dy
+                                - text: =
+                              - generic [ref=e875]:
+                                - generic [ref=e877]: x
+                                - generic [ref=e880]: "1"
+                        - generic [ref=e884]: "05"
+                  - generic [ref=e885]:
+                    - heading "Trigonometric Functions" [level=4] [ref=e886]
+                    - generic [ref=e887]:
+                      - generic [ref=e888]:
+                        - generic [ref=e889]:
+                          - generic [ref=e891]: y=\sin x
+                          - img [ref=e893]
+                          - generic [ref=e898]:
+                            - math [ref=e900]:
+                              - generic [ref=e902]:
+                                - generic [ref=e903]:
+                                  - generic [ref=e904]:
+                                    - generic [ref=e905]: d
+                                    - generic [ref=e906]: "y"
+                                  - generic [ref=e907]:
+                                    - generic [ref=e908]: d
+                                    - generic [ref=e909]: x
+                                - generic [ref=e910]: =
+                                - generic [ref=e911]: cos
+                                - generic: ⁡
+                                - generic [ref=e912]: x
+                            - generic [ref=e913]:
+                              - generic [ref=e914]:
+                                - generic [ref=e919]:
+                                  - generic [ref=e921]: dx
+                                  - generic [ref=e924]: dy
+                                - text: =
+                              - generic [ref=e928]: cos x
+                        - generic [ref=e929]: "06"
+                      - generic [ref=e930]:
+                        - generic [ref=e931]:
+                          - generic [ref=e933]: y=\cos x
+                          - img [ref=e935]
+                          - generic [ref=e940]:
+                            - math [ref=e942]:
+                              - generic [ref=e944]:
+                                - generic [ref=e945]:
+                                  - generic [ref=e946]:
+                                    - generic [ref=e947]: d
+                                    - generic [ref=e948]: "y"
+                                  - generic [ref=e949]:
+                                    - generic [ref=e950]: d
+                                    - generic [ref=e951]: x
+                                - generic [ref=e952]: =
+                                - generic [ref=e953]: −
+                                - generic [ref=e954]: sin
+                                - generic: ⁡
+                                - generic [ref=e955]: x
+                            - generic [ref=e956]:
+                              - generic [ref=e957]:
+                                - generic [ref=e962]:
+                                  - generic [ref=e964]: dx
+                                  - generic [ref=e967]: dy
+                                - text: =
+                              - generic [ref=e971]: − sin x
+                        - generic [ref=e972]: "07"
+                      - generic [ref=e973]:
+                        - generic [ref=e974]:
+                          - generic [ref=e976]: y=\tan x
+                          - img [ref=e978]
+                          - generic [ref=e983]:
+                            - math [ref=e985]:
+                              - generic [ref=e987]:
+                                - generic [ref=e988]:
+                                  - generic [ref=e989]:
+                                    - generic [ref=e990]: d
+                                    - generic [ref=e991]: "y"
+                                  - generic [ref=e992]:
+                                    - generic [ref=e993]: d
+                                    - generic [ref=e994]: x
+                                - generic [ref=e995]: =
+                                - generic [ref=e996]:
+                                  - generic [ref=e997]:
+                                    - generic [ref=e998]: sec
+                                    - generic: ⁡
+                                  - generic [ref=e999]: "2"
+                                - generic [ref=e1000]: x
+                            - generic [ref=e1001]:
+                              - generic [ref=e1002]:
+                                - generic [ref=e1007]:
+                                  - generic [ref=e1009]: dx
+                                  - generic [ref=e1012]: dy
+                                - text: =
+                              - generic [ref=e1016]:
+                                - generic [ref=e1017]:
+                                  - text: sec
+                                  - generic [ref=e1023]: "2"
+                                - text: x
+                        - generic [ref=e1024]: "08"
+                      - generic [ref=e1025]:
+                        - generic [ref=e1026]:
+                          - generic [ref=e1028]: y=\cot x
+                          - img [ref=e1030]
+                          - generic [ref=e1035]:
+                            - math [ref=e1037]:
+                              - generic [ref=e1039]:
+                                - generic [ref=e1040]:
+                                  - generic [ref=e1041]:
+                                    - generic [ref=e1042]: d
+                                    - generic [ref=e1043]: "y"
+                                  - generic [ref=e1044]:
+                                    - generic [ref=e1045]: d
+                                    - generic [ref=e1046]: x
+                                - generic [ref=e1047]: =
+                                - generic [ref=e1048]: −
+                                - generic [ref=e1049]:
+                                  - generic [ref=e1050]:
+                                    - generic [ref=e1051]: csc
+                                    - generic: ⁡
+                                  - generic [ref=e1052]: "2"
+                                - generic [ref=e1053]: x
+                            - generic [ref=e1054]:
+                              - generic [ref=e1055]:
+                                - generic [ref=e1060]:
+                                  - generic [ref=e1062]: dx
+                                  - generic [ref=e1065]: dy
+                                - text: =
+                              - generic [ref=e1069]:
+                                - text: −
+                                - generic [ref=e1070]:
+                                  - text: csc
+                                  - generic [ref=e1076]: "2"
+                                - text: x
+                        - generic [ref=e1077]: "09"
+                      - generic [ref=e1078]:
+                        - generic [ref=e1079]:
+                          - generic [ref=e1081]: y=\sec x
+                          - img [ref=e1083]
+                          - generic [ref=e1088]:
+                            - math [ref=e1090]:
+                              - generic [ref=e1092]:
+                                - generic [ref=e1093]:
+                                  - generic [ref=e1094]:
+                                    - generic [ref=e1095]: d
+                                    - generic [ref=e1096]: "y"
+                                  - generic [ref=e1097]:
+                                    - generic [ref=e1098]: d
+                                    - generic [ref=e1099]: x
+                                - generic [ref=e1100]: =
+                                - generic [ref=e1101]: sec
+                                - generic: ⁡
+                                - generic [ref=e1102]: x
+                                - generic [ref=e1103]: tan
+                                - generic: ⁡
+                                - generic [ref=e1104]: x
+                            - generic [ref=e1105]:
+                              - generic [ref=e1106]:
+                                - generic [ref=e1111]:
+                                  - generic [ref=e1113]: dx
+                                  - generic [ref=e1116]: dy
+                                - text: =
+                              - generic [ref=e1120]: sec x tan x
+                        - generic [ref=e1121]: "10"
+                      - generic [ref=e1122]:
+                        - generic [ref=e1123]:
+                          - generic [ref=e1125]: y=\csc x
+                          - img [ref=e1127]
+                          - generic [ref=e1132]:
+                            - math [ref=e1134]:
+                              - generic [ref=e1136]:
+                                - generic [ref=e1137]:
+                                  - generic [ref=e1138]:
+                                    - generic [ref=e1139]: d
+                                    - generic [ref=e1140]: "y"
+                                  - generic [ref=e1141]:
+                                    - generic [ref=e1142]: d
+                                    - generic [ref=e1143]: x
+                                - generic [ref=e1144]: =
+                                - generic [ref=e1145]: −
+                                - generic [ref=e1146]: csc
+                                - generic: ⁡
+                                - generic [ref=e1147]: x
+                                - generic [ref=e1148]: cot
+                                - generic: ⁡
+                                - generic [ref=e1149]: x
+                            - generic [ref=e1150]:
+                              - generic [ref=e1151]:
+                                - generic [ref=e1156]:
+                                  - generic [ref=e1158]: dx
+                                  - generic [ref=e1161]: dy
+                                - text: =
+                              - generic [ref=e1165]: − csc x cot x
+                        - generic [ref=e1166]: "11"
+                  - generic [ref=e1167]:
+                    - heading "Inverse Trigonometric Functions" [level=4] [ref=e1168]
+                    - generic [ref=e1169]:
+                      - generic [ref=e1170]:
+                        - generic [ref=e1171]:
+                          - generic [ref=e1173]: "y=\\sin^{-1}x"
+                          - img [ref=e1175]
+                          - generic [ref=e1180]:
+                            - math [ref=e1182]:
+                              - generic [ref=e1184]:
+                                - generic [ref=e1185]:
+                                  - generic [ref=e1186]:
+                                    - generic [ref=e1187]: d
+                                    - generic [ref=e1188]: "y"
+                                  - generic [ref=e1189]:
+                                    - generic [ref=e1190]: d
+                                    - generic [ref=e1191]: x
+                                - generic [ref=e1192]: =
+                                - generic [ref=e1193]:
+                                  - generic [ref=e1194]: "1"
+                                  - generic [ref=e1196]:
+                                    - generic [ref=e1197]: "1"
+                                    - generic [ref=e1198]: −
+                                    - generic [ref=e1199]:
+                                      - generic [ref=e1200]: x
+                                      - generic [ref=e1201]: "2"
+                            - generic [ref=e1202]:
+                              - generic [ref=e1203]:
+                                - generic [ref=e1208]:
+                                  - generic [ref=e1210]: dx
+                                  - generic [ref=e1213]: dy
+                                - text: =
+                              - generic [ref=e1222]:
+                                - generic [ref=e1228]:
+                                  - generic [ref=e1229]:
+                                    - text: 1−
+                                    - generic [ref=e1230]:
+                                      - text: x
+                                      - generic [ref=e1236]: "2"
+                                  - img [ref=e1238]
+                                - generic [ref=e1245]: "1"
+                        - generic [ref=e1249]: "12"
+                      - generic [ref=e1250]:
+                        - generic [ref=e1251]:
+                          - generic [ref=e1253]: "y=\\cos^{-1}x"
+                          - img [ref=e1255]
+                          - generic [ref=e1260]:
+                            - math [ref=e1262]:
+                              - generic [ref=e1264]:
+                                - generic [ref=e1265]:
+                                  - generic [ref=e1266]:
+                                    - generic [ref=e1267]: d
+                                    - generic [ref=e1268]: "y"
+                                  - generic [ref=e1269]:
+                                    - generic [ref=e1270]: d
+                                    - generic [ref=e1271]: x
+                                - generic [ref=e1272]: =
+                                - generic [ref=e1273]: −
+                                - generic [ref=e1274]:
+                                  - generic [ref=e1275]: "1"
+                                  - generic [ref=e1277]:
+                                    - generic [ref=e1278]: "1"
+                                    - generic [ref=e1279]: −
+                                    - generic [ref=e1280]:
+                                      - generic [ref=e1281]: x
+                                      - generic [ref=e1282]: "2"
+                            - generic [ref=e1283]:
+                              - generic [ref=e1284]:
+                                - generic [ref=e1289]:
+                                  - generic [ref=e1291]: dx
+                                  - generic [ref=e1294]: dy
+                                - text: =
+                              - generic [ref=e1298]:
+                                - text: −
+                                - generic [ref=e1303]:
+                                  - generic [ref=e1309]:
+                                    - generic [ref=e1310]:
+                                      - text: 1−
+                                      - generic [ref=e1311]:
+                                        - text: x
+                                        - generic [ref=e1317]: "2"
+                                    - img [ref=e1319]
+                                  - generic [ref=e1326]: "1"
+                        - generic [ref=e1330]: "13"
+                      - generic [ref=e1331]:
+                        - generic [ref=e1332]:
+                          - generic [ref=e1334]: "y=\\tan^{-1}x"
+                          - img [ref=e1336]
+                          - generic [ref=e1341]:
+                            - math [ref=e1343]:
+                              - generic [ref=e1345]:
+                                - generic [ref=e1346]:
+                                  - generic [ref=e1347]:
+                                    - generic [ref=e1348]: d
+                                    - generic [ref=e1349]: "y"
+                                  - generic [ref=e1350]:
+                                    - generic [ref=e1351]: d
+                                    - generic [ref=e1352]: x
+                                - generic [ref=e1353]: =
+                                - generic [ref=e1354]:
+                                  - generic [ref=e1355]: "1"
+                                  - generic [ref=e1356]:
+                                    - generic [ref=e1357]: "1"
+                                    - generic [ref=e1358]: +
+                                    - generic [ref=e1359]:
+                                      - generic [ref=e1360]: x
+                                      - generic [ref=e1361]: "2"
+                            - generic [ref=e1362]:
+                              - generic [ref=e1363]:
+                                - generic [ref=e1368]:
+                                  - generic [ref=e1370]: dx
+                                  - generic [ref=e1373]: dy
+                                - text: =
+                              - generic [ref=e1382]:
+                                - generic [ref=e1384]:
+                                  - text: 1+
+                                  - generic [ref=e1385]:
+                                    - text: x
+                                    - generic [ref=e1391]: "2"
+                                - generic [ref=e1394]: "1"
+                        - generic [ref=e1398]: "14"
+                - generic [ref=e1399]:
+                  - heading "Common Questions" [level=5] [ref=e1400]
+                  - generic [ref=e1401]:
+                    - generic [ref=e1402]:
+                      - generic [ref=e1403]: "Q:"
+                      - generic [ref=e1404]: Do I have to memorize these?|Yes—because the Activities depend on instantly recognizing which template is being triggered after algebra or a substitution.
+                    - generic [ref=e1405]:
+                      - generic [ref=e1406]: "Q:"
+                      - generic [ref=e1407]: Why are inverse trig derivatives here?|Because trig substitution and certain rational integrals collapse into inverse trig forms (especially arctan and arcsin).
+          - generic [ref=e399]:
+            - generic [ref=e400]:
+              - img [ref=e402]
+              - generic [ref=e405]:
+                - heading "Pre-Req Warmup Quiz" [level=2] [ref=e406]
+                - paragraph [ref=e407]: Test your Calculus I fundamentals before diving into the activities
+            - generic [ref=e408]:
+              - img
+              - img
+              - img
+              - img
+              - generic [ref=e409]:
+                - generic [ref=e411]:
+                  - generic [ref=e412]:
+                    - generic [ref=e413]:
+                      - img [ref=e414]
+                      - generic [ref=e417]: Pre-Req Warmup Quiz (Calc I Review)
+                    - heading "Problem 1 / 10" [level=1] [ref=e418]:
+                      - text: Problem 1
+                      - generic [ref=e419]: / 10
+                    - paragraph [ref=e420]: Checks the exact derivative/integral templates and constant-factor handling used throughout the midterm review activities.
+                  - generic [ref=e421]:
+                    - generic [ref=e422]:
+                      - generic [ref=e423]: Progress
+                      - generic [ref=e424]: 0 / 10 answered
+                    - generic [ref=e425]:
+                      - generic [ref=e426]: Score
+                      - text: —
+                    - generic [ref=e427]:
+                      - generic [ref=e428]: Skills
+                      - generic [ref=e429]: Template recognition (log/arctan/power), Chain-rule constants in integrals
+                    - generic [ref=e430]:
+                      - generic [ref=e431]: Status
+                      - text: Unanswered
+                - generic [ref=e432]:
+                  - button [ref=e433] [cursor=pointer]
+                  - button [ref=e434] [cursor=pointer]
+                  - button [ref=e435] [cursor=pointer]
+                  - button [ref=e436] [cursor=pointer]
+                  - button [ref=e437] [cursor=pointer]
+                  - button [ref=e438] [cursor=pointer]
+                  - button [ref=e439] [cursor=pointer]
+                  - button [ref=e440] [cursor=pointer]
+                  - button [ref=e441] [cursor=pointer]
+                  - button [ref=e442] [cursor=pointer]
+                - generic [ref=e443]:
+                  - img [ref=e446]
+                  - generic [ref=e452]:
+                    - generic:
+                      - generic: ∫
+                    - generic [ref=e454]:
+                      - generic [ref=e455]:
+                        - paragraph [ref=e456]: Which antiderivative is correct?
+                        - generic [ref=e460]:
+                          - math [ref=e462]:
+                            - generic [ref=e464]:
+                              - generic [ref=e465]: ∫
+                              - generic [ref=e466]:
+                                - generic [ref=e467]: "1"
+                                - generic [ref=e468]:
+                                  - generic [ref=e469]: x
+                                  - generic [ref=e470]: −
+                                  - generic [ref=e471]: "4"
+                              - generic [ref=e472]: d
+                              - generic [ref=e473]: x
+                          - generic [ref=e475]:
+                            - text: ∫
+                            - generic [ref=e480]:
+                              - generic [ref=e482]: x−4
+                              - generic [ref=e485]: "1"
+                            - text: dx
+                      - generic [ref=e489]:
+                        - button "A" [ref=e490] [cursor=pointer]:
+                          - generic [ref=e491]: A
+                          - generic [ref=e495]:
+                            - math [ref=e497]:
+                              - generic [ref=e499]:
+                                - generic [ref=e500]: ln
+                                - generic: ⁡
+                                - generic [ref=e501]:
+                                  - generic [ref=e502]: ∣
+                                  - generic [ref=e503]: x
+                                  - generic [ref=e504]: −
+                                  - generic [ref=e505]: "4"
+                                  - generic [ref=e506]: ∣
+                                - generic [ref=e507]: +
+                                - generic [ref=e508]: C
+                            - generic [ref=e509]:
+                              - generic [ref=e510]:
+                                - text: ln
+                                - generic [ref=e511]: ∣x − 4∣
+                                - text: +
+                              - generic [ref=e512]: C
+                        - button "B" [ref=e513] [cursor=pointer]:
+                          - generic [ref=e514]: B
+                          - generic [ref=e518]:
+                            - math [ref=e520]:
+                              - generic [ref=e522]:
+                                - generic [ref=e523]: ln
+                                - generic: ⁡
+                                - generic [ref=e524]:
+                                  - generic [ref=e525]: ∣
+                                  - generic [ref=e526]: x
+                                  - generic [ref=e527]: ∣
+                                - generic [ref=e528]: −
+                                - generic [ref=e529]: "4"
+                                - generic [ref=e530]: +
+                                - generic [ref=e531]: C
+                            - generic [ref=e532]:
+                              - generic [ref=e533]:
+                                - text: ln
+                                - generic [ref=e534]: ∣x∣
+                                - text: −
+                              - generic [ref=e535]: 4 +
+                              - generic [ref=e536]: C
+                        - button "C" [ref=e537] [cursor=pointer]:
+                          - generic [ref=e538]: C
+                          - generic [ref=e542]:
+                            - math [ref=e544]:
+                              - generic [ref=e546]:
+                                - generic [ref=e547]:
+                                  - generic [ref=e548]: "1"
+                                  - generic [ref=e549]:
+                                    - generic [ref=e550]: x
+                                    - generic [ref=e551]: −
+                                    - generic [ref=e552]: "4"
+                                - generic [ref=e553]: +
+                                - generic [ref=e554]: C
+                            - generic [ref=e555]:
+                              - generic [ref=e556]:
+                                - generic [ref=e561]:
+                                  - generic [ref=e563]: x−4
+                                  - generic [ref=e566]: "1"
+                                - text: +
+                              - generic [ref=e570]: C
+                        - button "D" [ref=e571] [cursor=pointer]:
+                          - generic [ref=e572]: D
+                          - generic [ref=e576]:
+                            - math [ref=e578]:
+                              - generic [ref=e580]:
+                                - generic [ref=e581]: ln
+                                - generic: ⁡
+                                - generic [ref=e582]:
+                                  - generic [ref=e583]: (
+                                  - generic [ref=e584]: x
+                                  - generic [ref=e585]: −
+                                  - generic [ref=e586]: "4"
+                                  - generic [ref=e587]: )
+                                - generic [ref=e588]: +
+                                - generic [ref=e589]: C
+                            - generic [ref=e590]:
+                              - generic [ref=e591]:
+                                - text: ln
+                                - generic [ref=e592]: (x − 4)
+                                - text: +
+                              - generic [ref=e593]: C
+                - generic [ref=e594]:
+                  - button "Previous Problem" [disabled] [ref=e595] [cursor=pointer]:
+                    - img [ref=e597]
+                    - generic [ref=e599]:
+                      - generic [ref=e600]: Previous
+                      - text: Problem
+                  - button "Next Problem" [ref=e601] [cursor=pointer]:
+                    - generic [ref=e602]:
+                      - generic [ref=e603]: Next
+                      - text: Problem
+                    - img [ref=e605]
+          - paragraph [ref=e608]: "Document: Lecture 11 Midterm Test Review | 10 Activities | 10 Topics"
+      - generic [ref=e610]:
+        - generic [ref=e611]:
+          - generic [ref=e612]: Ref. MIDTERM-REVIEW-2025
+          - generic [ref=e613]: "|"
+          - generic [ref=e614]: 11 Activities
+        - generic [ref=e615]: Lecture 11 Midterm Test Review

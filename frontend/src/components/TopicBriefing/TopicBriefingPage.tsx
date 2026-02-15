@@ -43,6 +43,7 @@ export default function TopicBriefingPage({ content, courseId }: TopicBriefingPa
   const [activeTab, setActiveTab] = useState<string>('overview');
   const [isBookmarked, setIsBookmarked] = useState<boolean>(false);
   const [showTOC, setShowTOC] = useState<boolean>(true);
+  const [, setError] = useState<string | null>(null);
 
   // Load bookmark status on mount
   useEffect(() => {
@@ -85,6 +86,7 @@ export default function TopicBriefingPage({ content, courseId }: TopicBriefingPa
   };
 
   const handleRetry = () => {
+    setError(null);
     window.location.reload();
   };
 
@@ -145,6 +147,7 @@ export default function TopicBriefingPage({ content, courseId }: TopicBriefingPa
         }
       }
     } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to render tab content');
       return (
         <ErrorApology
           title="Failed to load content"

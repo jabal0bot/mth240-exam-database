@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Timer, Lightbulb, EyeOff, CheckCircle } from 'lucide-react';
@@ -253,7 +253,7 @@ export default function CourseMidterm() {
     if (slug && difficulty) load();
   }, [slug, difficulty, navigate]);
 
-  const saveProgress = async (updates?: Partial<{ current_question_index: number; time_spent_seconds: number; status: 'in_progress' | 'completed' }>) => {
+  const saveProgress = useCallback(async (updates?: Partial<{ current_question_index: number; time_spent_seconds: number; status: 'in_progress' | 'completed' }>) => {
     if (!midtermId) return;
     try {
       const payload = {
@@ -266,7 +266,7 @@ export default function CourseMidterm() {
     } catch (err) {
       console.error('Failed to save midterm progress:', err);
     }
-  };
+  }, [midtermId]);
 
   // Timer
   useEffect(() => {
@@ -290,7 +290,7 @@ export default function CourseMidterm() {
       saveProgress();
     }, 20000);
     return () => window.clearInterval(handle);
-  }, [midtermId]);
+  }, [midtermId, saveProgress]);
 
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);

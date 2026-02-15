@@ -15,9 +15,10 @@ const renderTextWithLineBreaks = (text: string): ReactNode => {
 };
 
 interface LatexRendererProps {
-  tex: string;
+  tex?: string;
+  latex?: string;
+  mode?: 'inline' | 'display';
   className?: string;
-  showReportButton?: boolean;
 }
 
 interface ErrorBoundaryProps {
@@ -66,7 +67,8 @@ const preprocessLatex = (tex: string): string => {
   const mathFunctions = [
     'sin', 'cos', 'tan', 'sec', 'csc', 'cot',
     'ln', 'log', 'exp', 'sinh', 'cosh', 'tanh',
-    'arcsin', 'arccos', 'arctan', 'sin^{-1}', 'cos^{-1}', 'tan^{-1}'
+    'arcsin', 'arccos', 'arctan', 'sin^{-1}', 'cos^{-1}', 'tan^{-1}',
+    'int', 'frac', 'lim', 'sum', 'prod', 'sqrt'
   ];
 
   // Replace unescaped function names with escaped versions
@@ -89,10 +91,6 @@ const preprocessLatex = (tex: string): string => {
   processed = processed.replace(/\\implies\b/g, '\\Rightarrow');
   processed = processed.replace(/\\therefore\b/g, '\\mathrm{therefore}');
   processed = processed.replace(/\\because\b/g, '\\mathrm{because}');
-
-  // Replace \text{...} with \mathrm{...} since KaTeX text extension isn't loaded
-  // This handles the common case of text in math mode
-  processed = processed.replace(/\\text\{/g, '\\mathrm{');
 
   // Ensure limits have braces
   processed = processed.replace(/\\lim_(?!\{)([^\s{}]+)/g, '\\lim_{$1}');
@@ -150,78 +148,171 @@ const isPrice = (text: string): boolean => {
 /**
  * Wrap bare LaTeX commands with inline math delimiters when users/content
  * forget the surrounding $...$.
- * Now handles: sqrt, frac, int, lim, sum, prod, partial, alpha, beta, theta, pi, and more
+ * Uses a command-aware parser so nested braces don't get split into invalid fragments.
  */
 const autoWrapBareLatexCommands = (text: string): string => {
+  const wrapCommands = new Set([
+    'sqrt', 'frac', 'int', 'lim', 'sum', 'prod', 'partial',
+    'alpha', 'beta', 'theta', 'pi', 'gamma', 'delta', 'epsilon', 'zeta', 'eta',
+    'iota', 'kappa', 'lambda', 'mu', 'nu', 'xi', 'omicron', 'rho', 'sigma',
+    'tau', 'upsilon', 'phi', 'chi', 'psi', 'omega', 'infty', 'pm', 'cdot',
+    'times', 'div', 'leq', 'geq', 'neq', 'approx', 'sim', 'propto', 'big',
+    'Big', 'bigg', 'Bigg',
+  ]);
+
   // Preserve both display ($$...$$) and inline ($...$) regions so we only auto-wrap
   // truly bare command fragments outside explicit math delimiters.
   const segments = text.split(/((?<!\\)\$\$[\s\S]*?(?<!\\)\$\$|(?<!\\)\$[^$]*(?<!\\)\$)/g);
 
-  const isLikelyMathToken = (token: string): boolean => {
-    const core = token
-      .replace(/^[([{]+/, '')
-      .replace(/[)\]},.;:!?]+$/, '');
-
-    if (!core) return false;
-    if (/^[A-Za-z]+$/.test(core)) return false;
-    if (/^\d+(\.\d+)?$/.test(core)) return true;
-    if (/[{}]/.test(core) && /[A-Za-z0-9]/.test(core)) return true;
-    if (/\\[a-zA-Z]+/.test(core)) return true;
-    if (/^(d[xytuv]|x|y|z|t|u|v|w|n|C)$/i.test(core)) return true;
-    if (/^(=|<=|>=|<|>|->|\+\/-)$/.test(core)) return true;
-    if (/[\\^_=]/.test(core)) return true;
-    if (/\d/.test(core) && /[A-Za-z]/.test(core)) return true;
-    if (/\//.test(core) && /[A-Za-z0-9]/.test(core)) return true;
-    if (/[()+\-*|]/.test(core) && /[A-Za-z0-9]/.test(core)) return true;
-    return false;
+  const consumeWhitespace = (segment: string, start: number): number => {
+    let cursor = start;
+    while (cursor < segment.length && /\s/.test(segment[cursor])) cursor += 1;
+    return cursor;
   };
 
-  const wrapCommandSequences = (segment: string): string => {
-    const pieces = segment.split(/(\s+)/);
-    const output: string[] = [];
-    let i = 0;
+  const consumeBalancedGroup = (
+    segment: string,
+    start: number,
+    openChar: string,
+    closeChar: string
+  ): number | null => {
+    if (segment[start] !== openChar) return null;
+    let depth = 0;
 
-    while (i < pieces.length) {
-      const piece = pieces[i];
-      if (!piece || /^\s+$/.test(piece)) {
-        output.push(piece);
-        i += 1;
-        continue;
+    for (let i = start; i < segment.length; i += 1) {
+      const char = segment[i];
+      const prev = i > start ? segment[i - 1] : '';
+
+      if (char === openChar && prev !== '\\') depth += 1;
+      if (char === closeChar && prev !== '\\') {
+        depth -= 1;
+        if (depth === 0) return i + 1;
       }
-
-      if (!/\\[a-zA-Z]+/.test(piece)) {
-        output.push(piece);
-        i += 1;
-        continue;
-      }
-
-      let sequence = piece;
-      let j = i + 1;
-      while (j < pieces.length) {
-        const next = pieces[j];
-        if (/^\s+$/.test(next)) {
-          sequence += next;
-          j += 1;
-          continue;
-        }
-        if (!isLikelyMathToken(next)) break;
-        sequence += next;
-        j += 1;
-      }
-
-      output.push(`$${sequence.trim()}$`);
-      i = j;
     }
 
-    return output.join('');
+    return null;
+  };
+
+  const consumeScript = (segment: string, start: number): number | null => {
+    if (segment[start] !== '_' && segment[start] !== '^') return null;
+
+    let cursor = consumeWhitespace(segment, start + 1);
+    if (cursor >= segment.length) return null;
+
+    const next = segment[cursor];
+    if (next === '{') return consumeBalancedGroup(segment, cursor, '{', '}');
+    if (next === '[') return consumeBalancedGroup(segment, cursor, '[', ']');
+    if (next === '(') return consumeBalancedGroup(segment, cursor, '(', ')');
+
+    if (next === '\\') {
+      if (segment[cursor + 1] === ',') return cursor + 2;
+      cursor += 1;
+      while (cursor < segment.length && /[A-Za-z]/.test(segment[cursor])) cursor += 1;
+      return cursor;
+    }
+
+    if (/[A-Za-z0-9]/.test(next)) return cursor + 1;
+    return null;
+  };
+
+  const consumeCommandExpression = (segment: string, commandName: string, commandEnd: number): number | null => {
+    let cursor = commandEnd;
+
+    if (commandName === 'frac') {
+      cursor = consumeWhitespace(segment, cursor);
+      const firstArgEnd = consumeBalancedGroup(segment, cursor, '{', '}');
+      if (firstArgEnd === null) return null;
+
+      cursor = consumeWhitespace(segment, firstArgEnd);
+      const secondArgEnd = consumeBalancedGroup(segment, cursor, '{', '}');
+      if (secondArgEnd === null) return null;
+      cursor = secondArgEnd;
+    } else if (commandName === 'sqrt') {
+      cursor = consumeWhitespace(segment, cursor);
+      if (segment[cursor] === '[') {
+        const optionEnd = consumeBalancedGroup(segment, cursor, '[', ']');
+        if (optionEnd === null) return null;
+        cursor = consumeWhitespace(segment, optionEnd);
+      }
+
+      const radicandEnd = consumeBalancedGroup(segment, cursor, '{', '}');
+      if (radicandEnd === null) return null;
+      cursor = radicandEnd;
+    }
+
+    while (cursor < segment.length) {
+      const nextCursor = consumeWhitespace(segment, cursor);
+      const scriptEnd = consumeScript(segment, nextCursor);
+      if (scriptEnd !== null) {
+        cursor = scriptEnd;
+        continue;
+      }
+
+      if (segment[nextCursor] === '{') {
+        const groupEnd = consumeBalancedGroup(segment, nextCursor, '{', '}');
+        if (groupEnd !== null) {
+          cursor = groupEnd;
+          continue;
+        }
+      }
+
+      break;
+    }
+
+    return cursor;
+  };
+
+  const wrapCommandsInSegment = (segment: string): string => {
+    let cursor = 0;
+    let output = '';
+
+    while (cursor < segment.length) {
+      if (segment[cursor] !== '\\') {
+        output += segment[cursor];
+        cursor += 1;
+        continue;
+      }
+
+      const commandStart = cursor;
+      let nameCursor = cursor + 1;
+
+      while (nameCursor < segment.length && /[A-Za-z]/.test(segment[nameCursor])) {
+        nameCursor += 1;
+      }
+
+      if (nameCursor === cursor + 1) {
+        output += segment[cursor];
+        cursor += 1;
+        continue;
+      }
+
+      const commandName = segment.slice(cursor + 1, nameCursor);
+      if (!wrapCommands.has(commandName)) {
+        output += segment.slice(commandStart, nameCursor);
+        cursor = nameCursor;
+        continue;
+      }
+
+      const commandExpressionEnd = consumeCommandExpression(segment, commandName, nameCursor);
+      if (commandExpressionEnd === null) {
+        output += segment.slice(commandStart, nameCursor);
+        cursor = nameCursor;
+        continue;
+      }
+
+      const commandExpression = segment.slice(commandStart, commandExpressionEnd).trim();
+      output += commandExpression ? `$${commandExpression}$` : segment.slice(commandStart, commandExpressionEnd);
+      cursor = commandExpressionEnd;
+    }
+
+    return output;
   };
 
   return segments
     .map((segment) => {
-      if (!segment) return segment;
       // Keep already-delimited math segments intact.
       if (segment.startsWith('$') && segment.endsWith('$')) return segment;
-      return wrapCommandSequences(segment);
+      return wrapCommandsInSegment(segment);
     })
     .join('');
 };
@@ -234,16 +325,9 @@ interface LatexErrorFallbackProps {
   displayMode?: boolean;
   errorMessage?: string;
   errorType?: 'delimiter' | 'render' | 'unknown';
-  showReportButton?: boolean;
 }
 
-function LatexErrorFallback({
-  math,
-  displayMode = false,
-  errorMessage = 'Invalid LaTeX',
-  errorType = 'unknown',
-  showReportButton = true,
-}: LatexErrorFallbackProps) {
+function LatexErrorFallback({ math, displayMode = false, errorMessage = 'Invalid LaTeX', errorType = 'unknown' }: LatexErrorFallbackProps) {
   const baseClasses = displayMode
     ? 'font-mono text-sm text-stamp-red/80 bg-stamp-red/5 px-3 py-2 rounded my-2 border border-stamp-red/20'
     : 'font-mono text-sm text-stamp-red/80 bg-stamp-red/5 px-1.5 py-0.5 rounded border border-stamp-red/20';
@@ -252,7 +336,10 @@ function LatexErrorFallback({
 
   return (
     <span className={`inline-flex items-center gap-1.5 group ${displayMode ? 'block w-full' : ''}`}>
-      <span className="rounded-sm border border-stamp-red/30 bg-stamp-red/10 px-1.5 py-0.5 font-condensed text-[9px] uppercase tracking-[0.12em] text-stamp-red">
+      <span
+        className="font-mono text-[10px] uppercase tracking-widest text-stamp-red/80"
+        data-testid="math-render-fallback"
+      >
         Render issue
       </span>
       <code
@@ -261,13 +348,11 @@ function LatexErrorFallback({
       >
         {displayMath}
       </code>
-      {showReportButton && (
-        <ErrorReportButton
-          content={math}
-          error={errorMessage}
-          context={`LatexRenderer${displayMode ? ' (Display)' : ' (Inline)'}`}
-        />
-      )}
+      <ErrorReportButton
+        content={math}
+        error={errorMessage}
+        context={`LatexRenderer${displayMode ? ' (Display)' : ' (Inline)'}`}
+      />
     </span>
   );
 }
@@ -275,7 +360,7 @@ function LatexErrorFallback({
 /**
  * Safe LaTeX component that handles errors with graceful degradation
  */
-function SafeInlineMath({ math, showReportButton = true }: { math: string; showReportButton?: boolean }) {
+function SafeInlineMath({ math }: { math: string }) {
   // Preprocess the math
   const processedMath = useMemo(() => {
     const preprocessed = preprocessLatex(math);
@@ -292,7 +377,6 @@ function SafeInlineMath({ math, showReportButton = true }: { math: string; showR
         displayMode={false}
         errorMessage="Unbalanced delimiters in LaTeX expression"
         errorType="delimiter"
-        showReportButton={showReportButton}
       />
     );
   }
@@ -305,7 +389,6 @@ function SafeInlineMath({ math, showReportButton = true }: { math: string; showR
           displayMode={false}
           errorMessage="KaTeX rendering failed"
           errorType="render"
-          showReportButton={showReportButton}
         />
       }
     >
@@ -320,7 +403,6 @@ function SafeInlineMath({ math, showReportButton = true }: { math: string; showR
               displayMode={false}
               errorMessage={errorMsg}
               errorType="render"
-              showReportButton={showReportButton}
             />
           );
         }}
@@ -332,7 +414,7 @@ function SafeInlineMath({ math, showReportButton = true }: { math: string; showR
 /**
  * Safe BlockMath component that handles errors with graceful degradation
  */
-function SafeBlockMath({ math, showReportButton = true }: { math: string; showReportButton?: boolean }) {
+function SafeBlockMath({ math }: { math: string }) {
   // Preprocess the math
   const processedMath = useMemo(() => {
     const preprocessed = preprocessLatex(math);
@@ -349,7 +431,6 @@ function SafeBlockMath({ math, showReportButton = true }: { math: string; showRe
         displayMode={true}
         errorMessage="Unbalanced delimiters in LaTeX expression"
         errorType="delimiter"
-        showReportButton={showReportButton}
       />
     );
   }
@@ -362,7 +443,6 @@ function SafeBlockMath({ math, showReportButton = true }: { math: string; showRe
           displayMode={true}
           errorMessage="KaTeX rendering failed"
           errorType="render"
-          showReportButton={showReportButton}
         />
       }
     >
@@ -377,7 +457,6 @@ function SafeBlockMath({ math, showReportButton = true }: { math: string; showRe
               displayMode={true}
               errorMessage={errorMsg}
               errorType="render"
-              showReportButton={showReportButton}
             />
           );
         }}
@@ -455,21 +534,31 @@ const parseLatexText = (text: string): Array<{ type: 'text' | 'latex' | 'display
   return parts;
 };
 
+const looksLikeStandaloneLatex = (text: string): boolean => {
+  const trimmed = text.trim();
+  if (!trimmed.startsWith('\\')) return false;
 
-const LatexRenderer = React.memo(function LatexRenderer({
-  tex,
-  className = '',
-  showReportButton = true,
-}: LatexRendererProps) {
-  if (!tex) return null;
+  // Ignore plain prose inside \text{...} when deciding if this is math-first content.
+  const withoutTextBlocks = trimmed.replace(/\\text\{[^{}]*\}/g, '');
+  return !/(?<!\\)\b[a-zA-Z]{3,}\b/.test(withoutTextBlocks);
+};
 
+
+const LatexRenderer = React.memo(function LatexRenderer({ tex, latex, mode = 'inline', className = '' }: LatexRendererProps) {
+  const sourceTex = latex ?? tex ?? '';
   // Normalize literal \n to actual newlines for processing
-  const normalizedTex = autoWrapBareLatexCommands(tex.replace(/\\n/g, '\n'));
+  const preparedTex = sourceTex.replace(/\\n/g, '\n');
+  const normalizedTex = preparedTex.includes('$')
+    ? autoWrapBareLatexCommands(preparedTex)
+    : looksLikeStandaloneLatex(preparedTex)
+      ? `$${preparedTex.trim()}$`
+      : autoWrapBareLatexCommands(preparedTex);
   const hasLatexDelimiters = normalizedTex.includes('$');
-  const parts = useMemo(
-    () => (hasLatexDelimiters ? parseLatexText(normalizedTex) : []),
-    [hasLatexDelimiters, normalizedTex]
-  );
+  const parts = useMemo(() => parseLatexText(normalizedTex), [normalizedTex]);
+  if (!sourceTex) return null;
+  if (mode === 'display') {
+    return <LatexDisplay tex={sourceTex} className={className} />;
+  }
 
   // Check if the text contains LaTeX delimiters
   if (!hasLatexDelimiters) {
@@ -490,11 +579,10 @@ const LatexRenderer = React.memo(function LatexRenderer({
                   math={part.content}
                   displayMode={false}
                   errorMessage="Segment render failed"
-                  showReportButton={showReportButton}
                 />
               }
             >
-              <SafeInlineMath math={part.content} showReportButton={showReportButton} />
+              <SafeInlineMath math={part.content} />
             </LatexErrorBoundary>
           );
         }
@@ -506,14 +594,13 @@ const LatexRenderer = React.memo(function LatexRenderer({
                 key={index}
                 fallback={
                   <LatexErrorFallback
-                  math={part.content}
-                  displayMode={true}
-                  errorMessage="Display math render failed"
-                  showReportButton={showReportButton}
-                />
-              }
-            >
-                <SafeBlockMath math={part.content} showReportButton={showReportButton} />
+                    math={part.content}
+                    displayMode={true}
+                    errorMessage="Display math render failed"
+                  />
+                }
+              >
+                <SafeBlockMath math={part.content} />
               </LatexErrorBoundary>
             </span>
           );
@@ -528,20 +615,18 @@ const LatexRenderer = React.memo(function LatexRenderer({
 export default LatexRenderer;
 
 // For display math (centered, larger)
-export function LatexDisplay({
-  tex,
-  className = '',
-  showReportButton = true,
-}: LatexRendererProps) {
-  if (!tex) return null;
-
+export function LatexDisplay({ tex, latex, className = '' }: LatexRendererProps) {
+  const sourceTex = latex ?? tex ?? '';
   // Normalize literal \n to actual newlines
-  const normalizedTex = autoWrapBareLatexCommands(tex.replace(/\\n/g, '\n'));
+  const preparedTex = sourceTex.replace(/\\n/g, '\n');
+  const normalizedTex = preparedTex.includes('$')
+    ? autoWrapBareLatexCommands(preparedTex)
+    : looksLikeStandaloneLatex(preparedTex)
+      ? `$$${preparedTex.trim()}$$`
+      : autoWrapBareLatexCommands(preparedTex);
   const hasLatexDelimiters = normalizedTex.includes('$');
-  const parts = useMemo(
-    () => (hasLatexDelimiters ? parseLatexText(normalizedTex) : []),
-    [hasLatexDelimiters, normalizedTex]
-  );
+  const parts = useMemo(() => parseLatexText(normalizedTex), [normalizedTex]);
+  if (!sourceTex) return null;
 
   // Check if it's a block equation (wrapped in $$)
   const isBlock = normalizedTex.trim().startsWith('$$') && normalizedTex.trim().endsWith('$$');
@@ -565,11 +650,10 @@ export function LatexDisplay({
               math={parts[0].content}
               displayMode={true}
               errorMessage="Block render failed"
-              showReportButton={showReportButton}
             />
           }
         >
-          <SafeBlockMath math={parts[0].content} showReportButton={showReportButton} />
+          <SafeBlockMath math={parts[0].content} />
         </LatexErrorBoundary>
       </div>
     );
@@ -588,11 +672,10 @@ export function LatexDisplay({
                   math={part.content}
                   displayMode={false}
                   errorMessage="Inline segment render failed"
-                  showReportButton={showReportButton}
                 />
               }
             >
-              <SafeInlineMath math={part.content} showReportButton={showReportButton} />
+              <SafeInlineMath math={part.content} />
             </LatexErrorBoundary>
           );
         }
@@ -606,11 +689,10 @@ export function LatexDisplay({
                     math={part.content}
                     displayMode={true}
                     errorMessage="Display segment render failed"
-                    showReportButton={showReportButton}
                   />
                 }
               >
-                <SafeBlockMath math={part.content} showReportButton={showReportButton} />
+                <SafeBlockMath math={part.content} />
               </LatexErrorBoundary>
             </div>
           );

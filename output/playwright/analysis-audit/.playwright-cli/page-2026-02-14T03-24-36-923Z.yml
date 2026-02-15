@@ -1,0 +1,280 @@
+- generic [ref=e3]:
+  - complementary [ref=e4]:
+    - generic [ref=e5]:
+      - link "Back to Dashboard" [ref=e6] [cursor=pointer]:
+        - /url: /dashboard
+        - img [ref=e7]
+        - generic [ref=e9]: Back to Dashboard
+      - heading "Calculus 2" [level=2] [ref=e10]
+      - generic [ref=e11]: Calc II
+    - navigation [ref=e12]:
+      - list [ref=e13]:
+        - listitem [ref=e14]:
+          - link "Course Home" [ref=e15] [cursor=pointer]:
+            - /url: /course/mth240
+            - img [ref=e16]
+            - text: Course Home
+        - listitem [ref=e19]:
+          - link "Analysis" [ref=e20] [cursor=pointer]:
+            - /url: /course/mth240/analysis
+            - img [ref=e21]
+            - text: Analysis
+        - listitem [ref=e23]:
+          - link "Archive" [ref=e24] [cursor=pointer]:
+            - /url: /course/mth240/archive
+            - img [ref=e25]
+            - text: Archive
+    - generic [ref=e28]:
+      - link "0 credits" [ref=e29] [cursor=pointer]:
+        - /url: /upgrade
+        - img [ref=e30]
+        - generic [ref=e32]: 0 credits
+      - generic [ref=e33]:
+        - link "Profile" [ref=e34] [cursor=pointer]:
+          - /url: /profile
+          - img [ref=e35]
+          - generic [ref=e38]: Profile
+        - button "Sign out" [ref=e39] [cursor=pointer]
+      - generic [ref=e41]: "SYS: ONLINE • DOC: 0082-C2"
+  - main [ref=e42]:
+    - generic [ref=e43]:
+      - generic [ref=e46]:
+        - generic [ref=e47]:
+          - generic [ref=e48]:
+            - img [ref=e49]
+            - generic [ref=e51]: "DOC-ID: IMPROPER_INTEGRALS-MTH240-2024-001"
+          - generic [ref=e52]:
+            - img [ref=e54]:
+              - generic [ref=e56]: REVIEWED
+            - img [ref=e58]:
+              - generic [ref=e60]: CRITICAL
+        - link "Back to Course" [ref=e61] [cursor=pointer]:
+          - /url: /course/mth240/analysis
+          - img [ref=e62]
+          - generic [ref=e64]: Back to Course
+        - generic [ref=e65]:
+          - heading "Improper Integrals (The Stealth Protocol)" [level=1] [ref=e66]
+          - paragraph [ref=e67]: Strategies for integrals involving infinity or undefined points. You must identify 'Stealth' asymptotes and choose between Direct Evaluation or Comparison Tests.
+        - generic [ref=e68]:
+          - generic [ref=e74]:
+            - generic [ref=e75]: Core Formula
+            - generic [ref=e80]:
+              - math [ref=e82]:
+                - generic [ref=e84]:
+                  - generic [ref=e85]:
+                    - generic [ref=e86]: ∫
+                    - generic [ref=e87]: "1"
+                    - generic [ref=e88]: ∞
+                  - generic [ref=e89]:
+                    - generic [ref=e90]: "1"
+                    - generic [ref=e91]:
+                      - generic [ref=e92]: x
+                      - generic [ref=e93]: p
+                  - generic [ref=e94]: d
+                  - generic [ref=e95]: x
+                  - generic [ref=e96]: (Type 1)
+                  - generic [ref=e97]: vs
+                  - generic [ref=e98]:
+                    - generic [ref=e99]: ∫
+                    - generic [ref=e100]: "0"
+                    - generic [ref=e101]: "1"
+                  - generic [ref=e102]:
+                    - generic [ref=e103]: "1"
+                    - generic [ref=e104]:
+                      - generic [ref=e105]: x
+                      - generic [ref=e106]: p
+                  - generic [ref=e107]: d
+                  - generic [ref=e108]: x
+                  - generic [ref=e109]: (Type 2)
+              - generic [ref=e111]:
+                - generic [ref=e112]:
+                  - text: ∫
+                  - generic [ref=e116]:
+                    - generic [ref=e117]: "1"
+                    - generic [ref=e118]: ∞
+                - generic [ref=e126]:
+                  - generic [ref=e128]:
+                    - text: x
+                    - generic [ref=e133]: p
+                  - generic [ref=e135]: "1"
+                - text: dx
+                - generic [ref=e139]: (Type 1)
+                - generic [ref=e140]: vs
+                - generic [ref=e141]:
+                  - text: ∫
+                  - generic [ref=e145]:
+                    - generic [ref=e146]: "0"
+                    - generic [ref=e147]: "1"
+                - generic [ref=e155]:
+                  - generic [ref=e157]:
+                    - text: x
+                    - generic [ref=e162]: p
+                  - generic [ref=e164]: "1"
+                - text: dx
+                - generic [ref=e168]: (Type 2)
+            - paragraph [ref=e169]: The foundation of all improper integrals problems
+          - generic [ref=e171]:
+            - generic [ref=e172]:
+              - generic [ref=e173]: Professor's Methodology
+              - paragraph [ref=e174]: Strict classification into Type 1 (Infinite Intervals) and Type 2 ('Stealth' Discontinuities). Emphasis on using LCT/DCT when integration is impossible.
+            - generic [ref=e175]:
+              - generic [ref=e176]: Course Context
+              - paragraph [ref=e177]: Calculus 2 (MTH240 - Section 3.7)
+      - generic [ref=e180]:
+        - button "Contents" [ref=e182] [cursor=pointer]
+        - generic [ref=e183]:
+          - button "Bookmark" [ref=e184] [cursor=pointer]:
+            - img [ref=e185]
+            - generic [ref=e187]: Bookmark
+          - button "Print" [ref=e188] [cursor=pointer]:
+            - img [ref=e189]
+            - generic [ref=e193]: Print
+      - generic [ref=e197]:
+        - button "Overview" [ref=e198] [cursor=pointer]:
+          - img [ref=e200]
+          - generic [ref=e203]: Overview
+        - 'button "Type 1: Infinite Interval" [ref=e205] [cursor=pointer]':
+          - generic [ref=e207]: "Type 1: Infinite Interval"
+        - 'button "Type 2: Stealth Discontinuity" [ref=e208] [cursor=pointer]':
+          - generic [ref=e210]: "Type 2: Stealth Discontinuity"
+        - button "Comparison Tests (DCT & LCT)" [ref=e211] [cursor=pointer]:
+          - generic [ref=e213]: Comparison Tests (DCT & LCT)
+        - button "Decision Tree" [ref=e214] [cursor=pointer]:
+          - img [ref=e216]
+          - generic [ref=e220]: Decision Tree
+      - generic [ref=e223]:
+        - generic [ref=e226]:
+          - generic [ref=e228]:
+            - img [ref=e229]
+            - generic [ref=e230]: Contents
+          - navigation [ref=e231]:
+            - list [ref=e232]:
+              - listitem [ref=e233]:
+                - button "Overview" [ref=e234] [cursor=pointer]:
+                  - img [ref=e235]
+                  - generic [ref=e237]: Overview
+              - listitem [ref=e238]:
+                - 'button "Type 1: Infinite Interval" [ref=e239] [cursor=pointer]':
+                  - img [ref=e240]
+                  - generic [ref=e242]: "Type 1: Infinite Interval"
+              - listitem [ref=e243]:
+                - 'button "Type 2: Stealth Discontinuity" [ref=e244] [cursor=pointer]':
+                  - img [ref=e245]
+                  - generic [ref=e247]: "Type 2: Stealth Discontinuity"
+              - listitem [ref=e248]:
+                - button "Comparison Tests (DCT & LCT)" [ref=e249] [cursor=pointer]:
+                  - img [ref=e250]
+                  - generic [ref=e252]: Comparison Tests (DCT & LCT)
+              - listitem [ref=e253]:
+                - button "Decision Tree" [ref=e254] [cursor=pointer]:
+                  - img [ref=e255]
+                  - generic [ref=e257]: Decision Tree
+          - generic [ref=e259]:
+            - generic [ref=e260]: 5 sections
+            - generic [ref=e261]: Scroll to navigate
+        - generic [ref=e264]:
+          - generic [ref=e268]:
+            - generic [ref=e273]:
+              - img [ref=e275]
+              - generic [ref=e279]:
+                - paragraph [ref=e280]: PROCEDURE
+                - heading "Study Strategy" [level=2] [ref=e281]
+              - generic [ref=e282]: PRIORITY
+            - generic [ref=e283]:
+              - generic [ref=e284]:
+                - generic [ref=e286]: "01"
+                - generic [ref=e287]:
+                  - paragraph [ref=e288]: Are the bounds infinite?
+                  - generic [ref=e289]:
+                    - generic [ref=e290]: "YES: Type 1. Use Limit t->inf. Check P-Test (p > 1)."
+                    - generic [ref=e291]: "NO: Go to Step 2."
+              - generic [ref=e292]:
+                - generic [ref=e294]: "02"
+                - generic [ref=e295]:
+                  - paragraph [ref=e296]: Is the function undefined at a bound?
+                  - generic [ref=e297]:
+                    - generic [ref=e298]: "YES: Type 2 (Stealth). Use Limit t->bad_point. Check P-Test Flip (p < 1)."
+                    - generic [ref=e299]: "NO: Standard Definite Integral."
+              - generic [ref=e300]:
+                - generic [ref=e302]: "03"
+                - generic [ref=e303]:
+                  - paragraph [ref=e304]: Is the integral impossible to solve?
+                  - generic [ref=e305]:
+                    - generic [ref=e306]: "YES: Use Comparison. If Rational -> LCT. If Trig -> DCT."
+                    - generic [ref=e307]: "NO: Evaluate directly."
+            - generic [ref=e308]:
+              - heading "Professor Tips" [level=3] [ref=e309]
+              - generic [ref=e310]:
+                - img [ref=e311]
+                - paragraph [ref=e313]: Always write 'lim' on every line until you actually evaluate it.
+              - generic [ref=e314]:
+                - img [ref=e315]
+                - paragraph [ref=e317]: For DCT, remember -1 <= sin(x) <= 1. Use 1/x^2 as an upper bound for sin^2(x)/x^2.
+            - generic [ref=e318]:
+              - img [ref=e319]
+              - paragraph [ref=e321]: Master this sequence for exam efficiency
+          - generic [ref=e322]:
+            - heading "Pattern Types" [level=2] [ref=e323]:
+              - img [ref=e324]
+              - text: Pattern Types
+            - generic [ref=e328]:
+              - 'button "1 Type 1: Infinite Interval Bounds explicitly include \\infty or -\\infty. 2 canonical forms" [ref=e329] [cursor=pointer]':
+                - generic [ref=e330]:
+                  - generic [ref=e332]: "1"
+                  - 'heading "Type 1: Infinite Interval" [level=3] [ref=e334]'
+                - paragraph [ref=e335]: Bounds explicitly include \infty or -\infty.
+                - generic [ref=e336]:
+                  - generic [ref=e337]: 2 canonical forms
+                  - img [ref=e338]
+              - 'button "2 Type 2: Stealth Discontinuity Finite bounds (e.g., 0 to 1) where f(x) has a vertical asymptote. 2 canonical forms" [ref=e341] [cursor=pointer]':
+                - generic [ref=e342]:
+                  - generic [ref=e344]: "2"
+                  - 'heading "Type 2: Stealth Discontinuity" [level=3] [ref=e346]'
+                - paragraph [ref=e347]: Finite bounds (e.g., 0 to 1) where f(x) has a vertical asymptote.
+                - generic [ref=e348]:
+                  - generic [ref=e349]: 2 canonical forms
+                  - img [ref=e350]
+              - 'button "3 Comparison Tests (DCT & LCT) Messy functions that cannot be integrated (e.g., \\frac{1}{x^2+e^x}). 2 canonical forms" [ref=e353] [cursor=pointer]':
+                - generic [ref=e354]:
+                  - generic [ref=e356]: "3"
+                  - heading "Comparison Tests (DCT & LCT)" [level=3] [ref=e358]
+                - paragraph [ref=e359]: "Messy functions that cannot be integrated (e.g., \\frac{1}{x^2+e^x})."
+                - generic [ref=e360]:
+                  - generic [ref=e361]: 2 canonical forms
+                  - img [ref=e362]
+          - generic [ref=e365]:
+            - 'heading "Quick Reference: Recognition Signals" [level=3] [ref=e366]'
+            - generic [ref=e367]:
+              - generic [ref=e368]:
+                - generic [ref=e370]: "1"
+                - generic [ref=e371]:
+                  - paragraph [ref=e372]: "Type 1: Infinite Interval"
+                  - paragraph [ref=e373]: Bounds explicitly include \infty or -\infty.
+              - generic [ref=e374]:
+                - generic [ref=e376]: "2"
+                - generic [ref=e377]:
+                  - paragraph [ref=e378]: "Type 2: Stealth Discontinuity"
+                  - paragraph [ref=e379]: Finite bounds (e.g., 0 to 1) where f(x) has a vertical asymptote.
+              - generic [ref=e380]:
+                - generic [ref=e382]: "3"
+                - generic [ref=e383]:
+                  - paragraph [ref=e384]: Comparison Tests (DCT & LCT)
+                  - paragraph [ref=e385]: "Messy functions that cannot be integrated (e.g., \\frac{1}{x^2+e^x})."
+          - generic [ref=e386]:
+            - generic [ref=e387]:
+              - img [ref=e388]
+              - heading "Confidence Checklist" [level=2] [ref=e391]
+            - paragraph [ref=e392]: "Before moving on, verify you can:"
+            - list [ref=e393]:
+              - listitem [ref=e394] [cursor=pointer]:
+                - generic [ref=e396]: I can spot a 'Stealth' discontinuity instantly.
+              - listitem [ref=e397] [cursor=pointer]:
+                - generic [ref=e399]: I know the difference between P-Test for Infinity vs Zero.
+              - listitem [ref=e400] [cursor=pointer]:
+                - generic [ref=e402]: I can execute LCT for rational functions.
+      - generic [ref=e405]:
+        - generic [ref=e406]:
+          - generic [ref=e407]: "DOC-ID: IMPROPER_INTEGRALS-MTH240-2024-001"
+          - generic [ref=e408]: "|"
+          - generic [ref=e409]: Rev. A
+        - generic [ref=e410]: Engineering Library Archive - arkived.org
