@@ -68,7 +68,7 @@ Comprehensive topic briefings with:
 ### MTH240 Exam Archive
 - **Years:** 2015-2025
 - **Exams:** 5 midterms
-- **Questions:** 36 total
+- **Questions:** 33 total
 - **Topics:** 8 midterm topics (Ch 3: 3.1-3.4, 3.7 + Ch 4: 4.1, 4.2, 4.5)
 - **Techniques:** 25+ specific techniques
 - **Patterns:** 8 identified patterns in question_patterns table

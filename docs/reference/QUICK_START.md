@@ -124,7 +124,7 @@ npx wrangler dev
 curl -X POST http://localhost:8787/init \
   -H "x-admin-key: dev-admin-key"
 
-# Seed with MTH240 exam data (36 questions)
+# Seed with MTH240 exam data (33 questions)
 curl -X POST http://localhost:8787/api/admin/seed-mth240 \
   -H "x-admin-key: dev-admin-key"
 
@@ -195,7 +195,7 @@ Navigate to `http://localhost:5173`
 
 **Practice Midterm** (2-4 credits) → Generate exam (6 presets available)
 
-**Note:** Database contains 36 questions across 8 topics with 8 identified patterns.
+**Note:** Database contains 33 questions across 8 topics with 8 identified patterns.
 
 ---
 
@@ -275,7 +275,7 @@ npx wrangler d1 execute testament-db --file seed-data.sql
 | `src/index.ts` | Main API (all endpoints) |
 | `src/data/ibp-content.json` | IBP Premium curated content |
 | `wrangler.toml` | Cloudflare configuration |
-| `scripts/seed-mth240.sql` | Sample exam data (36 questions) |
+| `scripts/seed-mth240.sql` | Sample exam data (33 questions) |
 
 ---
 
@@ -302,7 +302,7 @@ npx wrangler d1 execute testament-db --file seed-data.sql
 
 ### Admin
 - `POST /init` - Initialize database (requires x-admin-key)
-- `POST /api/admin/seed-mth240` - Seed 36 questions (requires x-admin-key)
+- `POST /api/admin/seed-mth240` - Seed 33 questions (requires x-admin-key)
 - `POST /api/admin/create-test-users` - Create test users (requires x-admin-key)
 
 See [API_REFERENCE.md](./API_REFERENCE.md) for complete documentation.

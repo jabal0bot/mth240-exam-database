@@ -108,6 +108,7 @@ frontend/
 │   │   ├── course/       # Course-related pages
 │   │   │   ├── CoursePractice.tsx  # Index card UI
 │   │   │   ├── TechniqueMastery.tsx  # 1123-line technique learning page
+│   │   │   ├── CourseMidtermReview.tsx  # Interactive midterm review with saved sessions
 │   │   │   ├── PatternWorkbench.tsx  # Master Craftsman's Codex pattern analysis
 │   │   │   └── ...
 │   │   ├── DashboardPage.tsx
@@ -434,14 +435,15 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 - Scatter layout design
 
 ### Practice (`/course/:slug/practice`)
+### Practice (`/course/:slug/practice`)
 
+- **Note:** This route redirects to `/course/:slug/archive`
 - Index card UI with topic selection cards
 - Engineering Library aesthetic
 - Credit deduction per question (1 credit each)
 - Technique-based practice
 - Question bundles (1 credit per question)
 - Customizable filters
-
 ### IBP Premium (`/course/:slug/ibp/:topicId`) - NEW
 
 - Premium briefing system with 3-Type classification
@@ -457,6 +459,25 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 - Custom midterm generation
 - Preset configurations
 - Costs 2-4 credits based on difficulty
+
+
+### Midterm Review (`/course/:slug/midterm-review`)
+
+Interactive review system for completed and saved midterms.
+
+**Features:**
+- Review saved midterm sessions with progress tracking
+- Interactive question navigation with status indicators
+- Show/hide solutions with step-by-step explanations
+- Completion tracking per question
+- Score calculation and performance summary
+- Resume incomplete midterms
+
+**Components:**
+- `MidtermReview/` - Container components for review flow
+  - `MidtermReviewCard.tsx` - Individual question review card
+  - `MidtermReviewSession.tsx` - Session management and navigation
+  - `MidtermScoreSummary.tsx` - Score breakdown and statistics
 
 ---
 
@@ -693,6 +714,16 @@ export default function TechniqueMastery() {
   );
 }
 ```
+
+### Technique Mastery Components
+
+Supporting components for the Technique Mastery System:
+
+- `TechniqueCard.tsx` - Technique preview card with mastery status
+- `TechniqueNavigator.tsx` - Section-based technique navigation
+- `TechniqueProgress.tsx` - Progress indicator component
+- `TechniqueFilter.tsx` - Filter techniques by section/mastery
+
 
 ### Progress Tracking
 

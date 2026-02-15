@@ -635,7 +635,7 @@ wrangler d1 execute testament-db --file=backups/backup-20250101.sql
 - [ ] Frontend deployed successfully
 - [ ] Custom domains configured
 - [ ] SSL certificates active
-- [ ] Database initialized and seeded (36 questions)
+- [ ] Database initialized and seeded (33 questions)
 - [ ] Environment variables set
 - [ ] Admin key configured
 - [ ] Data files deployed (ibp-content.json, techniqueMetadata.ts, ibpTypes.ts)

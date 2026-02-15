@@ -160,7 +160,7 @@ STRIPE_WEBHOOK_SECRET = "whsec_..."
 - High-value topic identification
 - Chapter/section/technique organization
 - Study strategy recommendations
-- 36 questions analyzed across 8 topics
+- 33 questions analyzed across 8 topics
 
 ### 6. Practice Midterms (2-4 credits)
 - 6 configurable presets (Balanced, Cram, Weakness, Technique, Exam, Comprehensive)
@@ -169,7 +169,7 @@ STRIPE_WEBHOOK_SECRET = "whsec_..."
 - Section and technique filtering
 
 ### 7. Question Database
-- 36 exam questions with solutions
+- 33 exam questions with solutions
 - 8 identified patterns in question_patterns table
 - Techniques stored as JSON arrays
 - Canonical forms and similar_to_exams tracking
@@ -255,7 +255,7 @@ exam-prep-platform/
 - **Courses** - Calculus 2 (extensible to other courses)
 - **Exams** - Real past exams (2015-2025, 5 midterms)
 - **Topics** - 8 midterm topics (Ch 3: 3.1-3.4, 3.7 + Ch 4: 4.1, 4.2, 4.5)
-- **Questions** - 36 individual exam questions with solutions
+- **Questions** - 33 individual exam questions with solutions
 - **Question Patterns** - 8 identified patterns
 - **Sessions** - User authentication tokens
 - **Contact Submissions** - Contact form messages
@@ -312,7 +312,7 @@ See [API_REFERENCE.md](./API_REFERENCE.md) for complete documentation.
 - Landing page with dynamic stats and featured questions
 - Landing page scroll smoothness optimizations (9 structural optimizations)
 - Contact form with backend submission
-- **Question Database** - 36 questions with 8 identified patterns
+- **Question Database** - 33 questions with 8 identified patterns
 - **Admin System** - requireAdmin middleware with x-admin-key header
 - **LaTeX Pipeline** - Auto-correction system with error handling
 - **Data Files** - ibp-content.json, techniqueMetadata.ts (894 lines), ibpTypes.ts, 26 technique JSONs

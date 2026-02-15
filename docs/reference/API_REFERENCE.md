@@ -4,7 +4,7 @@ description: "Complete REST API documentation with endpoints, request/response e
 category: reference
 status: current
 created: 2026-02-10
-updated: 2026-02-10
+updated: 2026-02-15
 version: "1.0"
 ---
 
@@ -20,7 +20,7 @@ version: "1.0"
 
 The Arkived API is a REST API built on Cloudflare Workers using the Hono framework. All responses are JSON-formatted. Authentication uses Bearer tokens in the Authorization header.
 
-**Note on Technique Content:** The Technique Mastery System (27 techniques) is implemented entirely client-side with JSON files in `frontend/src/data/techniques/`. No API endpoints are needed for technique content loading.
+**Note on Technique Content:** The Technique Mastery System (26 techniques) is implemented entirely client-side with JSON files in `frontend/src/data/techniques/`. No API endpoints are needed for technique content loading.
 
 ---
 
@@ -181,7 +181,7 @@ Get public statistics for a course (now dynamic, fetched from database).
 **Response:** `200 OK`
 ```json
 {
-  "total_questions": 36,
+  "total_questions": 33,
   "exam_count": 5,
   "year_range": {
     "min": 2015,
@@ -304,6 +304,76 @@ Get sample questions for landing page.
 ```
 
 ---
+### List Pattern Workbench Patterns
+
+Get all available pattern workbench patterns for a course.
+
+**Endpoint:** `GET /api/pattern-workbench/patterns`
+
+**Query Parameters:**
+- `courseId` (optional) - Course ID (default: 'calc2')
+
+**Response:** `200 OK`
+```json
+{
+  "patterns": [
+    {
+      "id": "polynomial-times-exponential",
+      "name": "Polynomial × Exponential",
+      "description": "Integration by parts with polynomial and exponential functions",
+      "canonicalFormLatex": "\\int x^n e^{ax} dx",
+      "identificationSignal": "Look for x^n multiplied by e^(ax)",
+      "frequency": "high",
+      "relatedTechniques": ["integration_by_parts", "tabular_integration"]
+    }
+  ]
+}
+```
+
+---
+
+### Get Pattern Workbench Pattern
+
+Get detailed information about a specific pattern.
+
+**Endpoint:** `GET /api/pattern-workbench/patterns/:patternId`
+
+**Parameters:**
+- `patternId` - Pattern identifier (e.g., 'polynomial-times-exponential')
+
+**Query Parameters:**
+- `courseId` (optional) - Course ID (default: 'calc2')
+
+**Response:** `200 OK`
+```json
+{
+  "id": "polynomial-times-exponential",
+  "name": "Polynomial × Exponential",
+  "description": "Integration by parts with polynomial and exponential functions",
+  "canonicalFormLatex": "\\int x^n e^{ax} dx",
+  "identificationSignal": "Look for x^n multiplied by e^(ax)",
+  "frequency": "high",
+  "strategy": {
+    "steps": [
+      "Identify the polynomial degree n",
+      "Choose u = x^n, dv = e^(ax)dx",
+      "Apply integration by parts n times",
+      "Or use tabular method for efficiency"
+    ],
+    "tips": ["Tabular method recommended for n ≥ 2"]
+  },
+  "examReferences": [
+    {"year": 2024, "type": "Midterm 1", "questionNumber": "3"}
+  ],
+  "relatedTechniques": ["integration_by_parts", "tabular_integration"]
+}
+```
+
+**Errors:**
+- `404` - Pattern not found
+
+---
+
 
 ### Get Featured Question
 
@@ -403,7 +473,7 @@ Authorization: Bearer sess_abc123xyz
       "name": "Calculus 2",
       "description": "Integration techniques, series, parametric equations",
       "exam_count": 5,
-      "question_count": 36,
+      "question_count": 33,
       "is_active": 1
     }
   ]
@@ -491,7 +561,7 @@ Authorization: Bearer sess_abc123xyz
 
 Get all topics for a course with statistics.
 
-**Endpoint:** `GET /api/courses/:id/topics`
+**Endpoint:** `GET /api/topics`
 
 **Headers:**
 ```
@@ -1262,6 +1332,65 @@ Authorization: Bearer sess_abc123xyz
 
 ---
 
+### Record Technique Mastery
+
+Mark a technique as mastered by the user.
+
+**Endpoint:** `POST /api/user/technique-mastered`
+
+**Headers:**
+```
+Authorization: Bearer sess_abc123xyz
+Content-Type: application/json
+```
+
+**Request Body:**
+```json
+{
+  "techniqueId": "integration_by_parts"
+}
+```
+
+**Response:** `200 OK`
+```json
+{
+  "success": true,
+  "message": "Technique marked as mastered"
+}
+```
+
+**Errors:**
+- `400` - Invalid technique ID
+- `401` - Unauthorized
+
+---
+
+### Get Technique Mastery
+
+Retrieve all mastered techniques for the current user.
+
+**Endpoint:** `GET /api/user/technique-mastery`
+
+**Headers:**
+```
+Authorization: Bearer sess_abc123xyz
+```
+
+**Response:** `200 OK`
+```json
+{
+  "masteredTechniques": ["integration_by_parts", "trig_identity", "partial_fractions"],
+  "count": 3,
+  "totalAvailable": 26
+}
+```
+
+**Errors:**
+- `401` - Unauthorized
+
+---
+
+
 ## Stripe Integration (Placeholders)
 
 ### Create Checkout Session
@@ -1371,7 +1500,7 @@ x-admin-key: <admin_key>
 
 ### Seed MTH240 Data
 
-Seed database with MTH240 exam questions (36 questions).
+Seed database with MTH240 exam questions (33 questions).
 
 **Endpoint:** `POST /api/admin/seed-mth240`
 
@@ -1389,7 +1518,7 @@ x-admin-key: <admin_key>
 }
 ```
 
-**Note:** Seeds 36 exam questions across 8 topics with 8 identified patterns.
+**Note:** Seeds 33 exam questions across 8 topics with 8 identified patterns.
 
 ---
 
