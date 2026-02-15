@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
+    "validate:latex": "vitest run src/test/latexValidation.test.ts",
     "coverage:report": "tsx scripts/generate-midterm-coverage-report.ts",
     "test:e2e": "playwright test",
     "test:e2e:headed": "playwright test --headed",

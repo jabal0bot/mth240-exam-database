@@ -26,7 +26,7 @@
     "id": "pattern_improper_log_power",
     "name": "The 'Log-Power' Improper Integral",
     "description": "A specific convergence test combining Improper Integrals, IBP, and L'Hopital's Rule.",
-    "canonical_form_latex": "\\int_1^{\\infty} \\frac{\\ln(x)}{x^p} \\, dx \\quad \\text{(where } p > 1 \\text{)}",
+    "canonical_form_latex": "\\int_1^{\\infty} \\frac{\\ln(x)}{x^p} \\, dx \\quad (p > 1)",
     "identification_signal": "Infinite upper bound, ln(x) in numerator, power of x in denominator.",
     "frequency": "Very High (Exact Duplicate)",
     "strategy": {
@@ -95,7 +95,7 @@
     "id": "pattern_improper_stealth",
     "name": "The 'Stealth' Improper Integral",
     "description": "A definite integral with finite bounds where one bound (or a middle point) causes division by zero.",
-    "canonical_form_latex": "\\int_a^b \\frac{1}{(x-c)^p} \\, dx \\quad \\text{(where } a \\le c \\le b \\text{)}",
+    "canonical_form_latex": "\\int_a^b \\frac{1}{(x-c)^p} \\, dx \\quad (a \\le c \\le b)",
     "identification_signal": "Finite bounds (e.g., 0 to 2). Function is undefined at a bound or in between.",
     "frequency": "Medium",
     "strategy": {

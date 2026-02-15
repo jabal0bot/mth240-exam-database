@@ -65,7 +65,7 @@
       "symptom": "Integration constant error",
       "diagnosis": "Adding +C at the very end of algebraic manipulation",
       "fix": "Add +C the moment the integral sign disappears.",
-      "example": "\\ln y = x \\implies y = e^x + C \\text{ (WRONG, should be } Ce^x\\text{)}"
+      "example": "\\ln y = x \\implies y = e^x + C \\text{ (WRONG, should be } Ce^x\text{)}"
     }
   ],
   "workedExamples": [

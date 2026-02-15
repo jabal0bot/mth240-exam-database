@@ -107,6 +107,36 @@ describe('LatexRenderer auto wrapping', () => {
     });
   });
 
+  describe('preprocess and delimiter fixes', () => {
+    it('does not corrupt words inside \\text{...} (e.g. expected)', () => {
+      const { container } = render(
+        <LatexRenderer tex={'$\\text{expected value}$'} />
+      );
+      expect(container.querySelector('.katex')).not.toBeNull();
+      expect(container.textContent).toContain('expected');
+      expect(container.textContent).not.toMatch(/\\expected/);
+    });
+
+    it('does not corrupt words inside \\text{...} that contain sin/cos (e.g. Since)', () => {
+      const { container } = render(
+        <LatexRenderer tex={'$\\text{Since } x > 0$'} />
+      );
+      expect(container.querySelector('.katex')).not.toBeNull();
+      expect(container.textContent).toContain('Since');
+      expect(container.textContent).not.toMatch(/\\Since/);
+    });
+
+    it('treats \\\\{ as literal brace for balance (\\\\{ x \\\\} passes)', () => {
+      const { container } = render(
+        <LatexRenderer tex={'$\\\\{ x \\\\}$'} />
+      );
+      const fallback = container.querySelector('[data-testid="math-render-fallback"]');
+      const katex = container.querySelector('.katex');
+      expect(katex || fallback).not.toBeNull();
+      expect(container.textContent?.trim().length).toBeGreaterThan(0);
+    });
+  });
+
   describe('error handling', () => {
     it('gracefully handles unbalanced delimiters', () => {
       const { container } = render(

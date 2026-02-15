@@ -30,6 +30,7 @@
 | [Frontend Guide](./reference/FRONTEND_GUIDE.md) | > **Last Updated:** February 9, 2026 | current |
 | [Midterm Generator Documentation](./reference/MIDTERM_GENERATOR.md) | > **Last Updated:** February 8, 2026   | current |
 | [Quick Start Guide](./reference/QUICK_START.md) | > **Last Updated:** February 8, 2026   | current |
+| [React Animation Best Practices](./reference/REACT_ANIMATION_BEST_PRACTICES.md) | Performance-focused animation patterns for React 19 with Motion, CSS transforms, and accessibility | current |
 | [System Architecture](./reference/ARCHITECTURE.md) | Technical architecture, tech stack, and component relationships for the Arkived platform | current |
 | [Troubleshooting Guide](./reference/TROUBLESHOOTING.md) | This document provides solutions to common issues encountered when developing or using Arkived. | current |
 | [UI Components](./reference/UI_COMPONENTS.md) | Component library and design system reference | current |

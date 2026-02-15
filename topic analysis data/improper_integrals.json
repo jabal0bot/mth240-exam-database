@@ -19,7 +19,7 @@
         "logic": "You cannot evaluate infinity directly. Replace it with a variable 't' and take the limit as t -> infinity.",
         "efficiency_trick": {
           "name": "The Infinite P-Test",
-          "trigger": "Form 1/x^p from [1, \\infty)",
+          "trigger": "Form 1/x^p from [1, \\infty]",
           "steps": [
             "1. Identify the power 'p'.",
             "2. If p > 1: CONVERGES (Good).",

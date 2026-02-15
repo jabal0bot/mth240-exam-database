@@ -71,7 +71,7 @@
       "symptom": "Missing coefficients",
       "diagnosis": "Forgetting chain rule in reverse when finding v",
       "fix": "Divide by the constant k when integrating e^{kx} or \\sin(kx).",
-      "example": "dv = e^{2x}dx \\implies v = e^{2x} \\text{ (Wrong, should be } \\frac{1}{2}e^{2x})"
+      "example": "dv = e^{2x}dx \\implies v = e^{2x} \\text{ (Wrong, should be } \\frac{1}{2}e^{2x}\text{)}"
     }
   ],
   "workedExamples": [

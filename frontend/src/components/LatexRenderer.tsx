@@ -56,14 +56,68 @@ class LatexErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryStat
   }
 }
 
+const TEXT_PLACEHOLDER_PREFIX = '__LATEX_TEXT_';
+const TEXT_PLACEHOLDER_SUFFIX = '__';
+
+function findMatchingBrace(tex: string, start: number): number | null {
+  if (tex[start] !== '{') return null;
+  let depth = 0;
+  for (let i = start; i < tex.length; i++) {
+    const c = tex[i];
+    const prev = i > 0 ? tex[i - 1] : '';
+    if (c === '{' && prev !== '\\') depth += 1;
+    if (c === '}' && prev !== '\\') {
+      depth -= 1;
+      if (depth === 0) return i;
+    }
+  }
+  return null;
+}
+
+function maskTextBlocks(tex: string): { masked: string; placeholders: string[] } {
+  const placeholders: string[] = [];
+  let masked = '';
+  let i = 0;
+  while (i < tex.length) {
+    const rest = tex.slice(i);
+    const textMatch = rest.match(/^\\text\s*\{/);
+    if (textMatch) {
+      const openIdx = i + textMatch[0].length - 1;
+      const closeIdx = findMatchingBrace(tex, openIdx);
+      if (closeIdx === null) {
+        masked += rest.slice(0, textMatch[0].length);
+        i += textMatch[0].length;
+        continue;
+      }
+      const fullBlock = tex.slice(i, closeIdx + 1);
+      placeholders.push(fullBlock);
+      masked += TEXT_PLACEHOLDER_PREFIX + (placeholders.length - 1) + TEXT_PLACEHOLDER_SUFFIX;
+      i = closeIdx + 1;
+      continue;
+    }
+    masked += tex[i];
+    i += 1;
+  }
+  return { masked, placeholders };
+}
+
+function restoreTextBlocks(masked: string, placeholders: string[]): string {
+  let out = masked;
+  placeholders.forEach((p, idx) => {
+    out = out.replace(TEXT_PLACEHOLDER_PREFIX + idx + TEXT_PLACEHOLDER_SUFFIX, p);
+  });
+  return out;
+}
+
 /**
  * Preprocess LaTeX to fix common calculus notation issues
  */
 const preprocessLatex = (tex: string): string => {
   let processed = tex;
   try {
+  const { masked, placeholders } = maskTextBlocks(processed);
+  processed = masked;
 
-  // Fix common function names (ensure they have backslashes)
   const mathFunctions = [
     'sin', 'cos', 'tan', 'sec', 'csc', 'cot',
     'ln', 'log', 'exp', 'sinh', 'cosh', 'tanh',
@@ -71,13 +125,12 @@ const preprocessLatex = (tex: string): string => {
     'int', 'frac', 'lim', 'sum', 'prod', 'sqrt'
   ];
 
-  // Replace unescaped function names with escaped versions
-  // But don't double-escape already escaped ones
   mathFunctions.forEach(func => {
-    // Match function name not preceded by backslash
     const regex = new RegExp(`(?<!\\\\)\\b${func}\\b`, 'g');
     processed = processed.replace(regex, `\\${func}`);
   });
+
+  processed = restoreTextBlocks(processed, placeholders);
 
   // Fix spacing before differentials (ensure \, before dx, dy, du, dt, d\theta)
   // But don't add if already has proper spacing
@@ -117,12 +170,13 @@ const hasBalancedDelimiters = (tex: string): boolean => {
     ')': '(',
   };
 
-  // Skip escaped characters
+  // Skip escaped characters (only single backslash escapes; \\ does not escape next char)
   for (let i = 0; i < tex.length; i++) {
     const char = tex[i];
     const prevChar = i > 0 ? tex[i - 1] : '';
+    const prevPrevChar = i > 1 ? tex[i - 2] : '';
 
-    if (prevChar === '\\') continue;
+    if (prevChar === '\\' && prevPrevChar !== '\\') continue;
 
     if (['{', '[', '('].includes(char)) {
       stack.push(char);
@@ -613,6 +667,7 @@ const LatexRenderer = React.memo(function LatexRenderer({ tex, latex, mode = 'in
 });
 
 export default LatexRenderer;
+export { hasBalancedDelimiters, parseLatexText };
 
 // For display math (centered, larger)
 export function LatexDisplay({ tex, latex, className = '' }: LatexRendererProps) {
