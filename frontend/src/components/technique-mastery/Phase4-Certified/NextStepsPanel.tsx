@@ -31,7 +31,7 @@ export default function NextStepsPanel({
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 1.2, duration: 0.3 }}
           onClick={onDashboardClick}
-          className="p-4 bg-white border border-pencil-gray/20 rounded-sm hover:border-blueprint-navy/40 hover:bg-blueprint-light/10 transition-colors text-left"
+          className="tm-choice-card tm-surface-soft p-4 hover:border-blueprint-navy/40 hover:bg-blueprint-light/10 transition-colors text-left"
         >
           <LayoutDashboard className="w-5 h-5 text-blueprint-navy mb-2" />
           <h4 className="font-condensed text-xs uppercase tracking-wider text-ink-black">
@@ -47,7 +47,7 @@ export default function NextStepsPanel({
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 1.3, duration: 0.3 }}
           onClick={onWorkbenchClick}
-          className="p-4 bg-white border border-pencil-gray/20 rounded-sm hover:border-forest-green/40 hover:bg-forest-green/5 transition-colors text-left"
+          className="tm-choice-card tm-surface-soft p-4 hover:border-forest-green/40 hover:bg-forest-green/5 transition-colors text-left"
         >
           <Wrench className="w-5 h-5 text-forest-green mb-2" />
           <h4 className="font-condensed text-xs uppercase tracking-wider text-ink-black">
@@ -63,7 +63,7 @@ export default function NextStepsPanel({
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 1.4, duration: 0.3 }}
           onClick={onShareClick}
-          className="p-4 bg-white border border-pencil-gray/20 rounded-sm hover:border-gold-stamp/40 hover:bg-gold-stamp/5 transition-colors text-left"
+          className="tm-choice-card tm-surface-soft p-4 hover:border-gold-stamp/40 hover:bg-gold-stamp/5 transition-colors text-left"
         >
           <Share2 className="w-5 h-5 text-gold-stamp mb-2" />
           <h4 className="font-condensed text-xs uppercase tracking-wider text-ink-black">
@@ -81,7 +81,7 @@ export default function NextStepsPanel({
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 1.5, duration: 0.3 }}
-          className="bg-paper-aged border border-pencil-gray/20 rounded-sm p-4"
+          className="tm-surface tm-frame p-4"
         >
           <h4 className="font-condensed text-xs uppercase tracking-wider text-pencil-gray mb-3">
             Related Techniques Unlocked
@@ -94,7 +94,7 @@ export default function NextStepsPanel({
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 1.6 + index * 0.1, duration: 0.2 }}
                 onClick={() => onTechniqueClick?.(technique.id)}
-                className="flex items-center justify-between p-3 bg-white rounded-sm border border-pencil-gray/10 hover:border-blueprint-navy/30 transition-colors text-left"
+                className="tm-choice-card tm-surface-soft flex items-center justify-between p-3 hover:border-blueprint-navy/30 transition-colors text-left"
               >
                 <div>
                   <h5 className="font-medium text-sm text-ink-black">

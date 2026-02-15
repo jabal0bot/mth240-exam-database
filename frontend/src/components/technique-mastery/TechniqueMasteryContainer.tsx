@@ -1,14 +1,22 @@
 import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, Loader2 } from 'lucide-react';
-import PhaseStepper from './shared/PhaseStepper';
+import { HowToUsePanel, PhaseStepper, TechniqueContentReferencePanel } from './shared';
 import { RecognizePhase } from './Phase1-Recognize';
 import { UnderstandPhase } from './Phase2-Understand';
 import { MasterPhase } from './Phase3-Master';
 import { CertifiedPhase } from './Phase4-Certified';
+import {
+  createDefaultPhaseProgressMap,
+  createDefaultMasterySnapshot,
+  deriveStruggleTags,
+  hydrateMasterySnapshot,
+  markPhaseViewed,
+  recordPhaseAttempt,
+} from '../../features/technique-mastery/progress';
+import type { TechniqueContent } from '../../types/technique';
 import type { Phase } from './shared/PhaseStepper';
 
-// Type definitions
 interface FlashcardData {
   id: string;
   front: string;
@@ -96,6 +104,7 @@ interface TechniqueMasteryContainerProps {
   comprehensionQuiz: ComprehensionQuestion[];
   practiceProblems: Difficulty[];
   relatedTechniques?: RelatedTechnique[];
+  sourceContent?: TechniqueContent;
   onBack?: () => void;
   onDashboardClick?: () => void;
   onWorkbenchClick?: () => void;
@@ -114,12 +123,14 @@ export default function TechniqueMasteryContainer({
   comprehensionQuiz,
   practiceProblems,
   relatedTechniques = [],
+  sourceContent,
   onBack,
   onDashboardClick,
   onWorkbenchClick,
   onTechniqueClick,
   onMasteryComplete,
 }: TechniqueMasteryContainerProps) {
+  const storageKey = `technique-mastery-${techniqueId}`;
   const [currentPhase, setCurrentPhase] = useState<Phase>('recognize');
   const [completedPhases, setCompletedPhases] = useState<Phase[]>([]);
   const [phaseScores, setPhaseScores] = useState<PhaseStats>({
@@ -127,59 +138,125 @@ export default function TechniqueMasteryContainer({
     understanding: 0,
     mastery: 0,
   });
+  const [phaseProgress, setPhaseProgress] = useState(createDefaultPhaseProgressMap());
+  const [isGuideDismissed, setIsGuideDismissed] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [startTime] = useState<number>(Date.now());
+  const [hasHydrated, setHasHydrated] = useState(false);
 
-  // Load progress from localStorage on mount
   useEffect(() => {
     try {
-      const saved = localStorage.getItem(`technique-mastery-${techniqueId}`);
-      if (!saved) return;
+      const saved = localStorage.getItem(storageKey);
+      if (!saved) {
+        const defaults = createDefaultMasterySnapshot();
+        setCurrentPhase(defaults.currentPhase);
+        setCompletedPhases(defaults.completedPhases);
+        setPhaseScores(defaults.phaseScores);
+        setPhaseProgress(defaults.phaseProgress);
+        setIsGuideDismissed(defaults.firstVisitGuideDismissed);
+        return;
+      }
 
-      const data = JSON.parse(saved);
-      setCurrentPhase(data.currentPhase || 'recognize');
-      setCompletedPhases(data.completedPhases || []);
-      setPhaseScores(data.phaseScores || { recognition: 0, understanding: 0, mastery: 0 });
+      const hydrated = hydrateMasterySnapshot(JSON.parse(saved));
+      setCurrentPhase(hydrated.currentPhase);
+      setCompletedPhases(hydrated.completedPhases);
+      setPhaseScores(hydrated.phaseScores);
+      setPhaseProgress(hydrated.phaseProgress);
+      setIsGuideDismissed(hydrated.firstVisitGuideDismissed);
     } catch {
-      // Ignore malformed/blocked storage and start fresh
+      const defaults = createDefaultMasterySnapshot();
+      setCurrentPhase(defaults.currentPhase);
+      setCompletedPhases(defaults.completedPhases);
+      setPhaseScores(defaults.phaseScores);
+      setPhaseProgress(defaults.phaseProgress);
+      setIsGuideDismissed(defaults.firstVisitGuideDismissed);
+    } finally {
+      setHasHydrated(true);
     }
-  }, [techniqueId]);
+  }, [storageKey]);
 
-  // Save progress to localStorage
   useEffect(() => {
+    if (!hasHydrated) return;
     try {
       localStorage.setItem(
-        `technique-mastery-${techniqueId}`,
+        storageKey,
         JSON.stringify({
+          version: 2,
           currentPhase,
           completedPhases,
           phaseScores,
+          phaseProgress,
+          firstVisitGuideDismissed: isGuideDismissed,
         })
       );
     } catch {
-      // Ignore storage write failures (e.g. private mode/quota)
+      // Ignore storage write failures.
     }
-  }, [techniqueId, currentPhase, completedPhases, phaseScores]);
+  }, [storageKey, currentPhase, completedPhases, phaseScores, phaseProgress, isGuideDismissed, hasHydrated]);
+
+  useEffect(() => {
+    if (!hasHydrated) return;
+    setPhaseProgress((prev) => {
+      const viewed = markPhaseViewed(prev, currentPhase);
+      if (currentPhase !== 'certified') return viewed;
+      return {
+        ...viewed,
+        certified: {
+          ...viewed.certified,
+          viewed: true,
+          completed: true,
+          masteryState: 'mastered',
+        },
+      };
+    });
+  }, [currentPhase, hasHydrated]);
+
+  const markPhaseCompleted = useCallback((phase: Phase) => {
+    setPhaseProgress((prev) => ({
+      ...prev,
+      [phase]: {
+        ...prev[phase],
+        viewed: true,
+        completed: true,
+        masteryState: 'mastered',
+      },
+    }));
+  }, []);
+
+  const trackPhaseAttempt = useCallback(
+    (phase: Phase, score: number, passed: boolean, extraTags: string[] = []) => {
+      const attemptedAt = new Date().toISOString();
+      const autoTags = deriveStruggleTags(phase, score);
+      setPhaseProgress((prev) => recordPhaseAttempt(prev, phase, {
+        passed,
+        attemptedAt,
+        struggleTags: [...autoTags, ...extraTags],
+      }));
+    },
+    []
+  );
 
   const handleRecognizeComplete = useCallback((score: number) => {
     setPhaseScores((prev) => ({ ...prev, recognition: score }));
+    markPhaseCompleted('recognize');
     setCompletedPhases((prev) => Array.from(new Set<Phase>([...prev, 'recognize'])));
     setCurrentPhase('understand');
-  }, []);
+  }, [markPhaseCompleted]);
 
   const handleUnderstandComplete = useCallback((score: number) => {
     setPhaseScores((prev) => ({ ...prev, understanding: score }));
+    markPhaseCompleted('understand');
     setCompletedPhases((prev) => Array.from(new Set<Phase>([...prev, 'understand'])));
     setCurrentPhase('master');
-  }, []);
+  }, [markPhaseCompleted]);
 
   const handleMasterComplete = useCallback(async (score: number) => {
     setPhaseScores((prev) => ({ ...prev, mastery: score }));
+    markPhaseCompleted('master');
     setCompletedPhases((prev) => Array.from(new Set<Phase>([...prev, 'master'])));
     setCurrentPhase('certified');
 
-    // Call API to save mastery status
     if (onMasteryComplete) {
       setIsSaving(true);
       setSaveError(null);
@@ -189,13 +266,13 @@ export default function TechniqueMasteryContainer({
           understanding: phaseScores.understanding,
           mastery: score,
         });
-      } catch (err) {
+      } catch {
         setSaveError('Failed to save mastery status. Your progress is saved locally.');
       } finally {
         setIsSaving(false);
       }
     }
-  }, [onMasteryComplete, techniqueId, phaseScores]);
+  }, [markPhaseCompleted, onMasteryComplete, phaseScores.recognition, phaseScores.understanding, techniqueId]);
 
   const handlePhaseClick = useCallback((phase: Phase) => {
     if (completedPhases.includes(phase) || phase === currentPhase) {
@@ -204,22 +281,23 @@ export default function TechniqueMasteryContainer({
   }, [completedPhases, currentPhase]);
 
   const handleRestart = useCallback(() => {
-    setCurrentPhase('recognize');
-    setCompletedPhases([]);
-    setPhaseScores({ recognition: 0, understanding: 0, mastery: 0 });
+    const defaults = createDefaultMasterySnapshot();
+    setCurrentPhase(defaults.currentPhase);
+    setCompletedPhases(defaults.completedPhases);
+    setPhaseScores(defaults.phaseScores);
+    setPhaseProgress(defaults.phaseProgress);
+    setIsGuideDismissed(false);
     try {
-      localStorage.removeItem(`technique-mastery-${techniqueId}`);
+      localStorage.removeItem(storageKey);
     } catch {
-      // Ignore storage failures
+      // Ignore storage failures.
     }
-  }, [techniqueId]);
+  }, [storageKey]);
 
   const timeSpentMinutes = Math.floor((Date.now() - startTime) / 60000);
-
   const overallScore = Math.round(
     (phaseScores.recognition + phaseScores.understanding + phaseScores.mastery) / 3
   );
-
   const statsForCertified = [
     { name: 'Recognition', score: phaseScores.recognition, color: 'bg-blueprint-navy' },
     { name: 'Understanding', score: phaseScores.understanding, color: 'bg-amber-600' },
@@ -227,21 +305,24 @@ export default function TechniqueMasteryContainer({
   ];
 
   return (
-    <div className="min-h-screen bg-paper-cream">
-      {/* Header */}
-      <div className="bg-white border-b border-pencil-gray/20 sticky top-0 z-50">
-        <div className="max-w-4xl mx-auto px-4 py-4">
+    <div className="tm-graph-paper min-h-screen paper-texture" data-testid="tm-page">
+      <div className="tm-graph-paper-soft sticky top-0 z-50 border-b border-blueprint-navy/20 backdrop-blur">
+        <div className="mx-auto max-w-6xl px-4 py-4 md:px-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
               {onBack && (
                 <button
                   onClick={onBack}
-                  className="p-2 hover:bg-paper-cream rounded-sm transition-colors"
+                  className="rounded-sm border border-blueprint-navy/20 bg-white/70 p-2 transition-colors hover:bg-blueprint-light/40"
+                  data-testid="tm-back-button"
                 >
-                  <ArrowLeft className="w-5 h-5 text-pencil-gray" />
+                  <ArrowLeft className="h-5 w-5 text-pencil-gray" />
                 </button>
               )}
               <div>
+                <p className="mb-1 font-condensed text-[11px] uppercase tracking-[0.16em] text-blueprint-navy/80">
+                  Technique Mastery Codex
+                </p>
                 <h1 className="font-serif text-xl font-bold text-ink-black">
                   {techniqueName}
                 </h1>
@@ -250,7 +331,7 @@ export default function TechniqueMasteryContainer({
             </div>
             {isSaving && (
               <div className="flex items-center gap-2 text-sm text-pencil-gray">
-                <Loader2 className="w-4 h-4 animate-spin" />
+                <Loader2 className="h-4 w-4 animate-spin" />
                 Saving...
               </div>
             )}
@@ -258,25 +339,52 @@ export default function TechniqueMasteryContainer({
         </div>
       </div>
 
-      {/* Error Banner */}
       {saveError && (
-        <div className="bg-red-50 border-b border-red-200 px-4 py-2">
-          <div className="max-w-4xl mx-auto">
+        <div className="border-b border-red-200 bg-red-50 px-4 py-2">
+          <div className="mx-auto max-w-5xl">
             <p className="text-sm text-stamp-red">{saveError}</p>
           </div>
         </div>
       )}
 
-      {/* Main Content */}
-      <div className="max-w-4xl mx-auto px-4 py-8">
-        {/* Phase Stepper */}
+      <div className="mx-auto max-w-6xl px-4 py-8 md:px-6 md:py-10">
         <PhaseStepper
           currentPhase={currentPhase}
           completedPhases={completedPhases}
           onPhaseClick={handlePhaseClick}
         />
 
-        {/* Phase Content */}
+        {!isGuideDismissed && (
+          <HowToUsePanel onDismiss={() => setIsGuideDismissed(true)} />
+        )}
+
+        <section className="tm-surface-soft tm-frame mb-6 p-4" data-testid="tm-progress-ledger">
+          <h2 className="mb-2 font-condensed text-xs uppercase tracking-[0.14em] text-blueprint-navy">
+            Progress Ledger
+          </h2>
+          <div className="grid gap-2 md:grid-cols-4">
+            {(['recognize', 'understand', 'master', 'certified'] as Phase[]).map((phase) => {
+              const snapshot = phaseProgress[phase];
+              return (
+                <article key={phase} className="rounded-sm border border-blueprint-navy/15 bg-white/60 p-3">
+                  <p className="font-condensed text-[10px] uppercase tracking-[0.12em] text-pencil-gray">
+                    {phase}
+                  </p>
+                  <p className="text-sm text-ink-black">
+                    {snapshot.completed ? 'Completed' : snapshot.viewed ? 'In progress' : 'Not started'}
+                  </p>
+                  <p className="text-xs text-pencil-gray">
+                    Attempts: {snapshot.attempts} • Accuracy: {snapshot.accuracy}%
+                  </p>
+                  <p className="text-xs text-pencil-gray">
+                    Last: {snapshot.lastAttemptAt ? new Date(snapshot.lastAttemptAt).toLocaleString() : '—'}
+                  </p>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+
         <AnimatePresence mode="wait">
           <motion.div
             key={currentPhase}
@@ -291,6 +399,9 @@ export default function TechniqueMasteryContainer({
                 flashcards={flashcards}
                 spotItItems={spotItItems}
                 quizQuestions={recognitionQuiz}
+                onAttempt={(attempt) => {
+                  trackPhaseAttempt('recognize', attempt.score, attempt.passed, attempt.struggleTags);
+                }}
                 onComplete={handleRecognizeComplete}
               />
             )}
@@ -300,6 +411,9 @@ export default function TechniqueMasteryContainer({
                 techniqueName={techniqueName}
                 algorithmSteps={algorithmSteps}
                 comprehensionQuestions={comprehensionQuiz}
+                onAttempt={(attempt) => {
+                  trackPhaseAttempt('understand', attempt.score, attempt.passed, attempt.struggleTags);
+                }}
                 onComplete={handleUnderstandComplete}
               />
             )}
@@ -308,6 +422,12 @@ export default function TechniqueMasteryContainer({
               <MasterPhase
                 techniqueName={techniqueName}
                 difficulties={practiceProblems}
+                onAttempt={(attempt) => {
+                  const struggleTags = attempt.correct
+                    ? []
+                    : [`${attempt.difficulty.toLowerCase()}-accuracy`];
+                  trackPhaseAttempt('master', attempt.correct ? 100 : 0, attempt.correct, struggleTags);
+                }}
                 onComplete={handleMasterComplete}
               />
             )}
@@ -327,6 +447,8 @@ export default function TechniqueMasteryContainer({
             )}
           </motion.div>
         </AnimatePresence>
+
+        {sourceContent && <TechniqueContentReferencePanel content={sourceContent} />}
       </div>
     </div>
   );

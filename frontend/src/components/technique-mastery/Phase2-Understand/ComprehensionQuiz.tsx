@@ -53,15 +53,23 @@ export default function ComprehensionQuiz({ questions, onComplete }: Comprehensi
     }
   };
 
+  const handleReset = () => {
+    setCurrentQuestion(0);
+    setSelectedOption(null);
+    setHasAnswered(false);
+    setAnswers([]);
+    setIsComplete(false);
+  };
+
   if (isComplete) {
     const score = answers.filter((a) => a).length;
     const percentage = Math.round((score / questions.length) * 100);
 
     return (
-      <motion.div
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
-        className="text-center p-6 bg-paper-aged rounded-sm"
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+        className="tm-surface tm-frame text-center p-6"
       >
         <div
           className={`
@@ -89,9 +97,19 @@ export default function ComprehensionQuiz({ questions, onComplete }: Comprehensi
             Excellent understanding! You're ready to practice.
           </p>
         ) : (
-          <p className="text-amber-600 font-medium text-sm">
-            Review the algorithm steps and try again.
-          </p>
+          <div className="space-y-3">
+            <p className="text-amber-600 font-medium text-sm">
+              Review the algorithm steps and try again.
+            </p>
+            <button
+              type="button"
+              onClick={handleReset}
+              data-testid="tm-understand-retake"
+              className="tm-btn-outline px-4 py-2 font-condensed text-xs uppercase tracking-[0.12em]"
+            >
+              Retake Check
+            </button>
+          </div>
         )}
       </motion.div>
     );
@@ -123,15 +141,15 @@ export default function ComprehensionQuiz({ questions, onComplete }: Comprehensi
               const isSelected = selectedOption === index;
               const isCorrectOption = index === question.correctIndex;
 
-              let buttonClass = 'border-pencil-gray/20 bg-white hover:border-pencil-gray/40';
+              let buttonClass = 'tm-choice-card hover:border-blueprint-navy/35';
               if (hasAnswered) {
                 if (isCorrectOption) {
-                  buttonClass = 'border-forest-green bg-green-50';
+                  buttonClass = 'tm-choice-card border-forest-green bg-[#e6f2e8]';
                 } else if (isSelected && !isCorrectOption) {
-                  buttonClass = 'border-stamp-red bg-red-50';
+                  buttonClass = 'tm-choice-card border-stamp-red bg-[#f6e3de]';
                 }
               } else if (isSelected) {
-                buttonClass = 'border-amber-600 bg-amber-50';
+                buttonClass = 'tm-choice-card border-amber-700 bg-[#f3e4b8]';
               }
 
               return (
@@ -139,6 +157,7 @@ export default function ComprehensionQuiz({ questions, onComplete }: Comprehensi
                   key={index}
                   onClick={() => handleSelect(index)}
                   disabled={hasAnswered}
+                  data-testid={`tm-understand-option-${index}`}
                   whileHover={!hasAnswered ? { scale: 1.01 } : {}}
                   whileTap={!hasAnswered ? { scale: 0.99 } : {}}
                   className={`
@@ -183,7 +202,7 @@ export default function ComprehensionQuiz({ questions, onComplete }: Comprehensi
                 <div
                   className={`
                     p-3 rounded-sm
-                    ${isCorrect ? 'bg-green-50 border border-forest-green/20' : 'bg-red-50 border border-stamp-red/20'}
+                    ${isCorrect ? 'tm-alert-success' : 'tm-alert-error'}
                   `}
                 >
                   <p
@@ -197,7 +216,7 @@ export default function ComprehensionQuiz({ questions, onComplete }: Comprehensi
                   <p className="text-sm text-pencil-gray">{question.explanation}</p>
                 </div>
 
-                <div className="bg-highlighter-yellow/20 border border-yellow-400/30 rounded-sm p-3">
+                <div className="tm-alert-info p-3">
                   <div className="flex items-start gap-2">
                     <Lightbulb className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
                     <div>
@@ -218,14 +237,16 @@ export default function ComprehensionQuiz({ questions, onComplete }: Comprehensi
               <button
                 onClick={handleSubmit}
                 disabled={selectedOption === null}
-                className="px-4 py-2 bg-amber-600 text-white rounded-sm font-condensed uppercase tracking-wider text-xs hover:bg-amber-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                data-testid="tm-understand-submit"
+                className="tm-btn-accent px-4 py-2 font-condensed uppercase tracking-wider text-xs transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Submit Answer
               </button>
             ) : (
               <button
                 onClick={handleNext}
-                className="px-4 py-2 bg-amber-600 text-white rounded-sm font-condensed uppercase tracking-wider text-xs hover:bg-amber-700 transition-colors"
+                data-testid="tm-understand-next-question"
+                className="tm-btn-accent px-4 py-2 font-condensed uppercase tracking-wider text-xs transition-colors"
               >
                 {currentQuestion < questions.length - 1 ? 'Next Question' : 'See Results'}
               </button>

@@ -30,7 +30,7 @@ export default function StatsSummary({
   };
 
   return (
-    <div className="w-full bg-paper-aged border border-pencil-gray/20 rounded-sm p-6">
+    <div className="tm-surface tm-frame w-full p-6">
       <h3 className="font-condensed text-xs uppercase tracking-wider text-pencil-gray mb-4 text-center">
         Your Performance
       </h3>
@@ -72,7 +72,7 @@ export default function StatsSummary({
       </div>
 
       {/* Divider */}
-      <div className="border-t border-pencil-gray/20 my-4" />
+      <div className="my-4 border-t border-blueprint-navy/18" />
 
       {/* Overall Score */}
       <motion.div
@@ -134,7 +134,7 @@ export default function StatsSummary({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 1.1, duration: 0.3 }}
-          className="mt-4 pt-4 border-t border-pencil-gray/20 text-center"
+          className="mt-4 border-t border-blueprint-navy/18 pt-4 text-center"
         >
           <span className="text-xs text-pencil-gray">
             Time spent: {Math.floor(timeSpentMinutes / 60)}h {timeSpentMinutes % 60}m

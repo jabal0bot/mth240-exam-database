@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Eye, ArrowRight, CheckCircle } from 'lucide-react';
-import { PhaseCard } from '../shared';
+import { LearningContract, PhaseCard } from '../shared';
 import FlashcardCarousel from './FlashcardCarousel';
 import SpotItGrid from './SpotItGrid';
 import RecognitionQuiz from './RecognitionQuiz';
@@ -31,6 +31,7 @@ interface RecognizePhaseProps {
   flashcards: FlashcardData[];
   spotItItems: SpotItem[];
   quizQuestions: QuizQuestion[];
+  onAttempt?: (attempt: { score: number; passed: boolean; struggleTags: string[] }) => void;
   onComplete: (score: number) => void;
 }
 
@@ -39,6 +40,7 @@ export default function RecognizePhase({
   flashcards,
   spotItItems,
   quizQuestions,
+  onAttempt,
   onComplete,
 }: RecognizePhaseProps) {
   const [activeSection, setActiveSection] = useState<'flashcards' | 'spotit' | 'quiz'>('flashcards');
@@ -57,20 +59,38 @@ export default function RecognizePhase({
     const spotItWeighted = spotItScore !== null ? spotItScore * 0.4 : 0;
     const quizWeighted = percentage * 0.6;
     const overallScore = Math.round((spotItWeighted + quizWeighted) * 100);
+    const passed = overallScore >= 60;
+    const struggleTags = [
+      spotItScore !== null && spotItScore < 0.5 ? 'spot-it-filtering' : '',
+      percentage < 0.6 ? 'recognition-quiz' : '',
+    ].filter(Boolean);
 
-    if (overallScore >= 60) {
+    onAttempt?.({
+      score: overallScore,
+      passed,
+      struggleTags,
+    });
+
+    if (passed) {
       onComplete(overallScore);
     }
   };
 
   const canProceedToSpotIt = true;
   const canProceedToQuiz = spotItScore !== null && spotItScore >= 0.5;
+  const nextActionBySection = activeSection === 'flashcards'
+    ? 'Flip each visual signal card, then choose Continue to Spot It.'
+    : activeSection === 'spotit'
+      ? (spotItScore !== null && spotItScore >= 0.5
+        ? 'Use Continue to Quiz to validate your recognition under pressure.'
+        : 'Select the matching integrals and click Check Answers.')
+      : 'Submit each quiz answer. Reach 60% or higher to unlock the Understand phase.';
 
   return (
     <div className="space-y-6">
       {/* Header */}
       <div className="text-center mb-8">
-        <div className="inline-flex items-center gap-2 px-4 py-2 bg-blueprint-light/50 rounded-sm mb-4">
+        <div className="tm-surface-soft inline-flex items-center gap-2 px-4 py-2 mb-4">
           <Eye className="w-4 h-4 text-blueprint-navy" />
           <span className="font-condensed text-xs uppercase tracking-wider text-blueprint-navy">
             Phase 1: Recognize
@@ -84,6 +104,14 @@ export default function RecognizePhase({
           Flip through the flashcards, test your recognition, then take the quiz.
         </p>
       </div>
+
+      <LearningContract
+        phaseLabel="recognize"
+        whatYouAreDoing={`You are identifying the visual cues that tell you when ${techniqueName} is the right first move.`}
+        whyItMatters="Fast recognition prevents wasted algebra on the wrong method."
+        successLooksLike="You can separate matches from non-matches and explain why."
+        nextAction={nextActionBySection}
+      />
 
       {/* Section Navigation */}
       <div className="flex justify-center gap-2 mb-6">
@@ -105,16 +133,17 @@ export default function RecognizePhase({
               key={section.id}
               onClick={() => !isLocked && setActiveSection(section.id as typeof activeSection)}
               disabled={isLocked}
+              data-testid={`tm-recognize-tab-${section.id}`}
               className={`
                 px-4 py-2 rounded-sm font-condensed text-xs uppercase tracking-wider
                 transition-all duration-200 flex items-center gap-2
                 ${isActive
-                  ? 'bg-blueprint-navy text-white'
+                  ? 'tm-graph-paper-soft border border-blueprint-navy/40 text-blueprint-navy shadow-[0_6px_14px_rgba(20,35,56,0.12)]'
                   : isComplete
                     ? 'bg-forest-green/20 text-forest-green border border-forest-green/30'
                     : isLocked
                       ? 'bg-pencil-gray/10 text-pencil-gray/50 cursor-not-allowed'
-                      : 'bg-white text-pencil-gray border border-pencil-gray/20 hover:border-blueprint-navy/40'
+                      : 'tm-choice-card text-pencil-gray'
                 }
               `}
             >
@@ -138,13 +167,15 @@ export default function RecognizePhase({
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
+            className="mx-auto w-full max-w-5xl"
           >
             <FlashcardCarousel cards={flashcards} />
 
             <div className="flex justify-center mt-8">
               <button
                 onClick={() => setActiveSection('spotit')}
-                className="px-6 py-3 bg-blueprint-navy text-white rounded-sm font-condensed uppercase tracking-wider text-sm hover:bg-blueprint-navy/90 transition-colors flex items-center gap-2"
+                data-testid="tm-recognize-next-to-spotit"
+                className="tm-btn-primary px-6 py-3 font-condensed uppercase tracking-wider text-sm transition-colors flex items-center gap-2"
               >
                 Continue to Spot It
                 <ArrowRight className="w-4 h-4" />
@@ -158,6 +189,7 @@ export default function RecognizePhase({
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
+            className="mx-auto w-full max-w-5xl"
           >
             <SpotItGrid
               items={spotItItems}
@@ -173,7 +205,8 @@ export default function RecognizePhase({
               >
                 <button
                   onClick={() => setActiveSection('quiz')}
-                  className="px-6 py-3 bg-blueprint-navy text-white rounded-sm font-condensed uppercase tracking-wider text-sm hover:bg-blueprint-navy/90 transition-colors flex items-center gap-2"
+                  data-testid="tm-recognize-next-to-quiz"
+                  className="tm-btn-primary px-6 py-3 font-condensed uppercase tracking-wider text-sm transition-colors flex items-center gap-2"
                 >
                   Continue to Quiz
                   <ArrowRight className="w-4 h-4" />
@@ -188,6 +221,7 @@ export default function RecognizePhase({
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
+            className="mx-auto w-full max-w-4xl"
           >
             <RecognitionQuiz questions={quizQuestions} onComplete={handleQuizComplete} />
           </motion.div>
@@ -199,7 +233,7 @@ export default function RecognizePhase({
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="bg-paper-aged border border-pencil-gray/20 rounded-sm p-4"
+          className="tm-surface-soft tm-frame p-4"
         >
           <h4 className="font-condensed text-xs uppercase tracking-wider text-pencil-gray mb-3">
             Recognition Progress

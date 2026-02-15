@@ -19,7 +19,7 @@ const difficultyColors: Record<DifficultyLevel, string> = {
   'Easy': 'text-forest-green border-forest-green/30 bg-forest-green/5',
   'Medium': 'text-amber-600 border-amber-600/30 bg-amber-50',
   'Hard': 'text-blueprint-navy border-blueprint-navy/30 bg-blueprint-light/30',
-  'Tricky': 'text-purple-600 border-purple-600/30 bg-purple-50',
+  'Tricky': 'text-[#8b6f3a] border-[#8b6f3a]/35 bg-[#f3ead6]',
   'Exam-Style': 'text-stamp-red border-stamp-red/30 bg-red-50',
 };
 
@@ -53,7 +53,7 @@ export default function DifficultyTabs({
                     ? 'border-pencil-gray/20 bg-pencil-gray/5 text-pencil-gray/50 cursor-not-allowed'
                     : isCompleted
                       ? 'border-forest-green/50 bg-forest-green/10 text-forest-green'
-                      : 'border-pencil-gray/20 bg-white text-pencil-gray hover:border-pencil-gray/40'
+                      : 'tm-choice-card text-pencil-gray'
                 }
               `}
             >

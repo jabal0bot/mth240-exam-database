@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Award, RotateCcw } from 'lucide-react';
-import { PhaseCard } from '../shared';
+import { LearningContract, PhaseCard } from '../shared';
 import MasteryStamp from './MasteryStamp';
 import StatsSummary from './StatsSummary';
 import NextStepsPanel from './NextStepsPanel';
@@ -57,7 +57,7 @@ export default function CertifiedPhase({
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-gold-stamp/10 rounded-sm mb-4"
+          className="tm-surface-soft inline-flex items-center gap-2 px-4 py-2 mb-4"
         >
           <Award className="w-4 h-4 text-gold-stamp" />
           <span className="font-condensed text-xs uppercase tracking-wider text-gold-stamp">
@@ -65,6 +65,14 @@ export default function CertifiedPhase({
           </span>
         </motion.div>
       </div>
+
+      <LearningContract
+        phaseLabel="certified"
+        whatYouAreDoing={`You are reviewing your ${techniqueName} performance and locking in your next study move.`}
+        whyItMatters="Reflection closes the loop and prevents this technique from decaying before exam day."
+        successLooksLike="You can explain your score profile and choose the right next practice target."
+        nextAction="Use the next-step actions below or restart this path for a deliberate second pass."
+      />
 
       {/* Stamp */}
       <PhaseCard isActive={true} className="text-center py-8">
@@ -97,7 +105,7 @@ export default function CertifiedPhase({
         >
           <button
             onClick={onRestart}
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm text-pencil-gray hover:text-ink-black transition-colors"
+            className="tm-btn-outline inline-flex items-center gap-2 px-4 py-2 text-sm transition-colors"
           >
             <RotateCcw className="w-4 h-4" />
             Restart Learning Path

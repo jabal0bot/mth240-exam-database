@@ -14,8 +14,8 @@ export default function PhaseCard({ children, className = '', isActive = false }
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, ease: [0.4, 0, 0.2, 1] }}
       className={`
-        bg-paper-aged border border-pencil-gray/20 rounded-sm p-6
-        ${isActive ? 'ring-2 ring-blueprint-navy/20' : ''}
+        tm-surface tm-frame relative overflow-hidden p-6
+        ${isActive ? 'ring-2 ring-blueprint-navy/30' : ''}
         ${className}
       `}
     >

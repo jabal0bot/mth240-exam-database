@@ -66,10 +66,10 @@ export default function RecognitionQuiz({ questions, onComplete }: RecognitionQu
     const percentage = Math.round((score / questions.length) * 100);
 
     return (
-      <motion.div
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
-        className="text-center p-8 bg-paper-aged rounded-sm"
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+        className="tm-surface tm-frame text-center p-8"
       >
         <div className={`
           w-16 h-16 rounded-full mx-auto mb-4 flex items-center justify-center
@@ -85,7 +85,7 @@ export default function RecognitionQuiz({ questions, onComplete }: RecognitionQu
         <h3 className="font-serif text-xl font-semibold text-ink-black mb-2">
           Quiz Complete!
         </h3>
-        <p className="text-3xl font-bold text-blueprint-navy mb-2">
+        <p className="mb-2 text-3xl font-bold text-[#294a72]">
           {percentage}%
         </p>
         <p className="text-sm text-pencil-gray mb-6">
@@ -104,7 +104,7 @@ export default function RecognitionQuiz({ questions, onComplete }: RecognitionQu
 
         <button
           onClick={handleReset}
-          className="px-6 py-2 border-2 border-blueprint-navy text-blueprint-navy rounded-sm font-condensed uppercase tracking-wider text-sm hover:bg-blueprint-navy/5 transition-colors"
+          className="tm-btn-outline px-6 py-2 font-condensed uppercase tracking-wider text-sm transition-colors"
         >
           Retake Quiz
         </button>
@@ -113,7 +113,7 @@ export default function RecognitionQuiz({ questions, onComplete }: RecognitionQu
   }
 
   return (
-    <div className="w-full">
+    <div className="mx-auto w-full max-w-3xl">
       {/* Progress */}
       <div className="mb-6">
         <div className="flex justify-between items-center mb-2">
@@ -145,24 +145,24 @@ export default function RecognitionQuiz({ questions, onComplete }: RecognitionQu
         >
           <LatexRenderer
             tex={question.question}
-            className="mb-6 block font-serif text-lg text-ink-black"
+            className="mb-6 block text-center font-serif text-lg text-ink-black"
           />
 
           {/* Options */}
-          <div className="space-y-3 mb-6">
+          <div className="mx-auto mb-6 max-w-2xl space-y-3">
             {question.options.map((option, index) => {
               const isSelected = selectedOption === index;
               const isCorrectOption = index === question.correctIndex;
 
-              let buttonClass = 'border-pencil-gray/20 bg-white hover:border-pencil-gray/40';
+              let buttonClass = 'tm-choice-card hover:border-blueprint-navy/35';
               if (hasAnswered) {
                 if (isCorrectOption) {
-                  buttonClass = 'border-forest-green bg-green-50';
+                  buttonClass = 'tm-choice-card border-forest-green bg-[#e6f2e8]';
                 } else if (isSelected && !isCorrectOption) {
-                  buttonClass = 'border-stamp-red bg-red-50';
+                  buttonClass = 'tm-choice-card border-stamp-red bg-[#f6e3de]';
                 }
               } else if (isSelected) {
-                buttonClass = 'border-blueprint-navy bg-blueprint-light/30';
+                buttonClass = 'tm-choice-card border-blueprint-navy bg-[#e8ddc8]';
               }
 
               return (
@@ -170,6 +170,8 @@ export default function RecognitionQuiz({ questions, onComplete }: RecognitionQu
                   key={index}
                   onClick={() => handleSelect(index)}
                   disabled={hasAnswered}
+                  data-testid={`tm-recognition-option-${index}`}
+                  data-selected={isSelected ? 'true' : 'false'}
                   whileHover={!hasAnswered ? { scale: 1.01 } : {}}
                   whileTap={!hasAnswered ? { scale: 0.99 } : {}}
                   className={`
@@ -193,7 +195,11 @@ export default function RecognitionQuiz({ questions, onComplete }: RecognitionQu
                         String.fromCharCode(65 + index)
                       )}
                     </span>
-                    <LatexRenderer tex={option} className="text-sm text-ink-black" />
+                    <LatexRenderer
+                      tex={option}
+                      className="text-sm text-ink-black"
+                      showReportButton={false}
+                    />
                   </div>
                 </motion.button>
               );
@@ -209,7 +215,7 @@ export default function RecognitionQuiz({ questions, onComplete }: RecognitionQu
                 exit={{ opacity: 0, height: 0 }}
                 className={`
                   p-4 rounded-sm mb-6
-                  ${isCorrect ? 'bg-green-50 border border-forest-green/20' : 'bg-red-50 border border-stamp-red/20'}
+                  ${isCorrect ? 'tm-alert-success' : 'tm-alert-error'}
                 `}
               >
                 <p className={`
@@ -229,14 +235,16 @@ export default function RecognitionQuiz({ questions, onComplete }: RecognitionQu
               <button
                 onClick={handleSubmit}
                 disabled={selectedOption === null}
-                className="px-6 py-2 bg-blueprint-navy text-white rounded-sm font-condensed uppercase tracking-wider text-sm hover:bg-blueprint-navy/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                data-testid="tm-recognition-submit"
+                className="tm-btn-primary px-6 py-2 font-condensed uppercase tracking-wider text-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Submit Answer
               </button>
             ) : (
               <button
                 onClick={handleNext}
-                className="px-6 py-2 bg-blueprint-navy text-white rounded-sm font-condensed uppercase tracking-wider text-sm hover:bg-blueprint-navy/90 transition-colors"
+                data-testid="tm-recognition-next-question"
+                className="tm-btn-primary px-6 py-2 font-condensed uppercase tracking-wider text-sm transition-colors"
               >
                 {currentQuestion < questions.length - 1 ? 'Next Question' : 'See Results'}
               </button>

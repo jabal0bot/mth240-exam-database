@@ -42,7 +42,7 @@ export default function FlashcardCarousel({ cards }: FlashcardCarouselProps) {
   return (
     <div className="w-full">
       {/* Card Container */}
-      <div className="relative max-w-md mx-auto">
+      <div className="tm-surface-soft tm-frame relative mx-auto max-w-4xl px-4 py-5 sm:px-8">
         <AnimatePresence mode="wait">
           <motion.div
             key={currentCard.id}
@@ -50,6 +50,7 @@ export default function FlashcardCarousel({ cards }: FlashcardCarouselProps) {
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -50 }}
             transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
+            className="flex justify-center"
           >
             <Flashcard
               front={currentCard.front}
@@ -63,14 +64,16 @@ export default function FlashcardCarousel({ cards }: FlashcardCarouselProps) {
         {/* Navigation Arrows */}
         <button
           onClick={handlePrevious}
-          className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 w-8 h-8 rounded-full bg-white border border-pencil-gray/20 shadow-sm flex items-center justify-center hover:bg-paper-cream transition-colors"
+          data-testid="tm-flashcard-prev"
+          className="absolute left-0 top-1/2 flex h-10 w-10 -translate-x-2 -translate-y-1/2 items-center justify-center rounded-full border border-blueprint-navy/25 bg-[#efe2c8] shadow-[0_6px_12px_rgba(0,0,0,0.15)] transition-colors hover:border-blueprint-navy/40 hover:bg-[#e5d2ae] sm:-translate-x-4"
           aria-label="Previous card"
         >
           <ChevronLeft className="w-4 h-4 text-blueprint-navy" />
         </button>
         <button
           onClick={handleNext}
-          className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 w-8 h-8 rounded-full bg-white border border-pencil-gray/20 shadow-sm flex items-center justify-center hover:bg-paper-cream transition-colors"
+          data-testid="tm-flashcard-next"
+          className="absolute right-0 top-1/2 flex h-10 w-10 translate-x-2 -translate-y-1/2 items-center justify-center rounded-full border border-blueprint-navy/25 bg-[#efe2c8] shadow-[0_6px_12px_rgba(0,0,0,0.15)] transition-colors hover:border-blueprint-navy/40 hover:bg-[#e5d2ae] sm:translate-x-4"
           aria-label="Next card"
         >
           <ChevronRight className="w-4 h-4 text-blueprint-navy" />
@@ -78,7 +81,7 @@ export default function FlashcardCarousel({ cards }: FlashcardCarouselProps) {
       </div>
 
       {/* Progress Dots */}
-      <div className="flex justify-center gap-2 mt-6">
+      <div className="mt-6 flex justify-center gap-2">
         {cards.map((card, index) => (
           <button
             key={card.id}

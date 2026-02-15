@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Eye, ChevronRight, ChevronLeft, Check } from 'lucide-react';
 import LatexRenderer from '../../../components/LatexRenderer';
@@ -35,6 +35,12 @@ export default function ProblemCard({
   const [currentStep, setCurrentStep] = useState(0);
   const [hasSelfAssessed, setHasSelfAssessed] = useState(false);
 
+  useEffect(() => {
+    setShowSolution(false);
+    setCurrentStep(0);
+    setHasSelfAssessed(false);
+  }, [problem.id]);
+
   const handleShowSolution = () => {
     setShowSolution(true);
     setCurrentStep(0);
@@ -61,6 +67,9 @@ export default function ProblemCard({
   const progress = showSolution
     ? Math.min((currentStep / problem.solution.length) * 100, 100)
     : 0;
+  const stepLatex = problem.solution[currentStep]?.latex;
+  const stepLatexLooksMath = Boolean(stepLatex && /[$\\∫=^_{}]/.test(stepLatex));
+  const finalAnswerLooksMath = /[$\\∫=^_{}]/.test(problem.finalAnswer);
 
   return (
     <div className="w-full space-y-6">
@@ -78,7 +87,7 @@ export default function ProblemCard({
                   : problem.difficulty === 'Hard'
                     ? 'bg-blueprint-navy/10 text-blueprint-navy'
                     : problem.difficulty === 'Tricky'
-                      ? 'bg-purple-100 text-purple-700'
+                      ? 'bg-[#f3ead6] text-[#8b6f3a]'
                       : 'bg-stamp-red/10 text-stamp-red'
             }`}
           >
@@ -87,7 +96,11 @@ export default function ProblemCard({
         </div>
       </div>
 
-      <div className="rounded-sm border-2 border-pencil-gray/20 bg-white p-8 text-center">
+      <div className="tm-graph-paper tm-frame relative overflow-hidden rounded-sm border-2 border-blueprint-navy/25 p-8 text-center shadow-[0_12px_26px_rgba(20,35,56,0.14)]">
+        <div className="pointer-events-none absolute left-6 top-0 h-full w-[2px] bg-blueprint-navy/18" />
+        <div className="pointer-events-none absolute right-4 top-3 rounded-sm border border-stamp-red/30 bg-stamp-red/15 px-2 py-0.5 font-condensed text-[10px] uppercase tracking-[0.13em] text-stamp-red">
+          Exam Card
+        </div>
         <LatexRenderer tex={problem.latex} className="text-2xl" />
       </div>
 
@@ -102,7 +115,8 @@ export default function ProblemCard({
           </p>
           <button
             onClick={handleShowSolution}
-            className="mx-auto flex items-center gap-2 rounded-sm bg-forest-green px-6 py-3 font-condensed text-sm uppercase tracking-wider text-white transition-colors hover:bg-forest-green/90"
+            data-testid="tm-master-show-solution"
+            className="tm-btn-success mx-auto flex items-center gap-2 px-6 py-3 font-condensed text-sm uppercase tracking-wider transition-colors"
           >
             <Eye className="h-4 w-4" />
             Show Solution
@@ -112,8 +126,8 @@ export default function ProblemCard({
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="rounded-sm border border-pencil-gray/20 bg-paper-cream p-6"
-        >
+        className="tm-graph-paper-soft tm-frame relative overflow-hidden rounded-sm border border-blueprint-navy/20 p-6 shadow-[0_8px_18px_rgba(20,35,56,0.12)]"
+      >
           <div className="mb-6">
             <div className="mb-2 flex items-center justify-between">
               <span className="font-condensed text-xs uppercase tracking-wider text-pencil-gray">
@@ -153,12 +167,16 @@ export default function ProblemCard({
                 <p className="mb-4 text-ink-black">
                   {problem.solution[currentStep].content}
                 </p>
-                {problem.solution[currentStep].latex && (
-                  <div className="rounded-sm border border-pencil-gray/10 bg-white p-4">
-                    <LatexRenderer
-                      tex={problem.solution[currentStep].latex}
-                      className="text-lg"
-                    />
+                {stepLatex && (
+                  <div className="tm-surface-soft p-4">
+                    {stepLatexLooksMath ? (
+                      <LatexRenderer
+                        tex={stepLatex}
+                        className="text-lg"
+                      />
+                    ) : (
+                      <p className="text-sm text-ink-black">{stepLatex}</p>
+                    )}
                   </div>
                 )}
               </motion.div>
@@ -175,8 +193,12 @@ export default function ProblemCard({
                 <h4 className="mb-2 font-serif text-lg font-semibold text-ink-black">
                   Final Answer
                 </h4>
-                <div className="inline-block rounded-sm border border-forest-green/30 bg-white p-4">
-                  <LatexRenderer tex={problem.finalAnswer} className="text-xl" />
+                <div className="inline-block rounded-sm border border-forest-green/35 bg-[#fffdf7]/85 p-4 shadow-[0_4px_10px_rgba(20,50,40,0.12)]">
+                  {finalAnswerLooksMath ? (
+                    <LatexRenderer tex={problem.finalAnswer} className="text-xl" />
+                  ) : (
+                    <p className="text-sm text-ink-black">{problem.finalAnswer}</p>
+                  )}
                 </div>
               </motion.div>
             )}
@@ -186,7 +208,8 @@ export default function ProblemCard({
             <button
               onClick={handlePrevStep}
               disabled={currentStep === 0}
-              className="flex items-center gap-2 rounded-sm border border-pencil-gray/30 px-4 py-2 font-condensed text-xs uppercase tracking-wider text-pencil-gray transition-colors hover:border-forest-green hover:text-forest-green disabled:cursor-not-allowed disabled:opacity-50"
+              data-testid="tm-master-prev-step"
+              className="tm-btn-outline flex items-center gap-2 px-4 py-2 font-condensed text-xs uppercase tracking-wider transition-colors hover:border-forest-green hover:text-forest-green disabled:cursor-not-allowed disabled:opacity-50"
             >
               <ChevronLeft className="h-4 w-4" />
               Previous
@@ -195,7 +218,8 @@ export default function ProblemCard({
             {!isLastStep ? (
               <button
                 onClick={handleNextStep}
-                className="flex items-center gap-2 rounded-sm bg-forest-green px-4 py-2 font-condensed text-xs uppercase tracking-wider text-white transition-colors hover:bg-forest-green/90"
+                data-testid="tm-master-next-step"
+                className="tm-btn-success flex items-center gap-2 px-4 py-2 font-condensed text-xs uppercase tracking-wider transition-colors"
               >
                 Next Step
                 <ChevronRight className="h-4 w-4" />

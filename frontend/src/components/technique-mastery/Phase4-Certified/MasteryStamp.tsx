@@ -30,7 +30,7 @@ export default function MasteryStamp({ techniqueName, isAnimating }: MasteryStam
       >
         {/* Outer Ring */}
         <motion.div
-          className="w-32 h-32 md:w-40 md:h-40 rounded-full border-4 border-gold-stamp flex items-center justify-center bg-gradient-to-br from-gold-stamp/10 to-gold-stamp/5"
+          className="w-32 h-32 md:w-40 md:h-40 rounded-full border-4 border-gold-stamp flex items-center justify-center bg-[#f1e2bf]"
           animate={
             isAnimating
               ? {

@@ -14,6 +14,7 @@ import { TechniqueMasteryContainer } from '../../components/technique-mastery';
 import LoadingState from '../../components/LoadingState';
 import ErrorApology from '../../components/ErrorApology';
 import type { TechniqueContent, TechniqueProgress } from '../../types/technique';
+import { buildCoverageMap } from '../../features/technique-mastery/qualityGate';
 import {
   loadTechniqueContent,
   getTechniqueProgress,
@@ -28,49 +29,288 @@ import {
 /**
  * Transform existing TechniqueContent to new format for TechniqueMasteryContainer
  */
-function transformContentToNewFormat(content: TechniqueContent) {
+function wrapMathExpression(value: string): string {
+  const trimmed = value.trim();
+  if (!trimmed || trimmed.includes('$')) return trimmed;
+  if (!/[\\^_{}]/.test(trimmed) && !trimmed.includes('∫')) return trimmed;
+  return `$${trimmed}$`;
+}
+
+function stripWrappingQuotes(value: string): string {
+  let text = value.trim();
+  while (
+    (text.startsWith('"') && text.endsWith('"')) ||
+    (text.startsWith("'") && text.endsWith("'"))
+  ) {
+    text = text.slice(1, -1).trim();
+  }
+  return text;
+}
+
+function normalizeMathPayload(raw: string): string {
+  const normalized = normalizeWhitespace(stripWrappingQuotes(raw))
+    .replace(/\\\\/g, '\\')
+    .replace(/^`+|`+$/g, '');
+  return normalized;
+}
+
+function forceWrapMathExpression(raw: string): string {
+  const normalized = normalizeMathPayload(raw);
+  if (!normalized) return normalized;
+  return normalized.includes('$') ? normalized : `$${normalized}$`;
+}
+
+function formatHintText(hint: string): string {
+  const colonIndex = hint.lastIndexOf(':');
+  if (colonIndex === -1) return hint;
+
+  const prefix = hint.slice(0, colonIndex + 1);
+  const suffix = hint.slice(colonIndex + 1).trim();
+  if (!suffix || suffix.includes('$')) return hint;
+  if (!/[\\^_{}]/.test(suffix) && !suffix.includes('∫')) return hint;
+
+  return `${prefix} ${wrapMathExpression(suffix)}`;
+}
+
+function formatTechniqueSnippet(raw: string): string {
+  const text = raw.trim();
+  if (!text || text.includes('$')) return text;
+
+  // Pattern: "<math expression> (hint/explanation)"
+  const hintStart = text.lastIndexOf(' (');
+  if (hintStart > -1 && text.endsWith(')')) {
+    const mathPart = text.slice(0, hintStart).trim();
+    const hintPart = text.slice(hintStart + 2, -1).trim();
+    const wrappedMath = wrapMathExpression(mathPart);
+    const formattedHint = formatHintText(hintPart);
+    return `${wrappedMath} (${formattedHint})`;
+  }
+
+  // Pattern: "Label: <latex expression>"
+  const colonIndex = text.indexOf(':');
+  if (colonIndex > -1) {
+    const label = text.slice(0, colonIndex + 1);
+    const remainder = text.slice(colonIndex + 1).trim();
+    if (/[\\^_{}]/.test(remainder) || remainder.includes('∫')) {
+      return `${label} ${wrapMathExpression(remainder)}`;
+    }
+  }
+
+  return text;
+}
+
+function toIntegralExpression(raw: string): string | null {
+  const text = raw.trim().replace(/\$/g, '');
+  if (!text) return null;
+
+  const latexIntegralMatch = text.match(
+    /\\int[\s\S]*?(?:d(?:x|y|z|u|v|w|t|r|s|\\theta|\\phi|\\alpha|\\beta)\b)/
+  );
+  if (latexIntegralMatch?.[0]) {
+    return wrapMathExpression(latexIntegralMatch[0].trim());
+  }
+
+  const unicodeIntegralMatch = text.match(/∫[\s\S]*?(?:d(?:x|y|z|u|v|w|t|r|s|θ|φ|α|β)\b)/);
+  if (unicodeIntegralMatch?.[0]) {
+    return wrapMathExpression(unicodeIntegralMatch[0].trim());
+  }
+
+  if (text.startsWith('\\int') || text.startsWith('∫')) {
+    const withoutHint = text.replace(/\s*\([^)]*\)\s*$/, '').trim();
+    return wrapMathExpression(withoutHint);
+  }
+
+  return null;
+}
+
+function normalizeWhitespace(text: string): string {
+  return text.replace(/\s+/g, ' ').trim();
+}
+
+function toSentence(text: string): string {
+  const normalized = normalizeWhitespace(text);
+  if (!normalized) return normalized;
+  const withCapital = normalized[0].toUpperCase() + normalized.slice(1);
+  return /[.!?]$/.test(withCapital) ? withCapital : `${withCapital}.`;
+}
+
+function polishVisualSignal(raw: string): string {
+  const text = normalizeWhitespace(raw);
+  if (!text) return text;
+
+  const colonIndex = text.indexOf(':');
+  if (colonIndex > -1) {
+    const cue = text
+      .slice(0, colonIndex)
+      .replace(/^Product of /i, 'a product of ')
+      .replace(/^Integrand\b/i, 'the integrand')
+      .replace(/^Single\b/i, 'a single')
+      .replace(/\bExponential\b/g, 'an exponential term')
+      .replace(/\bSine\/Cosine\b/g, 'sine or cosine')
+      .replace(/\bSecant and Tangent\b/g, 'secant and tangent terms')
+      .replace(/\(Odd\/Odd case\)/gi, 'in the odd-power case');
+    const example = forceWrapMathExpression(text.slice(colonIndex + 1));
+    return `${toSentence(`Look for an integrand with ${cue}`)} Example: ${example}`;
+  }
+
+  if (/^integrand\b/i.test(text)) {
+    return toSentence(`Look for cases where ${text.charAt(0).toLowerCase()}${text.slice(1)}`);
+  }
+
+  return toSentence(`Look for this cue: ${formatTechniqueSnippet(text)}`);
+}
+
+function polishFlashcardBack(trigger: string | undefined, techniqueName: string): string {
+  const text = normalizeWhitespace(trigger ?? '');
+  const fallback = `This is a strong cue that ${techniqueName} is likely the right move.`;
+  if (!text) return fallback;
+
+  const lower = text.toLowerCase();
+  if (lower.includes('solve for i')) {
+    return 'After the cycle reappears, isolate the original integral I algebraically.';
+  }
+  if (lower.includes('wrap around') || lower.includes('repeat')) {
+    return 'When the original integral returns, rearrange terms and solve for I.';
+  }
+  if (lower.includes('integral repeats')) {
+    return 'The integral loops back to its original form, which confirms the cyclic method.';
+  }
+  if (text.split(' ').length <= 4) {
+    return `${toSentence(text)} Use it as a quick recognition cue.`;
+  }
+
+  return toSentence(text);
+}
+
+function polishInstruction(raw: string): string {
+  let text = normalizeWhitespace(raw);
+  if (!text) return text;
+  text = text.replace(/\bIBP\b/g, 'integration by parts');
+  text = text.replace(/\bu\/dv\b/g, 'u and dv');
+  text = text.replace(/\(\s*don't\s+/gi, '(do not ');
+  text = text.replace(/\(([^)]+)\)/g, '; $1');
+  text = text.replace(/\s+([,;:.!?])/g, '$1');
+  return toSentence(text);
+}
+
+function deriveStepTitle(stepNumber: number, instruction: string): string {
+  const text = instruction.toLowerCase();
+  if (text.includes("label") && text.includes("'i'")) return 'Define I Clearly';
+  if (text.includes('twice') || text.includes('integration by parts') || text.includes('ibp')) {
+    return 'Run the Two-Round Cycle';
+  }
+  if (text.includes('algebra') || text.includes('solve for i')) return 'Isolate and Solve for I';
+  if (text.includes('substitute')) return 'Substitute and Simplify';
+  return `Step ${stepNumber}`;
+}
+
+function polishVerification(raw: string): string {
+  const text = normalizeWhitespace(raw);
+  if (!text) return 'Verify signs, constants, and variable substitutions before moving on.';
+  if (/^did you/i.test(text)) {
+    return toSentence(text.replace(/^did you/i, 'Verify that you'));
+  }
+  if (/^write /i.test(text)) {
+    return toSentence(text.replace(/^write /i, 'Write out '));
+  }
+  return toSentence(text);
+}
+
+function polishErrorDescription(raw: string): string {
+  const text = normalizeWhitespace(raw);
+  if (!text) return 'Watch signs and constants carefully to avoid algebra slips.';
+  return toSentence(text);
+}
+
+function polishQuizExplanation(raw: string): string {
+  const text = normalizeWhitespace(raw);
+  if (!text) return 'Review the identifying pattern before the next question.';
+  return toSentence(text);
+}
+
+function formatFormulaForDisplay(raw: string, concreteExample?: string): string {
+  const text = normalizeWhitespace(raw);
+  if (!text || text.includes('$')) return text;
+
+  if (/I\s*=\s*terms\s*-\s*k\*?I/i.test(text)) {
+    if (concreteExample) {
+      return forceWrapMathExpression(concreteExample);
+    }
+    return '$I + kI = \\mathrm{known\\ terms} \\Rightarrow I = \\frac{\\mathrm{known\\ terms}}{1+k}$';
+  }
+
+  let converted = text
+    .replace(/->/g, '\\Rightarrow')
+    .replace(/\*/g, ' \\cdot ')
+    .replace(/\s{2,}/g, ' ');
+
+  converted = converted.replace(/\b([A-Za-z])\s*\/\s*\(([^)]+)\)/g, '\\frac{$1}{$2}');
+
+  if (/[=\\]|∫/.test(converted)) {
+    return `$${converted}$`;
+  }
+
+  return toSentence(converted);
+}
+
+export function transformContentToNewFormat(content: TechniqueContent) {
   // Transform flashcards from visual signals
   const flashcards = content.recognition.visualSignals.slice(0, 5).map((signal, i) => ({
     id: `flash-${i}`,
-    front: signal,
-    back: content.recognition.verbalTriggers[i] || `Look for this pattern to identify ${content.displayName}`,
+    front: polishVisualSignal(signal),
+    back: polishFlashcardBack(content.recognition.verbalTriggers[i], content.displayName),
   }));
 
-  // Transform spot-it items from visual signals and non-examples
+  const positiveSpotIntegrals = [
+    ...content.workedExamples.map((example) => toIntegralExpression(example.problem)),
+    ...content.drillSets.recognitionDrill.questions.map((question) => toIntegralExpression(question.integral)),
+  ]
+    .filter((item): item is string => Boolean(item))
+    .filter((item, index, array) => array.indexOf(item) === index)
+    .slice(0, 3);
+
+  const negativeSpotIntegrals = content.recognition.nonExamples
+    .map((example) => toIntegralExpression(example))
+    .filter((item): item is string => Boolean(item))
+    .slice(0, 3);
+
+  // Transform spot-it items to integral-only cards (no hint text)
   const spotItItems = [
-    ...content.recognition.visualSignals.slice(0, 3).map((signal, i) => ({
+    ...positiveSpotIntegrals.map((integral, i) => ({
       id: `spot-yes-${i}`,
-      latex: signal,
+      latex: integral,
       isMatch: true,
     })),
-    ...content.recognition.nonExamples.slice(0, 3).map((example, i) => ({
+    ...negativeSpotIntegrals.map((integral, i) => ({
       id: `spot-no-${i}`,
-      latex: example,
+      latex: integral,
       isMatch: false,
     })),
-  ].sort(() => Math.random() - 0.5); // Shuffle
+  ];
 
   // Transform recognition quiz from drill questions
   const recognitionQuiz = content.drillSets.recognitionDrill.questions.slice(0, 3).map((q, i) => ({
     id: `quiz-${i}`,
-    question: `Which technique should you use for: $${q.integral}$?`,
+    question: wrapMathExpression(q.integral),
     options: q.options,
     correctIndex: q.correctAnswer,
-    explanation: q.explanation,
+    explanation: polishQuizExplanation(q.explanation),
   }));
 
   // Transform algorithm steps
   const algorithmSteps = content.algorithm.steps.map((step) => ({
     id: step.stepNumber,
-    title: `Step ${step.stepNumber}`,
-    instruction: step.instruction,
-    latexContent: step.stepNumber === 1 ? content.cheatSheet.formula : undefined,
+    title: deriveStepTitle(step.stepNumber, step.instruction),
+    instruction: polishInstruction(step.instruction),
+    latexContent: step.stepNumber === 1
+      ? formatFormulaForDisplay(content.cheatSheet.formula, content.workedExamples[0]?.solution[0]?.math)
+      : undefined,
     commonError: {
-      title: step.pitfall ? 'Common Mistake' : 'Watch Out',
-      description: step.pitfall || 'Be careful with signs and coefficients',
+      title: step.pitfall ? 'Common Mistake' : 'Watch Point',
+      description: polishErrorDescription(step.pitfall),
       latexExample: content.commonErrors[step.stepNumber - 1]?.example,
     },
-    verification: step.check,
+    verification: polishVerification(step.check),
   }));
 
   // Transform comprehension questions from self-check questions
@@ -94,14 +334,16 @@ function transformContentToNewFormat(content: TechniqueContent) {
       status: (i === 0 ? 'available' : 'locked') as 'locked' | 'available' | 'completed',
       problem: {
         id: `prob-${i}`,
-        latex: ex.problem,
+        latex: forceWrapMathExpression(ex.problem),
         difficulty: ex.difficulty as 'Easy' | 'Medium' | 'Hard' | 'Tricky' | 'Exam-Style',
         solution: ex.solution.map((s) => ({
           step: s.step,
-          content: s.explanation,
-          latex: s.math,
+          content: toSentence(s.explanation),
+          latex: forceWrapMathExpression(s.math),
         })),
-        finalAnswer: ex.solution[ex.solution.length - 1]?.math || ex.problem,
+        finalAnswer: forceWrapMathExpression(
+          ex.solution[ex.solution.length - 1]?.math || ex.problem
+        ),
       },
     })),
     ...content.drillSets.examStyleDrill.problems.slice(0, 2).map((p, i) => ({
@@ -109,21 +351,21 @@ function transformContentToNewFormat(content: TechniqueContent) {
       status: 'locked' as 'locked' | 'available' | 'completed',
       problem: {
         id: `exam-${i}`,
-        latex: p.problem,
+        latex: forceWrapMathExpression(p.problem),
         difficulty: (i === 0 ? 'Tricky' : 'Exam-Style') as 'Easy' | 'Medium' | 'Hard' | 'Tricky' | 'Exam-Style',
         solution: [
           {
             step: 1,
-            content: p.context,
-            latex: p.problem,
+            content: toSentence(`Interpret the context: ${p.context}`),
+            latex: forceWrapMathExpression(p.problem),
           },
           {
             step: 2,
-            content: 'Apply the technique carefully',
-            latex: '\\text{Solution steps...}',
+            content: `Apply ${content.displayName} and track signs/constants carefully.`,
+            latex: 'Work through the full cycle and simplify each line before the final statement.',
           },
         ],
-        finalAnswer: '\\text{See detailed solution}',
+        finalAnswer: 'Use your full worked solution to state the final integral.',
       },
     })),
   ];
@@ -147,6 +389,10 @@ function transformContentToNewFormat(content: TechniqueContent) {
     practiceProblems,
     relatedTechniques,
   };
+}
+
+export function buildTechniqueCoverageMap(content: TechniqueContent) {
+  return buildCoverageMap(content);
 }
 
 // =============================================================================
@@ -270,6 +516,7 @@ export default function TechniqueMastery() {
   return (
     <TechniqueMasteryContainer
       {...transformedData}
+      sourceContent={content}
       onBack={() => navigate(`/course/${slug}/archive`)}
       onDashboardClick={() => navigate('/dashboard')}
       onWorkbenchClick={() => navigate('/workbench')}

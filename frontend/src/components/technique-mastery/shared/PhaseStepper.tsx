@@ -26,12 +26,12 @@ export default function PhaseStepper({ currentPhase, completedPhases, onPhaseCli
   const isPhaseCompleted = (phase: Phase) => completedPhases.includes(phase);
 
   return (
-    <div className="w-full max-w-3xl mx-auto mb-8">
-      <div className="flex items-center justify-between relative">
+    <div className="tm-graph-paper-soft tm-frame mb-8 w-full overflow-x-auto rounded-sm border border-blueprint-navy/20 px-4 py-5 shadow-[0_6px_18px_rgba(22,42,69,0.1)]">
+      <div className="relative flex min-w-[520px] items-center justify-between sm:min-w-0">
         {/* Connecting line */}
-        <div className="absolute top-1/2 left-0 right-0 h-0.5 bg-pencil-gray/20 -translate-y-1/2 z-0" />
+        <div className="absolute left-0 right-0 top-1/2 z-0 h-[3px] -translate-y-1/2 bg-blueprint-navy/15" />
         <motion.div
-          className="absolute top-1/2 left-0 h-0.5 bg-blueprint-navy -translate-y-1/2 z-0"
+          className="absolute left-0 top-1/2 z-0 h-[3px] -translate-y-1/2 bg-blueprint-navy"
           initial={{ width: '0%' }}
           animate={{
             width: `${(phases.findIndex(p => p.id === currentPhase) / (phases.length - 1)) * 100}%`
@@ -49,8 +49,9 @@ export default function PhaseStepper({ currentPhase, completedPhases, onPhaseCli
               key={phase.id}
               onClick={() => isAvailable && onPhaseClick?.(phase.id)}
               disabled={!isAvailable}
+              data-testid={`tm-phase-${phase.id}`}
               className={`
-                relative z-10 flex flex-col items-center gap-2
+                relative z-10 flex min-w-[92px] flex-col items-center gap-2
                 ${isAvailable ? 'cursor-pointer' : 'cursor-not-allowed'}
               `}
               whileHover={isAvailable ? { scale: 1.05 } : {}}
@@ -61,11 +62,11 @@ export default function PhaseStepper({ currentPhase, completedPhases, onPhaseCli
                   w-10 h-10 rounded-full flex items-center justify-center
                   border-2 transition-colors duration-300
                   ${isCompleted
-                    ? `${phase.color} border-transparent text-white`
+                    ? `${phase.color} border-transparent text-white shadow-[0_4px_14px_rgba(20,40,65,0.35)]`
                     : isCurrent
-                      ? 'bg-white border-blueprint-navy text-blueprint-navy ring-4 ring-blueprint-navy/20'
+                      ? 'bg-white border-blueprint-navy text-blueprint-navy ring-4 ring-blueprint-navy/25 shadow-[0_3px_10px_rgba(30,58,95,0.2)]'
                       : isAvailable
-                        ? 'bg-white border-pencil-gray/40 text-pencil-gray'
+                        ? 'bg-white border-pencil-gray/40 text-pencil-gray shadow-[0_2px_8px_rgba(0,0,0,0.08)]'
                         : 'bg-paper-cream border-pencil-gray/20 text-pencil-gray/50'
                   }
                 `}

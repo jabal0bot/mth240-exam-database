@@ -20,7 +20,7 @@ export default function AlgorithmStepper({
   onStepClick,
 }: AlgorithmStepperProps) {
   return (
-    <div className="w-full">
+    <div className="tm-surface-soft tm-frame w-full p-4">
       {/* Horizontal Stepper */}
       <div className="hidden md:flex items-center justify-between relative">
         {/* Connecting Line */}
@@ -58,8 +58,8 @@ export default function AlgorithmStepper({
                     isCompleted
                       ? 'bg-blueprint-navy border-blueprint-navy text-white'
                       : isCurrent
-                        ? 'bg-white border-blueprint-navy text-blueprint-navy ring-4 ring-blueprint-navy/20'
-                        : 'bg-white border-pencil-gray/30 text-pencil-gray'
+                        ? 'bg-white/80 border-blueprint-navy text-blueprint-navy ring-4 ring-blueprint-navy/20'
+                        : 'bg-white/70 border-pencil-gray/30 text-pencil-gray'
                   }
                 `}
                 animate={isCurrent ? {
@@ -106,7 +106,7 @@ export default function AlgorithmStepper({
               key={step.id}
               className={`
                 flex items-center gap-3 p-2 rounded-sm transition-colors
-                ${isCurrent ? 'bg-blueprint-light/30' : ''}
+                ${isCurrent ? 'bg-[#e8eef5] border border-blueprint-navy/20' : ''}
               `}
             >
               <div

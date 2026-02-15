@@ -70,42 +70,52 @@ export default function SpotItGrid({ items, techniqueName, onComplete }: SpotItG
   };
 
   return (
-    <div className="w-full">
+    <div className="mx-auto w-full max-w-5xl">
       {/* Header */}
-      <div className="text-center mb-6">
+      <div className="mx-auto mb-6 max-w-2xl text-center">
         <h3 className="font-serif text-lg font-semibold text-ink-black mb-2">
           Spot the {techniqueName}
         </h3>
         <p className="text-sm text-pencil-gray">
-          Select all integrals that use {techniqueName}
+          Select every integral where {techniqueName} is the best first move
         </p>
       </div>
 
       {/* Grid */}
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-6">
+      <div className="mb-6 flex flex-wrap items-stretch justify-center gap-4">
         {items.map((item, index) => {
           const status = getItemStatus(item);
+          const cardClassName = [
+            'tm-question-card relative flex h-full min-h-[204px] items-center justify-center overflow-hidden p-4 text-center transition-all duration-200',
+            status === 'selected' ? 'border-blueprint-navy bg-[#efe5d3] ring-2 ring-blueprint-navy/20' : '',
+            status === 'correct' ? 'border-forest-green bg-[#e8f2e8]' : '',
+            status === 'incorrect' ? 'border-stamp-red bg-[#f8e7e3]' : '',
+            status === 'missed' ? 'border-forest-green/60 bg-[#edf4ed]' : '',
+            status === 'default' ? 'border-blueprint-navy/25 bg-[#f8f2e5] hover:border-blueprint-navy/45' : '',
+          ]
+            .filter(Boolean)
+            .join(' ');
 
           return (
             <motion.button
               key={item.id}
               onClick={() => handleSelect(item.id)}
               disabled={hasChecked}
+              data-testid={`tm-spot-card-${index}`}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: index * 0.05, duration: 0.3 }}
               whileHover={!hasChecked ? { scale: 1.02 } : {}}
               whileTap={!hasChecked ? { scale: 0.98 } : {}}
-              className={`
-                relative p-4 rounded-sm border-2 transition-all duration-200
-                ${status === 'selected' && 'border-blueprint-navy bg-blueprint-light/30 ring-2 ring-blueprint-navy/20'}
-                ${status === 'correct' && 'border-forest-green bg-green-50'}
-                ${status === 'incorrect' && 'border-stamp-red bg-red-50'}
-                ${status === 'missed' && 'border-forest-green/50 bg-green-50/30 border-dashed'}
-                ${status === 'default' && 'border-pencil-gray/20 bg-white hover:border-pencil-gray/40'}
-              `}
+              className={`${cardClassName} h-44 w-full max-w-[320px] basis-full sm:h-48 sm:basis-[calc(50%-0.75rem)] lg:basis-[calc(33.333%-0.75rem)]`}
             >
-              <LatexRenderer tex={item.latex} className="text-lg" />
+              <div className="relative z-10 flex h-full w-full items-center justify-center overflow-hidden px-2 text-center">
+                <LatexRenderer
+                  tex={item.latex}
+                  className="text-base leading-relaxed text-ink-black sm:text-lg"
+                  showReportButton={false}
+                />
+              </div>
 
               {/* Status Icon */}
               <AnimatePresence>
@@ -137,14 +147,14 @@ export default function SpotItGrid({ items, techniqueName, onComplete }: SpotItG
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="text-center mb-6 p-4 rounded-sm bg-paper-aged"
+          className="tm-surface-soft tm-frame text-center mb-6 p-4"
         >
           <p className="font-serif text-lg mb-1">
             {score === items.length
-              ? 'Perfect! 🎉'
+              ? 'Perfect pass.'
               : score >= items.length / 2
-                ? 'Good job! 👍'
-                : 'Keep practicing! 💪'}
+                ? 'Strong recognition.'
+                : 'Keep training this pattern.'}
           </p>
           <p className="text-sm text-pencil-gray">
             You got {score} out of {items.length} correct
@@ -158,14 +168,16 @@ export default function SpotItGrid({ items, techniqueName, onComplete }: SpotItG
           <button
             onClick={handleCheck}
             disabled={selectedIds.size === 0}
-            className="px-6 py-2 bg-blueprint-navy text-white rounded-sm font-condensed uppercase tracking-wider text-sm hover:bg-blueprint-navy/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            data-testid="tm-spot-check"
+            className="tm-btn-primary px-6 py-2 font-condensed uppercase tracking-wider text-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Check Answers
           </button>
         ) : (
           <button
             onClick={handleReset}
-            className="px-6 py-2 border-2 border-blueprint-navy text-blueprint-navy rounded-sm font-condensed uppercase tracking-wider text-sm hover:bg-blueprint-navy/5 transition-colors"
+            data-testid="tm-spot-reset"
+            className="tm-btn-outline px-6 py-2 font-condensed uppercase tracking-wider text-sm transition-colors"
           >
             Try Again
           </button>
