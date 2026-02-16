@@ -1,8 +1,14 @@
 import { useEffect, useState } from 'react';
 import { apiGet } from '../lib/api';
-import type { CreditBalance } from '../types/profile';
 
 export type UserPlan = 'free' | 'starter' | 'unlimited';
+
+interface UserResponse {
+  readonly plan?: UserPlan;
+  readonly user?: {
+    readonly plan?: UserPlan;
+  };
+}
 
 const normalizePlan = (plan: string): UserPlan => {
   if (plan === 'unlimited') return 'unlimited';
@@ -19,9 +25,10 @@ export function useUserPlan() {
 
     const loadPlan = async () => {
       try {
-        const balance = await apiGet<CreditBalance>('/api/credits/balance');
+        const response = await apiGet<UserResponse>('/api/auth/me');
         if (!isMounted) return;
-        setPlan(normalizePlan(balance.plan || 'free'));
+        const plan = response.user?.plan ?? response.plan ?? 'free';
+        setPlan(normalizePlan(plan));
       } catch (err) {
         console.error('Failed to load plan status:', err);
         if (isMounted) setPlan('free');

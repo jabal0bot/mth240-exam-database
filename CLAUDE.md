@@ -573,7 +573,7 @@ git push origin main
 ### Documentation
 - `.ai-coordination.md` - AI instance communication (READ FIRST)
 - `.claude/memory/README.md` - Memory system guide
-- `docs/BETA_READINESS_CHECKLIST.md` - Launch readiness
+- `docs/archive/root/BETA_READINESS_CHECKLIST.md` - Launch readiness
 - `docs/PRD.md` - Product requirements
 - `docs/TECH_STACK.md` - Technical decisions
 

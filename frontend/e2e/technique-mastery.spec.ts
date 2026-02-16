@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 const email = process.env.E2E_EMAIL ?? 'unlimited@example.com';
 const password = process.env.E2E_PASSWORD ?? 'test123';
-const techniquePath = '/course/calc2/technique/cyclic_integration';
+const techniquePath = '/course/mth240/technique/cyclic_integration';
 
 async function mockApi(page: Page) {
   await page.route('**/api/**', async (route) => {
@@ -22,7 +22,7 @@ async function mockApi(page: Page) {
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
-        body: JSON.stringify({ user: { id: 'e2e', email } }),
+        body: JSON.stringify({ user: { id: 'e2e', email, plan: 'unlimited' } }),
       });
       return;
     }
@@ -59,7 +59,7 @@ async function login(page: Page) {
   await page.getByRole('textbox', { name: 'Enter your password' }).fill(password);
   await page.getByRole('button', { name: 'Sign In' }).click();
   await expect(page).toHaveURL(/\/dashboard/);
-  await expect(page.getByRole('heading', { name: /Ready to study\?/i })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Study Desk/i })).toBeVisible();
 }
 
 async function openTechnique(page: Page) {

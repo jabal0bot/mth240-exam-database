@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { hasBalancedDelimiters, parseLatexText } from '../components/LatexRenderer';
+import { hasBalancedDelimiters, parseLatexText } from '../src/components/LatexRenderer';
 
-const REPO_ROOT = path.resolve(process.cwd(), '..');
+const REPO_ROOT = path.resolve(process.cwd(), '..', '..');
 const REPORT_PATH = path.join(REPO_ROOT, 'docs', 'latex-validation-failures.md');
 
 const LATEX_KEYS = new Set([
@@ -209,7 +209,6 @@ describe('LaTeX validation (JSON and DB sources)', () => {
 
     if (failures.length > 0) {
       writeReport(failures);
-      // eslint-disable-next-line no-console
       console.error(`LaTeX validation found ${failures.length} issues. See ${REPORT_PATH}`);
       expect(failures, `LaTeX validation found ${failures.length} issue(s). See ${REPORT_PATH}`).toEqual([]);
     }

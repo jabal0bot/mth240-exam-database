@@ -34,6 +34,7 @@ export interface StudyProgressSnapshot {
   readonly goalsCompleted: number;
   readonly goalsTotal: number;
   readonly completionPercent: number;
+  readonly questionsAnswered: number;
 }
 
 const getTopicBriefingsStorageKey = (courseSlug: string): string =>
@@ -109,6 +110,7 @@ interface CreateStudyProgressSnapshotInput {
   readonly topicBriefingsTotal: number;
   readonly techniquesMastered: number;
   readonly midtermsGenerated: number;
+  readonly questionsAnswered?: number;
 }
 
 export const createStudyProgressSnapshot = ({
@@ -116,6 +118,7 @@ export const createStudyProgressSnapshot = ({
   topicBriefingsTotal,
   techniquesMastered,
   midtermsGenerated,
+  questionsAnswered = 0,
 }: CreateStudyProgressSnapshotInput): StudyProgressSnapshot => {
   const topicBriefingsRead = getTopicBriefingsReadCount(courseSlug);
   const topicBriefingsCompleted = topicBriefingsTotal > 0 && topicBriefingsRead >= topicBriefingsTotal;
@@ -166,5 +169,6 @@ export const createStudyProgressSnapshot = ({
     goalsCompleted,
     goalsTotal,
     completionPercent,
+    questionsAnswered,
   };
 };

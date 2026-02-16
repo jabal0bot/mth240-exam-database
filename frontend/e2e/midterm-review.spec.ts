@@ -9,7 +9,31 @@ const capture = async (page: Page, testInfo: TestInfo, name: string) => {
   });
 };
 
+async function mockMidtermApi(page: Page) {
+  await page.route('**/api/**', async (route) => {
+    const url = new URL(route.request().url());
+    if (url.pathname === '/api/credits/balance') {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ credits: 999, plan: 'unlimited' }),
+      });
+      return;
+    }
+
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({}),
+    });
+  });
+}
+
 test.describe('Midterm review quality gate', () => {
+  test.beforeEach(async ({ page }) => {
+    await mockMidtermApi(page);
+  });
+
   test('overview loads and labeled expanders work', async ({ page }, testInfo) => {
     await page.goto(midtermUrl);
 

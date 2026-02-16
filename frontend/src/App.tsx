@@ -119,6 +119,9 @@ function App() {
           <Route path="practice" element={<PracticeRedirect />} />
           <Route path="archive" element={<CourseArchive />} />
           <Route path="archive/midterm/:difficulty" element={<CourseMidterm />} />
+          <Route path="midterm" element={<Navigate to="archive" replace />} />
+          <Route path="patterns" element={<Navigate to="." replace />} />
+          <Route path="techniques" element={<Navigate to="." replace />} />
           <Route path="pattern/:patternId" element={<PatternWorkbench />} />
           <Route path="technique/:techniqueId" element={<TechniqueMastery />} />
           <Route path="question/:id" element={<QuestionPage />} />

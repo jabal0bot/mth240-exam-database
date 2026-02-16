@@ -25,7 +25,8 @@ export const REQUIRED_CONTENT_PATHS = [
 
 export type CoverageMap = Record<(typeof REQUIRED_CONTENT_PATHS)[number], string>;
 
-export function buildCoverageMap(_: TechniqueContent): CoverageMap {
+export function buildCoverageMap(content: TechniqueContent): CoverageMap {
+  void content;
   return {
     'recognition.visualSignals': 'Recognize > flashcards + reference archive',
     'recognition.verbalTriggers': 'Recognize > flashcard explanation + reference archive',

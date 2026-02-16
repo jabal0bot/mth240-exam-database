@@ -533,7 +533,13 @@ const clearLoginRateLimit = async (db: D1Database, key: string) => {
   await db.prepare('DELETE FROM login_rate_limits WHERE key = ?').bind(key).run();
 };
 
-const TRUSTED_ORIGIN_HOSTS = new Set(['localhost:5173', 'arkived.org', 'www.arkived.org']);
+const TRUSTED_ORIGIN_HOSTS = new Set([
+  'localhost:5173',
+  'arkived.org',
+  'www.arkived.org',
+  'arkived.clawdbotinstaller.workers.dev',
+  'staging.arkived.org',
+]);
 
 const isTrustedOrigin = (c: any) => {
   const origin = c.req.header('origin');
@@ -1671,7 +1677,9 @@ app.get('/api/user/stats', requireAuth, async (c) => {
     questions_viewed: questionsResult?.count ?? 0,
     analyses_run: analysesResult?.count ?? 0,
     midterms_generated: midtermsResult?.count ?? 0,
-    total_credits_used: creditsResult?.total ?? 0
+    total_credits_used: creditsResult?.total ?? 0,
+    // Keep both fields during transition while frontend moves to study-time naming.
+    total_study_minutes: creditsResult?.total ?? 0,
   });
 });
 
