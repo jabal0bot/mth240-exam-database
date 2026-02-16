@@ -142,19 +142,28 @@ const JSON_SOURCES: string[] = [
 function getTechniquePaths(): string[] {
   const techDir = path.join(REPO_ROOT, 'frontend/src/data/techniques');
   if (!fs.existsSync(techDir)) return [];
-  return fs.readdirSync(techDir).filter((f) => f.endsWith('.json')).map((f) => `frontend/src/data/techniques/${f}`);
+  return fs
+    .readdirSync(techDir)
+    .filter((f: string) => f.endsWith('.json'))
+    .map((f: string) => `frontend/src/data/techniques/${f}`);
 }
 
 function getPatternTutorPaths(): string[] {
   const dir = path.join(REPO_ROOT, 'frontend/src/features/pattern-tutor/content/db');
   if (!fs.existsSync(dir)) return [];
-  return fs.readdirSync(dir).filter((f) => f.endsWith('.json')).map((f) => `frontend/src/features/pattern-tutor/content/db/${f}`);
+  return fs
+    .readdirSync(dir)
+    .filter((f: string) => f.endsWith('.json'))
+    .map((f: string) => `frontend/src/features/pattern-tutor/content/db/${f}`);
 }
 
 function getTopicAnalysisPaths(): string[] {
   const dir = path.join(REPO_ROOT, 'topic analysis data');
   if (!fs.existsSync(dir)) return [];
-  return fs.readdirSync(dir).filter((f) => f.endsWith('.json')).map((f) => `topic analysis data/${f}`);
+  return fs
+    .readdirSync(dir)
+    .filter((f: string) => f.endsWith('.json'))
+    .map((f: string) => `topic analysis data/${f}`);
 }
 
 function writeReport(failures: ValidationFailure[]): void {

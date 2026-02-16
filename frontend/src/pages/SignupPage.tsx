@@ -2,20 +2,34 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, CheckCircle } from 'lucide-react';
 import AuthLayout from '../components/auth/AuthLayout';
-import { apiPost } from '../lib/api';
+import { ApiError, apiPost } from '../lib/api';
 
 export default function SignupPage() {
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     password: '',
   });
 
+  const passwordChecks = {
+    minLength: formData.password.length >= 8,
+    hasLetter: /[A-Za-z]/.test(formData.password),
+    hasNumber: /\d/.test(formData.password),
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError(null);
+
+    if (!passwordChecks.minLength || !passwordChecks.hasLetter || !passwordChecks.hasNumber) {
+      setError('Password must be at least 8 characters and include at least one letter and one number.');
+      return;
+    }
+
     setIsSubmitting(true);
 
     try {
@@ -23,7 +37,13 @@ export default function SignupPage() {
       localStorage.setItem('session', response.token);
       navigate('/dashboard');
     } catch (err) {
-      console.error(err);
+      console.error('Signup failed:', err);
+      if (err instanceof ApiError) {
+        setError(err.message);
+      } else {
+        setError('Something went wrong. Please try again.');
+      }
+    } finally {
       setIsSubmitting(false);
     }
   };
@@ -48,7 +68,10 @@ export default function SignupPage() {
             type="text"
             required
             value={formData.name}
-            onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+            onChange={(e) => {
+              setFormData({ ...formData, name: e.target.value });
+              setError(null);
+            }}
             className="w-full bg-paper-cream border border-pencil-gray/30 rounded-sm px-4 py-3 font-sans text-ink-black text-sm placeholder:text-pencil-gray/50 focus:outline-none focus:border-blueprint-navy transition-colors"
             placeholder="John Doe"
           />
@@ -62,7 +85,10 @@ export default function SignupPage() {
             type="email"
             required
             value={formData.email}
-            onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+            onChange={(e) => {
+              setFormData({ ...formData, email: e.target.value });
+              setError(null);
+            }}
             className="w-full bg-paper-cream border border-pencil-gray/30 rounded-sm px-4 py-3 font-sans text-ink-black text-sm placeholder:text-pencil-gray/50 focus:outline-none focus:border-blueprint-navy transition-colors"
             placeholder="you@university.edu"
           />
@@ -78,7 +104,10 @@ export default function SignupPage() {
               required
               minLength={8}
               value={formData.password}
-              onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+              onChange={(e) => {
+                setFormData({ ...formData, password: e.target.value });
+                setError(null);
+              }}
               className="w-full bg-paper-cream border border-pencil-gray/30 rounded-sm px-4 py-3 font-sans text-ink-black text-sm placeholder:text-pencil-gray/50 focus:outline-none focus:border-blueprint-navy transition-colors pr-10"
               placeholder="At least 8 characters"
             />
@@ -90,10 +119,23 @@ export default function SignupPage() {
               {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
           </div>
-          <p className="font-sans text-pencil-gray/60 text-xs mt-1">
-            Must be at least 8 characters with 1 number
-          </p>
+          <div className="bg-paper-aged border border-pencil-gray/20 rounded-sm px-3 py-3 mt-2">
+            <p className="font-condensed text-pencil-gray text-[10px] uppercase tracking-widest mb-2">
+              Password Requirements
+            </p>
+            <ul className="space-y-1 font-sans text-xs text-pencil-gray">
+              <li className={passwordChecks.minLength ? 'text-green-700' : ''}>At least 8 characters</li>
+              <li className={passwordChecks.hasLetter ? 'text-green-700' : ''}>Contains a letter</li>
+              <li className={passwordChecks.hasNumber ? 'text-green-700' : ''}>Contains a number</li>
+            </ul>
+          </div>
         </div>
+
+        {error && (
+          <div className="bg-red-50 border border-red-200 rounded-sm px-4 py-3 text-red-700 text-sm font-sans">
+            {error}
+          </div>
+        )}
 
         <button
           type="submit"

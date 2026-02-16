@@ -2,6 +2,11 @@ import type { TransactionsResponse, StatsResponse } from '../types/profile';
 
 // Use relative URLs when served from same domain (Worker), absolute for local dev
 export const API_URL = import.meta.env.VITE_API_URL || '';
+export const CREDITS_UPDATED_EVENT = 'credits-updated';
+
+interface CreditsUpdatedDetail {
+  credits: number;
+}
 
 export class ApiError extends Error {
   readonly status: number;
@@ -46,6 +51,17 @@ export async function apiPost<T>(path: string, body: unknown): Promise<T> {
     throw new ApiError(res.status, message, data);
   }
   return res.json() as Promise<T>;
+}
+
+export function publishCreditBalance(credits: number | null | undefined): void {
+  if (typeof window === 'undefined') return;
+  if (typeof credits !== 'number' || !Number.isFinite(credits)) return;
+
+  window.dispatchEvent(
+    new CustomEvent<CreditsUpdatedDetail>(CREDITS_UPDATED_EVENT, {
+      detail: { credits },
+    })
+  );
 }
 
 export async function getCreditTransactions(limit = 20, offset = 0): Promise<TransactionsResponse> {

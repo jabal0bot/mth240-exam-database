@@ -1,10 +1,11 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowLeft, BookOpen } from 'lucide-react';
+import { ArrowLeft, BookOpen, Lock } from 'lucide-react';
 import type { MidtermReviewLecture, MidtermReviewQuiz } from '../../types/midtermReview';
 import lectureDataFallback from '../../data/midtermReviewLecture.json';
 import quizDataFallback from '../../data/midtermReviewQuizzes.json';
+import { apiGet } from '../../lib/api';
 import OverviewTab from '../../components/MidtermReview/OverviewTab';
 import WorkedExamplesTab from '../../components/MidtermReview/WorkedExamplesTab';
 import AlgebraicTab from '../../components/MidtermReview/AlgebraicTab';
@@ -51,6 +52,8 @@ const TabButton = ({ label, isActive, onClick, index }: TabButtonProps) => {
 
 const HOW_TO_STORAGE_KEY = 'arkived:midterm-how-to-dismissed:v1';
 
+type PlanId = 'free' | 'starter' | 'unlimited';
+
 const readHowToDismissed = (): boolean => {
   if (typeof window === 'undefined') {
     return false;
@@ -70,6 +73,8 @@ export default function CourseMidtermReview() {
   const [quizData, setQuizData] = useState<MidtermReviewQuiz | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [hasMidtermAnalysisAccess, setHasMidtermAnalysisAccess] = useState<boolean | null>(null);
+  const [currentPlan, setCurrentPlan] = useState<PlanId>('free');
   const [loadNotice, setLoadNotice] = useState<string | null>(null);
   const [isHowToDismissed, setIsHowToDismissed] = useState<boolean>(() => readHowToDismissed());
   const [isHowToExpanded, setIsHowToExpanded] = useState<boolean>(() => !readHowToDismissed());
@@ -82,6 +87,31 @@ export default function CourseMidtermReview() {
       try {
         setIsLoading(true);
         setLoadNotice(null);
+        setError(null);
+
+        const balance = await apiGet<{ plan?: string }>('/api/credits/balance');
+        const resolvedPlan: PlanId =
+          balance.plan === 'unlimited' || balance.plan === 'starter' || balance.plan === 'free'
+            ? balance.plan
+            : 'free';
+        setCurrentPlan(resolvedPlan);
+
+        if (resolvedPlan !== 'unlimited') {
+          setHasMidtermAnalysisAccess(false);
+          setIsLoading(false);
+          return;
+        }
+
+        setHasMidtermAnalysisAccess(true);
+      } catch (err) {
+        console.error('Failed to verify plan access for midterm review:', err);
+        setHasMidtermAnalysisAccess(false);
+        setError('Unable to verify your plan access right now. Please retry.');
+        setIsLoading(false);
+        return;
+      }
+
+      try {
         const [lectureRes, quizRes] = await Promise.all([
           import('../../data/midtermReviewLecture.json'),
           import('../../data/midtermReviewQuizzes.json'),
@@ -103,8 +133,8 @@ export default function CourseMidtermReview() {
       }
     };
 
-    loadData();
-  }, []);
+    void loadData();
+  }, [courseSlug]);
 
   const tabs = [
     { id: 'overview', label: 'Overview' },
@@ -129,6 +159,48 @@ export default function CourseMidtermReview() {
     return (
       <div className="min-h-screen bg-paper-cream flex items-center justify-center">
         <div className="font-mono text-pencil-gray animate-pulse">Loading study materials...</div>
+      </div>
+    );
+  }
+
+  if (hasMidtermAnalysisAccess === false) {
+    return (
+      <div className="min-h-screen bg-paper-cream flex items-center justify-center p-8">
+        <div className="max-w-md w-full">
+          <div className="border-2 border-blueprint-navy p-1">
+            <div className="border border-blueprint-navy/30 p-8 text-center">
+              <div className="font-mono text-xs text-blueprint-navy/50 uppercase tracking-widest mb-8">
+                Module Lock • MIDTERM-ANALYSIS
+              </div>
+              <div className="w-20 h-20 border-2 border-stamp-red flex items-center justify-center mx-auto mb-6 rotate-3">
+                <Lock className="w-10 h-10 text-stamp-red" strokeWidth={1.5} />
+              </div>
+              <h2 className="font-serif text-2xl text-ink-black mb-3">Midterm Analysis Locked</h2>
+              <p className="font-sans text-sm text-pencil-gray mb-3 leading-relaxed">
+                This module is available on the Unlimited plan only.
+              </p>
+              <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-blueprint-navy mb-8">
+                Current plan: {currentPlan}
+              </p>
+              <Link
+                to="/upgrade"
+                className="inline-flex w-full items-center justify-center bg-blueprint-navy text-paper-cream font-mono text-sm uppercase tracking-widest py-4 hover:bg-ink-black transition-colors"
+              >
+                Upgrade to Unlimited
+              </Link>
+              <Link
+                to={`/course/${courseSlug}/analysis`}
+                className="inline-flex mt-3 w-full items-center justify-center border border-pencil-gray/25 bg-paper-aged text-ink-black font-mono text-xs uppercase tracking-widest py-3 hover:border-blueprint-navy/35 transition-colors"
+              >
+                Back to Analysis
+              </Link>
+            </div>
+          </div>
+          <div className="flex justify-between mt-2 font-mono text-xs text-blueprint-navy/40 uppercase">
+            <span>Rev. B</span>
+            <span>Sheet 1 of 1</span>
+          </div>
+        </div>
       </div>
     );
   }

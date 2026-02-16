@@ -16,6 +16,7 @@ type Bindings = {
   ADMIN_API_KEY?: string; // Set via: wrangler secret put ADMIN_API_KEY (production)
   STRIPE_SECRET_KEY: string; // Set via: wrangler secret put STRIPE_SECRET_KEY
   STRIPE_WEBHOOK_SECRET: string; // Set via: wrangler secret put STRIPE_WEBHOOK_SECRET
+  STRIPE_PRICE_ID_STARTER?: string; // Set via: wrangler secret put STRIPE_PRICE_ID_STARTER
   STRIPE_PRICE_ID_UNLIMITED?: string; // Set via: wrangler secret put STRIPE_PRICE_ID_UNLIMITED
   RESEND_API_KEY: string; // Set via: wrangler secret put RESEND_API_KEY
   RESEND_FROM_EMAIL: string; // Set via: wrangler secret put RESEND_FROM_EMAIL (default: noreply@arkived.org)
@@ -39,6 +40,12 @@ type PatternWorkbenchRow = {
 };
 
 const app = new Hono<{ Bindings: Bindings, Variables: { userId: string } }>();
+
+const PLAN_CREDITS = {
+  free: 5,
+  starter: 25,
+  unlimited: 999,
+} as const;
 
 function safeParseJson<T>(raw: string | null | undefined, fallback: T): T {
   if (!raw) return fallback;
@@ -68,6 +75,35 @@ async function ensurePatternWorkbenchTable(db: D1Database): Promise<void> {
     )
   `).run();
   await db.prepare(`CREATE INDEX IF NOT EXISTS idx_pattern_workbench_course ON pattern_workbench_patterns(course_id)`).run();
+}
+
+async function ensurePasswordResetTokensTable(db: D1Database): Promise<void> {
+  await db.prepare(`
+    CREATE TABLE IF NOT EXISTS password_reset_tokens (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      token_hash TEXT UNIQUE NOT NULL,
+      expires_at INTEGER NOT NULL,
+      used INTEGER DEFAULT 0,
+      created_at INTEGER NOT NULL,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    )
+  `).run();
+  await db.prepare(`CREATE INDEX IF NOT EXISTS idx_password_reset_token_hash ON password_reset_tokens(token_hash)`).run();
+  await db.prepare(`CREATE INDEX IF NOT EXISTS idx_password_reset_user ON password_reset_tokens(user_id, created_at)`).run();
+}
+
+async function ensureLoginRateLimitTable(db: D1Database): Promise<void> {
+  await db.prepare(`
+    CREATE TABLE IF NOT EXISTS login_rate_limits (
+      key TEXT PRIMARY KEY,
+      attempts INTEGER NOT NULL DEFAULT 0,
+      window_start INTEGER NOT NULL,
+      blocked_until INTEGER NOT NULL DEFAULT 0,
+      updated_at INTEGER NOT NULL
+    )
+  `).run();
+  await db.prepare(`CREATE INDEX IF NOT EXISTS idx_login_rate_limits_blocked_until ON login_rate_limits(blocked_until)`).run();
 }
 
 function toPatternWorkbenchDto(row: PatternWorkbenchRow) {
@@ -387,6 +423,410 @@ const verifyPassword = async (password: string, stored: string) => {
   return computed === hashHex;
 };
 
+const PASSWORD_MIN_LENGTH = 8;
+const LOGIN_RATE_LIMIT_MAX_ATTEMPTS = 5;
+const LOGIN_RATE_LIMIT_WINDOW_SECONDS = 60;
+const LOGIN_RATE_LIMIT_BLOCK_SECONDS = 60;
+
+const validatePassword = (password: string): string | null => {
+  if (password.length < PASSWORD_MIN_LENGTH) {
+    return `Password must be at least ${PASSWORD_MIN_LENGTH} characters`;
+  }
+  if (!/[A-Za-z]/.test(password) || !/\d/.test(password)) {
+    return 'Password must include at least one letter and one number';
+  }
+  return null;
+};
+
+const generateSecureToken = (size = 32) => {
+  return toHex(crypto.getRandomValues(new Uint8Array(size)));
+};
+
+const sha256Hex = async (value: string) => {
+  const bytes = new TextEncoder().encode(value);
+  const hash = await crypto.subtle.digest('SHA-256', bytes);
+  return toHex(new Uint8Array(hash));
+};
+
+const getRequestOrigin = (c: any) => {
+  const originHeader = c.req.header('origin');
+  if (originHeader) return originHeader;
+  const url = new URL(c.req.url);
+  return `${url.protocol}//${url.host}`;
+};
+
+const getClientIp = (c: any) => {
+  const cfIp = c.req.header('CF-Connecting-IP');
+  if (cfIp) return cfIp;
+  const forwarded = c.req.header('X-Forwarded-For');
+  if (forwarded) return forwarded.split(',')[0].trim();
+  return 'unknown';
+};
+
+const getLoginRateLimitKey = async (c: any, email: string) => {
+  const ip = getClientIp(c);
+  return sha256Hex(`${email}|${ip}`);
+};
+
+const checkLoginRateLimit = async (db: D1Database, key: string) => {
+  await ensureLoginRateLimitTable(db);
+  const now = nowTs();
+  const row = await db.prepare(`
+    SELECT attempts, window_start, blocked_until
+    FROM login_rate_limits
+    WHERE key = ?
+  `).bind(key).first<{ attempts: number; window_start: number; blocked_until: number }>();
+
+  if (!row) return { limited: false, retryAfterSeconds: 0 };
+
+  if (row.blocked_until > now) {
+    return { limited: true, retryAfterSeconds: row.blocked_until - now };
+  }
+
+  if (row.window_start + LOGIN_RATE_LIMIT_WINDOW_SECONDS <= now) {
+    await db.prepare(`
+      UPDATE login_rate_limits
+      SET attempts = 0, window_start = ?, blocked_until = 0, updated_at = ?
+      WHERE key = ?
+    `).bind(now, now, key).run();
+  }
+
+  return { limited: false, retryAfterSeconds: 0 };
+};
+
+const recordLoginFailure = async (db: D1Database, key: string) => {
+  await ensureLoginRateLimitTable(db);
+  const now = nowTs();
+  const row = await db.prepare(`
+    SELECT attempts, window_start
+    FROM login_rate_limits
+    WHERE key = ?
+  `).bind(key).first<{ attempts: number; window_start: number }>();
+
+  let attempts = 0;
+  let windowStart = now;
+  if (row && row.window_start + LOGIN_RATE_LIMIT_WINDOW_SECONDS > now) {
+    attempts = row.attempts;
+    windowStart = row.window_start;
+  }
+  attempts += 1;
+
+  const blockedUntil = attempts >= LOGIN_RATE_LIMIT_MAX_ATTEMPTS
+    ? now + LOGIN_RATE_LIMIT_BLOCK_SECONDS
+    : 0;
+
+  await db.prepare(`
+    INSERT INTO login_rate_limits (key, attempts, window_start, blocked_until, updated_at)
+    VALUES (?, ?, ?, ?, ?)
+    ON CONFLICT(key) DO UPDATE SET
+      attempts = excluded.attempts,
+      window_start = excluded.window_start,
+      blocked_until = excluded.blocked_until,
+      updated_at = excluded.updated_at
+  `).bind(key, attempts, windowStart, blockedUntil, now).run();
+
+  return blockedUntil > now ? blockedUntil - now : 0;
+};
+
+const clearLoginRateLimit = async (db: D1Database, key: string) => {
+  await ensureLoginRateLimitTable(db);
+  await db.prepare('DELETE FROM login_rate_limits WHERE key = ?').bind(key).run();
+};
+
+const TRUSTED_ORIGIN_HOSTS = new Set(['localhost:5173', 'arkived.org', 'www.arkived.org']);
+
+const isTrustedOrigin = (c: any) => {
+  const origin = c.req.header('origin');
+  if (!origin) return true;
+  try {
+    const requestUrl = new URL(c.req.url);
+    const originUrl = new URL(origin);
+    if (originUrl.origin === `${requestUrl.protocol}//${requestUrl.host}`) return true;
+    return TRUSTED_ORIGIN_HOSTS.has(originUrl.host);
+  } catch {
+    return false;
+  }
+};
+
+type SendEmailInput = {
+  apiKey: string;
+  from: string;
+  to: string;
+  subject: string;
+  html: string;
+  text: string;
+};
+
+const sendEmailViaResend = async (input: SendEmailInput) => {
+  const response = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${input.apiKey}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      from: input.from,
+      to: [input.to],
+      subject: input.subject,
+      html: input.html,
+      text: input.text,
+    }),
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    throw new Error(`Resend request failed (${response.status}): ${errorText}`);
+  }
+};
+
+type StripeFormValue = string | number | boolean | undefined;
+
+const encodeStripeFormBody = (values: Record<string, StripeFormValue>) => {
+  const params = new URLSearchParams();
+  Object.entries(values).forEach(([key, value]) => {
+    if (value === undefined) return;
+    params.append(key, String(value));
+  });
+  return params.toString();
+};
+
+const stripeApiRequest = async <T>(
+  secretKey: string,
+  method: 'GET' | 'POST' | 'DELETE',
+  path: string,
+  formValues?: Record<string, StripeFormValue>
+): Promise<T> => {
+  const hasBody = Boolean(formValues && Object.keys(formValues).length > 0);
+  const response = await fetch(`https://api.stripe.com/v1${path}`, {
+    method,
+    headers: {
+      Authorization: `Bearer ${secretKey}`,
+      ...(hasBody ? { 'Content-Type': 'application/x-www-form-urlencoded' } : {}),
+    },
+    body: hasBody ? encodeStripeFormBody(formValues as Record<string, StripeFormValue>) : undefined,
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    throw new Error(`Stripe API request failed (${response.status}): ${errorText}`);
+  }
+
+  return response.json() as Promise<T>;
+};
+
+const verifyStripeWebhookSignature = async (signatureHeader: string, rawBody: string, webhookSecret: string) => {
+  const pairs = signatureHeader.split(',').map((segment) => segment.trim().split('='));
+  let timestamp: string | null = null;
+  let signatureV1: string | null = null;
+
+  for (const [key, value] of pairs) {
+    if (key === 't') timestamp = value;
+    if (key === 'v1') signatureV1 = value;
+  }
+
+  if (!timestamp || !signatureV1) return false;
+
+  const signedPayload = `${timestamp}.${rawBody}`;
+  const key = await crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(webhookSecret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+  const digest = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(signedPayload));
+  const expectedSignature = toHex(new Uint8Array(digest));
+
+  if (expectedSignature.length !== signatureV1.length) return false;
+  let mismatch = 0;
+  for (let i = 0; i < expectedSignature.length; i++) {
+    mismatch |= expectedSignature.charCodeAt(i) ^ signatureV1.charCodeAt(i);
+  }
+
+  const webhookTimestamp = Number(timestamp);
+  const fresh = Number.isFinite(webhookTimestamp) && Math.abs(nowTs() - webhookTimestamp) <= 300;
+  return mismatch === 0 && fresh;
+};
+
+const setUserUnlimitedPlan = async (
+  db: D1Database,
+  userId: string,
+  opts?: { customerId?: string; subscriptionId?: string; source?: string }
+) => {
+  await db.prepare(`
+    UPDATE users SET
+      has_unlimited = 1,
+      plan = 'unlimited',
+      monthly_credits = ?,
+      credits = CASE WHEN credits < ? THEN ? ELSE credits END,
+      stripe_customer_id = COALESCE(?, stripe_customer_id),
+      stripe_subscription_id = COALESCE(?, stripe_subscription_id),
+      unlimited_until = ?,
+      updated_at = ?
+    WHERE id = ?
+  `).bind(
+    PLAN_CREDITS.unlimited,
+    PLAN_CREDITS.unlimited,
+    PLAN_CREDITS.unlimited,
+    opts?.customerId ?? null,
+    opts?.subscriptionId ?? null,
+    nowTs() + 30 * 24 * 3600,
+    nowTs(),
+    userId
+  ).run();
+
+  await db.prepare(`
+    INSERT INTO credit_transactions (id, user_id, amount, type, description, created_at)
+    VALUES (?, ?, ?, ?, ?, ?)
+  `).bind(
+    crypto.randomUUID(),
+    userId,
+    0,
+    'subscription_activated',
+    opts?.source || 'Unlimited subscription activated',
+    nowTs()
+  ).run();
+};
+
+const setUserStarterPlan = async (
+  db: D1Database,
+  userId: string,
+  opts?: { customerId?: string; subscriptionId?: string; source?: string }
+) => {
+  await db.prepare(`
+    UPDATE users SET
+      has_unlimited = 0,
+      plan = 'starter',
+      monthly_credits = ?,
+      credits = CASE WHEN credits < ? THEN ? ELSE credits END,
+      stripe_customer_id = COALESCE(?, stripe_customer_id),
+      stripe_subscription_id = COALESCE(?, stripe_subscription_id),
+      unlimited_until = NULL,
+      updated_at = ?
+    WHERE id = ?
+  `).bind(
+    PLAN_CREDITS.starter,
+    PLAN_CREDITS.starter,
+    PLAN_CREDITS.starter,
+    opts?.customerId ?? null,
+    opts?.subscriptionId ?? null,
+    nowTs(),
+    userId
+  ).run();
+
+  await db.prepare(`
+    INSERT INTO credit_transactions (id, user_id, amount, type, description, created_at)
+    VALUES (?, ?, ?, ?, ?, ?)
+  `).bind(
+    crypto.randomUUID(),
+    userId,
+    0,
+    'subscription_activated',
+    opts?.source || 'Starter subscription activated',
+    nowTs()
+  ).run();
+};
+
+type PaidPlan = 'starter' | 'unlimited';
+
+const setUserPaidPlan = async (
+  db: D1Database,
+  userId: string,
+  plan: PaidPlan,
+  opts?: { customerId?: string; subscriptionId?: string; source?: string }
+) => {
+  if (plan === 'starter') {
+    await setUserStarterPlan(db, userId, opts);
+    return;
+  }
+  await setUserUnlimitedPlan(db, userId, opts);
+};
+
+const setUserFreePlan = async (db: D1Database, userId: string) => {
+  await db.prepare(`
+    UPDATE users SET
+      has_unlimited = 0,
+      plan = 'free',
+      monthly_credits = ?,
+      stripe_subscription_id = NULL,
+      unlimited_until = NULL,
+      updated_at = ?
+    WHERE id = ?
+  `).bind(PLAN_CREDITS.free, nowTs(), userId).run();
+};
+
+type CreditChargeResult =
+  | { ok: true; transactionId: string; creditsRemaining: number }
+  | { ok: false; reason: 'insufficient' | 'failed' };
+
+const chargeCredits = async (
+  db: D1Database,
+  userId: string,
+  amount: number,
+  type: string,
+  description: string
+): Promise<CreditChargeResult> => {
+  if (amount <= 0) {
+    const current = await db.prepare('SELECT credits FROM users WHERE id = ?').bind(userId).first<{ credits: number }>();
+    return { ok: true, transactionId: crypto.randomUUID(), creditsRemaining: current?.credits ?? 0 };
+  }
+
+  const now = nowTs();
+  const updateResult = await db.prepare(`
+    UPDATE users
+    SET credits = credits - ?, updated_at = ?
+    WHERE id = ? AND credits >= ?
+  `).bind(amount, now, userId, amount).run();
+
+  const changes = Number((updateResult as any)?.meta?.changes ?? 0);
+  if (changes < 1) {
+    return { ok: false, reason: 'insufficient' };
+  }
+
+  const transactionId = crypto.randomUUID();
+  try {
+    await db.prepare(`
+      INSERT INTO credit_transactions (id, user_id, amount, type, description, created_at)
+      VALUES (?, ?, ?, ?, ?, ?)
+    `).bind(transactionId, userId, -amount, type, description, now).run();
+  } catch (error) {
+    console.error('Failed to record debit transaction; refunding debit automatically:', error);
+    await db.prepare('UPDATE users SET credits = credits + ?, updated_at = ? WHERE id = ?')
+      .bind(amount, nowTs(), userId)
+      .run();
+    return { ok: false, reason: 'failed' };
+  }
+
+  const balance = await db.prepare('SELECT credits FROM users WHERE id = ?').bind(userId).first<{ credits: number }>();
+  return { ok: true, transactionId, creditsRemaining: balance?.credits ?? 0 };
+};
+
+const refundCredits = async (
+  db: D1Database,
+  userId: string,
+  amount: number,
+  reason: string,
+  sourceTransactionId?: string
+): Promise<number | null> => {
+  if (amount <= 0) return null;
+
+  const now = nowTs();
+  await db.prepare('UPDATE users SET credits = credits + ?, updated_at = ? WHERE id = ?')
+    .bind(amount, now, userId)
+    .run();
+
+  const description = sourceTransactionId
+    ? `Refund: ${reason} (source ${sourceTransactionId})`
+    : `Refund: ${reason}`;
+  await db.prepare(`
+    INSERT INTO credit_transactions (id, user_id, amount, type, description, created_at)
+    VALUES (?, ?, ?, ?, ?, ?)
+  `).bind(crypto.randomUUID(), userId, amount, 'credit_refund', description, now).run();
+
+  const balance = await db.prepare('SELECT credits FROM users WHERE id = ?').bind(userId).first<{ credits: number }>();
+  return balance?.credits ?? null;
+};
+
 const ensureMonthlyCredits = async (db: D1Database, userId: string) => {
   const user = await db.prepare('SELECT * FROM users WHERE id = ?').bind(userId).first<any>();
   if (!user) return null;
@@ -396,7 +836,7 @@ const ensureMonthlyCredits = async (db: D1Database, userId: string) => {
   if (resetAt && resetAt > nowTs()) return user;
 
   const nextReset = nowTs() + 30 * 24 * 3600;
-  const monthlyCredits = user.monthly_credits ?? 5;
+  const monthlyCredits = user.monthly_credits ?? PLAN_CREDITS.free;
   await db
     .prepare('UPDATE users SET credits = ?, credits_reset_at = ? WHERE id = ?')
     .bind(monthlyCredits, nextReset, userId)
@@ -425,6 +865,13 @@ const requireAuth = async (c: Context<{ Bindings: Bindings, Variables: { userId:
   }
 
   c.set('userId', session.user_id);
+  await next();
+};
+
+const requireTrustedOrigin = async (c: Context<{ Bindings: Bindings }>, next: Next) => {
+  if (!isTrustedOrigin(c)) {
+    return c.json({ error: 'Untrusted origin' }, 403);
+  }
   await next();
 };
 
@@ -674,6 +1121,28 @@ app.post('/init', requireAdmin, async (c) => {
       )
     `);
 
+    await db.exec(`
+      CREATE TABLE IF NOT EXISTS password_reset_tokens (
+        id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL,
+        token_hash TEXT UNIQUE NOT NULL,
+        expires_at INTEGER NOT NULL,
+        used INTEGER DEFAULT 0,
+        created_at INTEGER NOT NULL,
+        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+      )
+    `);
+
+    await db.exec(`
+      CREATE TABLE IF NOT EXISTS login_rate_limits (
+        key TEXT PRIMARY KEY,
+        attempts INTEGER NOT NULL DEFAULT 0,
+        window_start INTEGER NOT NULL,
+        blocked_until INTEGER NOT NULL DEFAULT 0,
+        updated_at INTEGER NOT NULL
+      )
+    `);
+
     // Create indexes
     await db.exec(`CREATE INDEX IF NOT EXISTS idx_users_email ON users(email)`);
     await db.exec(`CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id)`);
@@ -683,6 +1152,9 @@ app.post('/init', requireAdmin, async (c) => {
     await db.exec(`CREATE INDEX IF NOT EXISTS idx_questions_course ON questions(course_id)`);
     await db.exec(`CREATE INDEX IF NOT EXISTS idx_transactions_user_type ON credit_transactions(user_id, type)`);
     await db.exec(`CREATE INDEX IF NOT EXISTS idx_transactions_user_created ON credit_transactions(user_id, created_at)`);
+    await db.exec(`CREATE INDEX IF NOT EXISTS idx_password_reset_token_hash ON password_reset_tokens(token_hash)`);
+    await db.exec(`CREATE INDEX IF NOT EXISTS idx_password_reset_user ON password_reset_tokens(user_id, created_at)`);
+    await db.exec(`CREATE INDEX IF NOT EXISTS idx_login_rate_limits_blocked_until ON login_rate_limits(blocked_until)`);
 
     // Seed initial course data
     await db.exec(`
@@ -886,11 +1358,15 @@ app.post('/api/admin/create-test-users', requireAdmin, async (c) => {
 });
 
 // Auth routes
-app.post('/api/auth/register', async (c) => {
+app.post('/api/auth/register', requireTrustedOrigin, async (c) => {
   const body = await json<{ name?: string; email?: string; password?: string }>(c);
   if (!body.email || !body.password) return c.json({ error: 'Missing fields' }, 400);
+  const email = body.email.trim().toLowerCase();
+  if (!email) return c.json({ error: 'Missing fields' }, 400);
+  const passwordValidationError = validatePassword(body.password);
+  if (passwordValidationError) return c.json({ error: passwordValidationError }, 400);
 
-  const existing = await c.env.DB.prepare('SELECT id FROM users WHERE email = ?').bind(body.email).first();
+  const existing = await c.env.DB.prepare('SELECT id FROM users WHERE email = ?').bind(email).first();
   if (existing) return c.json({ error: 'Email already registered' }, 409);
 
   const { saltHex, hashHex } = await hashPassword(body.password);
@@ -902,8 +1378,26 @@ app.post('/api/auth/register', async (c) => {
   await c.env.DB.prepare(
     'INSERT INTO users (id, email, password_hash, credits, plan, monthly_credits, has_unlimited, unlimited_until, credits_reset_at, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
   )
-    .bind(userId, body.email, `${saltHex}:${hashHex}`, 5, 'free', 5, 0, null, creditsResetAt, createdAt, createdAt)
+    .bind(userId, email, `${saltHex}:${hashHex}`, 5, 'free', 5, 0, null, creditsResetAt, createdAt, createdAt)
     .run();
+
+  if (c.env.RESEND_API_KEY) {
+    try {
+      await sendEmailViaResend({
+        apiKey: c.env.RESEND_API_KEY,
+        from: c.env.RESEND_FROM_EMAIL || 'noreply@arkived.org',
+        to: email,
+        subject: 'Welcome to Arkived',
+        html: `
+          <p>Welcome to Arkived.</p>
+          <p>Your account is ready with 5 monthly credits. Start from your dashboard.</p>
+        `,
+        text: 'Welcome to Arkived. Your account is ready with 5 monthly credits.',
+      });
+    } catch (error) {
+      console.error('Welcome email failed:', error);
+    }
+  }
 
   const sessionId = crypto.randomUUID();
   await c.env.DB.prepare('INSERT INTO sessions (id, user_id, expires_at, created_at) VALUES (?, ?, ?, ?)')
@@ -913,19 +1407,49 @@ app.post('/api/auth/register', async (c) => {
   return c.json({
     success: true,
     token: sessionId,
-    user: { id: userId, email: body.email, credits: 5, plan: 'free', has_unlimited: 0, created_at: createdAt },
+    user: { id: userId, email, credits: 5, plan: 'free', has_unlimited: 0, created_at: createdAt },
   });
 });
 
-app.post('/api/auth/login', async (c) => {
+app.post('/api/auth/login', requireTrustedOrigin, async (c) => {
   const body = await json<{ email?: string; password?: string }>(c);
   if (!body.email || !body.password) return c.json({ error: 'Missing fields' }, 400);
+  const email = body.email.trim().toLowerCase();
+  if (!email) return c.json({ error: 'Missing fields' }, 400);
+  const loginRateLimitKey = await getLoginRateLimitKey(c, email);
+  const rateLimitStatus = await checkLoginRateLimit(c.env.DB, loginRateLimitKey);
+  if (rateLimitStatus.limited) {
+    return c.json({
+      error: 'Too many login attempts. Please try again shortly.',
+      retry_after_seconds: rateLimitStatus.retryAfterSeconds,
+    }, 429);
+  }
 
-  const user = await c.env.DB.prepare('SELECT * FROM users WHERE email = ?').bind(body.email).first<any>();
-  if (!user) return c.json({ error: 'Invalid credentials' }, 401);
+  const user = await c.env.DB.prepare('SELECT * FROM users WHERE email = ?').bind(email).first<any>();
+  if (!user) {
+    const retryAfter = await recordLoginFailure(c.env.DB, loginRateLimitKey);
+    if (retryAfter > 0) {
+      return c.json({
+        error: 'Too many login attempts. Please try again shortly.',
+        retry_after_seconds: retryAfter,
+      }, 429);
+    }
+    return c.json({ error: 'Invalid credentials' }, 401);
+  }
 
   const valid = await verifyPassword(body.password, user.password_hash);
-  if (!valid) return c.json({ error: 'Invalid credentials' }, 401);
+  if (!valid) {
+    const retryAfter = await recordLoginFailure(c.env.DB, loginRateLimitKey);
+    if (retryAfter > 0) {
+      return c.json({
+        error: 'Too many login attempts. Please try again shortly.',
+        retry_after_seconds: retryAfter,
+      }, 429);
+    }
+    return c.json({ error: 'Invalid credentials' }, 401);
+  }
+
+  await clearLoginRateLimit(c.env.DB, loginRateLimitKey);
 
   const sessionId = crypto.randomUUID();
   await c.env.DB.prepare('INSERT INTO sessions (id, user_id, expires_at, created_at) VALUES (?, ?, ?, ?)')
@@ -939,7 +1463,119 @@ app.post('/api/auth/login', async (c) => {
   });
 });
 
-app.post('/api/auth/logout', requireAuth, async (c) => {
+app.post('/api/auth/forgot-password', requireTrustedOrigin, async (c) => {
+  const body = await json<{ email?: string }>(c);
+  const email = body.email?.trim().toLowerCase();
+  if (!email) return c.json({ error: 'Email is required' }, 400);
+
+  await ensurePasswordResetTokensTable(c.env.DB);
+
+  const user = await c.env.DB
+    .prepare('SELECT id, email, name FROM users WHERE email = ?')
+    .bind(email)
+    .first<{ id: string; email: string; name?: string }>();
+
+  if (user) {
+    const rawToken = generateSecureToken();
+    const tokenHash = await sha256Hex(rawToken);
+    const expiresAt = nowTs() + 60 * 60;
+    const createdAt = nowTs();
+
+    await c.env.DB.prepare(`
+      INSERT INTO password_reset_tokens (id, user_id, token_hash, expires_at, used, created_at)
+      VALUES (?, ?, ?, ?, 0, ?)
+    `).bind(crypto.randomUUID(), user.id, tokenHash, expiresAt, createdAt).run();
+
+    const resetUrl = `${getRequestOrigin(c)}/reset-password?token=${encodeURIComponent(rawToken)}`;
+
+    if (c.env.RESEND_API_KEY) {
+      const fromEmail = c.env.RESEND_FROM_EMAIL || 'noreply@arkived.org';
+      try {
+        await sendEmailViaResend({
+          apiKey: c.env.RESEND_API_KEY,
+          from: fromEmail,
+          to: user.email,
+          subject: 'Reset your Arkived password',
+          html: `
+            <p>Hello${user.name ? ` ${user.name}` : ''},</p>
+            <p>Use this secure link to reset your password. It expires in 60 minutes.</p>
+            <p><a href="${resetUrl}">Reset your password</a></p>
+            <p>If you did not request this, you can ignore this email.</p>
+          `,
+          text: `Reset your Arkived password: ${resetUrl}\nThis link expires in 60 minutes.`,
+        });
+      } catch (error) {
+        console.error('Password reset email failed:', error);
+      }
+    } else {
+      console.warn('RESEND_API_KEY not configured; password reset email not sent.');
+    }
+
+    if ((c.env.ENVIRONMENT ?? 'development') !== 'production') {
+      console.log(`[DEV] Password reset URL for ${user.email}: ${resetUrl}`);
+    }
+  }
+
+  return c.json({
+    success: true,
+    message: 'If an account exists for that email, we sent a password reset link.',
+  });
+});
+
+app.post('/api/auth/reset-password/verify', requireTrustedOrigin, async (c) => {
+  const body = await json<{ token?: string }>(c);
+  if (!body.token) return c.json({ error: 'Missing token' }, 400);
+
+  await ensurePasswordResetTokensTable(c.env.DB);
+  const tokenHash = await sha256Hex(body.token);
+
+  const tokenRecord = await c.env.DB.prepare(`
+    SELECT id
+    FROM password_reset_tokens
+    WHERE token_hash = ? AND used = 0 AND expires_at > ?
+    LIMIT 1
+  `).bind(tokenHash, nowTs()).first<{ id: string }>();
+
+  if (!tokenRecord) return c.json({ error: 'Invalid or expired token' }, 400);
+  return c.json({ valid: true });
+});
+
+app.post('/api/auth/reset-password', requireTrustedOrigin, async (c) => {
+  const body = await json<{ token?: string; password?: string }>(c);
+  if (!body.token || !body.password) return c.json({ error: 'Missing token or password' }, 400);
+
+  const passwordValidationError = validatePassword(body.password);
+  if (passwordValidationError) return c.json({ error: passwordValidationError }, 400);
+
+  await ensurePasswordResetTokensTable(c.env.DB);
+  const tokenHash = await sha256Hex(body.token);
+  const tokenRecord = await c.env.DB.prepare(`
+    SELECT id, user_id
+    FROM password_reset_tokens
+    WHERE token_hash = ? AND used = 0 AND expires_at > ?
+    ORDER BY created_at DESC
+    LIMIT 1
+  `).bind(tokenHash, nowTs()).first<{ id: string; user_id: string }>();
+
+  if (!tokenRecord) return c.json({ error: 'Invalid or expired token' }, 400);
+
+  const { saltHex, hashHex } = await hashPassword(body.password);
+  const passwordHash = `${saltHex}:${hashHex}`;
+
+  await c.env.DB.prepare('UPDATE users SET password_hash = ?, updated_at = ? WHERE id = ?')
+    .bind(passwordHash, nowTs(), tokenRecord.user_id)
+    .run();
+  await c.env.DB.prepare('UPDATE password_reset_tokens SET used = 1 WHERE id = ?')
+    .bind(tokenRecord.id)
+    .run();
+  await c.env.DB.prepare('DELETE FROM sessions WHERE user_id = ?')
+    .bind(tokenRecord.user_id)
+    .run();
+
+  return c.json({ success: true, message: 'Password reset successful. Please sign in again.' });
+});
+
+app.post('/api/auth/logout', requireTrustedOrigin, requireAuth, async (c) => {
   const token = getAuthToken(c);
   if (token) {
     await c.env.DB.prepare('DELETE FROM sessions WHERE id = ?').bind(token).run();
@@ -1085,7 +1721,7 @@ app.post('/api/user/delete-account', requireAuth, async (c) => {
 // ==========================================
 
 // Step 1: Request password change - sends verification code via Resend
-app.post('/api/user/request-password-change', requireAuth, async (c) => {
+app.post('/api/user/request-password-change', requireTrustedOrigin, requireAuth, async (c) => {
   const userId = c.get('userId') as string;
   const db = c.env.DB;
 
@@ -1114,15 +1750,23 @@ app.post('/api/user/request-password-change', requireAuth, async (c) => {
         used = 0
     `).bind(userId, verificationCode, expiresAt, Date.now()).run();
 
-    // TODO: Send email via Resend
-    // PLACEHOLDER: Replace with actual Resend API call
-    // await sendPasswordChangeEmail({
-    //   apiKey: c.env.RESEND_API_KEY,
-    //   from: c.env.RESEND_FROM_EMAIL || 'noreply@arkived.org',
-    //   to: user.email,
-    //   name: user.name || 'User',
-    //   code: verificationCode
-    // });
+    if (c.env.RESEND_API_KEY) {
+      await sendEmailViaResend({
+        apiKey: c.env.RESEND_API_KEY,
+        from: c.env.RESEND_FROM_EMAIL || 'noreply@arkived.org',
+        to: user.email,
+        subject: 'Your Arkived verification code',
+        html: `
+          <p>Hello${user.name ? ` ${user.name}` : ''},</p>
+          <p>Your password change verification code is:</p>
+          <p><strong style="font-size:20px;letter-spacing:2px;">${verificationCode}</strong></p>
+          <p>This code expires in 10 minutes.</p>
+        `,
+        text: `Your Arkived verification code is ${verificationCode}. It expires in 10 minutes.`,
+      });
+    } else {
+      console.warn('RESEND_API_KEY not configured; verification email not sent.');
+    }
 
     // For development: log the code
     console.log(`[DEV] Password change code for ${user.email}: ${verificationCode}`);
@@ -1138,7 +1782,7 @@ app.post('/api/user/request-password-change', requireAuth, async (c) => {
 });
 
 // Step 2: Verify code and change password
-app.post('/api/user/change-password', requireAuth, async (c) => {
+app.post('/api/user/change-password', requireTrustedOrigin, requireAuth, async (c) => {
   const userId = c.get('userId') as string;
   const db = c.env.DB;
 
@@ -1149,9 +1793,8 @@ app.post('/api/user/change-password', requireAuth, async (c) => {
       return c.json({ error: 'Missing verification code or new password' }, 400);
     }
 
-    if (body.newPassword.length < 8) {
-      return c.json({ error: 'Password must be at least 8 characters' }, 400);
-    }
+    const passwordValidationError = validatePassword(body.newPassword);
+    if (passwordValidationError) return c.json({ error: passwordValidationError }, 400);
 
     // Verify the code
     const codeRecord = await db.prepare(`
@@ -1176,7 +1819,8 @@ app.post('/api/user/change-password', requireAuth, async (c) => {
     }
 
     // Hash the new password
-    const passwordHash = await hashPassword(body.newPassword);
+    const { saltHex, hashHex } = await hashPassword(body.newPassword);
+    const passwordHash = `${saltHex}:${hashHex}`;
 
     // Update password
     await db.prepare('UPDATE users SET password_hash = ? WHERE id = ?')
@@ -1314,15 +1958,81 @@ app.get('/api/user/technique-mastery', requireAuth, async (c) => {
 });
 
 // ==========================================
-// STRIPE PAYMENT INTEGRATION (PLACEHOLDER)
+// STRIPE PAYMENT INTEGRATION
 // ==========================================
 
-// Create Stripe checkout session for unlimited plan
-app.post('/api/stripe/create-checkout', requireAuth, async (c) => {
+type StripeCustomerResponse = { id: string };
+type StripeCheckoutSessionResponse = {
+  id: string;
+  url: string;
+  status?: string;
+  payment_status?: string;
+  customer?: string;
+  subscription?: string;
+  metadata?: Record<string, string>;
+  client_reference_id?: string;
+};
+type StripeSubscriptionResponse = {
+  id: string;
+  status?: string;
+  customer?: string;
+  metadata?: Record<string, string>;
+  items?: { data?: Array<{ price?: { id?: string } }> };
+};
+type StripeWebhookEvent = { type: string; data: { object: any } };
+
+const parsePaidPlan = (raw: string | null | undefined): PaidPlan | null => {
+  if (raw === 'starter' || raw === 'unlimited') return raw;
+  return null;
+};
+
+const getPlanFromPriceId = (env: Bindings, priceId: string | null | undefined): PaidPlan | null => {
+  if (!priceId) return null;
+  if (env.STRIPE_PRICE_ID_STARTER && priceId === env.STRIPE_PRICE_ID_STARTER) return 'starter';
+  if (env.STRIPE_PRICE_ID_UNLIMITED && priceId === env.STRIPE_PRICE_ID_UNLIMITED) return 'unlimited';
+  return null;
+};
+
+const resolvePlanFromSubscription = async (
+  env: Bindings,
+  subscriptionId: string | null | undefined
+): Promise<PaidPlan | null> => {
+  if (!subscriptionId || !env.STRIPE_SECRET_KEY) return null;
+
+  const subscription = await stripeApiRequest<StripeSubscriptionResponse>(
+    env.STRIPE_SECRET_KEY,
+    'GET',
+    `/subscriptions/${subscriptionId}`
+  );
+
+  const priceId = subscription.items?.data?.[0]?.price?.id;
+  const planFromPrice = getPlanFromPriceId(env, priceId);
+  if (planFromPrice) return planFromPrice;
+
+  return parsePaidPlan(subscription.metadata?.plan);
+};
+
+// Create Stripe checkout session for paid plans
+app.post('/api/stripe/create-checkout', requireTrustedOrigin, requireAuth, async (c) => {
   const userId = c.get('userId') as string;
   const db = c.env.DB;
 
   try {
+    if (!c.env.STRIPE_SECRET_KEY) {
+      return c.json({ error: 'Stripe is not configured on server' }, 500);
+    }
+
+    const body = await json<{ plan?: string }>(c);
+    const plan = parsePaidPlan(body.plan || 'unlimited');
+    if (!plan) {
+      return c.json({ error: 'Invalid plan selected' }, 400);
+    }
+
+    const priceId = plan === 'starter' ? c.env.STRIPE_PRICE_ID_STARTER : c.env.STRIPE_PRICE_ID_UNLIMITED;
+    if (!priceId) {
+      return c.json({ error: `${plan} plan checkout is not configured on server` }, 500);
+    }
+
     // Get user info
     const user = await db.prepare('SELECT email, stripe_customer_id FROM users WHERE id = ?')
       .bind(userId)
@@ -1332,84 +2042,218 @@ app.post('/api/stripe/create-checkout', requireAuth, async (c) => {
       return c.json({ error: 'User not found' }, 404);
     }
 
-    // TODO: Implement Stripe checkout session creation
-    // PLACEHOLDER: Replace with actual Stripe integration
-    // const stripe = new Stripe(c.env.STRIPE_SECRET_KEY);
-    //
-    // // Create customer if doesn't exist
-    // let customerId = user.stripe_customer_id;
-    // if (!customerId) {
-    //   const customer = await stripe.customers.create({
-    //     email: user.email,
-    //     metadata: { userId }
-    //   });
-    //   customerId = customer.id;
-    //   await db.prepare('UPDATE users SET stripe_customer_id = ? WHERE id = ?')
-    //     .bind(customerId, userId).run();
-    // }
-    //
-    // // Create checkout session
-    // const session = await stripe.checkout.sessions.create({
-    //   customer: customerId,
-    //   line_items: [{
-    //     price: c.env.STRIPE_PRICE_ID_UNLIMITED, // Price ID for $12 unlimited
-    //     quantity: 1
-    //   }],
-    //   mode: 'payment',
-    //   success_url: `${c.req.header('origin')}/profile?payment=success`,
-    //   cancel_url: `${c.req.header('origin')}/upgrade?payment=cancelled`,
-    //   metadata: { userId }
-    // });
-    //
-    // return c.json({ checkout_url: session.url });
+    let customerId = user.stripe_customer_id;
+    if (!customerId) {
+      const customer = await stripeApiRequest<StripeCustomerResponse>(
+        c.env.STRIPE_SECRET_KEY,
+        'POST',
+        '/customers',
+        {
+          email: user.email,
+          'metadata[userId]': userId,
+        }
+      );
+      customerId = customer.id;
+      await db.prepare('UPDATE users SET stripe_customer_id = ?, updated_at = ? WHERE id = ?')
+        .bind(customerId, nowTs(), userId)
+        .run();
+    }
 
-    // Placeholder response
+    const origin = getRequestOrigin(c);
+    const session = await stripeApiRequest<StripeCheckoutSessionResponse>(
+      c.env.STRIPE_SECRET_KEY,
+      'POST',
+      '/checkout/sessions',
+      {
+        customer: customerId,
+        mode: 'subscription',
+        success_url: `${origin}/success?session_id={CHECKOUT_SESSION_ID}`,
+        cancel_url: `${origin}/upgrade?payment=cancelled`,
+        'line_items[0][price]': priceId,
+        'line_items[0][quantity]': 1,
+        client_reference_id: userId,
+        'metadata[userId]': userId,
+        'metadata[plan]': plan,
+      }
+    );
+
     return c.json({
-      checkout_url: 'https://checkout.stripe.com/placeholder',
-      message: 'Stripe integration pending - set STRIPE_SECRET_KEY and STRIPE_PRICE_ID_UNLIMITED'
+      checkout_url: session.url,
+      session_id: session.id,
     });
   } catch (error: any) {
     console.error('Stripe checkout error:', error);
-    return c.json({ error: 'Failed to create checkout session' }, 500);
+    return c.json({ error: 'Failed to create checkout session', details: error.message }, 500);
+  }
+});
+
+app.get('/api/stripe/session/:sessionId', requireAuth, async (c) => {
+  const userId = c.get('userId') as string;
+  const sessionId = c.req.param('sessionId');
+  const db = c.env.DB;
+
+  if (!c.env.STRIPE_SECRET_KEY) {
+    return c.json({ error: 'Stripe is not configured on server' }, 500);
+  }
+
+  try {
+    const session = await stripeApiRequest<StripeCheckoutSessionResponse>(
+      c.env.STRIPE_SECRET_KEY,
+      'GET',
+      `/checkout/sessions/${sessionId}`
+    );
+
+    const sessionUserId = session.metadata?.userId || session.client_reference_id;
+    if (!sessionUserId || sessionUserId !== userId) {
+      return c.json({ error: 'Forbidden' }, 403);
+    }
+
+    if (session.payment_status === 'paid' || session.status === 'complete') {
+      const sessionPlan = parsePaidPlan(session.metadata?.plan);
+      const resolvedPlan = sessionPlan || await resolvePlanFromSubscription(c.env, session.subscription);
+      await setUserPaidPlan(db, userId, resolvedPlan || 'unlimited', {
+        customerId: session.customer,
+        subscriptionId: session.subscription,
+        source: `Checkout session completed (${resolvedPlan || 'unlimited'})`,
+      });
+    }
+
+    return c.json({
+      id: session.id,
+      status: session.status,
+      payment_status: session.payment_status,
+      applied_plan: parsePaidPlan(session.metadata?.plan),
+    });
+  } catch (error: any) {
+    console.error('Stripe session lookup error:', error);
+    return c.json({ error: 'Failed to verify session', details: error.message }, 500);
+  }
+});
+
+app.post('/api/stripe/cancel-subscription', requireTrustedOrigin, requireAuth, async (c) => {
+  const userId = c.get('userId') as string;
+  const db = c.env.DB;
+
+  if (!c.env.STRIPE_SECRET_KEY) {
+    return c.json({ error: 'Stripe is not configured on server' }, 500);
+  }
+
+  try {
+    const user = await db.prepare('SELECT stripe_subscription_id FROM users WHERE id = ?')
+      .bind(userId)
+      .first<{ stripe_subscription_id?: string }>();
+
+    if (!user?.stripe_subscription_id) {
+      return c.json({ error: 'No active subscription found' }, 400);
+    }
+
+    await stripeApiRequest<StripeSubscriptionResponse>(
+      c.env.STRIPE_SECRET_KEY,
+      'DELETE',
+      `/subscriptions/${user.stripe_subscription_id}`
+    );
+
+    await setUserFreePlan(db, userId);
+
+    return c.json({ success: true, message: 'Subscription cancelled' });
+  } catch (error: any) {
+    console.error('Stripe cancel subscription error:', error);
+    return c.json({ error: 'Failed to cancel subscription', details: error.message }, 500);
   }
 });
 
 // Stripe webhook handler
 app.post('/api/stripe/webhook', async (c) => {
-  // TODO: Implement Stripe webhook handler
-  // PLACEHOLDER: Replace with actual webhook verification
-  //
-  // const sig = c.req.header('stripe-signature');
-  // const rawBody = await c.req.text();
-  //
-  // try {
-  //   const stripe = new Stripe(c.env.STRIPE_SECRET_KEY);
-  //   const event = stripe.webhooks.constructEvent(rawBody, sig, c.env.STRIPE_WEBHOOK_SECRET);
-  //
-  //   switch (event.type) {
-  //     case 'checkout.session.completed': {
-  //       const session = event.data.object;
-  //       const userId = session.metadata.userId;
-  //       // Update user to unlimited plan
-   //       await db.prepare(`
-  //         UPDATE users SET
-  //           has_unlimited = 1,
-  //           plan = 'unlimited',
-  //           stripe_subscription_id = ?,
-  //           unlimited_until = ?
-  //         WHERE id = ?
-  //       `).bind(session.id, Date.now() + 365 * 24 * 60 * 60 * 1000, userId).run();
-  //       break;
-  //     }
-  //   }
-  //
-  //   return c.json({ received: true });
-  // } catch (err) {
-  //   console.error('Webhook error:', err);
-  //   return c.json({ error: 'Webhook verification failed' }, 400);
-  // }
+  const db = c.env.DB;
+  if (!c.env.STRIPE_WEBHOOK_SECRET) {
+    return c.json({ error: 'Stripe webhook secret not configured' }, 500);
+  }
 
-  return c.json({ received: true, message: 'Webhook handler pending implementation' });
+  const signature = c.req.header('stripe-signature');
+  if (!signature) return c.json({ error: 'Missing stripe-signature header' }, 400);
+
+  const rawBody = await c.req.text();
+  const verified = await verifyStripeWebhookSignature(signature, rawBody, c.env.STRIPE_WEBHOOK_SECRET);
+  if (!verified) return c.json({ error: 'Webhook signature verification failed' }, 400);
+
+  try {
+    const event = JSON.parse(rawBody) as StripeWebhookEvent;
+
+    switch (event.type) {
+      case 'checkout.session.completed': {
+        const session = event.data.object as StripeCheckoutSessionResponse;
+        const sessionUserId = session.metadata?.userId || session.client_reference_id;
+        if (sessionUserId) {
+          const sessionPlan = parsePaidPlan(session.metadata?.plan);
+          const resolvedPlan = sessionPlan || await resolvePlanFromSubscription(c.env, session.subscription);
+          await setUserPaidPlan(db, sessionUserId, resolvedPlan || 'unlimited', {
+            customerId: session.customer,
+            subscriptionId: session.subscription,
+            source: `Stripe checkout completed (${resolvedPlan || 'unlimited'})`,
+          });
+        }
+        break;
+      }
+
+      case 'invoice.payment_succeeded': {
+        const invoice = event.data.object as { customer?: string; subscription?: string };
+        const user = await db.prepare(`
+          SELECT id, plan
+          FROM users
+          WHERE stripe_customer_id = ? OR stripe_subscription_id = ?
+          LIMIT 1
+        `).bind(invoice.customer ?? null, invoice.subscription ?? null).first<{ id: string; plan?: string }>();
+        if (user) {
+          const resolvedPlan = await resolvePlanFromSubscription(c.env, invoice.subscription);
+          const fallbackPlan = parsePaidPlan(user.plan) || 'unlimited';
+          await setUserPaidPlan(db, user.id, resolvedPlan || fallbackPlan, {
+            customerId: invoice.customer,
+            subscriptionId: invoice.subscription,
+            source: `Stripe invoice payment succeeded (${resolvedPlan || fallbackPlan})`,
+          });
+        }
+        break;
+      }
+
+      case 'customer.subscription.updated':
+      case 'customer.subscription.deleted': {
+        const subscription = event.data.object as StripeSubscriptionResponse;
+        const user = await db.prepare(`
+          SELECT id, plan
+          FROM users
+          WHERE stripe_subscription_id = ? OR stripe_customer_id = ?
+          LIMIT 1
+        `).bind(subscription.id, subscription.customer ?? null).first<{ id: string; plan?: string }>();
+        if (user) {
+          const status = subscription.status || '';
+          const shouldDowngrade = event.type === 'customer.subscription.deleted'
+            || ['canceled', 'unpaid', 'incomplete_expired'].includes(status);
+          if (shouldDowngrade) {
+            await setUserFreePlan(db, user.id);
+          } else {
+            const subscriptionPriceId = subscription.items?.data?.[0]?.price?.id;
+            const planFromEvent = getPlanFromPriceId(c.env, subscriptionPriceId) || parsePaidPlan(subscription.metadata?.plan);
+            const resolvedPlan = planFromEvent || await resolvePlanFromSubscription(c.env, subscription.id);
+            const fallbackPlan = parsePaidPlan(user.plan) || 'unlimited';
+            await setUserPaidPlan(db, user.id, resolvedPlan || fallbackPlan, {
+              customerId: subscription.customer,
+              subscriptionId: subscription.id,
+              source: `Stripe subscription ${status || 'updated'} (${resolvedPlan || fallbackPlan})`,
+            });
+          }
+        }
+        break;
+      }
+
+      default:
+        break;
+    }
+
+    return c.json({ received: true });
+  } catch (error: any) {
+    console.error('Stripe webhook error:', error);
+    return c.json({ error: 'Failed to process Stripe webhook', details: error.message }, 500);
+  }
 });
 
 // Legacy credits purchase endpoint (placeholder)
@@ -1440,11 +2284,16 @@ app.get('/api/courses/:id/analysis', requireAuth, async (c) => {
     return c.json({ error: 'Insufficient credits', credits_needed: 2, credits_available: user.credits }, 402);
   }
 
-  if (!isUnlimitedPlan(user)) {
-    await db.prepare('UPDATE users SET credits = credits - 2 WHERE id = ?').bind(userId).run();
-    await db.prepare('INSERT INTO credit_transactions (id, user_id, amount, type, description, created_at) VALUES (?, ?, ?, ?, ?, ?)')
-      .bind(crypto.randomUUID(), userId, -2, 'analysis_view', 'Exam analysis', nowTs())
-      .run();
+  const shouldCharge = !isUnlimitedPlan(user);
+  let chargeResult: CreditChargeResult | null = null;
+  if (shouldCharge) {
+    chargeResult = await chargeCredits(db, userId, 2, 'analysis_view', 'Exam analysis');
+    if (!chargeResult.ok && chargeResult.reason === 'insufficient') {
+      return c.json({ error: 'Insufficient credits', credits_needed: 2, credits_available: user.credits }, 402);
+    }
+    if (!chargeResult.ok) {
+      return c.json({ error: 'Unable to charge credits right now' }, 500);
+    }
   }
 
   try {
@@ -1515,7 +2364,8 @@ app.get('/api/courses/:id/analysis', requireAuth, async (c) => {
     const studyStrategy = `Focus on ${mostFrequentTopic?.name || 'key topics'} (${mostFrequentTopic?.count || 0} questions) and master ${hardestTopic?.name || 'challenging concepts'} (difficulty ${hardestTopic?.avg_difficulty || 3}/5).`;
 
     return c.json({
-      credits_deducted: isUnlimitedPlan(user) ? 0 : 2,
+      credits_deducted: shouldCharge ? 2 : 0,
+      credits_remaining: shouldCharge ? chargeResult?.creditsRemaining ?? null : null,
       analysis: {
         topic_distribution: topicDistributionWithPct.slice(0, 6),
         difficulty_distribution: difficultyDistribution,
@@ -1531,6 +2381,13 @@ app.get('/api/courses/:id/analysis', requireAuth, async (c) => {
     });
   } catch (error) {
     console.error('Analysis error:', error);
+    if (shouldCharge && chargeResult && chargeResult.ok) {
+      try {
+        await refundCredits(db, userId, 2, 'Analysis generation failed', chargeResult.transactionId);
+      } catch (refundError) {
+        console.error('Analysis refund failed:', refundError);
+      }
+    }
     return c.json({ error: 'Failed to generate analysis', details: String(error) }, 500);
   }
 });
@@ -1549,12 +2406,16 @@ app.get('/api/courses/:id/analysis-detailed', requireAuth, async (c) => {
     return c.json({ error: 'Insufficient credits', credits_needed: 2, credits_available: user.credits }, 402);
   }
 
-  // Deduct credits (idempotent check would need session tracking - simplified here)
-  if (!isUnlimitedPlan(user)) {
-    await db.prepare('UPDATE users SET credits = credits - 2 WHERE id = ?').bind(userId).run();
-    await db.prepare('INSERT INTO credit_transactions (id, user_id, amount, type, description, created_at) VALUES (?, ?, ?, ?, ?, ?)')
-      .bind(crypto.randomUUID(), userId, -2, 'analysis_detailed', 'Detailed topic analysis', nowTs())
-      .run();
+  const shouldCharge = !isUnlimitedPlan(user);
+  let chargeResult: CreditChargeResult | null = null;
+  if (shouldCharge) {
+    chargeResult = await chargeCredits(db, userId, 2, 'analysis_detailed', 'Detailed topic analysis');
+    if (!chargeResult.ok && chargeResult.reason === 'insufficient') {
+      return c.json({ error: 'Insufficient credits', credits_needed: 2, credits_available: user.credits }, 402);
+    }
+    if (!chargeResult.ok) {
+      return c.json({ error: 'Unable to charge credits right now' }, 500);
+    }
   }
 
   try {
@@ -1720,11 +2581,19 @@ app.get('/api/courses/:id/analysis-detailed', requireAuth, async (c) => {
     }
 
     return c.json({
-      credits_deducted: isUnlimitedPlan(user) ? 0 : 2,
+      credits_deducted: shouldCharge ? 2 : 0,
+      credits_remaining: shouldCharge ? chargeResult?.creditsRemaining ?? null : null,
       chapters: chapters,
     });
   } catch (error) {
     console.error('Detailed analysis error:', error);
+    if (shouldCharge && chargeResult && chargeResult.ok) {
+      try {
+        await refundCredits(db, userId, 2, 'Detailed analysis generation failed', chargeResult.transactionId);
+      } catch (refundError) {
+        console.error('Detailed analysis refund failed:', refundError);
+      }
+    }
     return c.json({ error: 'Failed to generate analysis', details: String(error) }, 500);
   }
 });
@@ -2285,13 +3154,6 @@ app.post('/api/questions/bundle', requireAuth, async (c) => {
     return c.json({ error: 'Insufficient credits', credits_needed: 1, credits_available: user.credits }, 402);
   }
 
-  if (!isUnlimitedPlan(user)) {
-    await c.env.DB.prepare('UPDATE users SET credits = credits - 1 WHERE id = ?').bind(userId).run();
-    await c.env.DB.prepare('INSERT INTO credit_transactions (id, user_id, amount, type, description, created_at) VALUES (?, ?, ?, ?, ?, ?)')
-      .bind(crypto.randomUUID(), userId, -1, 'question_view', 'Topic bundle', nowTs())
-      .run();
-  }
-
   const query = body.topic_id
     ? 'SELECT q.*, t.name as topic_name FROM exam_questions q LEFT JOIN topics t ON q.topic_id = t.id WHERE q.course_id = ? AND q.topic_id = ? LIMIT ?'
     : 'SELECT q.*, t.name as topic_name FROM exam_questions q LEFT JOIN topics t ON q.topic_id = t.id WHERE q.course_id = ? LIMIT ?';
@@ -2300,7 +3162,19 @@ app.post('/api/questions/bundle', requireAuth, async (c) => {
     : c.env.DB.prepare(query).bind(body.course_id, count);
   const results = await stmt.all();
 
-  return c.json({ questions: results.results ?? [] });
+  let creditsRemaining: number | null = null;
+  if (!isUnlimitedPlan(user)) {
+    const chargeResult = await chargeCredits(c.env.DB, userId, 1, 'question_view', 'Topic bundle');
+    if (!chargeResult.ok && chargeResult.reason === 'insufficient') {
+      return c.json({ error: 'Insufficient credits', credits_needed: 1, credits_available: user.credits }, 402);
+    }
+    if (!chargeResult.ok) {
+      return c.json({ error: 'Unable to charge credits right now' }, 500);
+    }
+    creditsRemaining = chargeResult.creditsRemaining;
+  }
+
+  return c.json({ questions: results.results ?? [], credits_remaining: creditsRemaining });
 });
 
 // Practice questions (1 credit per question)
@@ -2315,13 +3189,6 @@ app.post('/api/questions/practice', requireAuth, async (c) => {
 
   if (!isUnlimitedPlan(user) && user.credits < count) {
     return c.json({ error: 'Insufficient credits', credits_needed: count, credits_available: user.credits }, 402);
-  }
-
-  if (!isUnlimitedPlan(user)) {
-    await c.env.DB.prepare('UPDATE users SET credits = credits - ? WHERE id = ?').bind(count, userId).run();
-    await c.env.DB.prepare('INSERT INTO credit_transactions (id, user_id, amount, type, description, created_at) VALUES (?, ?, ?, ?, ?, ?)')
-      .bind(crypto.randomUUID(), userId, -count, 'question_view', 'Practice questions', nowTs())
-      .run();
   }
 
   let results;
@@ -2350,7 +3217,19 @@ app.post('/api/questions/practice', requireAuth, async (c) => {
       .all();
   }
 
-  return c.json({ questions: results.results ?? [] });
+  let creditsRemaining: number | null = null;
+  if (!isUnlimitedPlan(user)) {
+    const chargeResult = await chargeCredits(c.env.DB, userId, count, 'question_view', 'Practice questions');
+    if (!chargeResult.ok && chargeResult.reason === 'insufficient') {
+      return c.json({ error: 'Insufficient credits', credits_needed: count, credits_available: user.credits }, 402);
+    }
+    if (!chargeResult.ok) {
+      return c.json({ error: 'Unable to charge credits right now' }, 500);
+    }
+    creditsRemaining = chargeResult.creditsRemaining;
+  }
+
+  return c.json({ questions: results.results ?? [], credits_remaining: creditsRemaining });
 });
 
 // Questions list (browse)
@@ -2472,14 +3351,6 @@ app.post('/api/midterm/generate', requireAuth, async (c) => {
   if (!user) return c.json({ error: 'Not found' }, 404);
   if (!isUnlimitedPlan(user) && user.credits < creditCost) {
     return c.json({ error: 'Insufficient credits', credits_needed: creditCost, credits_available: user.credits }, 402);
-  }
-
-  // Deduct credits
-  if (!isUnlimitedPlan(user)) {
-    await c.env.DB.prepare('UPDATE users SET credits = credits - ? WHERE id = ?').bind(creditCost, userId).run();
-    await c.env.DB.prepare('INSERT INTO credit_transactions (id, user_id, amount, type, description, created_at) VALUES (?, ?, ?, ?, ?, ?)')
-      .bind(crypto.randomUUID(), userId, -creditCost, 'midterm', config?.name || `Midterm ${body.difficulty || 'custom'}`, nowTs())
-      .run();
   }
 
   // Determine difficulty distribution
@@ -2688,11 +3559,29 @@ app.post('/api/midterm/generate', requireAuth, async (c) => {
     }
   }
 
+  let creditsRemaining: number | null = null;
+  if (!isUnlimitedPlan(user)) {
+    const chargeResult = await chargeCredits(
+      c.env.DB,
+      userId,
+      creditCost,
+      'midterm',
+      config?.name || `Midterm ${body.difficulty || 'custom'}`
+    );
+    if (!chargeResult.ok && chargeResult.reason === 'insufficient') {
+      return c.json({ error: 'Insufficient credits', credits_needed: creditCost, credits_available: user.credits }, 402);
+    }
+    if (!chargeResult.ok) {
+      return c.json({ error: 'Unable to charge credits right now' }, 500);
+    }
+    creditsRemaining = chargeResult.creditsRemaining;
+  }
+
   return c.json({
     midterm_id: midtermId,
     questions: selectedQuestions,
     config: config || { id: body.difficulty || 'custom', name: body.difficulty || 'Custom' },
-    credits_remaining: isUnlimitedPlan(user) ? null : user.credits - creditCost,
+    credits_remaining: isUnlimitedPlan(user) ? null : creditsRemaining,
   });
 });
 

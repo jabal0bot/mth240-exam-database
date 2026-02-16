@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { ArrowLeft, BookOpen, Brain, Lock, ChevronRight, Target, Clock, BarChart3 } from 'lucide-react';
-import { API_URL } from '../../lib/api';
+import { API_URL, publishCreditBalance } from '../../lib/api';
 import LatexRenderer from '../../components/LatexRenderer';
 import { getTechniqueMetadata } from '../../data/techniqueMetadata';
 import type { Chapter, DetailedAnalysisResponse } from '../../types/analysis';
@@ -35,6 +35,9 @@ export default function CourseAnalysisChapter() {
         }
 
         const data: DetailedAnalysisResponse = await response.json();
+        if (typeof data.credits_remaining === 'number' && Number.isFinite(data.credits_remaining)) {
+          publishCreditBalance(data.credits_remaining);
+        }
         setHasAccess(true);
 
         const foundChapter = data.chapters?.find((c) => c.id === chapterId);

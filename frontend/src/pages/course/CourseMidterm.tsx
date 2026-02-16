@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Timer, Lightbulb, EyeOff, CheckCircle } from 'lucide-react';
-import { apiPost, ApiError } from '../../lib/api';
+import { apiPost, ApiError, publishCreditBalance } from '../../lib/api';
 import LatexRenderer, { LatexDisplay } from '../../components/LatexRenderer';
 import { PRESETS } from '../../data/midtermPresets';
 import type { MidtermWeightingConfig } from '../../types/midterm';
@@ -232,8 +232,14 @@ export default function CourseMidterm() {
           ? { course_id: slug, config }
           : { course_id: slug, difficulty };
 
-        const resp = await apiPost<{ questions: Question[]; midterm_id?: string }>('/api/midterm/generate', requestBody);
+        const resp = await apiPost<{ questions: Question[]; midterm_id?: string; credits_remaining?: number | null }>(
+          '/api/midterm/generate',
+          requestBody
+        );
         setQuestions(resp.questions ?? []);
+        if (typeof resp.credits_remaining === 'number' && Number.isFinite(resp.credits_remaining)) {
+          publishCreditBalance(resp.credits_remaining);
+        }
         sessionStorage.setItem('question_set', JSON.stringify(resp.questions ?? []));
         if (resp.midterm_id) {
           setMidtermId(resp.midterm_id);

@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Outlet, Link, useParams, useLocation, useNavigate } from 'react-router-dom';
 import { Home, BarChart3, Search, Zap, ChevronLeft, User, Menu, X } from 'lucide-react';
-import { apiGet } from '../lib/api';
+import { apiGet, CREDITS_UPDATED_EVENT } from '../lib/api';
 import { useAuth } from '../contexts/AuthContext';
 
 interface NavItem {
@@ -36,18 +36,35 @@ export default function CourseLayout() {
     navigate('/');
   };
 
-  useEffect(() => {
-    const load = async () => {
-      try {
-        const balance = await apiGet<{ credits: number; plan: 'free' | 'starter' | 'unlimited' }>('/api/credits/balance');
-        setUserCredits(balance.credits);
-        setPlan(balance.plan);
-      } catch (err) {
-        console.error(err);
-      }
-    };
-    load();
+  const loadBalance = useCallback(async () => {
+    try {
+      const balance = await apiGet<{ credits: number; plan: 'free' | 'starter' | 'unlimited' }>('/api/credits/balance');
+      setUserCredits(balance.credits);
+      setPlan(balance.plan);
+    } catch (err) {
+      console.error(err);
+    }
   }, []);
+
+  useEffect(() => {
+    loadBalance();
+  }, [loadBalance, location.pathname]);
+
+  useEffect(() => {
+    const onCreditsUpdated = (event: Event) => {
+      const customEvent = event as CustomEvent<{ credits?: number }>;
+      const nextCredits = customEvent.detail?.credits;
+      if (typeof nextCredits === 'number' && Number.isFinite(nextCredits)) {
+        setUserCredits(nextCredits);
+      }
+      loadBalance();
+    };
+
+    window.addEventListener(CREDITS_UPDATED_EVENT, onCreditsUpdated as EventListener);
+    return () => {
+      window.removeEventListener(CREDITS_UPDATED_EVENT, onCreditsUpdated as EventListener);
+    };
+  }, [loadBalance]);
 
   useEffect(() => {
     setMobileNavOpen(false);

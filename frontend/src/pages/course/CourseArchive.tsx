@@ -13,7 +13,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Archive, GraduationCap } from 'lucide-react';
-import { apiPost, apiGet, ApiError } from '../../lib/api';
+import { apiPost, apiGet, ApiError, publishCreditBalance } from '../../lib/api';
 import ModeSelector, { type ModeId } from '../../components/archive/ModeSelector';
 import { TechniqueGrid } from '../../components/archive/TechniqueGrid';
 import ExamOptionCard from '../../components/archive/ExamOptionCard';
@@ -303,13 +303,18 @@ export default function CourseArchive() {
   // Handle starting a midterm (preset or custom)
   const startMidterm = async (config: PresetConfig | MidtermWeightingConfig) => {
     try {
-      const resp = await apiPost<{ questions: any[]; midterm_id?: string }>(
+      const resp = await apiPost<{ questions: any[]; midterm_id?: string; credits_remaining?: number | null }>(
         '/api/midterm/generate',
         {
           course_id: slug,
           config,
         }
       );
+
+      if (typeof resp.credits_remaining === 'number' && Number.isFinite(resp.credits_remaining)) {
+        setUserCredits(resp.credits_remaining);
+        publishCreditBalance(resp.credits_remaining);
+      }
 
       sessionStorage.setItem('question_set', JSON.stringify(resp.questions ?? []));
       sessionStorage.setItem('midterm_config', JSON.stringify(config));

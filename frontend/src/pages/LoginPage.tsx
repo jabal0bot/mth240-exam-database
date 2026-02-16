@@ -99,7 +99,9 @@ export default function LoginPage() {
         </div>
 
         <div className="flex items-center justify-end">
-          <span className="font-sans text-blueprint-navy text-sm">Forgot password?</span>
+          <Link to="/forgot-password" className="font-sans text-blueprint-navy text-sm hover:underline">
+            Forgot password?
+          </Link>
         </div>
 
         {error && (

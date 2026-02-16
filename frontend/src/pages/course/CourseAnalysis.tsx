@@ -3,7 +3,7 @@ import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Lock, ArrowRight, BookOpen, Compass, Grid3X3, AlertCircle } from 'lucide-react';
 import ManilaFolderCard from '../../components/MidtermReview/ManilaFolderCard';
-import { API_URL } from '../../lib/api';
+import { API_URL, publishCreditBalance } from '../../lib/api';
 import type { Chapter, DetailedAnalysisResponse } from '../../types/analysis';
 import {
   EASING,
@@ -194,6 +194,9 @@ export default function CourseAnalysis() {
         }
 
         const data: DetailedAnalysisResponse = await response.json();
+        if (typeof data.credits_remaining === 'number' && Number.isFinite(data.credits_remaining)) {
+          publishCreditBalance(data.credits_remaining);
+        }
         setHasAccess(true);
         if (isDemo && (!data.chapters || data.chapters.length === 0)) {
           setChapters(DEMO_FALLBACK_CHAPTERS);

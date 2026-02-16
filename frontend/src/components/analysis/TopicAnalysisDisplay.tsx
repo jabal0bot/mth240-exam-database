@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 import { TechnicalStamp } from './TechnicalStamp';
-import { API_URL } from '../../lib/api';
+import { API_URL, publishCreditBalance } from '../../lib/api';
 import LatexRenderer from '../LatexRenderer';
 import type {
   Chapter,
@@ -498,7 +498,10 @@ export const TopicAnalysisDisplay: React.FC<TopicAnalysisDisplayProps> = ({
       setError(null);
 
       try {
-        const response = await fetch(`${API_URL}/api/courses/${courseSlug}/analysis-detailed`);
+        const response = await fetch(`${API_URL}/api/courses/${courseSlug}/analysis-detailed`, {
+          headers: { Authorization: `Bearer ${localStorage.getItem('session')}` },
+          credentials: 'include',
+        });
 
         if (response.status === 402) {
           setError({
@@ -525,6 +528,9 @@ export const TopicAnalysisDisplay: React.FC<TopicAnalysisDisplayProps> = ({
         }
 
         const analysisData: AnalysisDetailedResponse = await response.json();
+        if (typeof analysisData.credits_remaining === 'number' && Number.isFinite(analysisData.credits_remaining)) {
+          publishCreditBalance(analysisData.credits_remaining);
+        }
         setData(analysisData);
         setLoadingState('success');
 

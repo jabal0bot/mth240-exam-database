@@ -6,6 +6,7 @@ import {
   ChevronRight, CheckCircle2, Link2, TrendingUp, Layers, Zap, Activity
 } from 'lucide-react';
 import { apiGet } from '../../lib/api';
+import { markTopicBriefingRead } from '../../lib/studyProgress';
 import LatexRenderer from '../../components/LatexRenderer';
 import { type IBPTypeContent as IBPTypeContentData } from '../../data/ibpTypes';
 import IBPBriefingPage from '../../components/IBP/IBPBriefingPage';
@@ -171,6 +172,11 @@ export default function TopicAnalysisDetail() {
 
   // Convert URL topic ID to database topic ID
   const topicId = urlTopicId ? (URL_TO_DB_TOPIC_MAP[urlTopicId] || urlTopicId) : undefined;
+
+  useEffect(() => {
+    if (!slug || !topicId) return;
+    markTopicBriefingRead(slug, topicId);
+  }, [slug, topicId]);
 
   useEffect(() => {
     const load = async () => {

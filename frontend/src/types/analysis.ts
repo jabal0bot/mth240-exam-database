@@ -20,6 +20,7 @@ export interface Question {
 
 export interface DetailedAnalysisResponse {
   credits_deducted: number;
+  credits_remaining?: number | null;
   chapters: Chapter[];
 }
 
@@ -172,6 +173,7 @@ export interface SampleQuestion {
 
 export interface AnalysisDetailedResponse {
   credits_deducted?: number;
+  credits_remaining?: number | null;
   chapters: Chapter[];
   globalStats?: {
     totalQuestions: number;
