@@ -54,7 +54,7 @@ type SortOption = 'newest' | 'difficulty' | 'topic';
 export interface QuestionLibraryProps {
   readonly courseId: string;
   readonly examId?: string | null;
-  readonly onQuestionClick: (questionId: string, context?: { questionIds: string[]; index: number }) => void;
+  readonly onQuestionClick: (questionId: string) => void;
 }
 
 /**
