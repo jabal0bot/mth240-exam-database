@@ -126,6 +126,9 @@ export default function CourseHome() {
   ];
 
   const formatExamLabel = (exam: Exam) => {
+    if (exam.exam_type?.match(/^Midterm [12]$/)) {
+      return `${exam.semester} ${exam.year}`;
+    }
     return `${exam.semester} ${exam.year} ${exam.exam_type}`;
   };
 

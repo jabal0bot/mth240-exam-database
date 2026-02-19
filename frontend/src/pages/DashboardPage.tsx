@@ -106,13 +106,13 @@ const upcomingCourses: Course[] = [
   },
   {
     id: 'engineering-economics',
-    slug: 'ec801',
-    name: 'EC801',
+    slug: 'ecn801',
+    name: 'ECN801',
     description: 'Engineering Economics',
     examCount: 0,
     questionCount: 0,
     isAvailable: false,
-    ref: 'EC-801-A',
+    ref: 'ECN-801-A',
   },
 ];
 
@@ -296,7 +296,7 @@ const MaintenanceOverlay: React.FC<{ courseName: string; courseRef: string }> = 
 }) => {
   const courseData: Record<string, { title: string; subtitle: string }> = {
     PCS125: { title: 'PCS125: WAVES AND FIELDS', subtitle: 'Physics Archive' },
-    EC801: { title: 'EC801: ENGINEERING ECONOMICS', subtitle: 'Economic Analysis' },
+    ECN801: { title: 'ECN801: ENGINEERING ECONOMICS', subtitle: 'Economic Analysis' },
   };
   const data = courseData[courseName] || { title: courseName.toUpperCase(), subtitle: '' };
 

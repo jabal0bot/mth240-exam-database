@@ -293,7 +293,9 @@ export default function TopicDeepDive({ className = '' }: TopicDeepDiveProps) {
                   <span className="topic-tag text-[10px]">Exam Problem</span>
                   <div className="flex items-center gap-3">
                     <span className="date-stamp text-[9px]">
-                      {examQuestion?.source_exam_type || 'Final'} {examQuestion?.source_exam_year || '2023'}
+                      {examQuestion?.source_exam_type?.match(/^Midterm [12]$/)
+                        ? String(examQuestion?.source_exam_year || '')
+                        : `${examQuestion?.source_exam_type || 'Final'} ${examQuestion?.source_exam_year || '2023'}`}
                     </span>
                     <span className="font-mono text-xs text-pencil-gray">{examQuestion?.source_points || 10} pts</span>
                   </div>

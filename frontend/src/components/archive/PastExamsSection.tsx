@@ -180,10 +180,12 @@ export function PastExamsSection({
                 </span>
               </div>
 
-              {/* Exam Type */}
-              <p className="font-sans text-sm text-pencil-gray mb-3">
-                {exam.exam_type}
-              </p>
+              {/* Exam Type - hide Midterm 1/2 to avoid confusion, use season+year only */}
+              {!exam.exam_type?.match(/^Midterm [12]$/) && (
+                <p className="font-sans text-sm text-pencil-gray mb-3">
+                  {exam.exam_type}
+                </p>
+              )}
 
               {/* Stats Row */}
               <div className="flex items-center gap-4 text-xs text-pencil-gray/70">

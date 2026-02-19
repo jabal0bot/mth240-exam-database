@@ -124,6 +124,9 @@ export default function QuestionSpotlight({ className = '' }: QuestionSpotlightP
 
   const formatExamLabel = () => {
     if (!question) return '';
+    if (question.exam_type?.match(/^Midterm [12]$/)) {
+      return `${question.exam_semester} ${question.exam_year}`;
+    }
     return `${question.exam_semester} ${question.exam_year} ${question.exam_type}`;
   };
 

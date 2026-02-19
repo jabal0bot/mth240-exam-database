@@ -54,7 +54,7 @@ type SortOption = 'newest' | 'difficulty' | 'topic';
 export interface QuestionLibraryProps {
   readonly courseId: string;
   readonly examId?: string | null;
-  readonly onQuestionClick: (questionId: string) => void;
+  readonly onQuestionClick: (questionId: string, context?: { questionIds: string[]; index: number }) => void;
 }
 
 /**
@@ -391,11 +391,16 @@ export function QuestionLibrary({ courseId, examId = null, onQuestionClick }: Qu
         animate="visible"
         variants={containerVariants}
       >
-        {filteredQuestions.map((question) => (
+        {filteredQuestions.map((question, index) => (
           <motion.div key={question.id} variants={itemVariants}>
             <QuestionCard
               question={question}
-              onClick={() => onQuestionClick(question.id)}
+              onClick={() =>
+                onQuestionClick(question.id, {
+                  questionIds: filteredQuestions.map((q) => q.id),
+                  index,
+                })
+              }
             />
           </motion.div>
         ))}

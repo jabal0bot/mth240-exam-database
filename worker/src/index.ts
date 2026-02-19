@@ -1551,8 +1551,8 @@ app.post('/api/admin/seed-mth240', requireAdmin, async (c) => {
     // Insert exams
     await db.prepare(`
       INSERT OR IGNORE INTO exams (id, course_id, course_code, year, semester, exam_type, total_points, exam_date, difficulty_label) VALUES
-      ('2015_winter_midterm1', 'calc2', 'MTH240', 2015, 'Winter', 'Midterm 1', 50, 1422576000, 'medium'),
-      ('2019_winter_midterm2', 'calc2', 'MTH240', 2019, 'Winter', 'Midterm 2', 50, 1553817600, 'hard'),
+      ('2015_winter', 'calc2', 'MTH240', 2015, 'Winter', 'Midterm', 50, 1422576000, 'medium'),
+      ('2019_winter', 'calc2', 'MTH240', 2019, 'Winter', 'Midterm', 50, 1553817600, 'hard'),
       ('2024_spring_midterm', 'calc2', 'MTH240', 2024, 'Spring', 'Midterm', 40, 1716768000, 'medium'),
       ('2025_winter_midterm', 'calc2', 'MTH240', 2025, 'Winter', 'Midterm', 60, 1739491200, 'medium'),
       ('2025_summer_midterm', 'calc2', 'MTH240', 2025, 'Summer', 'Midterm', 40, 1751088000, 'medium')
@@ -1591,7 +1591,7 @@ app.post('/api/admin/seed-mth240', requireAdmin, async (c) => {
     // Insert sample questions (key ones - full set can be imported via SQL file)
     const questions = [
       {
-        id: 'q_2015w_1', exam_id: '2015_winter_midterm1', q_num: '1',
+        id: 'q_2015w_1', exam_id: '2015_winter', q_num: '1',
         text: 'Evaluate $\\int \\tan^{5}(x) \\sec^{6}(x) dx$',
         solution: 'Step 1: Strategy (Odd Tangent).\nPull out $\\sec x \\tan x$ to serve as $du$.\n$\\int \\tan^4 x \\sec^5 x (\\sec x \\tan x) dx$.\nConvert $\\tan^4 x = (\\sec^2 x - 1)^2$.\n\nStep 2: Substitute.\nLet $u = \\sec x, du = \\sec x \\tan x dx$.\n$\\int (u^2-1)^2 u^5 du = \\int (u^4 - 2u^2 + 1)u^5 du = \\int (u^9 - 2u^7 + u^5) du$.\n\nStep 3: Integrate.\n$\\frac{1}{10}u^{10} - \\frac{1}{4}u^8 + \\frac{1}{6}u^6 + C$.\n        Back Substitute: $\\frac{1}{10}\\sec^{10}x - \\frac{1}{4}\\sec^8 x + \\frac{1}{6}\\sec^6 x + C$.',
         answer: '\\frac{\\sec^{10}x}{10} - \\frac{\\sec^8 x}{4} + \\frac{\\sec^6 x}{6} + C',
@@ -1600,7 +1600,7 @@ app.post('/api/admin/seed-mth240', requireAdmin, async (c) => {
         canon: '\\int \\tan^{c1}(v1) \\sec^{c2}(v1) dv1', similar: '[]'
       },
       {
-        id: 'q_2015w_3', exam_id: '2015_winter_midterm1', q_num: '3',
+        id: 'q_2015w_3', exam_id: '2015_winter', q_num: '3',
         text: 'Evaluate $\\int \\frac{e^{-\\sqrt{x}} \\sin(\\sqrt{x})}{\\sqrt{x}} dx$',
         solution: 'Step 1: Substitute.\nLet $w = \\sqrt{x}, dw = \\frac{1}{2\\sqrt{x}} dx \\implies \\frac{dx}{\\sqrt{x}} = 2dw$.\nIntegral becomes $2 \\int e^{-w} \\sin w dw$.\n\nStep 2: Integration by Parts (Cyclic).\nLet $I = \\int e^{-w} \\sin w dw$. $u=\\sin w, dv=e^{-w}dw$.\n$I = -e^{-w}\\sin w - \\int -e^{-w}\\cos w dw = -e^{-w}\\sin w + \\int e^{-w}\\cos w dw$.\nIBP again: $u=\\cos w, dv=e^{-w}dw$.\n$\\int e^{-w}\\cos w dw = -e^{-w}\\cos w - \\int -e^{-w}(-\\sin w) dw = -e^{-w}\\cos w - I$.\nSo $I = -e^{-w}\\sin w - e^{-w}\\cos w - I \\implies 2I = -e^{-w}(\\sin w + \\cos w)$.\n\nStep 3: Final Answer.\nThe original integral was $2I$, so the answer is $-e^{-w}(\\sin w + \\cos w) + C$.\n$-e^{-\\sqrt{x}}(\\sin\\sqrt{x} + \\cos\\sqrt{x}) + C$.',
         answer: '-e^{-\\sqrt{x}}(\\sin\\sqrt{x} + \\cos\\sqrt{x}) + C',
@@ -1609,7 +1609,7 @@ app.post('/api/admin/seed-mth240', requireAdmin, async (c) => {
         canon: '\\int \\frac{e^{-v1^{1/2}} \\sin(v1^{1/2})}{v1^{1/2}} dv1', similar: '["2025_winter_midterm"]'
       },
       {
-        id: 'q_2015w_4', exam_id: '2015_winter_midterm1', q_num: '4',
+        id: 'q_2015w_4', exam_id: '2015_winter', q_num: '4',
         text: 'Evaluate $\\int_{0}^{1/4} \\frac{x^{2}}{\\sqrt{1-4x^{2}}} dx$',
         solution: 'Step 1: Trig Substitution.\n$\\sqrt{1-(2x)^2}$. Let $2x = \\sin\\theta \\implies x = \\frac{1}{2}\\sin\\theta, dx = \\frac{1}{2}\\cos\\theta d\\theta$.\nBounds: $x=0 \\to \\theta=0$. $x=1/4 \\to \\sin\\theta=1/2 \\to \\theta=\\pi/6$.\nDenominator: $\\sqrt{1-\\sin^2\\theta} = \\cos\\theta$.\n\nStep 2: Substitute.\n$\\int_0^{\\pi/6} \\frac{\\frac{1}{4}\\sin^2\\theta}{\\cos\\theta} \\cdot \\frac{1}{2}\\cos\\theta d\\theta = \\frac{1}{8} \\int_0^{\\pi/6} \\sin^2\\theta d\\theta$.\n\nStep 3: Integrate.\n$\\frac{1}{8} \\int \\frac{1-\\cos(2\\theta)}{2} d\\theta = \\frac{1}{16} [\\theta - \\frac{1}{2}\\sin(2\\theta)]_0^{\\pi/6}$.\n$= \\frac{1}{16} (\\frac{\\pi}{6} - \\frac{1}{2}\\sin(\\frac{\\pi}{3})) = \\frac{1}{16} (\\frac{\\pi}{6} - \\frac{\\sqrt{3}}{4})$.\n$= \\frac{\\pi}{96} - \\frac{\\sqrt{3}}{64}$.',
         answer: '\\frac{\\pi}{96} - \\frac{\\sqrt{3}}{64}',
@@ -1618,7 +1618,7 @@ app.post('/api/admin/seed-mth240', requireAdmin, async (c) => {
         canon: '\\int_{c1}^{c2} \\frac{v1^{c3}}{\\sqrt{c4 - c5 v1^{c3}}} dv1', similar: '["2025_winter_midterm"]'
       },
       {
-        id: 'q_2015w_6', exam_id: '2015_winter_midterm1', q_num: '6',
+        id: 'q_2015w_6', exam_id: '2015_winter', q_num: '6',
         text: 'Determine whether convergent or divergent: $\\int_{0}^{1} z^{2}\\ln(z) dz$. Find value if convergent.',
         solution: 'Step 1: Setup Limit.\nImproper at $z=0$. Limit $t \\to 0^+$ of $\\int_t^1 z^2 \\ln z dz$.\n\nStep 2: IBP.\n$u=\\ln z, dv=z^2 dz \\implies du=1/z, v=z^3/3$.\n$\\int z^2 \\ln z dz = \\frac{z^3}{3}\\ln z - \\int \\frac{z^2}{3} dz = \\frac{z^3}{3}\\ln z - \\frac{z^3}{9}$.\n\nStep 3: Evaluate.\nAt 1: $0 - 1/9 = -1/9$.\nAt t: $\\frac{t^3}{3}\\ln t - \\frac{t^3}{9}$.\nLimit $t \\to 0^+$: $\\lim \\frac{\\ln t}{3t^{-3}} = \\lim \\frac{1/t}{-9t^{-4}} = \\lim \\frac{t^3}{-9} = 0$. (L\'Hopital)\nResult: $-1/9 - 0 = -1/9$. Convergent.',
         answer: '-\\frac{1}{9}',
@@ -1633,7 +1633,7 @@ app.post('/api/admin/seed-mth240', requireAdmin, async (c) => {
         answer: '-(1+e^{\\pi})',
         topic: 'integration_by_parts', section: '3.1', tech: '["u_substitution","integration_by_parts","cyclic_integration"]',
         points: 10, diff: 4, tricky: 0, time: 12,
-        canon: '\\int \\frac{e^{v1^{1/2}}\\cos(v1^{1/2})}{v1^{1/2}} dv1', similar: '["2015_winter_midterm1"]'
+        canon: '\\int \\frac{e^{v1^{1/2}}\\cos(v1^{1/2})}{v1^{1/2}} dv1', similar: '["2015_winter"]'
       }
     ];
 
@@ -1650,7 +1650,7 @@ app.post('/api/admin/seed-mth240', requireAdmin, async (c) => {
         VALUES (?, ?, 'calc2', ?, ?, ?, ?,
                 ?, ?, ?, ?, ?, ?, ?, ?, ?, 'exam_archive', ?, ?, ?)
       `).bind(
-        q.id, q.exam_id, q.q_num, q.text, q.solution, (q as { answer?: string }).answer ?? 'See solution',
+        q.id, q.exam_id, q.q_num, q.text, q.solution, (q as { answer?: string }).answer ?? q.solution,
         q.topic, q.section, q.tech, q.points, q.diff, q.tricky, q.time,
         q.canon, q.similar, examInfo?.year ?? 0, examInfo?.exam_type ?? 'Unknown', q.points
       ).run();
@@ -4839,7 +4839,7 @@ app.post('/api/contact', async (c) => {
   }
 });
 
-// Get exams for a course
+// Get exams for a course (excludes Practice exams and exams with 0 questions)
 app.get('/api/courses/:id/exams', requireAuth, async (c) => {
   const courseId = c.req.param('id');
   const exams = await c.env.DB.prepare(`
@@ -4847,7 +4847,9 @@ app.get('/api/courses/:id/exams', requireAuth, async (c) => {
     FROM exams e
     LEFT JOIN exam_questions q ON e.id = q.exam_id
     WHERE e.course_id = ?
+      AND (e.exam_type IS NULL OR e.exam_type != 'Practice')
     GROUP BY e.id
+    HAVING COUNT(q.id) > 0
     ORDER BY e.year DESC, e.exam_type ASC
   `).bind(courseId).all();
 

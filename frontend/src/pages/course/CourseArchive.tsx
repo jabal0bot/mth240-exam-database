@@ -499,9 +499,15 @@ export default function CourseArchive() {
     navigate(`/course/${slug}/pattern/${patternId}`);
   };
 
-  // Handle question selection
-  const handleSelectQuestion = (questionId: string) => {
-    navigate(`/course/${slug}/question/${questionId}`);
+  // Handle question selection (pass browse context for prev/next navigation)
+  const handleSelectQuestion = (questionId: string, context?: { questionIds: string[]; index: number }) => {
+    if (context) {
+      navigate(`/course/${slug}/question/${questionId}`, {
+        state: { browseContext: { questionIds: context.questionIds, index: context.index, examId: examIdParam, courseId: slug } },
+      });
+    } else {
+      navigate(`/course/${slug}/question/${questionId}`);
+    }
   };
 
   // Loading state

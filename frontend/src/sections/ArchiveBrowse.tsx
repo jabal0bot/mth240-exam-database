@@ -325,10 +325,12 @@ export default function ArchiveBrowse({ className = '' }: ArchiveBrowseProps) {
                     <FileText className="w-4 h-4 text-pencil-gray group-hover:text-blueprint-navy transition-colors" strokeWidth={1.5} />
                   </div>
 
-                  {/* Exam type label */}
+                  {/* Exam type label - Midterm 1/2 shown as year only */}
                   <div className="mb-3">
                     <span className="font-condensed text-[10px] uppercase tracking-widest text-pencil-gray">
-                      {question.source_exam_type} {getQuestionYearLabel(question)}
+                      {question.source_exam_type?.match(/^Midterm [12]$/)
+                        ? String(question.source_exam_year)
+                        : `${question.source_exam_type} ${getQuestionYearLabel(question)}`}
                     </span>
                   </div>
 
@@ -375,7 +377,7 @@ export default function ArchiveBrowse({ className = '' }: ArchiveBrowseProps) {
                   </div>
                   <div className="w-full h-px bg-pencil-gray/20 mb-6" />
                   <p className="font-condensed text-pencil-gray text-[10px] uppercase tracking-widest">
-                    {featuredQuestion.source_points} points • {featuredQuestion.source_exam_type} {featuredQuestion.source_exam_year}
+                    {featuredQuestion.source_points} points • {featuredQuestion.source_exam_type?.match(/^Midterm [12]$/) ? featuredQuestion.source_exam_year : `${featuredQuestion.source_exam_type} ${featuredQuestion.source_exam_year}`}
                   </p>
                 </div>
 
