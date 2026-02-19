@@ -14,7 +14,6 @@ import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Archive, GraduationCap } from 'lucide-react';
 import { apiPost, apiGet, ApiError, publishCreditBalance } from '../../lib/api';
-import { useFeatureUsage } from '../../hooks/useFeatureUsage';
 import ModeSelector, { type ModeId } from '../../components/archive/ModeSelector';
 import { TechniqueGrid } from '../../components/archive/TechniqueGrid';
 import ExamOptionCard from '../../components/archive/ExamOptionCard';
