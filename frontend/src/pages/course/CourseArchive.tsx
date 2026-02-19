@@ -491,12 +491,44 @@ export default function CourseArchive() {
 
   // Handle technique selection - navigate to technique mastery page
   const handleSelectTechnique = (techniqueId: string) => {
-    navigate(`/course/${slug}/technique/${techniqueId}`);
+    void (async () => {
+      try {
+        await apiPost('/api/usage/track', {
+          feature_type: 'technique',
+          feature_id: techniqueId,
+        });
+        navigate(`/course/${slug}/technique/${techniqueId}`);
+      } catch (err) {
+        const entitlement = getEntitlementError(err);
+        if (isFeatureLocked(entitlement)) {
+          navigate(entitlement?.upgrade_path || '/upgrade?reason=usage-limit');
+          return;
+        }
+        console.error('Failed to track technique usage:', err);
+        navigate(`/course/${slug}/technique/${techniqueId}`);
+      }
+    })();
   };
 
   // Handle pattern selection from Pattern Workbench tab
   const handleSelectPattern = (patternId: string) => {
-    navigate(`/course/${slug}/pattern/${patternId}`);
+    void (async () => {
+      try {
+        await apiPost('/api/usage/track', {
+          feature_type: 'pattern',
+          feature_id: patternId,
+        });
+        navigate(`/course/${slug}/pattern/${patternId}`);
+      } catch (err) {
+        const entitlement = getEntitlementError(err);
+        if (isFeatureLocked(entitlement)) {
+          navigate(entitlement?.upgrade_path || '/upgrade?reason=usage-limit');
+          return;
+        }
+        console.error('Failed to track pattern usage:', err);
+        navigate(`/course/${slug}/pattern/${patternId}`);
+      }
+    })();
   };
 
   // Handle question selection (pass browse context for prev/next navigation)

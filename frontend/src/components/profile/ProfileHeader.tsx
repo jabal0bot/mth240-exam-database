@@ -10,7 +10,7 @@ interface ProfileHeaderProps {
     readonly name?: string;
     readonly created_at: string;
   };
-  readonly plan: 'free' | 'unlimited';
+  readonly plan: 'free' | 'starter' | 'unlimited';
   readonly onUpgradeClick?: () => void;
 }
 
@@ -132,6 +132,15 @@ export function ProfileHeader({ user, plan, onUpgradeClick }: ProfileHeaderProps
             >
               <Crown className="w-4 h-4" />
               <span className="font-mono text-xs font-bold uppercase tracking-wider">Unlimited</span>
+            </motion.div>
+          ) : plan === 'starter' ? (
+            <motion.div
+              className="technical-stamp border-2 border-amber-600 rounded px-3 py-2 flex items-center gap-2 text-amber-700 bg-amber-50"
+              whileHover={{ scale: 1.05 }}
+              transition={{ type: 'spring', stiffness: 400 }}
+            >
+              <Crown className="w-4 h-4" />
+              <span className="font-mono text-xs font-bold uppercase tracking-wider">Starter</span>
             </motion.div>
           ) : (
             <motion.button

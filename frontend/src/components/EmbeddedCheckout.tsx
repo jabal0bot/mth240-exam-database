@@ -223,6 +223,7 @@ export default function EmbeddedCheckout({ plan, isOpen, onClose, onSuccess }: E
   const [clientSecret, setClientSecret] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [isHostedCheckoutLoading, setIsHostedCheckoutLoading] = useState(false);
 
   useEffect(() => {
     if (isOpen && !clientSecret) {
@@ -250,6 +251,21 @@ export default function EmbeddedCheckout({ plan, isOpen, onClose, onSuccess }: E
 
   const stripe = getStripe();
 
+  const startHostedCheckout = async () => {
+    setIsHostedCheckoutLoading(true);
+    setError(null);
+    try {
+      const data = await apiPost<{ checkout_url?: string }>('/api/stripe/create-checkout', { plan });
+      if (!data.checkout_url) {
+        throw new Error('Checkout URL missing from server response');
+      }
+      window.location.href = data.checkout_url;
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to start checkout');
+      setIsHostedCheckoutLoading(false);
+    }
+  };
+
   if (!STRIPE_PUBLISHABLE_KEY) {
     return (
       <AnimatePresence>
@@ -261,14 +277,23 @@ export default function EmbeddedCheckout({ plan, isOpen, onClose, onSuccess }: E
               </div>
               <p className="font-serif text-lg text-ink-black mb-2">Payment Not Configured</p>
               <p className="font-sans text-sm text-pencil-gray mb-6">
-                Stripe is not configured. Please contact support.
+                Stripe embed is not configured in this environment. You can still continue with hosted checkout.
               </p>
-              <button
-                onClick={onClose}
-                className="px-6 py-2 bg-blueprint-navy text-paper-cream font-condensed text-xs uppercase tracking-widest hover:bg-ink-black transition-colors"
-              >
-                Close
-              </button>
+              <div className="flex items-center justify-center gap-3">
+                <button
+                  onClick={startHostedCheckout}
+                  disabled={isHostedCheckoutLoading}
+                  className="px-6 py-2 bg-blueprint-navy text-paper-cream font-condensed text-xs uppercase tracking-widest hover:bg-ink-black transition-colors disabled:opacity-60"
+                >
+                  {isHostedCheckoutLoading ? 'Starting...' : 'Use Hosted Checkout'}
+                </button>
+                <button
+                  onClick={onClose}
+                  className="px-6 py-2 border border-pencil-gray/30 bg-white font-condensed text-xs uppercase tracking-widest text-pencil-gray hover:border-pencil-gray/50 hover:bg-paper-cream transition-colors"
+                >
+                  Close
+                </button>
+              </div>
             </div>
           </CheckoutModal>
         )}

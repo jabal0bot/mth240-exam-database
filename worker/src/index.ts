@@ -47,6 +47,10 @@ const PLAN_CREDITS = {
   unlimited: 999,
 } as const;
 
+const FREE_FEATURE_WINDOW_SECONDS = 30 * 24 * 60 * 60;
+const FREE_FEATURE_LIMIT = 3;
+type FeatureUsageType = 'technique' | 'pattern';
+
 function safeParseJson<T>(raw: string | null | undefined, fallback: T): T {
   if (!raw) return fallback;
   try {
@@ -197,6 +201,61 @@ async function ensureUserMidtermsTable(db: D1Database): Promise<void> {
 
   await db.prepare(`CREATE INDEX IF NOT EXISTS idx_user_midterms_user_course_status ON user_midterms(user_id, course_id, status)`).run();
   await db.prepare(`CREATE INDEX IF NOT EXISTS idx_user_midterms_updated_at ON user_midterms(updated_at DESC)`).run();
+}
+
+async function ensureFeatureUsageTable(db: D1Database): Promise<void> {
+  await db.prepare(`
+    CREATE TABLE IF NOT EXISTS feature_usage (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      feature_type TEXT NOT NULL CHECK(feature_type IN ('technique', 'pattern')),
+      feature_id TEXT NOT NULL,
+      created_at INTEGER NOT NULL,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    )
+  `).run();
+  await db.prepare(`
+    CREATE INDEX IF NOT EXISTS idx_feature_usage_user_type_created
+    ON feature_usage(user_id, feature_type, created_at)
+  `).run();
+  await db.prepare(`
+    CREATE INDEX IF NOT EXISTS idx_feature_usage_user_type_feature
+    ON feature_usage(user_id, feature_type, feature_id)
+  `).run();
+}
+
+async function getDistinctFeatureUsageCount(
+  db: D1Database,
+  userId: string,
+  featureType: FeatureUsageType,
+  sinceTs: number
+): Promise<number> {
+  const row = await db.prepare(`
+    SELECT COUNT(*) as count
+    FROM (
+      SELECT feature_id
+      FROM feature_usage
+      WHERE user_id = ? AND feature_type = ? AND created_at >= ?
+      GROUP BY feature_id
+    )
+  `).bind(userId, featureType, sinceTs).first<{ count: number }>();
+  return Number(row?.count ?? 0);
+}
+
+async function hasUsedFeatureInWindow(
+  db: D1Database,
+  userId: string,
+  featureType: FeatureUsageType,
+  featureId: string,
+  sinceTs: number
+): Promise<boolean> {
+  const row = await db.prepare(`
+    SELECT 1 as found
+    FROM feature_usage
+    WHERE user_id = ? AND feature_type = ? AND feature_id = ? AND created_at >= ?
+    LIMIT 1
+  `).bind(userId, featureType, featureId, sinceTs).first<{ found: number }>();
+  return Boolean(row?.found);
 }
 
 const CORS_ALLOWED_ORIGINS = [
@@ -1452,6 +1511,7 @@ app.post('/init', requireAdmin, async (c) => {
     await ensurePatternWorkbenchTable(db);
     await ensureTechniqueMasteryTable(db);
     await ensureUserMidtermsTable(db);
+    await ensureFeatureUsageTable(db);
 
     // Create credit_transactions table
     await runSql(`
@@ -1980,6 +2040,123 @@ app.get('/api/auth/me', requireAuth, async (c) => {
       monthly_credits: user.monthly_credits,
       created_at: user.created_at,
     },
+  });
+});
+
+app.get('/api/usage/limits', requireAuth, async (c) => {
+  const userId = c.get('userId') as string;
+  const db = c.env.DB;
+  await ensureFeatureUsageTable(db);
+
+  const user = await ensureMonthlyCredits(db, userId);
+  if (!user) return c.json({ error: 'Not found' }, 404);
+
+  const effectivePlan = getEffectivePlan(user);
+  const sinceTs = nowTs() - FREE_FEATURE_WINDOW_SECONDS;
+
+  const [techniquesUsed, patternsUsed] = await Promise.all([
+    getDistinctFeatureUsageCount(db, userId, 'technique', sinceTs),
+    getDistinctFeatureUsageCount(db, userId, 'pattern', sinceTs),
+  ]);
+
+  if (effectivePlan !== 'free') {
+    return c.json({
+      plan: effectivePlan,
+      window_days: 30,
+      limits: {
+        technique: null,
+        pattern: null,
+      },
+      usage: {
+        technique: techniquesUsed,
+        pattern: patternsUsed,
+      },
+      remaining: {
+        technique: null,
+        pattern: null,
+      },
+    });
+  }
+
+  return c.json({
+    plan: effectivePlan,
+    window_days: 30,
+    limits: {
+      technique: FREE_FEATURE_LIMIT,
+      pattern: FREE_FEATURE_LIMIT,
+    },
+    usage: {
+      technique: techniquesUsed,
+      pattern: patternsUsed,
+    },
+    remaining: {
+      technique: Math.max(0, FREE_FEATURE_LIMIT - techniquesUsed),
+      pattern: Math.max(0, FREE_FEATURE_LIMIT - patternsUsed),
+    },
+  });
+});
+
+app.post('/api/usage/track', requireTrustedOrigin, requireAuth, async (c) => {
+  const userId = c.get('userId') as string;
+  const db = c.env.DB;
+  await ensureFeatureUsageTable(db);
+
+  const body = await json<{ feature_type?: string; feature_id?: string }>(c);
+  const featureType = body.feature_type === 'technique' || body.feature_type === 'pattern'
+    ? body.feature_type
+    : null;
+  const featureId = (body.feature_id || '').trim();
+
+  if (!featureType || !featureId) {
+    return c.json({ error: 'feature_type and feature_id are required' }, 400);
+  }
+  if (!/^[a-zA-Z0-9_-]{2,120}$/.test(featureId)) {
+    return c.json({ error: 'Invalid feature_id format' }, 400);
+  }
+
+  const user = await ensureMonthlyCredits(db, userId);
+  if (!user) return c.json({ error: 'Not found' }, 404);
+  const effectivePlan = getEffectivePlan(user);
+
+  const now = nowTs();
+  const sinceTs = now - FREE_FEATURE_WINDOW_SECONDS;
+
+  const usedInWindow = await hasUsedFeatureInWindow(db, userId, featureType, featureId, sinceTs);
+  const distinctCount = await getDistinctFeatureUsageCount(db, userId, featureType, sinceTs);
+
+  if (effectivePlan === 'free' && !usedInWindow && distinctCount >= FREE_FEATURE_LIMIT) {
+    c.header('x-entitlement-feature', `${featureType}_usage_limit`);
+    c.header('x-entitlement-current-plan', 'free');
+    c.header('x-entitlement-required-plan', 'starter');
+    c.header('x-entitlement-allowed', '0');
+    return c.json({
+      error: `Free plan limit reached for ${featureType}s in the last 30 days.`,
+      code: 'FEATURE_LOCKED',
+      feature: `${featureType}_usage_limit`,
+      current_plan: 'free',
+      required_plan: 'starter',
+      message: `You have reached the free limit for ${featureType}s this month. Upgrade to continue.`,
+      upgrade_path: '/upgrade?reason=usage-limit',
+    }, 403);
+  }
+
+  await db.prepare(`
+    INSERT INTO feature_usage (id, user_id, feature_type, feature_id, created_at)
+    VALUES (?, ?, ?, ?, ?)
+  `).bind(generateId(), userId, featureType, featureId, now).run();
+
+  const updatedDistinctCount = await getDistinctFeatureUsageCount(db, userId, featureType, sinceTs);
+  return c.json({
+    tracked: true,
+    feature_type: featureType,
+    feature_id: featureId,
+    plan: effectivePlan,
+    usage_in_window: updatedDistinctCount,
+    limit: effectivePlan === 'free' ? FREE_FEATURE_LIMIT : null,
+    remaining: effectivePlan === 'free'
+      ? Math.max(0, FREE_FEATURE_LIMIT - updatedDistinctCount)
+      : null,
+    window_days: 30,
   });
 });
 

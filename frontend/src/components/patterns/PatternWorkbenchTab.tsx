@@ -1,7 +1,7 @@
 /**
  * PatternWorkbenchTab Component
  *
- * Displays all 8 recurring exam patterns in a grid.
+ * Displays all recurring exam patterns in a grid.
  * Each pattern shows frequency badge, description, and canonical form.
  * Clicking a pattern opens the Pattern Workbench for that pattern.
  */

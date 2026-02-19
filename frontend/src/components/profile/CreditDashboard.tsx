@@ -4,7 +4,7 @@ import { EASING, DURATION } from '../../lib/animations';
 // Readonly interface (react:components)
 interface CreditDashboardProps {
   readonly credits: number;
-  readonly plan: 'free' | 'unlimited';
+  readonly plan: 'free' | 'starter' | 'unlimited';
   readonly resetAt: string | null;
 }
 
@@ -67,6 +67,8 @@ function getProgressPercentage(resetAt: string | null): number {
 export function CreditDashboard({ credits, plan, resetAt }: CreditDashboardProps) {
   const days = getDaysUntilReset(resetAt);
   const progress = getProgressPercentage(resetAt);
+  const isUnlimited = plan === 'unlimited';
+  const planLabel = plan === 'unlimited' ? 'Unlimited' : plan === 'starter' ? 'Starter' : 'Free';
 
   return (
     <motion.div
@@ -96,14 +98,16 @@ export function CreditDashboard({ credits, plan, resetAt }: CreditDashboardProps
           </p>
           <motion.span
             className={`technical-stamp inline-block mt-2 ${
-              plan === 'unlimited'
+              isUnlimited
                 ? 'border-blueprint-navy text-blueprint-navy bg-blueprint-navy/5'
-                : 'border-pencil-gray text-pencil-gray'
+                : plan === 'starter'
+                  ? 'border-amber-600 text-amber-700 bg-amber-50'
+                  : 'border-pencil-gray text-pencil-gray'
             }`}
             whileHover={{ scale: 1.05 }}
             transition={{ type: 'spring', stiffness: 400 }}
           >
-            {plan === 'unlimited' ? 'Unlimited' : 'Free'}
+            {planLabel}
           </motion.span>
         </motion.div>
 
@@ -112,7 +116,7 @@ export function CreditDashboard({ credits, plan, resetAt }: CreditDashboardProps
           <p className="font-condensed text-xs uppercase tracking-wider text-pencil-gray">
             Next Reset
           </p>
-          {plan === 'unlimited' ? (
+          {isUnlimited ? (
             <p className="text-ink-black mt-2">Never</p>
           ) : (
             <>

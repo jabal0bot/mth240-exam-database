@@ -13,7 +13,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { TechniqueMasteryContainer } from '../../components/technique-mastery';
 import LoadingState from '../../components/LoadingState';
 import ErrorApology from '../../components/ErrorApology';
-import { apiGet } from '../../lib/api';
+import { apiGet, apiPost } from '../../lib/api';
 import { getEntitlementError, buildInsufficientCreditsMessage } from '../../lib/entitlements';
 import type { TechniqueContent, TechniqueProgress } from '../../types/technique';
 import { buildCoverageMap } from '../../features/technique-mastery/qualityGate';
@@ -425,6 +425,11 @@ export default function TechniqueMastery() {
       setPracticeGate(null);
 
       try {
+        await apiPost('/api/usage/track', {
+          feature_type: 'technique',
+          feature_id: techniqueId,
+        });
+
         // Load technique content
         const techniqueContent = await loadTechniqueContent(techniqueId as TechniqueId);
         setContent(techniqueContent);
@@ -488,8 +493,13 @@ export default function TechniqueMastery() {
         const techniqueProgress = getTechniqueProgress(techniqueId);
         setProgress(techniqueProgress);
       } catch (err) {
-        console.error('Failed to load technique:', err);
-        setError('Failed to load technique content. Please try again.');
+        const entitlement = getEntitlementError(err);
+        if (entitlement?.code === 'FEATURE_LOCKED') {
+          setError(entitlement.message || 'You have reached the free technique limit for this month. Upgrade to continue.');
+        } else {
+          console.error('Failed to load technique:', err);
+          setError('Failed to load technique content. Please try again.');
+        }
       } finally {
         setIsLoading(false);
       }
@@ -528,26 +538,18 @@ export default function TechniqueMastery() {
 
     // Call API to save mastery status
     try {
-      const response = await fetch('/api/user/technique-mastered', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          techniqueId: id,
-          techniqueName: content?.displayName,
-          masteryStatus: overallScore >= 75,
-          stats: {
-            recognitionScore: stats.recognition,
-            algorithmScore: stats.understanding,
-            practiceAccuracy: stats.mastery,
-            overallScore,
-            timeSpentMinutes: 0, // Calculated on server
-          },
-        }),
+      await apiPost('/api/user/technique-mastered', {
+        techniqueId: id,
+        techniqueName: content?.displayName,
+        masteryStatus: overallScore >= 75,
+        stats: {
+          recognitionScore: stats.recognition,
+          algorithmScore: stats.understanding,
+          practiceAccuracy: stats.mastery,
+          overallScore,
+          timeSpentMinutes: 0, // Calculated on server
+        },
       });
-
-      if (!response.ok) {
-        throw new Error('Failed to save mastery status');
-      }
     } catch (err) {
       console.error('Failed to save mastery to server:', err);
       // Progress is already saved locally, so user won't lose progress

@@ -23,9 +23,10 @@ export const TECHNIQUE_IDS = [
   'half_angle',
   'product_to_sum',
 
-  // Section 3.3: Trigonometric Substitution (2) - Note: completing_the_square missing
+  // Section 3.3: Trigonometric Substitution (3)
   'trigonometric_substitution',
   'inverse_trig',
+  'completing_the_square',
 
   // Section 3.4: Partial Fractions (5)
   'partial_fractions_linear',
@@ -76,6 +77,7 @@ export const TECHNIQUE_SECTIONS: Record<TechniqueId, string> = {
   // 3.3
   trigonometric_substitution: '3.3',
   inverse_trig: '3.3',
+  completing_the_square: '3.3',
 
   // 3.4
   partial_fractions_linear: '3.4',
@@ -119,6 +121,7 @@ export const TECHNIQUE_DISPLAY_NAMES: Record<TechniqueId, string> = {
   product_to_sum: 'Product-to-Sum Formulas',
   trigonometric_substitution: 'Trigonometric Substitution',
   inverse_trig: 'Inverse Trigonometric Forms',
+  completing_the_square: 'Completing the Square',
   partial_fractions_linear: 'Partial Fractions (Linear)',
   linear_factors: 'Linear Factors',
   irreducible_quadratics: 'Irreducible Quadratics',

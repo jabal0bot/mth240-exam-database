@@ -10,7 +10,7 @@ interface UsageStatisticsProps {
     readonly midterms_generated: number;
     readonly total_credits_used: number;
   };
-  readonly plan: 'free' | 'unlimited';
+  readonly plan: 'free' | 'starter' | 'unlimited';
 }
 
 // Hoisted animation variants (vercel-react-best-practices: no inline objects)

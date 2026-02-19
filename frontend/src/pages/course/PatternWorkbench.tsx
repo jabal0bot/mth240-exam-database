@@ -6,6 +6,8 @@ import { AlertCircle } from 'lucide-react';
 import type { Pattern } from '../../types/pattern';
 import { usePatternProgress, type PatternPhase } from '../../hooks/usePatternProgress';
 import { fetchPatternWorkbenchPattern } from '../../features/pattern-tutor';
+import { apiPost } from '../../lib/api';
+import { getEntitlementError } from '../../lib/entitlements';
 
 // Phase components
 import BlueprintHero from '../../components/pattern-workbench/BlueprintHero';
@@ -105,6 +107,18 @@ export default function PatternWorkbench() {
       }
 
       setIsLoading(true);
+      try {
+        await apiPost('/api/usage/track', {
+          feature_type: 'pattern',
+          feature_id: patternId,
+        });
+      } catch (err) {
+        const entitlement = getEntitlementError(err);
+        if (entitlement?.code === 'FEATURE_LOCKED') {
+          navigate(entitlement.upgrade_path || '/upgrade?reason=usage-limit');
+          return;
+        }
+      }
       const found = await fetchPatternWorkbenchPattern(slug || 'calc2', patternId);
       if (cancelled) return;
 
@@ -119,7 +133,7 @@ export default function PatternWorkbench() {
     return () => {
       cancelled = true;
     };
-  }, [patternId, slug]);
+  }, [navigate, patternId, slug]);
 
   // Handle phase navigation
   const handlePhaseChange = (newPhase: PatternPhase) => {
