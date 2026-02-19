@@ -9,5 +9,8 @@
     "postinstall": "npm run install:worker",
     "deploy": "cd worker && npx wrangler deploy"
   },
-  "private": true
+  "private": true,
+  "devDependencies": {
+    "playwright": "^1.58.2"
+  }
 }

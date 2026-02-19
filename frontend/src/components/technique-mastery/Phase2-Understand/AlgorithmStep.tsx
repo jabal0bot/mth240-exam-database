@@ -68,7 +68,9 @@ export default function AlgorithmStep({
       >
         {/* Instruction */}
         <div className="tm-surface-soft p-6">
-          <p className="text-ink-black mb-4">{instruction}</p>
+          <p className="text-ink-black mb-4">
+            <LatexRenderer tex={instruction} />
+          </p>
           {latexContent && (
             <div className="tm-surface-soft tm-ruled p-4">
               <LatexRenderer tex={latexContent} className="text-lg" />
@@ -106,7 +108,9 @@ export default function AlgorithmStep({
               <h4 className="font-condensed text-xs uppercase tracking-wider text-forest-green mb-1">
                 Verification Check
               </h4>
-              <p className="text-sm text-ink-black">{verification}</p>
+              <p className="text-sm text-ink-black">
+                <LatexRenderer tex={verification} />
+              </p>
             </div>
           </div>
         </div>

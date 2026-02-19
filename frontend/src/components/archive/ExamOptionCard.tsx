@@ -21,6 +21,7 @@ interface ExamOptionCardProps {
   readonly userCredits: number;
   readonly isUnlimited?: boolean;
   readonly isCreditLoading?: boolean;
+  readonly quickReviewFreeToday?: boolean;
   readonly onStart: () => void;
   readonly onCustomize: () => void;
 }
@@ -78,12 +79,14 @@ export default function ExamOptionCard({
   userCredits,
   isUnlimited = false,
   isCreditLoading = false,
+  quickReviewFreeToday = false,
   onStart,
   onCustomize,
 }: ExamOptionCardProps) {
   const numericCredits = Number(userCredits);
+  const effectiveCost = preset.id === 'quick' && quickReviewFreeToday ? 0 : preset.creditCost;
   const hasEnoughCredits =
-    isUnlimited || (Number.isFinite(numericCredits) && numericCredits >= preset.creditCost);
+    isUnlimited || (Number.isFinite(numericCredits) && numericCredits >= effectiveCost);
   const canStart = !isCreditLoading && hasEnoughCredits;
   const Icon = iconMap[preset.icon] || <HelpCircle className="w-6 h-6" />;
 
@@ -139,7 +142,7 @@ export default function ExamOptionCard({
                 whileHover={{ scale: 1.05 }}
                 transition={{ type: 'spring', stiffness: 400 }}
               >
-                {preset.creditCost} CR
+                {effectiveCost === 0 ? 'FREE' : `${effectiveCost} CR`}
               </motion.span>
             </div>
           </div>
@@ -264,7 +267,7 @@ export default function ExamOptionCard({
             whileHover={canStart ? { scale: 1.02 } : {}}
             whileTap={canStart ? { scale: 0.98 } : {}}
           >
-            {isCreditLoading ? 'Loading...' : canStart ? 'Start' : `Need ${preset.creditCost} CR`}
+            {isCreditLoading ? 'Loading...' : canStart ? 'Start' : `Need ${effectiveCost} CR`}
           </motion.button>
 
           <motion.button

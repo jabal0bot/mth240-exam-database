@@ -167,18 +167,20 @@ export default function CourseLayout() {
 
       <div className="flex-1 min-w-0">
         <header className="md:hidden sticky top-0 z-40 border-b border-pencil-gray/20 bg-paper-aged/95 backdrop-blur">
-          <div className="flex items-center justify-between px-3 py-2">
+          <div className="flex items-center justify-between gap-2 px-3 py-2 min-w-0">
             <button
               onClick={() => setMobileNavOpen((prev) => !prev)}
-              className="rounded-sm border border-pencil-gray/25 bg-white/60 p-2 text-pencil-gray"
+              className="shrink-0 rounded-sm border border-pencil-gray/25 bg-white/60 p-2 text-pencil-gray"
               aria-label={mobileNavOpen ? 'Close course navigation' : 'Open course navigation'}
             >
               {mobileNavOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
-            <h2 className="font-serif text-lg font-semibold text-ink-black">{courseName}</h2>
+            <h2 className="font-serif text-lg font-semibold text-ink-black truncate min-w-0">
+              {courseName}
+            </h2>
             <Link
               to="/dashboard"
-              className="rounded-sm border border-pencil-gray/25 bg-white/60 px-2 py-1 font-condensed text-[10px] uppercase tracking-[0.12em] text-pencil-gray"
+              className="shrink-0 rounded-sm border border-pencil-gray/25 bg-white/60 px-2 py-1 font-condensed text-[10px] uppercase tracking-[0.12em] text-pencil-gray"
             >
               Dashboard
             </Link>
@@ -199,14 +201,24 @@ export default function CourseLayout() {
           />
           <aside className="relative h-full w-[78vw] max-w-[320px] bg-paper-aged border-r border-pencil-gray/20 flex flex-col">
             <div className="p-5 border-b border-pencil-gray/15">
-              <Link
-                to="/dashboard"
-                className="flex items-center gap-2 text-pencil-gray hover:text-ink-black mb-3"
-                onClick={() => setMobileNavOpen(false)}
-              >
-                <ChevronLeft className="w-4 h-4" />
-                <span className="font-sans text-sm">Back to Dashboard</span>
-              </Link>
+              <div className="flex items-center justify-between gap-3 mb-3">
+                <Link
+                  to="/dashboard"
+                  className="flex items-center gap-2 text-pencil-gray hover:text-ink-black min-w-0 flex-1"
+                  onClick={() => setMobileNavOpen(false)}
+                >
+                  <ChevronLeft className="w-4 h-4 shrink-0" />
+                  <span className="font-sans text-sm truncate">Back to Dashboard</span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setMobileNavOpen(false)}
+                  className="shrink-0 rounded-sm border border-pencil-gray/25 bg-white/60 p-2 text-pencil-gray hover:text-ink-black"
+                  aria-label="Close navigation"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
               <h2 className="font-serif font-semibold text-ink-black text-xl">{courseName}</h2>
               <span className="date-stamp mt-2 inline-block">Calc II</span>
             </div>

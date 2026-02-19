@@ -74,7 +74,7 @@ const getPlanBadgeStyles = (plan: string): string => {
   if (planLower === 'starter') {
     return 'border-amber-600 text-amber-700 bg-amber-50';
   }
-  return 'border-pencil-gray text-pencil-gray bg-paper-aged';
+  return 'border-blueprint-navy/30 text-blueprint-navy bg-blueprint-navy/5';
 };
 
 export function ProfileHeaderCard({ user, stats, progress }: ProfileHeaderCardProps) {

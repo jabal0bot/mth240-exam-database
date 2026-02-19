@@ -50,9 +50,8 @@ function getEstimatedDuration(questionCount: number): number {
   return Math.round(questionCount * 13);
 }
 
-function getCreditCost(questionCount: number): number {
-  void questionCount;
-  return 0;
+function getCreditCost(_questionCount: number): number {
+  return 2;
 }
 
 function consolidateExams(items: Exam[]): Exam[] {
@@ -98,9 +97,6 @@ export function PastExamsSection({
   isUnlimited,
   onStartExam,
 }: PastExamsSectionProps) {
-  void userCredits;
-  void isUnlimited;
-
   const [exams, setExams] = useState<Exam[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -175,7 +171,7 @@ export function PastExamsSection({
         {exams.map((exam) => {
           const duration = getEstimatedDuration(exam.question_count);
           const creditCost = getCreditCost(exam.question_count);
-          const hasEnoughCredits = true;
+          const hasEnoughCredits = isUnlimited || userCredits >= creditCost;
 
           return (
             <motion.button
@@ -208,7 +204,7 @@ export function PastExamsSection({
                     : 'bg-stamp-red/10 text-stamp-red'
                   }
                 `}>
-                  {hasEnoughCredits ? 'FREE' : `NEED ${creditCost} CR`}
+                  {hasEnoughCredits ? `${creditCost} CR` : `NEED ${creditCost} CR`}
                 </span>
               </div>
 

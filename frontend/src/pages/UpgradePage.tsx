@@ -260,6 +260,9 @@ export default function UpgradePage() {
                 <p className="font-sans text-pencil-gray mt-2 max-w-xl">
                   Choose your access level. All plans include unlimited access to the full content library and automatically renew.
                 </p>
+                <p className="font-sans text-xs text-blueprint-navy/70 italic mt-2">
+                  Less than a shawarma. Your grades are worth way more.
+                </p>
               </div>
               <div className="flex flex-col items-start md:items-end gap-2">
                 <span className="date-stamp">ARKIVED</span>
@@ -323,7 +326,7 @@ export default function UpgradePage() {
                 {/* Current Plan Badge */}
                 {isCurrent && (
                   <div className="absolute -top-3 right-4">
-                    <span className="inline-flex items-center gap-1 border border-pencil-gray/30 bg-paper-cream px-3 py-1 font-condensed text-[10px] uppercase tracking-widest text-pencil-gray">
+                    <span className="inline-flex items-center gap-1 border border-blueprint-navy/30 bg-blueprint-navy/5 text-blueprint-navy px-3 py-1 font-condensed text-[10px] uppercase tracking-widest">
                       Current
                     </span>
                   </div>
@@ -406,8 +409,8 @@ export default function UpgradePage() {
                     plan.cta.primary
                       ? 'bg-blueprint-navy text-paper-cream hover:bg-ink-black'
                       : isCurrent
-                        ? 'border border-pencil-gray/30 text-pencil-gray'
-                        : 'border border-pencil-gray/30 hover:border-blueprint-navy/40 hover:text-blueprint-navy'
+                        ? 'border border-blueprint-navy/30 bg-blueprint-navy/5 text-blueprint-navy'
+                        : 'border border-blueprint-navy/40 text-blueprint-navy hover:bg-blueprint-navy hover:text-paper-cream'
                   }`}
                   whileHover={!isCurrent && !showCheckout && plan.id !== 'free' ? { scale: 1.02 } : {}}
                   whileTap={!isCurrent && !showCheckout && plan.id !== 'free' ? { scale: 0.98 } : {}}

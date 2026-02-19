@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { BookOpen, Target, Trophy, FileText, CheckCircle2, Settings, Crown, Shield, Trash2, ArrowRight, X, AlertTriangle } from 'lucide-react';
 import type { StudyProgressSnapshot } from '../../lib/studyProgress';
@@ -8,9 +9,10 @@ import { useNavigate } from 'react-router-dom';
 
 interface ReadinessCheckpointsBlueprintProps {
     progress?: StudyProgressSnapshot;
+    courseSlug?: string | null;
 }
 
-export function ReadinessCheckpointsBlueprint({ progress }: ReadinessCheckpointsBlueprintProps) {
+export function ReadinessCheckpointsBlueprint({ progress, courseSlug }: ReadinessCheckpointsBlueprintProps) {
     const navigate = useNavigate();
     const [showPortal, setShowPortal] = useState(false);
     const [showPasswordModal, setShowPasswordModal] = useState(false);
@@ -26,35 +28,40 @@ export function ReadinessCheckpointsBlueprint({ progress }: ReadinessCheckpoints
     const [isDeleting, setIsDeleting] = useState(false);
     const [deleteConfirmText, setDeleteConfirmText] = useState('');
 
+    const slug = courseSlug ?? undefined;
     const checkpoints = [
         {
             label: "Briefings",
             desc: "Fundamental concepts.",
             completed: progress?.topicBriefingsCompleted,
             status: `${progress?.topicBriefingsRead}/${progress?.topicBriefingsTotal} DONE`,
-            icon: BookOpen
+            icon: BookOpen,
+            to: slug ? `/course/${slug}/analysis` : undefined,
         },
         {
             label: "Techniques",
             desc: "Core solving methods.",
             completed: progress?.techniquesCompleted,
             status: `${progress?.techniquesMastered}/${progress?.techniquesTotal} PENDING`,
-            icon: Target
+            icon: Target,
+            to: slug ? `/course/${slug}/archive?mode=technique` : undefined,
         },
         {
             label: "Patterns",
             desc: "Recognition drills.",
             completed: progress?.patternsCompleted,
             status: `${progress?.patternsMastered} IDENTIFIED`,
-            icon: FileText
+            icon: FileText,
+            to: slug ? `/course/${slug}/archive?mode=patterns` : undefined,
         },
         {
             label: "Midterms",
             desc: "Timed simulation.",
             completed: progress?.hasMidtermGenerated,
             status: progress?.midtermsGenerated ? "GENERATED" : "NOT STARTED",
-            icon: Trophy
-        }
+            icon: Trophy,
+            to: slug ? `/course/${slug}/archive?mode=exam` : undefined,
+        },
     ];
 
     const handleRequestCode = async (e: React.FormEvent) => {
@@ -180,30 +187,43 @@ export function ReadinessCheckpointsBlueprint({ progress }: ReadinessCheckpoints
                 </h2>
 
                 <div className="grid grid-cols-2 gap-4">
-                    {checkpoints.map((item, idx) => (
-                        <motion.div
-                            key={item.label}
-                            className="border border-blueprint-navy/15 bg-white p-5 group hover:border-blueprint-navy/30 hover:bg-paper-cream/50 transition-all cursor-pointer relative overflow-hidden"
-                            initial={{ opacity: 0, y: 20 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            viewport={{ once: true }}
-                            transition={{ delay: idx * 0.1 }}
-                        >
-                            <div className="flex justify-between items-start mb-6">
-                                <item.icon className={`w-6 h-6 stroke-1 ${item.completed ? 'text-archive-green' : 'text-ink-black'}`} />
-                                <div className={`w-3 h-3 border ${item.completed ? 'border-archive-green bg-archive-green' : 'border-pencil-gray/30'}`} />
-                            </div>
-
-                            <h3 className="font-mono text-lg font-bold text-ink-black mb-1">{item.label}</h3>
-                            <p className="font-mono text-xs text-pencil-gray mb-4">{item.desc}</p>
-
-                            <div className="pt-4 border-t border-blueprint-navy/10 flex items-center gap-2">
-                                <span className={`text-[10px] font-mono font-bold px-2 py-1 ${item.completed ? 'bg-archive-green/10 text-archive-green' : 'bg-paper-cream text-pencil-gray'}`}>
-                                    {item.status}
-                                </span>
-                            </div>
-                        </motion.div>
-                    ))}
+                    {checkpoints.map((item, idx) => {
+                        const cardContent = (
+                            <>
+                                <div className="flex justify-between items-start mb-6">
+                                    <item.icon className={`w-6 h-6 stroke-1 ${item.completed ? 'text-archive-green' : 'text-ink-black'}`} />
+                                    <div className={`w-3 h-3 border ${item.completed ? 'border-archive-green bg-archive-green' : 'border-pencil-gray/30'}`} />
+                                </div>
+                                <h3 className="font-mono text-lg font-bold text-ink-black mb-1">{item.label}</h3>
+                                <p className="font-mono text-xs text-pencil-gray mb-4">{item.desc}</p>
+                                <div className="pt-4 border-t border-blueprint-navy/10 flex items-center gap-2">
+                                    <span className={`text-[10px] font-mono font-bold px-2 py-1 ${item.completed ? 'bg-archive-green/10 text-archive-green' : 'bg-paper-cream text-pencil-gray'}`}>
+                                        {item.status}
+                                    </span>
+                                </div>
+                            </>
+                        );
+                        const cardClass = "border border-blueprint-navy/15 bg-white p-5 group hover:border-blueprint-navy/30 hover:bg-paper-cream/50 transition-all cursor-pointer relative overflow-hidden block";
+                        return (
+                            <motion.div
+                                key={item.label}
+                                initial={{ opacity: 0, y: 20 }}
+                                whileInView={{ opacity: 1, y: 0 }}
+                                viewport={{ once: true }}
+                                transition={{ delay: idx * 0.1 }}
+                            >
+                                {item.to ? (
+                                    <Link to={item.to} className={cardClass}>
+                                        {cardContent}
+                                    </Link>
+                                ) : (
+                                    <div className={cardClass}>
+                                        {cardContent}
+                                    </div>
+                                )}
+                            </motion.div>
+                        );
+                    })}
                 </div>
             </section>
 
@@ -290,8 +310,15 @@ export function ReadinessCheckpointsBlueprint({ progress }: ReadinessCheckpoints
                             </p>
 
                             {passwordError && (
-                                <div className="mb-4 p-3 bg-stamp-red/10 border border-stamp-red/20 text-stamp-red text-sm">
-                                    {passwordError}
+                                <div className="mb-4 p-3 bg-stamp-red/10 border border-stamp-red/20 text-stamp-red text-sm flex flex-col gap-2">
+                                    <span>{passwordError}</span>
+                                    <button
+                                        type="button"
+                                        onClick={() => setPasswordError('')}
+                                        className="self-start font-mono text-xs uppercase tracking-wider text-stamp-red hover:text-stamp-red/80 border border-stamp-red/40 px-3 py-1.5 transition-colors"
+                                    >
+                                        Clear
+                                    </button>
                                 </div>
                             )}
                             {passwordSuccess && (

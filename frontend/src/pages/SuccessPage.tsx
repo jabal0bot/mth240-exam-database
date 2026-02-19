@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { CheckCircle, AlertCircle, ArrowRight, Sparkles } from 'lucide-react';
-import { apiGet, ApiError } from '../lib/api';
+import { apiGet, ApiError, publishCreditBalance } from '../lib/api';
 import { EASING } from '../lib/animations';
 
 type PaymentState = 'checking' | 'success' | 'failed';
@@ -22,11 +22,15 @@ export default function SuccessPage() {
         status?: string;
         payment_status?: string;
         applied_plan?: PaidPlan;
+        credits?: number;
       }) => {
         if (response.applied_plan) setPlan(response.applied_plan);
         if (response.payment_status === 'paid' || response.status === 'complete') {
           setState('success');
           setMessage('Your plan is active. You can start studying right away.');
+          if (typeof response.credits === 'number') {
+            publishCreditBalance(response.credits);
+          }
           return;
         }
         setState('failed');
@@ -47,6 +51,7 @@ export default function SuccessPage() {
           status?: string;
           payment_status?: string;
           applied_plan?: PaidPlan;
+          credits?: number;
         }>(`/api/stripe/session/${sessionId}`);
         if (!cancelled) {
           applyVerifiedSession(response);
@@ -59,6 +64,7 @@ export default function SuccessPage() {
               status?: string;
               payment_status?: string;
               applied_plan?: PaidPlan;
+              credits?: number;
             }>(`/api/stripe/session/public/${sessionId}`);
             if (!cancelled) {
               applyVerifiedSession(publicResponse);

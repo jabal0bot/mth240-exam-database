@@ -105,9 +105,18 @@ export function ChangePasswordModal({
 
         <div className="p-6 space-y-4">
           {error && (
-            <div className="bg-stamp-red/10 border border-stamp-red text-stamp-red px-4 py-3 rounded font-mono text-sm flex items-start gap-2">
-              <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
-              {error}
+            <div className="bg-stamp-red/10 border border-stamp-red text-stamp-red px-4 py-3 rounded font-mono text-sm flex flex-col gap-2">
+              <div className="flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
+                <span className="flex-1">{error}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setError(null)}
+                className="self-start font-mono text-xs uppercase tracking-wider text-stamp-red hover:text-stamp-red/80 border border-stamp-red/40 px-3 py-1.5 transition-colors"
+              >
+                Clear
+              </button>
             </div>
           )}
 

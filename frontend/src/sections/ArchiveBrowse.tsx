@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ExternalLink, FileText, Loader2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { API_URL } from '../lib/api';
+import { DEFAULT_COURSE_ID } from '../lib/constants';
 import LatexRenderer, { LatexDisplay } from '../components/LatexRenderer';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -107,7 +108,7 @@ export default function ArchiveBrowse({ className = '' }: ArchiveBrowseProps) {
         setLoading(true);
 
         // Fetch questions (public endpoint for landing page)
-        const questionsRes = await fetch(`${API_URL}/api/questions/public?course_id=calc2&limit=20`);
+        const questionsRes = await fetch(`${API_URL}/api/questions/public?course_id=${DEFAULT_COURSE_ID}&limit=20`);
         if (!questionsRes.ok) throw new Error('Failed to fetch questions');
         const questionsData = await questionsRes.json();
 

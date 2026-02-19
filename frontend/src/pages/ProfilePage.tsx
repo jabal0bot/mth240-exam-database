@@ -45,6 +45,7 @@ interface ProfileState {
   readonly user: UserData | null;
   readonly stats: UserStats | null;
   readonly progress: StudyProgressSnapshot | null;
+  readonly courseSlug: string | null;
 }
 
 const initialState: ProfileState = {
@@ -53,6 +54,7 @@ const initialState: ProfileState = {
   user: null,
   stats: null,
   progress: null,
+  courseSlug: null,
 };
 
 export default function ProfilePage() {
@@ -105,6 +107,7 @@ export default function ProfilePage() {
         user,
         stats,
         progress,
+        courseSlug: primaryCourseSlug ?? null,
       });
     };
 
@@ -164,6 +167,7 @@ export default function ProfilePage() {
         />
         <ReadinessCheckpointsBlueprint
           progress={state.progress || undefined}
+          courseSlug={state.courseSlug ?? undefined}
         />
       </main>
 

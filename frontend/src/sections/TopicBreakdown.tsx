@@ -3,6 +3,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Loader2 } from 'lucide-react';
 import { API_URL } from '../lib/api';
+import { DEFAULT_COURSE_ID } from '../lib/constants';
 import ErrorApology from '../components/ErrorApology';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -36,7 +37,7 @@ export default function TopicBreakdown({ className = '' }: TopicBreakdownProps) 
     const fetchTopics = async () => {
       try {
         // Use the public endpoint for topics
-        const res = await fetch(`${API_URL}/api/courses/calc2/topics/public`);
+        const res = await fetch(`${API_URL}/api/courses/${DEFAULT_COURSE_ID}/topics/public`);
         if (!res.ok) throw new Error('Failed to fetch');
         const data = await res.json();
 

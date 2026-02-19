@@ -86,17 +86,17 @@ export default function TechniqueContentReferencePanel({
             {content.algorithm.decisionTree.map((node, index) => (
               <div key={`decision-${index}`} className="rounded-sm border border-blueprint-navy/15 bg-white/60 p-2">
                 <p className="mb-1 font-condensed text-[10px] uppercase tracking-[0.12em] text-pencil-gray">Decision Node {index + 1}</p>
-                <p className="text-sm text-ink-black"><span className="font-semibold">Question:</span> {node.question}</p>
-                <p className="text-sm text-ink-black"><span className="font-semibold">If yes:</span> {toTeachingSentence(node.ifYes, 'Proceed with the yes branch.')}</p>
-                <p className="text-sm text-ink-black"><span className="font-semibold">If no:</span> {toTeachingSentence(node.ifNo, 'Proceed with the no branch.')}</p>
+                <p className="text-sm text-ink-black"><span className="font-semibold">Question:</span> {renderValue(node.question)}</p>
+                <p className="text-sm text-ink-black"><span className="font-semibold">If yes:</span> {renderValue(toTeachingSentence(node.ifYes, 'Proceed with the yes branch.'))}</p>
+                <p className="text-sm text-ink-black"><span className="font-semibold">If no:</span> {renderValue(toTeachingSentence(node.ifNo, 'Proceed with the no branch.'))}</p>
               </div>
             ))}
             {content.algorithm.steps.map((step) => (
               <div key={`step-${step.stepNumber}`} className="rounded-sm border border-blueprint-navy/15 bg-white/60 p-2">
                 <p className="mb-1 font-condensed text-[10px] uppercase tracking-[0.12em] text-pencil-gray">Step {step.stepNumber}</p>
-                <p className="text-sm text-ink-black"><span className="font-semibold">Instruction:</span> {toTeachingSentence(step.instruction, 'Execute this step in sequence.')}</p>
-                <p className="text-sm text-ink-black"><span className="font-semibold">Pitfall:</span> {toTeachingSentence(step.pitfall, 'Watch for sign and setup errors at this step.')}</p>
-                <p className="text-sm text-ink-black"><span className="font-semibold">Check:</span> {toTeachingSentence(step.check, 'Run a quick check before continuing.')}</p>
+                <p className="text-sm text-ink-black"><span className="font-semibold">Instruction:</span> {renderValue(toTeachingSentence(step.instruction, 'Execute this step in sequence.'))}</p>
+                <p className="text-sm text-ink-black"><span className="font-semibold">Pitfall:</span> {renderValue(toTeachingSentence(step.pitfall, 'Watch for sign and setup errors at this step.'))}</p>
+                <p className="text-sm text-ink-black"><span className="font-semibold">Check:</span> {renderValue(toTeachingSentence(step.check, 'Run a quick check before continuing.'))}</p>
               </div>
             ))}
           </div>
@@ -111,7 +111,7 @@ export default function TechniqueContentReferencePanel({
               <div key={`error-${index}`} className="rounded-sm border border-blueprint-navy/15 bg-white/60 p-2">
                 <p className="text-sm text-ink-black"><span className="font-semibold">Symptom:</span> {toTeachingSentence(error.symptom, 'Identify the symptom before applying a fix.')}</p>
                 <p className="text-sm text-ink-black"><span className="font-semibold">Diagnosis:</span> {toTeachingSentence(error.diagnosis, 'Diagnose the error source before rewriting.')}</p>
-                <p className="text-sm text-ink-black"><span className="font-semibold">Fix:</span> {toTeachingSentence(error.fix, 'Apply the corrective move and re-check your setup.')}</p>
+                <p className="text-sm text-ink-black"><span className="font-semibold">Fix:</span> {renderValue(toTeachingSentence(error.fix, 'Apply the corrective move and re-check your setup.'))}</p>
                 <p className="text-sm text-ink-black"><span className="font-semibold">Example:</span> {renderValue(error.example)}</p>
               </div>
             ))}
@@ -129,12 +129,12 @@ export default function TechniqueContentReferencePanel({
                   {example.difficulty} Example • {example.timeEstimate}
                 </p>
                 <p className="text-sm text-ink-black"><span className="font-semibold">Problem:</span> {renderValue(example.problem)}</p>
-                <p className="text-sm text-ink-black"><span className="font-semibold">Key insight:</span> {toTeachingSentence(example.keyInsight, 'Identify the structural insight before computing.')}</p>
+                <p className="text-sm text-ink-black"><span className="font-semibold">Key insight:</span> {renderValue(toTeachingSentence(example.keyInsight, 'Identify the structural insight before computing.'))}</p>
                 {example.solution.map((step) => (
                   <div key={`worked-${index}-step-${step.step}`} className="mt-2 rounded-sm border border-blueprint-navy/10 bg-paper-cream/60 p-2">
                     <p className="font-condensed text-[10px] uppercase tracking-[0.12em] text-pencil-gray">Solution Step {step.step}</p>
                     <p className="text-sm text-ink-black">
-                      {toTeachingLine('Step guidance', step.explanation, 'Step guidance: justify the move before simplifying.')}
+                      {renderValue(toTeachingLine('Step guidance', step.explanation, 'Step guidance: justify the move before simplifying.'))}
                     </p>
                     <div>{renderValue(step.math)}</div>
                   </div>
@@ -156,7 +156,7 @@ export default function TechniqueContentReferencePanel({
                   <p><span className="font-semibold">Integral:</span> {renderValue(question.integral)}</p>
                   <p><span className="font-semibold">Options:</span> {question.options.join(' | ')}</p>
                   <p><span className="font-semibold">Correct option index:</span> {question.correctAnswer}</p>
-                  <p><span className="font-semibold">Explanation:</span> {toTeachingSentence(question.explanation, 'Use the cue to justify the correct option.')}</p>
+                  <p><span className="font-semibold">Explanation:</span> {renderValue(toTeachingSentence(question.explanation, 'Use the cue to justify the correct option.'))}</p>
                 </div>
               ))}
             </div>
@@ -164,9 +164,9 @@ export default function TechniqueContentReferencePanel({
               <p className="font-condensed text-[10px] uppercase tracking-[0.12em] text-pencil-gray">Execution Drill • {content.drillSets.executionDrill.title}</p>
               {content.drillSets.executionDrill.problems.map((problem, index) => (
                 <div key={`execution-p-${index}`} className="mt-2 text-sm text-ink-black">
-                  <p><span className="font-semibold">Problem:</span> {problem.problem}</p>
-                  <p><span className="font-semibold">Answer:</span> {problem.answer}</p>
-                  <p><span className="font-semibold">Hint:</span> {toTeachingSentence(problem.hint, 'Start by classifying the integrand structure.')}</p>
+                  <p><span className="font-semibold">Problem:</span> {renderValue(problem.problem)}</p>
+                  <p><span className="font-semibold">Answer:</span> {renderValue(problem.answer)}</p>
+                  <p><span className="font-semibold">Hint:</span> {renderValue(toTeachingSentence(problem.hint, 'Start by classifying the integrand structure.'))}</p>
                   <p><span className="font-semibold">Difficulty:</span> {problem.difficulty}</p>
                 </div>
               ))}
@@ -198,16 +198,18 @@ export default function TechniqueContentReferencePanel({
           </summary>
           <div className="mt-3 space-y-2">
             <div className="rounded-sm border border-blueprint-navy/15 bg-white/60 p-2">
-              <p className="text-sm text-ink-black"><span className="font-semibold">One-liner:</span> {content.cheatSheet.oneLiner}</p>
+              <p className="text-sm text-ink-black"><span className="font-semibold">One-liner:</span> {renderValue(content.cheatSheet.oneLiner)}</p>
               <p className="text-sm text-ink-black"><span className="font-semibold">When to use:</span> {content.cheatSheet.whenToUse.map((item) => toTeachingSentence(item, 'Confirm pattern match before using this method.')).join(' | ')}</p>
               <p className="text-sm text-ink-black"><span className="font-semibold">Formula:</span> {renderValue(content.cheatSheet.formula)}</p>
-              <p className="text-sm text-ink-black"><span className="font-semibold">Quick check:</span> {toTeachingSentence(content.cheatSheet.quickCheck, 'Verify signs, bounds, and substitutions.')}</p>
+              <p className="text-sm text-ink-black"><span className="font-semibold">Quick check:</span> {renderValue(toTeachingSentence(content.cheatSheet.quickCheck, 'Verify signs, bounds, and substitutions.'))}</p>
             </div>
             <div className="rounded-sm border border-blueprint-navy/15 bg-white/60 p-2">
               <p className="text-sm text-ink-black"><span className="font-semibold">Recognition speed:</span> {toTeachingSentence(content.masteryCriteria.recognitionSpeed, 'Set a recognition target before practice.')}</p>
               <p className="text-sm text-ink-black"><span className="font-semibold">Execution speed:</span> {toTeachingSentence(content.masteryCriteria.executionSpeed, 'Set an execution target for clean work.')}</p>
               <p className="text-sm text-ink-black"><span className="font-semibold">Accuracy target:</span> {toTeachingSentence(content.masteryCriteria.accuracyTarget, 'Set an accuracy threshold before progression.')}</p>
-              <p className="text-sm text-ink-black"><span className="font-semibold">Self-check prompts:</span> {content.masteryCriteria.selfCheckQuestions.map((item) => toTeachingSentence(item, 'State why each step is valid.')).join(' | ')}</p>
+              <p className="text-sm text-ink-black"><span className="font-semibold">Self-check prompts:</span> {content.masteryCriteria.selfCheckQuestions.map((item, i) => (
+                <span key={i}>{renderValue(toTeachingSentence(item, 'State why each step is valid.'))}{i < content.masteryCriteria.selfCheckQuestions.length - 1 ? ' | ' : null}</span>
+              ))}</p>
             </div>
             <div className="rounded-sm border border-blueprint-navy/15 bg-white/60 p-2">
               <p className="text-sm text-ink-black">

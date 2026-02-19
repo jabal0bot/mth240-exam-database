@@ -109,8 +109,8 @@ export class ArchiveErrorBoundary extends Component<
                 a temporary issue.
               </p>
 
-              {/* Technical error details (monospace) */}
-              {error && (
+              {/* Technical error details: only in dev / for admins */}
+              {error && import.meta.env.DEV && (
                 <div className="w-full max-w-md mb-6 p-3 bg-paper-cream border border-pencil-gray/20 rounded">
                   <p className="font-mono text-xs text-pencil-gray/70 break-all">
                     {error.message}
@@ -170,6 +170,7 @@ export function ArchiveErrorFallback({
   message = 'We encountered an error while loading the archive. This might be a temporary issue.',
 }: ArchiveErrorFallbackProps): React.ReactElement {
   const errorMessage = typeof error === 'string' ? error : error?.message;
+  const showTechnicalDetails = import.meta.env.DEV && errorMessage;
 
   return (
     <div className="index-card p-8 max-w-2xl mx-auto">
@@ -192,8 +193,8 @@ export function ArchiveErrorFallback({
           {message}
         </p>
 
-        {/* Technical error details */}
-        {errorMessage && (
+        {/* Technical error details: only in dev */}
+        {showTechnicalDetails && (
           <div className="w-full max-w-md mb-6 p-3 bg-paper-cream border border-pencil-gray/20 rounded">
             <p className="font-mono text-xs text-pencil-gray/70 break-all">
               {errorMessage}
