@@ -25,6 +25,10 @@ jobs:
         working-directory: ./frontend
         run: npm install
 
+      - name: Install Rollup Linux Native Package
+        working-directory: ./frontend
+        run: npm install --no-save @rollup/rollup-linux-x64-gnu
+
       - name: Build frontend
         working-directory: ./frontend
         run: npm run build
