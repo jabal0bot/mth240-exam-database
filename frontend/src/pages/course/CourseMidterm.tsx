@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Timer, Lightbulb, EyeOff, CheckCircle } from 'lucide-react';
-import { apiPost, ApiError, publishCreditBalance } from '../../lib/api';
+import { apiPost, publishCreditBalance } from '../../lib/api';
 import LatexRenderer, { LatexDisplay } from '../../components/LatexRenderer';
 import { PRESETS } from '../../data/midtermPresets';
 import type { MidtermWeightingConfig } from '../../types/midterm';
@@ -12,6 +12,12 @@ import type { DuahHintStage } from '../../data/duahHintBank';
 import { PremiumCoachingPanel } from '../../components/midterm/PremiumCoachingPanel';
 import { resolveDecisionItem } from '../../lib/midtermDecisioning';
 import { PremiumDecisionCheck } from '../../components/midterm/PremiumDecisionCheck';
+import { looksMathLike, toTeachingStep } from '../../lib/teachingCopy';
+import {
+  getEntitlementError,
+  isFeatureLocked,
+  isInsufficientCredits,
+} from '../../lib/entitlements';
 
 // Readonly interfaces (react:components)
 interface Question {
@@ -24,6 +30,19 @@ interface Question {
   readonly points?: number;
   readonly difficulty?: number;
   readonly question_number?: string;
+}
+
+function formatSolutionBlock(raw: string): string {
+  return raw
+    .split(/\n|\\n/)
+    .map((line, index) => {
+      const compact = line.trim();
+      if (!compact) return '';
+      if (looksMathLike(compact)) return compact;
+      return toTeachingStep(compact.replace(/^Step\s+\d+[:.]?\s*/i, ''), index + 1, 'Complete the next algebra move.');
+    })
+    .filter(Boolean)
+    .join('\n');
 }
 
 // Hoisted animation variants (vercel-react-best-practices: no inline objects)
@@ -251,8 +270,13 @@ export default function CourseMidterm() {
         }
       } catch (err: unknown) {
         console.error(err);
-        if (err instanceof ApiError && err.status === 402) {
-          navigate('/upgrade');
+        const entitlement = getEntitlementError(err);
+        if (isFeatureLocked(entitlement)) {
+          navigate(entitlement?.upgrade_path || '/upgrade');
+          return;
+        }
+        if (isInsufficientCredits(entitlement)) {
+          navigate(`${entitlement?.upgrade_path || '/upgrade'}?reason=credits`);
         }
       }
     };
@@ -305,6 +329,7 @@ export default function CourseMidterm() {
   };
 
   const current = questions[currentQuestion - 1];
+  const formattedSolution = current?.solution_steps ? formatSolutionBlock(current.solution_steps) : '';
   const hintEntry = current ? resolveDuahHintEntry(slug, current) : null;
   const decisionItem = current ? resolveDecisionItem(slug, current) : null;
   const learningLinks = current ? getMidtermLearningLinks(slug, current) : {};
@@ -517,10 +542,10 @@ export default function CourseMidterm() {
               variants={solutionVariants}
             >
               <h3 className="font-condensed text-blueprint-navy text-xs uppercase tracking-widest mb-4">
-                Solution
+                Guided Solution
               </h3>
               <div className="font-sans text-ink-black text-sm leading-relaxed whitespace-pre-line">
-                <LatexDisplay tex={current.solution_steps} />
+                <LatexDisplay tex={formattedSolution || current.solution_steps} />
               </div>
               {current.answer && (
                 <motion.div
@@ -530,7 +555,7 @@ export default function CourseMidterm() {
                   transition={{ delay: 0.2 }}
                 >
                   <span className="font-condensed text-[10px] uppercase tracking-widest text-pencil-gray">
-                    Answer: {' '}
+                    Final answer check:{' '}
                   </span>
                   <span className="font-mono text-ink-black">
                     <LatexRenderer tex={current.answer} />
@@ -561,7 +586,7 @@ export default function CourseMidterm() {
                 whileTap={{ scale: 0.98 }}
               >
                 <Lightbulb className="w-4 h-4" />
-                Show Solution
+                Show Guided Solution
               </motion.button>
             </>
           ) : (
@@ -650,10 +675,14 @@ export default function CourseMidterm() {
         onHintStageChange={setActiveHintStage}
         links={learningLinks}
         onOpenTopicAnalysis={() => {
-          if (learningLinks.topicAnalysisPath) navigate(learningLinks.topicAnalysisPath);
+          if (learningLinks.topicAnalysisPath) {
+            navigate(learningLinks.topicAnalysisPath);
+          }
         }}
         onOpenPatternWorkbench={() => {
-          if (learningLinks.patternPath) navigate(learningLinks.patternPath);
+          if (learningLinks.patternPath) {
+            navigate(learningLinks.patternPath);
+          }
         }}
       />
     </motion.div>

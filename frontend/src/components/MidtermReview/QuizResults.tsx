@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import type { ActivityQuizQuestion, WeakPointAnalysis } from '../../types/midtermReview';
 import LatexRenderer from '../LatexRenderer';
+import { toTeachingLine, toTeachingSentence } from '../../lib/teachingCopy';
 
 // ============================================================================
 // Types & Interfaces
@@ -43,30 +44,30 @@ function getScoreMessage(percentage: number): { title: string; description: stri
   if (percentage >= 90) {
     return {
       title: 'Outstanding!',
-      description: 'You have mastered these concepts. Ready for the exam!',
+      description: 'You are consistently classifying and solving these concepts under exam conditions.',
     };
   }
   if (percentage >= 80) {
     return {
       title: 'Great Job!',
-      description: 'Strong understanding with just a few areas to review.',
+      description: 'Strong understanding with a short list of review targets.',
     };
   }
   if (percentage >= 70) {
     return {
       title: 'Good Progress',
-      description: 'You are on the right track. Focus on the weak points below.',
+      description: 'You are on track. Use the weak-point list below as your next drill plan.',
     };
   }
   if (percentage >= 60) {
     return {
       title: 'Keep Practicing',
-      description: 'More practice needed. Review the topics highlighted below.',
+      description: 'More practice is needed. Review the highlighted topics before another attempt.',
     };
   }
   return {
     title: 'Time to Study',
-    description: 'These concepts need more attention. Try the worked examples!',
+    description: 'These concepts need more attention. Rework the guided examples before retrying.',
   };
 }
 
@@ -198,7 +199,10 @@ export default function QuizResults({
 
           <div className="p-6">
             <p className="text-sm text-pencil-gray mb-4">
-              Based on your answers, focus on these areas:
+              {toTeachingSentence(
+                'based on your answers, focus on these areas',
+                'Based on your answers, focus on these areas.'
+              )}
             </p>
 
             <div className="space-y-3">
@@ -218,7 +222,11 @@ export default function QuizResults({
                   <div className="flex-1">
                     <p className="font-medium text-ink-black">{point.topic}</p>
                     <p className="text-sm text-pencil-gray">
-                      {point.wrongCount} question{point.wrongCount > 1 ? 's' : ''} missed
+                      {toTeachingLine(
+                        'Missed count',
+                        `${point.wrongCount} question${point.wrongCount > 1 ? 's' : ''}`,
+                        'Missed count: review this topic in your next practice block.'
+                      )}
                     </p>
                   </div>
                   <AlertTriangle className="w-5 h-5 text-stamp-red/50" />
@@ -353,7 +361,11 @@ export default function QuizResults({
                                   <LatexRenderer tex={step.latex} />
                                 </div>
                                 <p className="text-sm text-pencil-gray">
-                                  {step.explanation}
+                                  {toTeachingLine(
+                                    'Step explanation',
+                                    step.explanation,
+                                    'Step explanation: connect this move to the governing pattern.'
+                                  )}
                                 </p>
                               </div>
                             ))}
@@ -402,7 +414,10 @@ export default function QuizResults({
       >
         <p className="text-sm text-pencil-gray/60 flex items-center justify-center gap-2">
           <HelpCircle className="w-4 h-4" />
-          Retaking the quiz will reset all answers and shuffle the experience
+          {toTeachingSentence(
+            'retaking the quiz will reset all answers and shuffle the experience',
+            'Retaking the quiz resets answers and shuffles question order.'
+          )}
         </p>
       </motion.div>
     </div>

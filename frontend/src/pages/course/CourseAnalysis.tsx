@@ -1,10 +1,11 @@
 import { useEffect, useState, useRef } from 'react';
-import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Lock, ArrowRight, BookOpen, Compass, Grid3X3, AlertCircle } from 'lucide-react';
+import { ArrowRight, BookOpen, Compass, Grid3X3, AlertCircle } from 'lucide-react';
 import ManilaFolderCard from '../../components/MidtermReview/ManilaFolderCard';
 import { API_URL, publishCreditBalance } from '../../lib/api';
 import type { Chapter, DetailedAnalysisResponse } from '../../types/analysis';
+import LockedFeatureGate from '../../components/access/LockedFeatureGate';
 import {
   EASING,
   DURATION,
@@ -12,6 +13,12 @@ import {
   staggerContainer,
   staggerItem,
 } from '../../lib/animations';
+import {
+  buildInsufficientCreditsMessage,
+  isFeatureLocked,
+  isInsufficientCredits,
+  parseEntitlementPayload,
+} from '../../lib/entitlements';
 
 // Helper to determine stamp based on chapter frequency
 const getChapterStamp = (frequency: number): 'CRITICAL' | 'CORE' | 'SUPPLEMENTAL' | undefined => {
@@ -65,92 +72,9 @@ const arrowVariants = {
   hover: { x: 4, transition: { type: 'spring' as const, stiffness: 400 } },
 };
 
-const DEMO_FALLBACK_CHAPTERS: Chapter[] = [
-  {
-    id: 'integration',
-    name: 'Integration',
-    chapterNum: '3',
-    totalQuestions: 142,
-    frequencyScore: 0.84,
-    sections: [
-      {
-        id: 'integration_by_parts',
-        name: 'Integration by Parts',
-        sectionNum: '3.1',
-        totalQuestions: 38,
-        avgDifficulty: 3.1,
-        avgTime: 6,
-        frequency: 0.82,
-        techniques: [],
-      },
-      {
-        id: 'trig_integrals',
-        name: 'Trigonometric Integrals',
-        sectionNum: '3.2',
-        totalQuestions: 31,
-        avgDifficulty: 3.3,
-        avgTime: 7,
-        frequency: 0.75,
-        techniques: [],
-      },
-      {
-        id: 'partial_fractions',
-        name: 'Partial Fractions',
-        sectionNum: '3.3',
-        totalQuestions: 29,
-        avgDifficulty: 3.4,
-        avgTime: 7,
-        frequency: 0.69,
-        techniques: [],
-      },
-    ],
-  },
-  {
-    id: 'differential_equations',
-    name: 'Differential Equations',
-    chapterNum: '4',
-    totalQuestions: 119,
-    frequencyScore: 0.76,
-    sections: [
-      {
-        id: 'separable_de',
-        name: 'Separable Equations',
-        sectionNum: '4.1',
-        totalQuestions: 34,
-        avgDifficulty: 3,
-        avgTime: 6,
-        frequency: 0.78,
-        techniques: [],
-      },
-      {
-        id: 'first_order_linear_de',
-        name: 'First-Order Linear DE',
-        sectionNum: '4.2',
-        totalQuestions: 27,
-        avgDifficulty: 3.2,
-        avgTime: 7,
-        frequency: 0.7,
-        techniques: [],
-      },
-      {
-        id: 'applications_de',
-        name: 'Applied Differential Models',
-        sectionNum: '4.3',
-        totalQuestions: 21,
-        avgDifficulty: 3.4,
-        avgTime: 8,
-        frequency: 0.61,
-        techniques: [],
-      },
-    ],
-  },
-];
-
 export default function CourseAnalysis() {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  const isDemo = searchParams.get('demo') === 'true';
   const [hasAccess, setHasAccess] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [chapters, setChapters] = useState<Chapter[]>([]);
@@ -161,6 +85,17 @@ export default function CourseAnalysis() {
 
   useEffect(() => {
     const load = async () => {
+      const loadPublicAnalysis = async () => {
+        const publicResponse = await fetch(`${API_URL}/api/courses/${slug}/analysis-detailed/public`, {
+          credentials: 'include',
+        });
+        if (!publicResponse.ok) {
+          throw new Error(`Public analysis request failed: ${publicResponse.status}`);
+        }
+        const publicData: DetailedAnalysisResponse = await publicResponse.json();
+        setChapters(publicData.chapters || []);
+      };
+
       try {
         const response = await fetch(`${API_URL}/api/courses/${slug}/analysis-detailed`, {
           headers: { Authorization: `Bearer ${localStorage.getItem('session')}` },
@@ -168,25 +103,25 @@ export default function CourseAnalysis() {
         });
 
         if (response.status === 402) {
-          if (isDemo) {
-            setHasAccess(true);
-            setChapters(DEMO_FALLBACK_CHAPTERS);
+          const payload = parseEntitlementPayload(await response.json().catch(() => null));
+          if (isFeatureLocked(payload)) {
+            await loadPublicAnalysis();
+            setHasAccess(false);
             setIsLoading(false);
             return;
           }
+          if (isInsufficientCredits(payload)) {
+            setError(buildInsufficientCreditsMessage(payload, 'You need more credits to load detailed analysis.'));
+            setIsLoading(false);
+            return;
+          }
+          await loadPublicAnalysis();
           setHasAccess(false);
           setIsLoading(false);
           return;
         }
 
         if (!response.ok) {
-          if (isDemo) {
-            setHasAccess(true);
-            setChapters(DEMO_FALLBACK_CHAPTERS);
-            setError(null);
-            setIsLoading(false);
-            return;
-          }
           console.error('Failed to load analysis:', response.status);
           setError('Failed to load analysis data. Please try again.');
           setIsLoading(false);
@@ -198,27 +133,16 @@ export default function CourseAnalysis() {
           publishCreditBalance(data.credits_remaining);
         }
         setHasAccess(true);
-        if (isDemo && (!data.chapters || data.chapters.length === 0)) {
-          setChapters(DEMO_FALLBACK_CHAPTERS);
-        } else {
-          setChapters(data.chapters || []);
-        }
+        setChapters(data.chapters || []);
         setIsLoading(false);
       } catch (err) {
-        if (isDemo) {
-          setHasAccess(true);
-          setChapters(DEMO_FALLBACK_CHAPTERS);
-          setError(null);
-          setIsLoading(false);
-          return;
-        }
         console.error('Analysis load error:', err);
         setError('An unexpected error occurred. Please try again later.');
         setIsLoading(false);
       }
     };
     load();
-  }, [slug, isDemo]);
+  }, [slug]);
 
   const handleChapterClick = (chapterId: string) => {
     navigate(`/course/${slug}/analysis/chapter/${chapterId}`);
@@ -284,58 +208,6 @@ export default function CourseAnalysis() {
                 Retry
               </button>
             </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (!hasAccess) {
-    return (
-      <div className="min-h-screen bg-paper-cream flex items-center justify-center p-8">
-        <div className="max-w-md w-full">
-          {/* Technical drawing border */}
-          <div className="border-2 border-blueprint-navy p-1">
-            <div className="border border-blueprint-navy/30 p-8 text-center">
-              {/* Drawing number */}
-              <div className="font-mono text-xs text-blueprint-navy/50 uppercase tracking-widest mb-8">
-                Drawing No. ANALYSIS-RESTRICTED
-              </div>
-
-              <div className="w-20 h-20 border-2 border-stamp-red flex items-center justify-center mx-auto mb-6 rotate-3">
-                <Lock className="w-10 h-10 text-stamp-red" strokeWidth={1.5} />
-              </div>
-
-              <h2 className="font-serif text-2xl text-ink-black mb-3">
-                Analysis Restricted
-              </h2>
-
-              <p className="font-sans text-sm text-pencil-gray mb-8 leading-relaxed">
-                Topic frequency analysis and chapter breakdowns require archive access.
-              </p>
-
-              <div className="space-y-3 mb-8 text-left">
-                {['Chapter frequency analysis', 'Section-level breakdowns', 'Technique correlation maps'].map((item, i) => (
-                  <div key={i} className="flex items-center gap-3 font-mono text-xs text-pencil-gray">
-                    <span className="text-stamp-red">—</span>
-                    {item}
-                  </div>
-                ))}
-              </div>
-
-              <button
-                onClick={() => navigate('/upgrade')}
-                className="w-full bg-blueprint-navy text-paper-cream font-mono text-sm uppercase tracking-widest py-4 hover:bg-ink-black transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blueprint-navy"
-              >
-                Unlock Access
-              </button>
-            </div>
-          </div>
-
-          {/* Corner marks */}
-          <div className="flex justify-between mt-2 font-mono text-xs text-blueprint-navy/40 uppercase">
-            <span>Rev. A</span>
-            <span>Sheet 1 of 1</span>
           </div>
         </div>
       </div>
@@ -438,14 +310,28 @@ export default function CourseAnalysis() {
           </div>
         </motion.header>
 
+        {!hasAccess && (
+          <div className="max-w-7xl mx-auto px-6 lg:px-12 pt-6">
+            <p className="font-sans text-sm text-pencil-gray">
+              Preview mode: analysis content is visible but locked. Upgrade to interact with chapter details.
+            </p>
+          </div>
+        )}
+
         {/* Chapter Cards - Scattered Desk Layout */}
-        <main className="p-6 lg:p-12">
-          <motion.div
-            className="max-w-7xl mx-auto"
-            initial="hidden"
-            animate="visible"
-            variants={staggerContainer(STAGGER.loose)}
-          >
+        <LockedFeatureGate
+          locked={!hasAccess}
+          upgradePath={'/upgrade'}
+          title="Archive access required"
+          description="Upgrade to open chapter details, section breakdowns, and linked analysis tools."
+        >
+          <main className="p-6 lg:p-12">
+            <motion.div
+              className="max-w-7xl mx-auto"
+              initial="hidden"
+              animate="visible"
+              variants={staggerContainer(STAGGER.loose)}
+            >
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-12 gap-y-8">
               {chapters.map((chapter, index) => {
                 const stamp = getChapterStamp(chapter.frequencyScore);
@@ -588,8 +474,9 @@ export default function CourseAnalysis() {
                 <ManilaFolderCard slug={slug || ''} />
               </div>
             </div>
-          </motion.div>
-        </main>
+            </motion.div>
+          </main>
+        </LockedFeatureGate>
 
         {/* Footer note */}
         <footer className="p-6 lg:p-12 border-t border-ink-black/10">

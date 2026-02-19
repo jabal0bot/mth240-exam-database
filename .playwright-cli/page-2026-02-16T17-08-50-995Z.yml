@@ -1,0 +1,153 @@
+- generic [ref=e298]:
+  - complementary [ref=e299]:
+    - generic [ref=e300]:
+      - link "Back to Dashboard" [ref=e301] [cursor=pointer]:
+        - /url: /dashboard?demo=true
+        - img [ref=e302]
+        - generic [ref=e304]: Back to Dashboard
+      - heading "Calculus 2" [level=2] [ref=e305]
+      - generic [ref=e306]: Calc II
+    - navigation [ref=e307]:
+      - list [ref=e308]:
+        - listitem [ref=e309]:
+          - link "Course Home" [ref=e310] [cursor=pointer]:
+            - /url: /course/calc2?demo=true
+            - img [ref=e311]
+            - text: Course Home
+        - listitem [ref=e314]:
+          - link "Analysis" [ref=e315] [cursor=pointer]:
+            - /url: /course/calc2/analysis?demo=true
+            - img [ref=e316]
+            - text: Analysis
+        - listitem [ref=e318]:
+          - link "Archive" [ref=e319] [cursor=pointer]:
+            - /url: /course/calc2/archive?demo=true
+            - img [ref=e320]
+            - text: Archive
+    - generic [ref=e323]:
+      - link "0 credits" [ref=e324] [cursor=pointer]:
+        - /url: /upgrade?demo=true
+        - img [ref=e325]
+        - generic [ref=e327]: 0 credits
+      - generic [ref=e328]:
+        - link "Profile" [ref=e329] [cursor=pointer]:
+          - /url: /profile?demo=true
+          - img [ref=e330]
+          - generic [ref=e333]: Profile
+        - button "Sign out" [ref=e334] [cursor=pointer]
+      - generic [ref=e336]: "SYS: ONLINE • DOC: 0082-C2"
+  - main [ref=e338]:
+    - generic [ref=e339]:
+      - generic [ref=e340]:
+        - generic [ref=e341]:
+          - heading "Calculus 2" [level=1] [ref=e342]
+          - generic [ref=e343]: VERIFIED SOURCE
+        - generic [ref=e344]:
+          - generic [ref=e345]:
+            - img [ref=e346]
+            - text: 5 real exams
+          - generic [ref=e349]:
+            - img [ref=e350]
+            - text: 5 questions
+          - generic [ref=e352]:
+            - img [ref=e353]
+            - text: Pattern-mapped
+      - generic [ref=e356]:
+        - link "2 credits Topic Analysis Deep breakdown of what actually appears on exams. Frequency patterns, question types, and hidden traps. Frequency breakdown Question patterns Common traps Study strategies" [ref=e357] [cursor=pointer]:
+          - /url: /course/calc2/analysis?demo=true
+          - generic [ref=e358]:
+            - generic [ref=e359]:
+              - img [ref=e361]
+              - generic [ref=e363]: 2 credits
+            - heading "Topic Analysis" [level=3] [ref=e364]
+            - paragraph [ref=e365]: Deep breakdown of what actually appears on exams. Frequency patterns, question types, and hidden traps.
+            - generic [ref=e366]:
+              - generic [ref=e367]: Frequency breakdown
+              - generic [ref=e368]: Question patterns
+              - generic [ref=e369]: Common traps
+              - generic [ref=e370]: Study strategies
+            - img [ref=e372]
+        - generic [ref=e374]:
+          - generic:
+            - generic:
+              - generic:
+                - generic:
+                  - generic:
+                    - img
+                  - generic: 1 credit / Q
+                - heading "Practice Questions" [level=3]
+                - paragraph: Targeted practice on your weak topics. Each question costs 1 credit.
+                - generic:
+                  - generic: Topic targeting
+                  - generic: Progress tracking
+                  - generic: Hint system
+                  - generic: Step-by-step solutions
+                - generic:
+                  - img
+          - status [ref=e376]:
+            - paragraph [ref=e377]:
+              - img [ref=e378]
+              - text: Starter required
+            - paragraph [ref=e381]: Question practice with full solutions unlocks on Starter and Unlimited.
+            - link "View plans" [ref=e382] [cursor=pointer]:
+              - /url: /upgrade?demo=true
+              - text: View plans
+              - img [ref=e383]
+        - generic [ref=e386]:
+          - generic:
+            - generic:
+              - generic:
+                - generic:
+                  - generic:
+                    - img
+                  - generic: 3 Q / 1 credit
+                - heading "Exam Archive" [level=3]
+                - paragraph: Browse real past exam questions by section, or generate a practice midterm.
+                - generic:
+                  - generic: Browse by section
+                  - generic: Real exam questions
+                  - generic: Practice midterms
+                  - generic: Difficulty filtering
+                - generic:
+                  - img
+          - status [ref=e388]:
+            - paragraph [ref=e389]:
+              - img [ref=e390]
+              - text: Starter required
+            - paragraph [ref=e393]: Archive browsing and full question access unlock on Starter and Unlimited.
+            - link "View plans" [ref=e394] [cursor=pointer]:
+              - /url: /upgrade?demo=true
+              - text: View plans
+              - img [ref=e395]
+        - link "3 credits Practice Midterm Full-length practice exams that match the style and difficulty of real midterms. Easy / Sample / Hard modes Timed simulation Real question mix Performance analysis" [ref=e398] [cursor=pointer]:
+          - /url: /course/calc2/archive?demo=true
+          - generic [ref=e399]:
+            - generic [ref=e400]:
+              - img [ref=e402]
+              - generic [ref=e406]: 3 credits
+            - heading "Practice Midterm" [level=3] [ref=e407]
+            - paragraph [ref=e408]: Full-length practice exams that match the style and difficulty of real midterms.
+            - generic [ref=e409]:
+              - generic [ref=e410]: Easy / Sample / Hard modes
+              - generic [ref=e411]: Timed simulation
+              - generic [ref=e412]: Real question mix
+              - generic [ref=e413]: Performance analysis
+            - img [ref=e415]
+      - button "Available Exams Click to browse questions by exam" [ref=e418] [cursor=pointer]:
+        - img [ref=e420]
+        - generic [ref=e422]:
+          - heading "Available Exams" [level=2] [ref=e423]
+          - paragraph [ref=e424]: Click to browse questions by exam
+        - img [ref=e425]
+      - generic [ref=e428]:
+        - img [ref=e430]
+        - generic [ref=e432]:
+          - 'heading "Study Tip: Start with Topic Analysis" [level=3] [ref=e433]'
+          - paragraph [ref=e434]: Before diving into practice questions, use the Topic Analysis to understand which topics appear most frequently and carry the most points. Focus your time on high-frequency, high-value topics first.
+          - generic [ref=e435]:
+            - generic [ref=e436]:
+              - img [ref=e437]
+              - text: Saves 30% study time
+            - generic [ref=e440]:
+              - img [ref=e441]
+              - text: Higher exam scores

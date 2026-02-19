@@ -18,6 +18,21 @@ export default function SuccessPage() {
     let cancelled = false;
 
     const verifyPayment = async () => {
+      const applyVerifiedSession = (response: {
+        status?: string;
+        payment_status?: string;
+        applied_plan?: PaidPlan;
+      }) => {
+        if (response.applied_plan) setPlan(response.applied_plan);
+        if (response.payment_status === 'paid' || response.status === 'complete') {
+          setState('success');
+          setMessage('Your plan is active. You can start studying right away.');
+          return;
+        }
+        setState('failed');
+        setMessage('Payment is still processing. Please refresh in a moment.');
+      };
+
       const sessionId = searchParams.get('session_id');
       if (!sessionId) {
         if (!cancelled) {
@@ -34,13 +49,29 @@ export default function SuccessPage() {
           applied_plan?: PaidPlan;
         }>(`/api/stripe/session/${sessionId}`);
         if (!cancelled) {
-          if (response.applied_plan) setPlan(response.applied_plan);
-          setState('success');
-          setMessage('Your plan is active. You can start studying right away.');
+          applyVerifiedSession(response);
         }
       } catch (err) {
         if (cancelled) return;
-        if (err instanceof ApiError) {
+        if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
+          try {
+            const publicResponse = await apiGet<{
+              status?: string;
+              payment_status?: string;
+              applied_plan?: PaidPlan;
+            }>(`/api/stripe/session/public/${sessionId}`);
+            if (!cancelled) {
+              applyVerifiedSession(publicResponse);
+            }
+            return;
+          } catch (publicErr) {
+            if (publicErr instanceof ApiError) {
+              setMessage(publicErr.message);
+            } else {
+              setMessage('Unable to verify payment. Please try again.');
+            }
+          }
+        } else if (err instanceof ApiError) {
           setMessage(err.message);
         } else {
           setMessage('Unable to verify payment. Please try again.');
@@ -55,6 +86,8 @@ export default function SuccessPage() {
       cancelled = true;
     };
   }, [searchParams]);
+
+  const resolvedPlan = plan ?? 'starter';
 
   return (
     <div className="min-h-screen bg-paper-cream paper-texture flex items-center justify-center px-4 sm:px-8">
@@ -104,17 +137,17 @@ export default function SuccessPage() {
           <p className="font-sans text-pencil-gray mb-6">{message}</p>
 
           {/* Plan Badge */}
-          {state === 'success' && plan && (
+          {state === 'success' && (
             <div className="mb-6">
               <span
                 className={`inline-flex items-center gap-2 px-4 py-2 font-condensed text-xs uppercase tracking-widest ${
-                  plan === 'unlimited'
+                  resolvedPlan === 'unlimited'
                     ? 'border-2 border-stamp-red text-stamp-red'
                     : 'border-2 border-blueprint-navy text-blueprint-navy'
                 }`}
               >
                 <Sparkles className="w-3 h-3" />
-                {plan === 'unlimited' ? 'Unlimited Plan' : 'Starter Plan'} Activated
+                {resolvedPlan === 'unlimited' ? 'Unlimited Plan' : 'Starter Plan'} Activated
               </span>
             </div>
           )}
@@ -126,7 +159,7 @@ export default function SuccessPage() {
                 You now have access to:
               </p>
               <ul className="space-y-2">
-                {(plan === 'starter'
+                {(resolvedPlan === 'starter'
                   ? [
                       'Full technique library',
                       'Full pattern mastery',

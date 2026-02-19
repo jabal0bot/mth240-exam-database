@@ -1,44 +1,71 @@
 import { useEffect, useState } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
-import { ArrowLeft, BookOpen, Brain, Lock, ChevronRight, Target, Clock, BarChart3 } from 'lucide-react';
+import { useParams, Link } from 'react-router-dom';
+import { ArrowLeft, BookOpen, Brain, ChevronRight, Target, Clock, BarChart3 } from 'lucide-react';
 import { API_URL, publishCreditBalance } from '../../lib/api';
 import LatexRenderer from '../../components/LatexRenderer';
 import { getTechniqueMetadata } from '../../data/techniqueMetadata';
 import type { Chapter, DetailedAnalysisResponse } from '../../types/analysis';
+import LockedFeatureGate from '../../components/access/LockedFeatureGate';
+import {
+  buildInsufficientCreditsMessage,
+  isFeatureLocked,
+  isInsufficientCredits,
+  parseEntitlementPayload,
+} from '../../lib/entitlements';
 
 export default function CourseAnalysisChapter() {
   const { slug, chapterId } = useParams<{ slug: string; chapterId: string }>();
-  const navigate = useNavigate();
   const [hasAccess, setHasAccess] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [chapter, setChapter] = useState<Chapter | null>(null);
   const [activeSectionId, setActiveSectionId] = useState<string>('');
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     const load = async () => {
+      const loadPublicAnalysis = async (): Promise<DetailedAnalysisResponse> => {
+        const publicResponse = await fetch(`${API_URL}/api/courses/${slug}/analysis-detailed/public`, {
+          credentials: 'include',
+        });
+        if (!publicResponse.ok) {
+          throw new Error(`Public analysis request failed: ${publicResponse.status}`);
+        }
+        return publicResponse.json() as Promise<DetailedAnalysisResponse>;
+      };
+
       try {
+        let data: DetailedAnalysisResponse;
+
         const response = await fetch(`${API_URL}/api/courses/${slug}/analysis-detailed`, {
           headers: { Authorization: `Bearer ${localStorage.getItem('session')}` },
           credentials: 'include',
         });
 
         if (response.status === 402) {
-          setHasAccess(false);
-          setIsLoading(false);
-          return;
-        }
-
-        if (!response.ok) {
+          const payload = parseEntitlementPayload(await response.json().catch(() => null));
+          if (isFeatureLocked(payload)) {
+            data = await loadPublicAnalysis();
+            setHasAccess(false);
+          } else if (isInsufficientCredits(payload)) {
+            setError(buildInsufficientCreditsMessage(payload, 'You need more credits to open chapter analysis.'));
+            setIsLoading(false);
+            return;
+          } else {
+            data = await loadPublicAnalysis();
+            setHasAccess(false);
+          }
+        } else if (!response.ok) {
           console.error('Failed to load analysis:', response.status);
+          setError('Failed to load chapter analysis. Please try again.');
           setIsLoading(false);
           return;
+        } else {
+          data = await response.json();
+          setHasAccess(true);
+          if (typeof data.credits_remaining === 'number' && Number.isFinite(data.credits_remaining)) {
+            publishCreditBalance(data.credits_remaining);
+          }
         }
-
-        const data: DetailedAnalysisResponse = await response.json();
-        if (typeof data.credits_remaining === 'number' && Number.isFinite(data.credits_remaining)) {
-          publishCreditBalance(data.credits_remaining);
-        }
-        setHasAccess(true);
 
         const foundChapter = data.chapters?.find((c) => c.id === chapterId);
         if (foundChapter) {
@@ -50,11 +77,14 @@ export default function CourseAnalysisChapter() {
         setIsLoading(false);
       } catch (err) {
         console.error('Analysis load error:', err);
+        setError('An unexpected error occurred while loading chapter analysis.');
         setIsLoading(false);
       }
     };
     load();
-  }, [slug, chapterId]);
+  }, [chapterId, slug]);
+
+  const routeWithDemo = (path: string) => path;
 
   const activeSection = chapter?.sections.find((s) => s.id === activeSectionId);
 
@@ -76,42 +106,12 @@ export default function CourseAnalysisChapter() {
     );
   }
 
-  if (!hasAccess) {
-    return (
-      <div className="min-h-screen bg-paper-cream flex items-center justify-center p-8">
-        <div className="max-w-md w-full">
-          <div className="border-2 border-blueprint-navy p-1">
-            <div className="border border-blueprint-navy/30 p-8 text-center">
-              <div className="font-mono text-xs text-blueprint-navy/50 uppercase tracking-widest mb-8">
-                Drawing No. CHAPTER-RESTRICTED
-              </div>
-              <div className="w-20 h-20 border-2 border-stamp-red flex items-center justify-center mx-auto mb-6 rotate-3">
-                <Lock className="w-10 h-10 text-stamp-red" strokeWidth={1.5} />
-              </div>
-              <h2 className="font-serif text-2xl text-ink-black mb-3">Chapter Restricted</h2>
-              <p className="font-sans text-sm text-pencil-gray mb-8 leading-relaxed">
-                Detailed section analysis and technique breakdowns require archive access.
-              </p>
-              <button onClick={() => navigate('/upgrade')} className="w-full bg-blueprint-navy text-paper-cream font-mono text-sm uppercase tracking-widest py-4 hover:bg-ink-black transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blueprint-navy">
-                Unlock Access
-              </button>
-            </div>
-          </div>
-          <div className="flex justify-between mt-2 font-mono text-xs text-blueprint-navy/40 uppercase">
-            <span>Rev. A</span>
-            <span>Sheet 1 of 1</span>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
   if (!chapter) {
     return (
       <div className="min-h-screen bg-paper-cream p-8 lg:p-16">
         <div className="max-w-7xl mx-auto text-center py-16">
-          <p className="font-serif text-xl text-ink-black mb-4">Chapter not found.</p>
-          <Link to={`/course/${slug}/analysis`} className="inline-flex items-center gap-2 text-blueprint-navy hover:underline font-mono text-sm uppercase tracking-widest focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blueprint-navy">
+          <p className="font-serif text-xl text-ink-black mb-4">{error || 'Chapter not found.'}</p>
+          <Link to={routeWithDemo(`/course/${slug}/analysis`)} className="inline-flex items-center gap-2 text-blueprint-navy hover:underline font-mono text-sm uppercase tracking-widest focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blueprint-navy">
             <ArrowLeft className="w-4 h-4" />
             Back to Analysis
           </Link>
@@ -137,7 +137,7 @@ export default function CourseAnalysisChapter() {
               <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
               <span className="uppercase">{slug}</span>
               <span className="text-pencil-gray/40" aria-hidden="true">/</span>
-              <Link to={`/course/${slug}/analysis`} className="hover:text-blueprint-navy transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blueprint-navy">Analysis</Link>
+              <Link to={routeWithDemo(`/course/${slug}/analysis`)} className="hover:text-blueprint-navy transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blueprint-navy">Analysis</Link>
               <span className="text-pencil-gray/40" aria-hidden="true">/</span>
               <span className="text-blueprint-navy" aria-current="page">Chapter {chapter.chapterNum}</span>
             </nav>
@@ -175,9 +175,23 @@ export default function CourseAnalysisChapter() {
           </div>
         </header>
 
-        <main className="p-6 lg:p-12">
-          <div className="max-w-7xl mx-auto">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        {!hasAccess && (
+          <div className="max-w-7xl mx-auto px-6 lg:px-12 pt-6">
+            <p className="font-sans text-sm text-pencil-gray">
+              Preview mode: chapter analysis is visible but locked. Upgrade to interact with sections and linked practice.
+            </p>
+          </div>
+        )}
+
+        <LockedFeatureGate
+          locked={!hasAccess}
+          upgradePath={routeWithDemo('/upgrade')}
+          title="Archive access required"
+          description="Upgrade to open chapter sections, practice links, and full topic briefings."
+        >
+          <main className="p-6 lg:p-12">
+            <div className="max-w-7xl mx-auto">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
               <div className="lg:col-span-4 space-y-3">
                 <div className="font-mono text-xs uppercase tracking-widest text-pencil-gray mb-4 flex items-center gap-2">
                   <Target className="w-3.5 h-3.5" aria-hidden="true" />
@@ -270,7 +284,7 @@ export default function CourseAnalysisChapter() {
                               return (
                                 <Link
                                   key={technique.id}
-                                  to={`/course/${slug}/practice?technique=${technique.id}`}
+                                  to={routeWithDemo(`/course/${slug}/practice?technique=${technique.id}`)}
                                   className="group flex items-center gap-2 px-4 py-2 bg-paper-cream border border-ink-black/10 hover:border-blueprint-navy hover:bg-blueprint-navy/5 transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blueprint-navy"
                                 >
                                   <Brain className="w-3.5 h-3.5 text-pencil-gray group-hover:text-blueprint-navy" aria-hidden="true" />
@@ -296,7 +310,7 @@ export default function CourseAnalysisChapter() {
                               .map((q, idx) => (
                                 <Link
                                   key={q.id}
-                                  to={`/course/${slug}/question/${q.id}`}
+                                  to={routeWithDemo(`/course/${slug}/question/${q.id}`)}
                                   className="block p-4 bg-paper-cream border border-ink-black/10 hover:border-blueprint-navy transition-all group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blueprint-navy"
                                 >
                                   <div className="flex items-start justify-between gap-4">
@@ -319,7 +333,7 @@ export default function CourseAnalysisChapter() {
 
                       <div className="pt-6 border-t border-ink-black/10 flex flex-wrap gap-4">
                         <Link
-                          to={`/course/${slug}/analysis/${activeSectionId}`}
+                          to={routeWithDemo(`/course/${slug}/analysis/${activeSectionId}`)}
                           className="inline-flex items-center gap-3 bg-highlighter-yellow text-ink-black px-8 py-4 font-mono text-sm uppercase tracking-widest hover:bg-yellow-400 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-highlighter-yellow"
                         >
                           <BookOpen className="w-4 h-4" aria-hidden="true" />
@@ -327,7 +341,7 @@ export default function CourseAnalysisChapter() {
                           <ChevronRight className="w-4 h-4" aria-hidden="true" />
                         </Link>
                         <Link
-                          to={`/course/${slug}/practice?section=${activeSectionId}`}
+                          to={routeWithDemo(`/course/${slug}/practice?section=${activeSectionId}`)}
                           className="inline-flex items-center gap-3 bg-blueprint-navy text-paper-cream px-8 py-4 font-mono text-sm uppercase tracking-widest hover:bg-ink-black transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blueprint-navy"
                         >
                           <Brain className="w-4 h-4" aria-hidden="true" />
@@ -347,19 +361,20 @@ export default function CourseAnalysisChapter() {
                 )}
               </div>
             </div>
-          </div>
-        </main>
-
-        <footer className="p-6 lg:p-12 border-t border-ink-black/10">
-          <div className="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-4 font-mono text-xs uppercase tracking-widest text-pencil-gray/60">
-            <div className="flex items-center gap-4">
-              <span>Drawing No. CHAPTER-{chapter.chapterNum}-{slug?.toUpperCase()}-2025</span>
-              <span className="text-pencil-gray/30" aria-hidden="true">|</span>
-              <span>Rev. B</span>
             </div>
-            <div>Based on exam data 2015–2025</div>
-          </div>
-        </footer>
+          </main>
+
+          <footer className="p-6 lg:p-12 border-t border-ink-black/10">
+            <div className="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-4 font-mono text-xs uppercase tracking-widest text-pencil-gray/60">
+              <div className="flex items-center gap-4">
+                <span>Drawing No. CHAPTER-{chapter.chapterNum}-{slug?.toUpperCase()}-2025</span>
+                <span className="text-pencil-gray/30" aria-hidden="true">|</span>
+                <span>Rev. B</span>
+              </div>
+              <div>Based on exam data 2015–2025</div>
+            </div>
+          </footer>
+        </LockedFeatureGate>
       </div>
     </div>
   );

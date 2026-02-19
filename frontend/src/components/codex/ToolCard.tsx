@@ -60,7 +60,7 @@ export const ToolCard: React.FC<ToolCardProps> = ({
   return (
     <div
       className={`
-        relative overflow-hidden rounded-sm
+        relative overflow-hidden rounded-sm cursor-pointer
         transition-all duration-300 ease-out
         hover:-translate-y-1
         ${isSelected ? 'shadow-xl' : 'shadow-md hover:shadow-lg'}

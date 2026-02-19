@@ -1,0 +1,135 @@
+- generic [ref=e3]:
+  - complementary [ref=e4]:
+    - generic [ref=e5]:
+      - link "Back to Dashboard" [ref=e6] [cursor=pointer]:
+        - /url: /dashboard?demo=true
+        - img [ref=e7]
+        - generic [ref=e9]: Back to Dashboard
+      - heading "Calculus 2" [level=2] [ref=e10]
+      - generic [ref=e11]: Calc II
+    - navigation [ref=e12]:
+      - list [ref=e13]:
+        - listitem [ref=e14]:
+          - link "Course Home" [ref=e15] [cursor=pointer]:
+            - /url: /course/calc2?demo=true
+            - img [ref=e16]
+            - text: Course Home
+        - listitem [ref=e19]:
+          - link "Analysis" [active] [ref=e20] [cursor=pointer]:
+            - /url: /course/calc2/analysis?demo=true
+            - img [ref=e21]
+            - text: Analysis
+        - listitem [ref=e23]:
+          - link "Archive" [ref=e24] [cursor=pointer]:
+            - /url: /course/calc2/archive?demo=true
+            - img [ref=e25]
+            - text: Archive
+    - generic [ref=e28]:
+      - link "0 credits" [ref=e29] [cursor=pointer]:
+        - /url: /upgrade?demo=true
+        - img [ref=e30]
+        - generic [ref=e32]: 0 credits
+      - generic [ref=e33]:
+        - link "Profile" [ref=e34] [cursor=pointer]:
+          - /url: /profile?demo=true
+          - img [ref=e35]
+          - generic [ref=e38]: Profile
+        - button "Sign out" [ref=e39] [cursor=pointer]
+      - generic [ref=e41]: "SYS: ONLINE • DOC: 0082-C2"
+  - main [ref=e43]:
+    - generic [ref=e100]:
+      - generic [ref=e102]:
+        - generic [ref=e103]:
+          - img [ref=e104]
+          - generic [ref=e106]: calc2
+          - generic [ref=e107]: /
+          - generic [ref=e108]: Analysis
+        - generic [ref=e109]:
+          - generic [ref=e110]:
+            - heading "Topic Analysis" [level=1] [ref=e111]:
+              - text: Topic
+              - text: Analysis
+            - paragraph [ref=e112]: Frequency analysis of exam topics from 2015–2025. Based on 5 questions across 1 chapters.
+          - generic [ref=e113]:
+            - generic [ref=e116]: Critical
+            - generic [ref=e119]: Core
+            - generic [ref=e122]: Supplemental
+      - paragraph [ref=e124]: "Preview mode: analysis content is visible but locked. Upgrade to interact with chapter details."
+      - generic [ref=e125]:
+        - generic:
+          - main:
+            - generic:
+              - generic:
+                - 'button "Chapter 3: Integration"':
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: "3"
+                          - generic: Ch. 3
+                        - generic: SUPPLEMENTAL
+                      - heading "Integration" [level=2]
+                      - generic:
+                        - generic:
+                          - img
+                          - generic: 5 questions
+                        - generic:
+                          - img
+                          - generic: 4 sections
+                        - generic:
+                          - generic: "Freq:"
+                          - generic: 25%
+                      - generic:
+                        - generic:
+                          - generic: 3.1 Integration by Parts
+                          - generic: "2"
+                        - generic:
+                          - generic: 3.2 Trigonometric Integrals
+                          - generic: "1"
+                        - generic:
+                          - generic: 3.3 Trigonometric Substitution
+                          - generic: "1"
+                        - generic: +1 more sections
+                      - generic:
+                        - generic: Click to explore
+                        - generic:
+                          - img
+              - generic:
+                - generic:
+                  - generic:
+                    - link "Access Midterm Review materials":
+                      - /url: /course/calc2/midterm-review?demo=true
+                      - img
+                      - generic:
+                        - img
+                        - generic:
+                          - generic: CLASSIFIED
+                          - generic:
+                            - generic:
+                              - generic:
+                                - img
+                              - generic:
+                                - heading "Midterm Review" [level=2]
+                                - paragraph: Comprehensive study materials and practice activities for exam preparation.
+                            - generic:
+                              - generic: 11Activities
+                              - generic:
+                                - img
+                          - generic:
+                            - generic: Confidential Study Materials
+                            - generic: Ref. MIDTERM-2025
+        - status [ref=e127]:
+          - paragraph [ref=e128]:
+            - img [ref=e129]
+            - text: Archive access required
+          - paragraph [ref=e132]: Upgrade to open chapter details, section breakdowns, and linked analysis tools.
+          - link "View plans" [ref=e133] [cursor=pointer]:
+            - /url: /upgrade?demo=true
+            - text: View plans
+            - img [ref=e134]
+      - generic [ref=e138]:
+        - generic [ref=e139]:
+          - generic [ref=e140]: Drawing No. ANALYSIS-CALC2-2025
+          - generic [ref=e141]: "|"
+          - generic [ref=e142]: Rev. B
+        - generic [ref=e143]: Based on exam data 2015–2025

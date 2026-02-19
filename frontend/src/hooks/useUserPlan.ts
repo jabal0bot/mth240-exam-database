@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { apiGet } from '../lib/api';
-
-export type UserPlan = 'free' | 'starter' | 'unlimited';
+import { normalizeUserPlan, type UserPlan } from '../lib/planAccess';
 
 interface UserResponse {
   readonly plan?: UserPlan;
@@ -9,12 +8,6 @@ interface UserResponse {
     readonly plan?: UserPlan;
   };
 }
-
-const normalizePlan = (plan: string): UserPlan => {
-  if (plan === 'unlimited') return 'unlimited';
-  if (plan === 'starter' || plan === 'basic') return 'starter';
-  return 'free';
-};
 
 export function useUserPlan() {
   const [plan, setPlan] = useState<UserPlan>('free');
@@ -28,7 +21,7 @@ export function useUserPlan() {
         const response = await apiGet<UserResponse>('/api/auth/me');
         if (!isMounted) return;
         const plan = response.user?.plan ?? response.plan ?? 'free';
-        setPlan(normalizePlan(plan));
+        setPlan(normalizeUserPlan(plan));
       } catch (err) {
         console.error('Failed to load plan status:', err);
         if (isMounted) setPlan('free');

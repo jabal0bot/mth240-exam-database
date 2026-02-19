@@ -8,6 +8,7 @@ import {
 import { apiGet } from '../../lib/api';
 import { markTopicBriefingRead } from '../../lib/studyProgress';
 import LatexRenderer from '../../components/LatexRenderer';
+import { humanizeIdentifier, toTeachingLine, toTeachingSentence } from '../../lib/teachingCopy';
 import { type IBPTypeContent as IBPTypeContentData } from '../../data/ibpTypes';
 import IBPBriefingPage from '../../components/IBP/IBPBriefingPage';
 import TopicBriefingPage from '../../components/TopicBriefing/TopicBriefingPage';
@@ -176,7 +177,24 @@ export default function TopicAnalysisDetail() {
   useEffect(() => {
     if (!slug || !topicId) return;
     markTopicBriefingRead(slug, topicId);
-  }, [slug, topicId]);
+
+    // Save last viewed topic for "Continue" button on dashboard
+    const saveLastViewedTopic = () => {
+      if (typeof window === 'undefined' || !briefing?.topic) return;
+      try {
+        const key = `arkived:last-topic:${slug}`;
+        const data = {
+          id: urlTopicId || topicId,
+          name: briefing.topic.name,
+          sectionNum: briefing.topic.section,
+        };
+        localStorage.setItem(key, JSON.stringify(data));
+      } catch {
+        // Ignore localStorage errors
+      }
+    };
+    saveLastViewedTopic();
+  }, [slug, topicId, urlTopicId, briefing?.topic]);
 
   useEffect(() => {
     const load = async () => {
@@ -313,7 +331,7 @@ export default function TopicAnalysisDetail() {
           {topic.name}
         </h1>
         <p className="font-sans text-pencil-gray max-w-2xl">
-          {topic.description}
+          {toTeachingSentence(topic.description, 'Review this topic through structure-first exam reasoning.')}
         </p>
       </motion.div>
 
@@ -437,7 +455,9 @@ export default function TopicAnalysisDetail() {
                 {pitfalls.map((pitfall: string, idx: number) => (
                   <li key={idx} className="flex items-start gap-3">
                     <span className="font-mono text-stamp-red text-xs mt-0.5">{String(idx + 1).padStart(2, '0')}</span>
-                    <span className="font-sans text-ink-black text-sm">{pitfall}</span>
+                    <span className="font-sans text-ink-black text-sm">
+                      {toTeachingLine('Avoid this trap', pitfall, 'Avoid this trap: verify your setup before continuing.')}
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -457,7 +477,9 @@ export default function TopicAnalysisDetail() {
                 {study_strategy.map((tip: string, idx: number) => (
                   <li key={idx} className="flex items-start gap-3">
                     <span className="font-mono text-blueprint-navy text-xs mt-0.5">{String(idx + 1).padStart(2, '0')}</span>
-                    <span className="font-sans text-ink-black text-sm">{tip}</span>
+                    <span className="font-sans text-ink-black text-sm">
+                      {toTeachingLine('Lab move', tip, 'Lab move: classify the form before committing to a technique.')}
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -481,7 +503,7 @@ export default function TopicAnalysisDetail() {
                     className="flex items-center justify-between p-3 bg-paper-aged hover:bg-blueprint-navy/5 transition-colors rounded"
                   >
                     <span className="font-sans text-sm text-ink-black truncate">
-                      {tech.id.replace(/_/g, ' ')}
+                      {humanizeIdentifier(tech.id)}
                     </span>
                     <span className="font-mono text-xs text-blueprint-navy ml-2">{tech.count}</span>
                   </Link>
@@ -506,7 +528,7 @@ export default function TopicAnalysisDetail() {
                     to={`/course/${slug}/analysis/${link.topic_id}`}
                     className="topic-tag hover:bg-blueprint-navy hover:text-paper-cream transition-colors"
                   >
-                    {link.topic_id.replace(/_/g, ' ')} ({Math.round(link.coappear_rate * 100)}%)
+                    {humanizeIdentifier(link.topic_id)} ({Math.round(link.coappear_rate * 100)}%)
                   </Link>
                 ))}
               </div>
@@ -528,7 +550,9 @@ export default function TopicAnalysisDetail() {
               {question_types.map((type: string, idx: number) => (
                 <li key={idx} className="flex items-start gap-3 p-3 bg-paper-aged rounded">
                   <span className="font-mono text-blueprint-navy text-xs">{idx + 1}.</span>
-                  <span className="font-mono text-ink-black text-sm">{type}</span>
+                  <span className="font-mono text-ink-black text-sm">
+                    {toTeachingSentence(type, 'Classify the stem before selecting a method.')}
+                  </span>
                 </li>
               ))}
             </ul>
@@ -545,7 +569,9 @@ export default function TopicAnalysisDetail() {
                   <div className="flex items-start justify-between mb-3">
                     <div>
                       <h4 className="font-serif text-lg text-ink-black">{pattern.name}</h4>
-                      <p className="font-mono text-sm text-pencil-gray">{pattern.canonical_form}</p>
+                      <p className="font-mono text-sm text-pencil-gray">
+                        {toTeachingLine('Canonical form', pattern.canonical_form, 'Canonical form: match the stem to this structure first.')}
+                      </p>
                     </div>
                     <div className="text-right">
                       <span className="font-mono text-2xl text-blueprint-navy">{pattern.appearance_count}</span>
@@ -649,7 +675,9 @@ export default function TopicAnalysisDetail() {
                   <div className="w-5 h-5 border border-pencil-gray/30 rounded flex items-center justify-center flex-shrink-0 mt-0.5">
                     <CheckCircle2 className="w-3 h-3 text-pencil-gray/30" />
                   </div>
-                  <span className="font-sans text-ink-black text-sm">{item}</span>
+                  <span className="font-sans text-ink-black text-sm">
+                    {toTeachingLine('Confidence check', item, 'Confidence check: explain your setup before computing.')}
+                  </span>
                 </li>
               ))}
             </ul>
@@ -663,8 +691,10 @@ export default function TopicAnalysisDetail() {
                   Ready to practice {topic.name}?
                 </h3>
                 <p className="font-sans text-paper-cream/70 text-sm">
-                  Start with {practice_recommendation.target_questions} targeted questions covering
-                  the most common patterns.
+                  {toTeachingSentence(
+                    `start with ${practice_recommendation.target_questions} targeted questions that cover the most common patterns`,
+                    'Start with targeted questions that cover the highest-yield patterns.'
+                  )}
                 </p>
               </div>
               <button

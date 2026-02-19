@@ -2,6 +2,7 @@ import { useState, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Check, X, RotateCcw, Trophy, ChevronLeft, ChevronRight, Eye, EyeOff, Compass, Ruler } from 'lucide-react';
 import LatexRenderer from '../LatexRenderer';
+import { toTeachingLine, toTeachingSentence } from '../../lib/teachingCopy';
 import type { PreReqWarmupQuiz, PreReqQuestion, QuizOption } from '../../types/midtermReview';
 
 interface Calc1QuizProps {
@@ -261,7 +262,11 @@ export default function Calc1Quiz({ quiz, className = '', onRecordAttempt }: Cal
                   {/* Question Text */}
                   <div className="mb-6">
                     <p className="font-sans text-pencil-gray text-sm mb-4">
-                      {currentQuestion.questionLatex}
+                      {toTeachingLine(
+                        'Prompt context',
+                        currentQuestion.questionLatex,
+                        'Prompt context: identify what must be solved before choosing an option.'
+                      )}
                     </p>
                     <div className="font-serif text-xl lg:text-2xl text-ink-black leading-relaxed text-center py-6">
                       <LatexRenderer tex={currentQuestion.promptLatex} />
@@ -316,7 +321,13 @@ export default function Calc1Quiz({ quiz, className = '', onRecordAttempt }: Cal
                           <div className="flex-grow">
                             <LatexRenderer tex={option.latex} className="text-base" />
                             {showMistakeModel && option.mistakeModel && (
-                              <p className="mt-2 text-xs text-stamp-red/90">{option.mistakeModel}</p>
+                              <p className="mt-2 text-xs text-stamp-red/90">
+                                {toTeachingLine(
+                                  'Why this distractor fails',
+                                  option.mistakeModel,
+                                  'Why this distractor fails: it breaks the setup logic.'
+                                )}
+                              </p>
                             )}
                           </div>
 
@@ -373,7 +384,10 @@ export default function Calc1Quiz({ quiz, className = '', onRecordAttempt }: Cal
                           <>
                             <X className="w-6 h-6 text-stamp-red" />
                             <span className="font-serif text-lg text-stamp-red">
-                              Incorrect. The correct answer is {currentQuestion.correctAnswer}.
+                              {toTeachingSentence(
+                                `incorrect, the correct answer is ${currentQuestion.correctAnswer}`,
+                                `Incorrect. The correct answer is ${currentQuestion.correctAnswer}.`
+                              )}
                             </span>
                           </>
                         )}
@@ -474,18 +488,26 @@ export default function Calc1Quiz({ quiz, className = '', onRecordAttempt }: Cal
                         <div className="absolute left-8 top-6 w-3 h-px bg-blueprint-navy/20" />
 
                         {/* Step Content */}
-                        <div className="space-y-2">
-                          <div className="font-sans text-ink-black leading-relaxed">
-                            <LatexRenderer tex={step.latex} />
-                          </div>
-                          <p className="text-sm text-pencil-gray">{step.explanation}</p>
+                          <div className="space-y-2">
+                            <div className="font-sans text-ink-black leading-relaxed">
+                              <LatexRenderer tex={step.latex} />
+                            </div>
+                          <p className="text-sm text-pencil-gray">
+                            {toTeachingLine(
+                              'Step explanation',
+                              step.explanation,
+                              'Step explanation: justify this move before continuing.'
+                            )}
+                          </p>
                         </div>
                       </motion.div>
                     ))}
                   </div>
                 ) : (
                   <div className="text-center py-8">
-                    <p className="font-sans text-pencil-gray">Solution steps not available.</p>
+                    <p className="font-sans text-pencil-gray">
+                      Guided solution steps are not available for this item yet.
+                    </p>
                   </div>
                 )}
 
@@ -500,7 +522,7 @@ export default function Calc1Quiz({ quiz, className = '', onRecordAttempt }: Cal
                         {currentQuestion.commonPitfalls.map((pitfall, index) => (
                           <li key={index} className="flex items-start gap-2 text-sm text-ink-black">
                             <span className="text-stamp-red mt-1">&bull;</span>
-                            {pitfall}
+                            {toTeachingSentence(pitfall, 'Check signs and setup before moving to the next line.')}
                           </li>
                         ))}
                       </ul>

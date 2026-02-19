@@ -21,7 +21,7 @@ describe('LoginPage forgot password link', () => {
       </MemoryRouter>
     );
 
-    const forgotLink = screen.getByRole('link', { name: 'Forgot password?' });
+    const forgotLink = screen.getByRole('link', { name: 'Forgot?' });
     expect(forgotLink).toHaveAttribute('href', '/forgot-password');
   });
 });

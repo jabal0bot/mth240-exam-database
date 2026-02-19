@@ -2,6 +2,13 @@ import React, { useEffect, useState, useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 import { TechnicalStamp } from './TechnicalStamp';
 import { API_URL, publishCreditBalance } from '../../lib/api';
+import { humanizeIdentifier, toTeachingLine, toTeachingSentence } from '../../lib/teachingCopy';
+import {
+  buildInsufficientCreditsMessage,
+  isFeatureLocked,
+  isInsufficientCredits,
+  parseEntitlementPayload,
+} from '../../lib/entitlements';
 import LatexRenderer from '../LatexRenderer';
 import type {
   Chapter,
@@ -83,7 +90,7 @@ const LoadingState: React.FC = () => (
           <span className="dot">.</span>
         </span>
       </div>
-      <p className="loading-subtext">Fetching chapter and section data</p>
+      <p className="loading-subtext">Collecting chapter, section, and technique guidance.</p>
     </div>
   </div>
 );
@@ -156,7 +163,7 @@ const EmptyState: React.FC = () => (
       </div>
       <h2 className="empty-title">No Analysis Data</h2>
       <p className="empty-message">
-        This course doesn&apos;t have any topic analysis data available yet.
+        Detailed topic analysis has not been published for this course yet.
       </p>
     </div>
   </div>
@@ -217,7 +224,7 @@ const TechniqueCard: React.FC<{
       }}
     >
       <header className="technique-header">
-        <h4 className="technique-name">{technique.id.replace(/_/g, ' ')}</h4>
+        <h4 className="technique-name">{humanizeIdentifier(technique.id)}</h4>
         <div className="technique-stats">
           <span className="technique-count" title="Dedicated questions">
             {technique.count}
@@ -359,7 +366,7 @@ const SectionCard: React.FC<{
             </div>
           ) : (
             <div className="no-techniques">
-              <p>No techniques recorded for this section.</p>
+              <p>No techniques have been tagged for this section yet.</p>
             </div>
           )}
         </div>
@@ -504,9 +511,28 @@ export const TopicAnalysisDisplay: React.FC<TopicAnalysisDisplayProps> = ({
         });
 
         if (response.status === 402) {
+          const payload = parseEntitlementPayload(await response.json().catch(() => null));
+          if (isFeatureLocked(payload)) {
+            setError({
+              type: 'payment_required',
+              message: payload?.message || 'Premium access required to view detailed analysis',
+              retryable: false,
+            });
+            setLoadingState('error');
+            return;
+          }
+          if (isInsufficientCredits(payload)) {
+            setError({
+              type: 'payment_required',
+              message: buildInsufficientCreditsMessage(payload, 'You need more credits to load detailed analysis.'),
+              retryable: false,
+            });
+            setLoadingState('error');
+            return;
+          }
           setError({
             type: 'payment_required',
-            message: 'Premium access required to view detailed analysis',
+            message: 'Access to detailed analysis is currently unavailable.',
             retryable: false,
           });
           setLoadingState('error');
@@ -598,7 +624,7 @@ export const TopicAnalysisDisplay: React.FC<TopicAnalysisDisplayProps> = ({
         <div className="header-content">
           <h1 className="analysis-title">Topic Analysis</h1>
           <p className="analysis-subtitle">
-            Detailed breakdown of exam topics, techniques, and question patterns
+            {toTeachingSentence('guided breakdown of exam topics, recurring techniques, and question patterns')}
           </p>
           <div className="analysis-stats">
             <div className="stat-item">
@@ -646,8 +672,11 @@ export const TopicAnalysisDisplay: React.FC<TopicAnalysisDisplayProps> = ({
 
       <footer className="analysis-footer">
         <p className="footer-note">
-          Data based on past exam analysis. Click any section to explore techniques
-          and sample questions.
+          {toTeachingLine(
+            'Study note',
+            'this map is based on past exams, so open any section to review likely techniques and representative questions',
+            'Study note: open a section to review likely techniques and representative questions.'
+          )}
         </p>
       </footer>
     </div>

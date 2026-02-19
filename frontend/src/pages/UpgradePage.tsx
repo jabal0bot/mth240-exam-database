@@ -1,5 +1,5 @@
 import { useEffect, useState, type ElementType } from 'react';
-import { useSearchParams, Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   ArrowRight,
@@ -14,9 +14,10 @@ import {
   X,
   Zap,
 } from 'lucide-react';
-import Navbar from '../components/Navbar';
-import { EASING } from '../lib/animations';
-import { ApiError, apiGet, apiPost } from '../lib/api';
+import DashboardNavbar from '../components/DashboardNavbar';
+import EmbeddedCheckout from '../components/EmbeddedCheckout';
+import { EASING, DURATION } from '../lib/animations';
+import { apiGet } from '../lib/api';
 
 type PlanId = 'free' | 'starter' | 'unlimited';
 
@@ -131,33 +132,68 @@ const faqs = [
   },
 ] as const;
 
+// Animation variants
 const sectionVariants = {
-  hidden: { opacity: 0, y: 14 },
+  hidden: { opacity: 0, y: 20 },
   visible: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.32, ease: EASING.entrance },
+    transition: { duration: DURATION.slow, ease: EASING.entrance },
   },
 };
 
-const cardVariants = {
-  hidden: { opacity: 0, y: 16 },
-  visible: (i: number) => ({
+const cardStagger = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1,
+      delayChildren: 0.2,
+    },
+  },
+};
+
+const cardItem = {
+  hidden: { opacity: 0, y: 30 },
+  visible: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.28, ease: EASING.entrance, delay: i * 0.08 },
-  }),
+    transition: { duration: DURATION.normal, ease: EASING.entrance },
+  },
+};
+
+const featureStagger = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.05,
+      delayChildren: 0.3,
+    },
+  },
+};
+
+const featureItem = {
+  hidden: { opacity: 0, x: -10 },
+  visible: {
+    opacity: 1,
+    x: 0,
+    transition: { duration: DURATION.fast, ease: EASING.entrance },
+  },
+};
+
+const pulseAnimation = {
+  scale: [1, 1.05, 1],
+  transition: { duration: 2, repeat: Infinity, ease: 'easeInOut' as const },
 };
 
 export default function UpgradePage() {
-  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
   const [currentPlan, setCurrentPlan] = useState<PlanId>('free');
   const [selectedTier, setSelectedTier] = useState<PlanId | null>(null);
-  const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [openFaq, setOpenFaq] = useState<number | null>(null);
-
-  const paymentCancelled = searchParams.get('payment') === 'cancelled';
+  const [showCheckout, setShowCheckout] = useState(false);
 
   useEffect(() => {
     const load = async () => {
@@ -176,72 +212,66 @@ export default function UpgradePage() {
     if (tierId === 'free' || tierId === currentPlan) return;
 
     setSelectedTier(tierId);
-    setIsProcessing(true);
     setError(null);
 
-    try {
-      const response = await apiPost<{ checkout_url: string }>('/api/stripe/create-checkout', {
-        plan: tierId,
-      });
+    // Show embedded checkout modal
+    setShowCheckout(true);
+  };
 
-      if (!response.checkout_url) {
-        throw new Error('Checkout URL missing from server response');
-      }
+  const handleCheckoutSuccess = () => {
+    setShowCheckout(false);
+    navigate('/success?subscription=active');
+  };
 
-      window.location.assign(response.checkout_url);
-    } catch (err) {
-      if (err instanceof ApiError) {
-        setError(err.message);
-      } else if (err instanceof Error) {
-        setError(err.message);
-      } else {
-        setError('Could not start checkout. Please try again.');
-      }
-      setIsProcessing(false);
-    }
+  const handleCheckoutClose = () => {
+    setShowCheckout(false);
+    setSelectedTier(null);
   };
 
   return (
-    <div className="min-h-screen bg-paper-cream paper-texture">
-      <Navbar plan={currentPlan} userName="" />
+    <div className="min-h-screen bg-paper-cream">
+      <DashboardNavbar plan={currentPlan} />
 
       <main className="px-4 sm:px-8 lg:px-[8vw] py-10 space-y-10">
-        {/* Header */}
-        <motion.section initial="hidden" animate="visible" variants={sectionVariants}>
-          <article className="index-card p-6 sm:p-8">
+        {/* Header - Ledger Style */}
+        <motion.section
+          initial="hidden"
+          animate="visible"
+          variants={sectionVariants}
+        >
+          <article className="index-card bg-white p-6 sm:p-8 shadow-md">
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
               <div>
                 <div className="flex items-center gap-3 mb-2">
-                  <Sparkles className="w-5 h-5 text-blueprint-navy" />
+                  <motion.div
+                    initial={{ rotate: 0 }}
+                    animate={{ rotate: [0, 15, -15, 0] }}
+                    transition={{ duration: 0.5, delay: 0.5 }}
+                  >
+                    <Sparkles className="w-5 h-5 text-blueprint-navy" />
+                  </motion.div>
                   <p className="font-condensed text-[11px] uppercase tracking-[0.16em] text-blueprint-navy/75">
-                    Choose Your Access Level
+                    Subscription Ledger
                   </p>
                 </div>
                 <h1 className="font-serif text-3xl sm:text-4xl text-ink-black">
                   Study at Your Pace
                 </h1>
                 <p className="font-sans text-pencil-gray mt-2 max-w-xl">
-                  Free gets you started. Starter unlocks the full library. Unlimited removes all
-                  friction with analysis tools and community access.
+                  Choose your access level. All plans include unlimited access to the full content library and automatically renew.
                 </p>
               </div>
-              <span className="date-stamp self-start md:self-center">ARKIVED</span>
+              <div className="flex flex-col items-start md:items-end gap-2">
+                <span className="date-stamp">ARKIVED</span>
+                {currentPlan !== 'free' && (
+                  <span className="inline-flex items-center gap-1 bg-blueprint-navy/10 text-blueprint-navy px-3 py-1 font-condensed text-[10px] uppercase tracking-widest">
+                    <Zap className="w-3 h-3" />
+                    {plans.find((p) => p.id === currentPlan)?.name} Plan Active
+                  </span>
+                )}
+              </div>
             </div>
 
-            {paymentCancelled && (
-              <div className="mt-5 border border-blueprint-navy/25 bg-highlighter-yellow px-4 py-3 font-sans text-sm text-ink-black">
-                Checkout was cancelled. Your plan has not changed.
-              </div>
-            )}
-
-            {currentPlan !== 'free' && (
-              <div className="mt-5 border border-blueprint-navy/20 bg-blueprint-navy/5 px-4 py-3 flex items-center gap-3">
-                <Zap className="w-4 h-4 text-blueprint-navy" />
-                <p className="font-sans text-sm text-blueprint-navy">
-                  You are currently on the <strong>{plans.find((p) => p.id === currentPlan)?.name}</strong> plan.
-                </p>
-              </div>
-            )}
           </article>
         </motion.section>
 
@@ -250,40 +280,44 @@ export default function UpgradePage() {
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="border border-stamp-red/30 bg-stamp-red/10 px-4 py-3 font-sans text-sm text-stamp-red"
+            className="border-l-4 border-stamp-red bg-stamp-red/10 px-4 py-3 font-sans text-sm text-stamp-red"
           >
             {error}
           </motion.div>
         )}
 
-        {/* Pricing Cards */}
+        {/* Pricing Cards - Enhanced */}
         <motion.section
+          variants={cardStagger}
           initial="hidden"
           animate="visible"
-          className="grid grid-cols-1 md:grid-cols-3 gap-4"
+          className="grid grid-cols-1 md:grid-cols-3 gap-5"
         >
-          {plans.map((plan, i) => {
+          {plans.map((plan) => {
             const Icon = plan.icon;
             const isCurrent = currentPlan === plan.id;
-            const isLoading = isProcessing && selectedTier === plan.id;
 
             return (
               <motion.article
                 key={plan.id}
-                custom={i}
-                variants={cardVariants}
-                className={`relative index-card p-6 ${plan.borderColor} ${
+                variants={cardItem}
+                className={`relative index-card bg-white p-6 shadow-md h-full flex flex-col ${plan.borderColor} ${
                   plan.popular ? 'border-2' : 'border'
                 } ${isCurrent ? 'bg-paper-aged' : ''}`}
+                whileHover={{ y: -4, boxShadow: '0 12px 24px rgba(0,0,0,0.08)' }}
+                transition={{ duration: 0.2 }}
               >
                 {/* Popular Badge */}
                 {plan.popular && (
-                  <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                    <span className="inline-flex items-center gap-1 bg-blueprint-navy text-paper-cream px-3 py-1 font-condensed text-[10px] uppercase tracking-widest">
+                  <motion.div
+                    className="absolute -top-3 left-1/2 -translate-x-1/2"
+                    animate={pulseAnimation}
+                  >
+                    <span className="inline-flex items-center gap-1 bg-blueprint-navy text-paper-cream px-3 py-1 font-condensed text-[10px] uppercase tracking-widest shadow-md">
                       <Star className="w-3 h-3" />
-                      Best Value
+                      Popular
                     </span>
-                  </div>
+                  </motion.div>
                 )}
 
                 {/* Current Plan Badge */}
@@ -297,11 +331,16 @@ export default function UpgradePage() {
 
                 {/* Plan Header */}
                 <div className="flex items-start justify-between mb-4">
-                  <div className="w-10 h-10 border border-current flex items-center justify-center">
+                  <motion.div
+                    className={`w-10 h-10 border border-current flex items-center justify-center ${
+                      plan.popular ? 'border-blueprint-navy' : 'border-pencil-gray/40'
+                    }`}
+                    whileHover={{ scale: 1.05 }}
+                  >
                     <Icon
                       className={`w-5 h-5 ${plan.popular ? 'text-blueprint-navy' : 'text-pencil-gray'}`}
                     />
-                  </div>
+                  </motion.div>
                   <div className="text-right">
                     <p className="font-serif text-3xl text-ink-black">{plan.priceLabel}</p>
                     <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-pencil-gray">
@@ -313,16 +352,31 @@ export default function UpgradePage() {
                 <h2 className="font-serif text-xl text-ink-black mb-1">{plan.name}</h2>
                 <p className="font-sans text-sm text-pencil-gray mb-6">{plan.description}</p>
 
-                {/* Features List */}
-                <ul className="space-y-2 mb-6">
+                {/* Features List - Animated */}
+                <motion.ul
+                  className="space-y-2.5 mb-6 flex-1"
+                  variants={featureStagger}
+                  initial="hidden"
+                  animate="visible"
+                >
                   {plan.features.map((feature, idx) => (
-                    <li key={idx} className="flex items-start gap-2">
+                    <motion.li
+                      key={idx}
+                      variants={featureItem}
+                      className="flex items-start gap-2"
+                    >
                       {feature.included ? (
-                        <Check
-                          className={`w-4 h-4 mt-0.5 shrink-0 ${
-                            feature.highlight ? 'text-blueprint-navy' : 'text-pencil-gray'
-                          }`}
-                        />
+                        <motion.div
+                          initial={{ scale: 0 }}
+                          animate={{ scale: 1 }}
+                          transition={{ delay: 0.4 + idx * 0.05, type: 'spring', stiffness: 300 }}
+                        >
+                          <Check
+                            className={`w-4 h-4 mt-0.5 shrink-0 ${
+                              feature.highlight ? 'text-blueprint-navy' : 'text-pencil-gray'
+                            }`}
+                          />
+                        </motion.div>
                       ) : (
                         <X className="w-4 h-4 mt-0.5 shrink-0 text-pencil-gray/40" />
                       )}
@@ -340,50 +394,75 @@ export default function UpgradePage() {
                       {!feature.included && (
                         <Lock className="w-3 h-3 mt-1 ml-auto text-pencil-gray/30" />
                       )}
-                    </li>
+                    </motion.li>
                   ))}
-                </ul>
+                </motion.ul>
 
-                {/* CTA Button */}
-                <button
+                {/* CTA Button - Enhanced */}
+                <motion.button
                   onClick={() => plan.id !== 'free' && handleSubscribe(plan.id)}
-                  disabled={isCurrent || isLoading || plan.id === 'free'}
-                  className={`w-full py-3 font-condensed text-xs uppercase tracking-widest transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
+                  disabled={isCurrent || showCheckout || plan.id === 'free'}
+                  className={`w-full mt-auto py-3 font-condensed text-xs uppercase tracking-widest transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 group ${
                     plan.cta.primary
                       ? 'bg-blueprint-navy text-paper-cream hover:bg-ink-black'
                       : isCurrent
                         ? 'border border-pencil-gray/30 text-pencil-gray'
                         : 'border border-pencil-gray/30 hover:border-blueprint-navy/40 hover:text-blueprint-navy'
                   }`}
+                  whileHover={!isCurrent && !showCheckout && plan.id !== 'free' ? { scale: 1.02 } : {}}
+                  whileTap={!isCurrent && !showCheckout && plan.id !== 'free' ? { scale: 0.98 } : {}}
                 >
-                  {isLoading ? (
-                    <span className="flex items-center justify-center gap-2">
+                  {showCheckout && selectedTier === plan.id ? (
+                    <>
                       <motion.span
                         animate={{ rotate: 360 }}
                         transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
-                        className="inline-block w-4 h-4 border-2 border-current border-t-transparent"
+                        className="inline-block w-4 h-4 border-2 border-current border-t-transparent rounded-full"
                       />
-                      Processing...
-                    </span>
+                      Opening...
+                    </>
                   ) : isCurrent ? (
                     'Current Plan'
                   ) : (
-                    plan.cta.text
+                    <>
+                      {plan.cta.text}
+                      <motion.span
+                        className="inline-block"
+                        initial={{ x: 0 }}
+                        whileHover={{ x: 4 }}
+                        transition={{ duration: 0.2 }}
+                      >
+                        →
+                      </motion.span>
+                    </>
                   )}
-                </button>
+                </motion.button>
               </motion.article>
             );
           })}
         </motion.section>
 
-        {/* Feature Comparison */}
-        <motion.section initial="hidden" animate="visible" variants={sectionVariants}>
-          <article className="index-card p-6 sm:p-8">
-            <h2 className="font-serif text-2xl text-ink-black mb-6">Feature Comparison</h2>
+        {/* Feature Comparison - Ledger Style */}
+        <motion.section
+          initial="hidden"
+          animate="visible"
+          variants={sectionVariants}
+        >
+          <article className="index-card bg-white p-6 sm:p-8 shadow-md">
+            <div className="flex items-center gap-3 mb-6">
+              <motion.div
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: 0.3 }}
+              >
+                <Library className="w-5 h-5 text-blueprint-navy" />
+              </motion.div>
+              <h2 className="font-serif text-2xl text-ink-black">Feature Comparison</h2>
+            </div>
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>
-                  <tr className="border-b border-pencil-gray/20">
+                  <tr className="border-b-2 border-pencil-gray/20">
                     <th className="text-left py-3 px-4 font-condensed text-[11px] uppercase tracking-[0.14em] text-pencil-gray">
                       Feature
                     </th>
@@ -410,7 +489,13 @@ export default function UpgradePage() {
                     ['Discord Access', '—', '—', '✓'],
                     ['Request Courses', '—', '—', '✓'],
                   ].map(([feature, free, starter, unlimited], idx) => (
-                    <tr key={idx} className="border-b border-pencil-gray/10">
+                    <motion.tr
+                      key={idx}
+                      className="border-b border-pencil-gray/10"
+                      initial={{ opacity: 0, x: -20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: 0.4 + idx * 0.05 }}
+                    >
                       <td className="py-3 px-4 text-ink-black">{feature}</td>
                       <td className="py-3 px-4 text-center text-pencil-gray">{free}</td>
                       <td className="py-3 px-4 text-center text-blueprint-navy font-medium">
@@ -419,7 +504,7 @@ export default function UpgradePage() {
                       <td className="py-3 px-4 text-center text-stamp-red font-medium">
                         {unlimited}
                       </td>
-                    </tr>
+                    </motion.tr>
                   ))}
                 </tbody>
               </table>
@@ -427,19 +512,29 @@ export default function UpgradePage() {
           </article>
         </motion.section>
 
-        {/* FAQ */}
-        <motion.section initial="hidden" animate="visible" variants={sectionVariants}>
-          <article className="index-card p-6 sm:p-8">
+        {/* FAQ - Enhanced Accordion */}
+        <motion.section
+          initial="hidden"
+          animate="visible"
+          variants={sectionVariants}
+        >
+          <article className="index-card bg-white p-6 sm:p-8 shadow-md">
             <div className="flex items-center gap-3 mb-6">
               <HelpCircle className="w-5 h-5 text-blueprint-navy" />
               <h2 className="font-serif text-2xl text-ink-black">Common Questions</h2>
             </div>
             <div className="space-y-3">
               {faqs.map((faq, idx) => (
-                <div key={idx} className="border border-pencil-gray/15">
+                <motion.div
+                  key={idx}
+                  className="border border-pencil-gray/15 bg-paper-cream/30"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.5 + idx * 0.1 }}
+                >
                   <button
                     onClick={() => setOpenFaq(openFaq === idx ? null : idx)}
-                    className="w-full flex items-center justify-between p-4 text-left hover:bg-paper-aged transition-colors"
+                    className="w-full flex items-center justify-between p-4 text-left hover:bg-paper-cream transition-colors"
                   >
                     <span className="font-sans text-sm text-ink-black font-medium">
                       {faq.question}
@@ -458,20 +553,24 @@ export default function UpgradePage() {
                       height: openFaq === idx ? 'auto' : 0,
                       opacity: openFaq === idx ? 1 : 0,
                     }}
-                    transition={{ duration: 0.2, ease: EASING.entrance }}
+                    transition={{ duration: 0.3, ease: EASING.entrance }}
                     className="overflow-hidden"
                   >
                     <p className="px-4 pb-4 font-sans text-sm text-pencil-gray">{faq.answer}</p>
                   </motion.div>
-                </div>
+                </motion.div>
               ))}
             </div>
           </article>
         </motion.section>
 
         {/* Security Note */}
-        <motion.section initial="hidden" animate="visible" variants={sectionVariants}>
-          <article className="index-card p-6">
+        <motion.section
+          initial="hidden"
+          animate="visible"
+          variants={sectionVariants}
+        >
+          <article className="index-card bg-white p-6 shadow-sm">
             <div className="flex items-center justify-center gap-3 text-pencil-gray/70">
               <Shield className="w-4 h-4" />
               <p className="font-sans text-sm">
@@ -490,13 +589,27 @@ export default function UpgradePage() {
         >
           <Link
             to="/dashboard"
-            className="inline-flex items-center gap-2 font-condensed text-[11px] uppercase tracking-widest text-pencil-gray hover:text-blueprint-navy transition-colors"
+            className="inline-flex items-center gap-2 font-condensed text-[11px] uppercase tracking-widest text-pencil-gray hover:text-blueprint-navy transition-colors group"
           >
-            <ArrowRight className="w-4 h-4 rotate-180" />
+            <motion.span
+              className="inline-block"
+              whileHover={{ x: -4 }}
+              transition={{ duration: 0.2 }}
+            >
+              <ArrowRight className="w-4 h-4 rotate-180" />
+            </motion.span>
             Back to Dashboard
           </Link>
         </motion.div>
       </main>
+
+      {/* Embedded Checkout Modal */}
+      <EmbeddedCheckout
+        plan={selectedTier === 'starter' || selectedTier === 'unlimited' ? selectedTier : 'unlimited'}
+        isOpen={showCheckout}
+        onClose={handleCheckoutClose}
+        onSuccess={handleCheckoutSuccess}
+      />
     </div>
   );
 }

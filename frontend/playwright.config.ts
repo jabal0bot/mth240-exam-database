@@ -23,6 +23,10 @@ export default defineConfig({
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
     },
+    {
+      name: 'mobile-chromium',
+      use: { ...devices['Pixel 7'] },
+    },
   ],
   webServer: process.env.PLAYWRIGHT_BASE_URL || process.env.E2E_BASE_URL
     ? undefined

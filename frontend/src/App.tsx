@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate, useSearchParams, useParams } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useParams } from 'react-router-dom';
 import type { ReactNode } from 'react';
 import './App.css';
 
@@ -6,6 +6,11 @@ import './App.css';
 function PracticeRedirect() {
   const { slug } = useParams<{ slug: string }>();
   return <Navigate to={`/course/${slug}/archive`} replace />;
+}
+
+function ArchiveModeRedirect({ mode }: { mode: 'technique' | 'patterns' | 'exam' }) {
+  const { slug } = useParams<{ slug: string }>();
+  return <Navigate to={`/course/${slug}/archive?mode=${mode}`} replace />;
 }
 
 import { AuthProvider, useAuth } from './contexts/AuthContext';
@@ -27,6 +32,7 @@ import QuestionPage from './pages/course/QuestionPage';
 import PatternWorkbench from './pages/course/PatternWorkbench';
 import TechniqueMastery from './pages/course/TechniqueMastery';
 import CourseMidtermReview from './pages/course/CourseMidtermReview';
+import PastExams from './pages/course/PastExams';
 import UpgradePage from './pages/UpgradePage';
 import SuccessPage from './pages/SuccessPage';
 import ProfilePage from './pages/ProfilePage';
@@ -35,8 +41,6 @@ import PrivacyPage from './pages/PrivacyPage';
 
 function ProtectedRoute({ children }: { children: ReactNode }) {
   const { isAuthenticated, isLoading } = useAuth();
-  const [searchParams] = useSearchParams();
-  const isDemo = searchParams.get('demo') === 'true';
 
   if (isLoading) {
     return (
@@ -46,7 +50,7 @@ function ProtectedRoute({ children }: { children: ReactNode }) {
     );
   }
 
-  if (!isAuthenticated && !isDemo) {
+  if (!isAuthenticated) {
     return <Navigate to="/login" replace />;
   }
 
@@ -119,13 +123,14 @@ function App() {
           <Route path="practice" element={<PracticeRedirect />} />
           <Route path="archive" element={<CourseArchive />} />
           <Route path="archive/midterm/:difficulty" element={<CourseMidterm />} />
-          <Route path="midterm" element={<Navigate to="archive" replace />} />
-          <Route path="patterns" element={<Navigate to="." replace />} />
-          <Route path="techniques" element={<Navigate to="." replace />} />
+          <Route path="midterm" element={<ArchiveModeRedirect mode="exam" />} />
+          <Route path="patterns" element={<ArchiveModeRedirect mode="patterns" />} />
+          <Route path="techniques" element={<ArchiveModeRedirect mode="technique" />} />
           <Route path="pattern/:patternId" element={<PatternWorkbench />} />
           <Route path="technique/:techniqueId" element={<TechniqueMastery />} />
           <Route path="question/:id" element={<QuestionPage />} />
           <Route path="midterm-review" element={<CourseMidtermReview />} />
+          <Route path="past-exams" element={<PastExams />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/" replace />} />

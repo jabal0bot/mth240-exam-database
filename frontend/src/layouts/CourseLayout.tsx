@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Outlet, Link, useParams, useLocation, useNavigate } from 'react-router-dom';
 import { Home, BarChart3, Search, Zap, ChevronLeft, User, Menu, X } from 'lucide-react';
-import { apiGet, CREDITS_UPDATED_EVENT } from '../lib/api';
+import { apiGet, ApiError, CREDITS_UPDATED_EVENT } from '../lib/api';
 import { useAuth } from '../contexts/AuthContext';
 
 interface NavItem {
@@ -28,7 +28,8 @@ export default function CourseLayout() {
   ];
 
   const isActive = (path: string) => {
-    return location.pathname === path || location.pathname.startsWith(`${path}/`);
+    const [pathname] = path.split('?');
+    return location.pathname === pathname || location.pathname.startsWith(`${pathname}/`);
   };
 
   const handleLogout = () => {
@@ -36,19 +37,28 @@ export default function CourseLayout() {
     navigate('/');
   };
 
-  const loadBalance = useCallback(async () => {
-    try {
-      const balance = await apiGet<{ credits: number; plan: 'free' | 'starter' | 'unlimited' }>('/api/credits/balance');
-      setUserCredits(balance.credits);
-      setPlan(balance.plan);
-    } catch (err) {
-      console.error(err);
-    }
-  }, []);
-
   useEffect(() => {
-    loadBalance();
-  }, [loadBalance, location.pathname]);
+    const loadBalance = async () => {
+      try {
+        const me = await apiGet<{
+          user?: {
+            credits?: number;
+            plan?: 'free' | 'starter' | 'unlimited';
+          };
+        }>('/api/auth/me');
+        setUserCredits(Number(me.user?.credits) || 0);
+        setPlan(me.user?.plan ?? 'free');
+      } catch (err) {
+        if (!(err instanceof ApiError && err.status === 401)) {
+          console.error(err);
+        }
+        setUserCredits(0);
+        setPlan('free');
+      }
+    };
+
+    void loadBalance();
+  }, [location.pathname]);
 
   useEffect(() => {
     const onCreditsUpdated = (event: Event) => {
@@ -57,14 +67,31 @@ export default function CourseLayout() {
       if (typeof nextCredits === 'number' && Number.isFinite(nextCredits)) {
         setUserCredits(nextCredits);
       }
-      loadBalance();
+
+      void apiGet<{
+        user?: {
+          credits?: number;
+          plan?: 'free' | 'starter' | 'unlimited';
+        };
+      }>('/api/auth/me')
+        .then((me) => {
+          setUserCredits(Number(me.user?.credits) || 0);
+          setPlan(me.user?.plan ?? 'free');
+        })
+        .catch((err) => {
+          if (!(err instanceof ApiError && err.status === 401)) {
+            console.error(err);
+          }
+          setUserCredits(0);
+          setPlan('free');
+        });
     };
 
     window.addEventListener(CREDITS_UPDATED_EVENT, onCreditsUpdated as EventListener);
     return () => {
       window.removeEventListener(CREDITS_UPDATED_EVENT, onCreditsUpdated as EventListener);
     };
-  }, [loadBalance]);
+  }, []);
 
   useEffect(() => {
     setMobileNavOpen(false);

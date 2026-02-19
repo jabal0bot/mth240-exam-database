@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Arkived Security Access Portal Recreated</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Merriweather:wght@400;700;900&amp;family=Courier+Prime:wght@400;700&amp;family=Mrs+Saint+Delafield&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        "paper-base": "#F3EEE3",
+                        "paper-surface": "#F8F3E8",
+                        "paper-dark": "#e8e4da",
+                        "blueprint-base": "#1A253A",
+                        "blueprint-line": "rgba(255, 255, 255, 0.15)",
+                        "ink-primary": "#1B2233",
+                        "ink-muted": "#5A657A",
+                        "ink-border": "#1B2233",
+                        "accent-gold": "#D9B45A",
+                        "accent-stampRed": "#C23B22",
+                        "machine-panel": "#2C3545",
+                    },
+                    fontFamily: {
+                        "sans": ["Space Grotesk", "sans-serif"],
+                        "serif": ["Merriweather", "serif"],
+                        "mono": ["Courier Prime", "monospace"],
+                        "signature": ["Mrs Saint Delafield", "cursive"]
+                    },
+                    boxShadow: {
+                        'card-depth': '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06), inset 0 2px 4px rgba(255,255,255,0.5)',
+                        'slot-shadow': 'inset 12px 0 20px -5px rgba(0,0,0,0.6)',
+                        'lever': '0 4px 0 #0f1623, 0 5px 10px rgba(0,0,0,0.3)',
+                        'lever-active': '0 0 0 #0f1623, inset 0 2px 5px rgba(0,0,0,0.2)'
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        .blueprint-bg {
+            background-color: #1A253A;
+            background-image: 
+                linear-gradient(rgba(180, 200, 255, 0.08) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(180, 200, 255, 0.08) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+        .notch-card {
+            clip-path: polygon(
+                0% 20px, 
+                20px 0%, 
+                60% 0%, 
+                65% 12px, 
+                75% 12px, 
+                80% 0%, 
+                100% 0%, 
+                100% 100%, 
+                0% 100%
+            );
+        }
+        .stamp-texture {
+            mask-image: url('data:image/svg+xml;utf8,<svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><filter id="noise"><feTurbulence type="fractalNoise" baseFrequency="1.5" numOctaves="3" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(%23noise)" opacity="0.5"/></svg>');
+            mix-blend-mode: multiply;
+        }
+        .security-stamp {
+            border: 8px solid currentColor;
+            padding: 1rem 3rem;
+            transform: rotate(-12deg) scale(1.5);
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 900;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            opacity: 0.75;
+            mask-image: url('data:image/svg+xml;utf8,<svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><filter id="noise"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="4" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(%23noise)" opacity="0.8"/></svg>');
+        }
+        .machine-texture {
+            background-color: #252D3B;
+            background-image: url("data:image/svg+xml,%3Csvg width='4' height='4' viewBox='0 0 4 4' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 3h1v1H1V3zm2-2h1v1H3V1z' fill='%2319202b' fill-opacity='0.4' fill-rule='evenodd'/%3E%3C/svg%3E");
+        }.toggle-checkbox:checked {
+            right: 0;
+            border-color: #1A253A;
+        }
+        .toggle-checkbox:checked + .toggle-label {
+            background-color: #1A253A;
+        }
+        .grain-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 50;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+    </style>
+</head>
+<body class="bg-blueprint-base font-sans min-h-screen flex overflow-hidden">
+<div class="grain-overlay"></div>
+<section class="w-[60%] relative hidden lg:flex flex-col justify-between p-16 blueprint-bg border-r-[1px] border-white/10 z-10 overflow-hidden shadow-2xl">
+<div class="absolute inset-0 pointer-events-none opacity-30">
+<svg height="100%" width="100%" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<pattern height="80" id="grid" patternUnits="userSpaceOnUse" width="80">
+<path d="M 80 0 L 0 0 0 80" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="0.5"></path>
+</pattern>
+</defs>
+<rect fill="url(#grid)" height="100%" width="100%"></rect>
+<g fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1.5">
+<rect height="35%" width="25%" x="10%" y="15%"></rect>
+<rect height="20%" width="50%" x="40%" y="15%"></rect>
+<circle cx="22.5%" cy="32.5%" r="40" stroke-dasharray="4,4"></circle>
+<path d="M 10% 55% L 90% 55%"></path>
+<path d="M 10% 58% L 90% 58%" opacity="0.6" stroke-width="0.5"></path>
+<rect height="15%" width="15%" x="10%" y="65%"></rect>
+<rect height="15%" width="15%" x="30%" y="65%"></rect>
+<rect height="15%" width="15%" x="50%" y="65%"></rect>
+<path d="M 8% 15% L 8% 50%" marker-end="url(#arrow)" marker-start="url(#arrow)" stroke-width="0.5"></path>
+<text fill="rgba(255,255,255,0.4)" font-family="monospace" font-size="10" transform="rotate(-90, 6%, 32%)" x="6%" y="32%">32.5 m</text>
+</g>
+</svg>
+</div>
+<div class="relative z-10 mt-8">
+<div class="flex justify-between items-start mb-12">
+<div class="inline-block border border-white/20 px-3 py-1 text-xs text-white/40 font-mono tracking-widest bg-blueprint-base/50 backdrop-blur-sm">
+                    SECTION A-14 // ARCHIVE LEVEL
+                </div>
+<div class="text-white/20 text-xs font-mono tracking-widest">
+                    REF: 99-Z
+                </div>
+</div>
+<h1 class="text-7xl font-serif font-bold text-white leading-[1.1] max-w-3xl drop-shadow-2xl tracking-tight">
+                Access Restricted:<br/>
+                Authorized<br/>Personnel Only
+            </h1>
+<div class="h-[3px] w-64 bg-accent-gold mt-6 mb-10 shadow-[0_0_15px_rgba(217,180,90,0.4)]"></div>
+<p class="text-white/60 font-mono text-sm max-w-lg leading-relaxed border-l-[1px] border-white/10 pl-6 py-1">
+<span class="text-accent-gold/80 font-bold block mb-1">WARNING: CLASSIFIED AREA</span>
+                Unauthorized access to the Arkived Engineering Schematics is a federal offense punishable by law. All terminal activity is strictly monitored and logged by central security.
+            </p>
+</div>
+<div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none mix-blend-overlay">
+<div class="security-stamp text-accent-stampRed border-accent-stampRed text-8xl">
+                CONFIDENTIAL
+            </div>
+</div>
+<div class="relative z-10 mt-auto flex items-end justify-between">
+<div class="flex items-end gap-6">
+<div class="border-t border-white/20 w-56 pt-2 relative">
+<p class="font-signature text-5xl text-white/90 absolute -top-12 left-4 -rotate-3 mix-blend-screen drop-shadow-md">H. Arkwright</p>
+<p class="text-[10px] uppercase font-mono text-white/30 tracking-[0.2em] mt-2">Chief Archivist Approval</p>
+</div>
+<div class="border border-white/10 p-3 bg-white/5 backdrop-blur-sm rounded-sm">
+<span class="material-icons text-white/30 text-3xl">fingerprint</span>
+</div>
+</div>
+<div class="text-white/20 text-xs font-mono">
+                + SCALE: 1:100
+            </div>
+</div>
+</section>
+<section class="flex-1 machine-texture relative flex items-center shadow-slot-shadow z-20">
+<div class="absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-black/80 via-black/40 to-transparent pointer-events-none z-20"></div>
+<div class="w-full max-w-[420px] -ml-6 lg:-ml-12 relative z-30 transition-transform duration-500 ease-out hover:-translate-x-1">
+<div class="relative bg-paper-surface notch-card pt-10 pb-12 px-10 shadow-card-depth border-r border-b border-t border-ink-primary/10">
+<div class="absolute top-5 right-5 flex gap-2 opacity-60">
+<div class="w-1.5 h-1.5 rounded-full bg-ink-primary"></div>
+<div class="w-1.5 h-1.5 rounded-full bg-ink-primary/30"></div>
+<div class="w-1.5 h-1.5 rounded-full bg-ink-primary/30"></div>
+</div>
+<div class="mb-8 border-b-2 border-ink-primary/10 pb-5">
+<div class="flex justify-between items-start">
+<div>
+<h2 class="text-xl font-bold font-mono tracking-tighter text-ink-primary uppercase">Security<br/>Clearance</h2>
+<div class="text-[9px] font-mono text-ink-muted mt-2 uppercase tracking-wider">Level 4 Access Required</div>
+</div>
+<div class="w-14 h-16 border border-ink-primary/20 bg-paper-base flex flex-col items-center justify-center grayscale opacity-80 shadow-inner">
+<span class="material-symbols-outlined text-4xl text-ink-primary/80">badge</span>
+</div>
+</div>
+</div>
+<form class="space-y-6">
+<div class="space-y-1.5">
+<label class="block text-[10px] font-bold text-ink-muted tracking-[0.2em] uppercase font-mono" for="email">
+                            Employee ID
+                        </label>
+<div class="relative group">
+<input class="w-full bg-paper-base border border-ink-primary/30 p-3 font-mono text-sm text-ink-primary focus:ring-0 focus:border-ink-primary transition-colors placeholder-ink-muted/30 shadow-inner" id="email" placeholder="XXX-XX-XXXX" type="text"/>
+</div>
+</div>
+<div class="space-y-1.5">
+<label class="block text-[10px] font-bold text-ink-muted tracking-[0.2em] uppercase font-mono" for="password">
+                            Access Code
+                        </label>
+<div class="relative">
+<input class="w-full bg-paper-base border border-ink-primary/30 p-3 font-mono text-sm text-ink-primary focus:ring-0 focus:border-ink-primary transition-colors placeholder-ink-muted/30 tracking-[0.3em] shadow-inner" id="password" placeholder="••••••••" type="password"/>
+</div>
+</div>
+<div class="flex items-center justify-between pt-2">
+<div class="flex items-center gap-3">
+<label class="flex items-center cursor-pointer relative" for="toggle">
+<input class="sr-only peer" id="toggle" type="checkbox"/>
+<div class="w-11 h-6 bg-gray-300 peer-focus:outline-none rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-ink-primary shadow-inner border border-gray-400"></div>
+<span class="ml-3 text-[10px] font-mono font-bold text-ink-muted uppercase tracking-wider">Lock Terminal</span>
+</label>
+</div>
+</div>
+<button class="w-full relative mt-8 group outline-none" type="button">
+<div class="absolute inset-0 bg-[#0f1623] rounded translate-y-1.5"></div>
+<div class="relative bg-ink-primary text-paper-surface py-4 px-4 shadow-lever active:shadow-lever-active active:translate-y-1.5 transition-all flex items-center justify-center gap-3 hover:bg-[#232c42] border border-white/10">
+<span class="font-bold font-sans uppercase tracking-[0.25em] text-sm">Engage</span>
+<span class="material-symbols-outlined text-sm">lock</span>
+</div>
+</button>
+</form>
+<div class="mt-10 pt-6 border-t border-dashed border-ink-primary/20 flex justify-between items-end relative">
+<div class="transform rotate-1">
+<div class="border border-ink-muted text-ink-muted text-[9px] font-mono px-2 py-1 uppercase inline-block opacity-70 bg-paper-base shadow-sm">
+                            Time of Entry<br/>
+<span class="text-sm font-bold text-ink-primary font-mono tracking-widest" id="time-stamp">00:00:00 Z</span>
+</div>
+</div>
+<div class="absolute right-0 bottom-2">
+<div class="border-[3px] border-green-800/40 text-green-900/60 px-3 py-1 text-[10px] font-bold font-sans uppercase tracking-widest transform -rotate-6 mix-blend-multiply" style="mask-image: url('data:image/svg+xml;utf8,&lt;svg width=\'100%\' height=\'100%\' xmlns=\'http://www.w3.org/2000/svg\'&gt;&lt;filter id=\'n\'&gt;&lt;feTurbulence type=\'fractalNoise\' baseFrequency=\'0.8\'/&gt;&lt;/filter&gt;&lt;rect width=\'100%\' height=\'100%\' filter=\'url(%23n)\' opacity=\'0.6\'/&gt;&lt;/svg&gt;');">
+                            System Secure
+                        </div>
+</div>
+</div>
+<div class="absolute -bottom-16 left-0 w-full flex justify-center opacity-30 pointer-events-none">
+<div class="h-10 w-48 bg-black" style="mask-image: repeating-linear-gradient(90deg, black, black 2px, transparent 2px, transparent 4px);"></div>
+</div>
+</div>
+</div>
+<div class="absolute right-8 top-12 bottom-12 w-20 border-l border-white/5 hidden md:flex flex-col items-center py-12 gap-8 z-10">
+<div class="flex flex-col gap-4 items-center">
+<div class="w-4 h-4 rounded-full bg-red-600 shadow-[0_0_15px_rgba(220,38,38,0.6)] animate-pulse border border-red-900"></div>
+<div class="w-4 h-4 rounded-full bg-[#151b24] border border-white/5 shadow-inner"></div>
+<div class="w-4 h-4 rounded-full bg-[#151b24] border border-white/5 shadow-inner"></div>
+</div>
+<div class="mt-auto writing-vertical-rl text-white/10 font-mono text-[10px] tracking-[0.3em] uppercase rotate-180 whitespace-nowrap">
+                Terminal 04-B // Restricted
+            </div>
+<div class="w-full px-4">
+<div class="w-full aspect-[1/3] border border-white/5 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0IiBoZWlnaHQ9IjQiPgo8cmVjdCB3aWR0aD0iNCIgaGVpZ2h0PSI0IiBmaWxsPSIjZmZmIiBmaWxsLW9wYWNpdHk9IjAuMDUiLz4KPC9zdmc+')] opacity-20"></div>
+</div>
+</div>
+</section>
+<script>
+        function updateTime() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            document.getElementById('time-stamp').innerText = timeString + " Z";
+        }
+        setInterval(updateTime, 1000);
+        updateTime();
+    </script>
+
+</body></html>

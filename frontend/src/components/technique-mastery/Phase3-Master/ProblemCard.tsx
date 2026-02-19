@@ -2,12 +2,14 @@ import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Eye, ChevronRight, ChevronLeft, Check } from 'lucide-react';
 import LatexRenderer from '../../../components/LatexRenderer';
+import { toTeachingLine, toTeachingSentence } from '../../../lib/teachingCopy';
 import SelfAssessment from './SelfAssessment';
 
 interface SolutionStep {
   step: number;
   content: string;
   latex?: string;
+  questionId?: string;
 }
 
 interface Problem {
@@ -70,9 +72,24 @@ export default function ProblemCard({
   const stepLatex = problem.solution[currentStep]?.latex;
   const stepLatexLooksMath = Boolean(stepLatex && /[$\\∫=^_{}]/.test(stepLatex));
   const finalAnswerLooksMath = /[$\\∫=^_{}]/.test(problem.finalAnswer);
+  const hasSolutionMismatch = problem.solution.some(
+    (step) => typeof step.questionId === 'string' && step.questionId !== problem.id
+  );
+
+  if (hasSolutionMismatch && import.meta.env.DEV) {
+    console.error('Technique Mastery solution mismatch', {
+      problemId: problem.id,
+      stepQuestionIds: problem.solution.map((step) => step.questionId),
+    });
+  }
 
   return (
     <div className="w-full space-y-6">
+      {hasSolutionMismatch && (
+        <div className="rounded-sm border border-stamp-red/35 bg-stamp-red/10 px-3 py-2 text-xs text-stamp-red">
+          Render issue: solution-question mismatch detected for this problem instance.
+        </div>
+      )}
       <div className="text-center">
         <span className="font-condensed text-xs uppercase tracking-wider text-pencil-gray">
           Problem {problemNumber} of {totalProblems}
@@ -111,7 +128,10 @@ export default function ProblemCard({
           className="text-center"
         >
           <p className="mb-4 text-sm text-pencil-gray">
-            Try solving this problem before viewing the solution.
+            {toTeachingSentence(
+              'try solving this problem before viewing the solution',
+              'Try solving this problem before opening the guided solution.'
+            )}
           </p>
           <button
             onClick={handleShowSolution}
@@ -165,7 +185,11 @@ export default function ProblemCard({
                   </span>
                 </div>
                 <p className="mb-4 text-ink-black">
-                  {problem.solution[currentStep].content}
+                  {toTeachingLine(
+                    'Step objective',
+                    problem.solution[currentStep].content,
+                    'Step objective: execute the next algebra move and verify it.'
+                  )}
                 </p>
                 {stepLatex && (
                   <div className="tm-surface-soft p-4">

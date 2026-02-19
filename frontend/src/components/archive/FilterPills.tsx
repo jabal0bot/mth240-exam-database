@@ -43,9 +43,10 @@ export function FilterPills({ options, selected, onChange }: FilterPillsProps) {
                 key={option.id}
                 onClick={() => toggleOption(option.id)}
                 className={`
-                  px-4 py-2 rounded-full text-sm font-sans
+                  px-4 py-2 rounded-sm text-sm font-sans
                   transition-all duration-200 ease-out
                   whitespace-nowrap
+                  max-w-[160px] sm:max-w-[200px]
                   ${
                     isActive
                       ? 'bg-blueprint-navy text-paper-cream border border-blueprint-navy shadow-[0_2px_8px_rgba(30,58,95,0.2)]'
@@ -55,8 +56,9 @@ export function FilterPills({ options, selected, onChange }: FilterPillsProps) {
                 style={{
                   animation: isActive ? 'pillPop 300ms ease-out' : undefined,
                 }}
+                title={option.label}
               >
-                {option.label}
+                <span className="block truncate">{option.label}</span>
               </button>
             );
           })}

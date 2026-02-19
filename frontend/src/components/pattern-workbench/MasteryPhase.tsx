@@ -1,6 +1,7 @@
 // MasteryPhase.tsx - Clean completion celebration with stats
 import { Trophy, RotateCcw, Eye, BookOpen, Calculator, CheckCircle2, Clock, Target, ArrowRight } from 'lucide-react';
 import type { Pattern } from '../../types/pattern';
+import { toTeachingLine, toTeachingSentence } from '../../lib/teachingCopy';
 
 interface MasteryPhaseProps {
   pattern: Pattern;
@@ -45,9 +46,11 @@ export default function MasteryPhase({
           </h2>
 
           <p className="text-pencil-gray text-lg max-w-md mx-auto">
-            You've completed the workbench for{' '}
-            <span className="text-ink-black font-semibold">{pattern.name}</span>.
-            Keep practicing to maintain your recognition speed.
+            {toTeachingSentence(
+              `you have completed the ${pattern.name} workbench`,
+              'You have completed this pattern workbench.'
+            )}{' '}
+            {toTeachingSentence('keep practicing to maintain your recognition speed', 'Keep practicing to maintain recognition speed.')}
           </p>
         </div>
       </div>
@@ -167,7 +170,7 @@ export default function MasteryPhase({
           </h4>
           <div className="w-16 h-0.5 bg-[#8b6f3a]/40 mx-auto mb-4" />
           <p className="text-pencil-gray text-sm mb-4">
-            This certifies mastery of
+            {toTeachingSentence('this certifies mastery of', 'This certifies mastery of')}
           </p>
           <p className="font-serif text-2xl font-bold text-ink-black mb-1">
             {pattern.name}
@@ -177,7 +180,13 @@ export default function MasteryPhase({
           </p>
           <div className="flex items-center justify-center gap-2 text-sm text-pencil-gray">
             <Clock className="w-4 h-4" />
-            <span>Completed on {new Date().toLocaleDateString()}</span>
+            <span>
+              {toTeachingLine(
+                'Completion date',
+                new Date().toLocaleDateString(),
+                'Completion date: recorded for this mastery cycle.'
+              )}
+            </span>
           </div>
         </div>
       </div>

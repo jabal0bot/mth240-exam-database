@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Eye, CheckCircle2, XCircle, EyeOff, Sparkles, RotateCcw, BookOpenCheck } from 'lucide-react';
 import type { Pattern } from '../../types/pattern';
 import LatexRenderer from '../LatexRenderer';
+import { toTeachingLine, toTeachingSentence } from '../../lib/teachingCopy';
 import ContinueButton, { ContinueButtonContainer } from './ContinueButton';
 
 interface RecognitionPhaseProps {
@@ -94,7 +95,12 @@ export default function RecognitionPhase({ pattern, onComplete }: RecognitionPha
               <p className="font-mono text-sm text-ink-black uppercase tracking-wider mb-2 font-semibold">
                 Hidden Cue
               </p>
-              <p className="text-[#333333] text-sm mb-4">Reveal the exact trigger to identify this exam pattern.</p>
+              <p className="text-[#333333] text-sm mb-4">
+                {toTeachingSentence(
+                  'reveal the exact trigger to identify this exam pattern',
+                  'Reveal the trigger so you can classify the stem correctly.'
+                )}
+              </p>
               <span className="inline-flex items-center gap-2 px-6 py-3 workbench-btn-primary font-mono text-sm uppercase tracking-wider shadow-md">
                 <Sparkles className="w-4 h-4" />
                 Reveal Cue
@@ -107,7 +113,11 @@ export default function RecognitionPhase({ pattern, onComplete }: RecognitionPha
                 <span className="font-mono text-xs text-ink-black uppercase tracking-wider font-bold">Duah Cue</span>
               </div>
               <p className="text-[#1a1a1a] text-lg leading-relaxed">
-                {duahPattern?.exam_cues[0] || pattern.identification_signal}
+                {toTeachingLine(
+                  'Cue',
+                  duahPattern?.exam_cues[0] || pattern.identification_signal,
+                  'Cue: identify the stem before deciding the method.'
+                )}
               </p>
               {duahPattern?.duah_source && (
                 <p className="text-pencil-gray mt-3 font-mono text-xs uppercase tracking-wider">
@@ -145,7 +155,12 @@ export default function RecognitionPhase({ pattern, onComplete }: RecognitionPha
           </div>
 
           <div className="p-6 space-y-4">
-            <p className="text-[#1a1a1a] font-medium text-lg">Which cue best signals this pattern on an exam?</p>
+            <p className="text-[#1a1a1a] font-medium text-lg">
+              {toTeachingSentence(
+                'which cue best signals this pattern on an exam',
+                'Choose the cue that matches this exam pattern.'
+              )}
+            </p>
 
             <div className="space-y-3">
               {cueOptions.map((option, index) => (
@@ -167,7 +182,9 @@ export default function RecognitionPhase({ pattern, onComplete }: RecognitionPha
                   `}
                 >
                   <div className="flex items-center justify-between gap-4">
-                    <p className="text-[#1a1a1a] text-base">{option.text}</p>
+                    <p className="text-[#1a1a1a] text-base">
+                      {toTeachingSentence(option.text, 'Pick the cue that preserves the identified structure.')}
+                    </p>
                     {selectedOption === index && (
                       <div className="flex-shrink-0">
                         {option.isCorrect ? (
@@ -185,7 +202,12 @@ export default function RecognitionPhase({ pattern, onComplete }: RecognitionPha
             {selected && !selected.isCorrect && (
               <div className="p-4 bg-[#f7e8e4] border-2 border-stamp-red/40 rounded-lg">
                 <p className="text-[#6a2f2a] font-bold mb-2 text-lg">Not quite.</p>
-                <p className="text-[#6a2f2a]">Re-focus on the main Duah cue before moving forward.</p>
+                <p className="text-[#6a2f2a]">
+                  {toTeachingSentence(
+                    're-focus on the main Duah cue before moving forward',
+                    'Refocus on the primary cue before selecting again.'
+                  )}
+                </p>
                 <button
                   onClick={handleTryAgain}
                   className="mt-4 px-6 py-3 workbench-btn-secondary font-mono text-sm uppercase tracking-wider inline-flex items-center gap-2"

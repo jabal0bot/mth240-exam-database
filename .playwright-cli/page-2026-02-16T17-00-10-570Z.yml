@@ -1,0 +1,629 @@
+- generic [ref=e256]:
+  - complementary [ref=e257]:
+    - generic [ref=e258]:
+      - link "Back to Dashboard" [ref=e259] [cursor=pointer]:
+        - /url: /dashboard?demo=true
+        - img [ref=e260]
+        - generic [ref=e262]: Back to Dashboard
+      - heading "Calculus 2" [level=2] [ref=e263]
+      - generic [ref=e264]: Calc II
+    - navigation [ref=e265]:
+      - list [ref=e266]:
+        - listitem [ref=e267]:
+          - link "Course Home" [ref=e268] [cursor=pointer]:
+            - /url: /course/calc2?demo=true
+            - img [ref=e269]
+            - text: Course Home
+        - listitem [ref=e272]:
+          - link "Analysis" [ref=e273] [cursor=pointer]:
+            - /url: /course/calc2/analysis?demo=true
+            - img [ref=e274]
+            - text: Analysis
+        - listitem [ref=e276]:
+          - link "Archive" [ref=e277] [cursor=pointer]:
+            - /url: /course/calc2/archive?demo=true
+            - img [ref=e278]
+            - text: Archive
+    - generic [ref=e281]:
+      - link "0 credits" [ref=e282] [cursor=pointer]:
+        - /url: /upgrade?demo=true
+        - img [ref=e283]
+        - generic [ref=e285]: 0 credits
+      - generic [ref=e286]:
+        - link "Profile" [ref=e287] [cursor=pointer]:
+          - /url: /profile?demo=true
+          - img [ref=e288]
+          - generic [ref=e291]: Profile
+        - button "Sign out" [ref=e292] [cursor=pointer]
+      - generic [ref=e294]: "SYS: ONLINE • DOC: 0082-C2"
+  - main [ref=e296]:
+    - generic [ref=e404]:
+      - generic [ref=e406]:
+        - img [ref=e408]
+        - generic [ref=e411]:
+          - heading "Exam Archive" [level=1] [ref=e412]
+          - paragraph [ref=e413]: Master techniques, simulate exams, and browse the complete question library
+      - generic [ref=e415]:
+        - generic [ref=e416]:
+          - button "Technique Mastery" [ref=e417] [cursor=pointer]:
+            - img [ref=e419]
+            - generic [ref=e423]: Technique Mastery
+          - button "Pattern Workbench" [active] [ref=e425] [cursor=pointer]:
+            - img [ref=e427]
+            - generic [ref=e430]: Pattern Workbench
+          - button "Exam Simulation" [ref=e431] [cursor=pointer]:
+            - img [ref=e433]
+            - generic [ref=e436]: Exam Simulation
+          - button "Question Library" [ref=e437] [cursor=pointer]:
+            - img [ref=e439]
+            - generic [ref=e441]: Question Library
+        - paragraph [ref=e1334]: Master recurring exam patterns
+      - main [ref=e444]:
+        - generic [ref=e1335]:
+          - generic [ref=e1336]:
+            - generic [ref=e1337]:
+              - img [ref=e1339]
+              - generic [ref=e1342]:
+                - heading "Pattern Workbench" [level=2] [ref=e1343]
+                - paragraph [ref=e1344]: Master 10 recurring exam archetypes
+            - paragraph [ref=e1345]: These patterns appear repeatedly across MTH240 exams. Each pattern combines multiple techniques in predictable ways. Master them to recognize and solve exam questions faster.
+          - generic [ref=e1348]:
+            - generic [ref=e1349]: Patterns Mastered
+            - generic [ref=e1350]: 0 / 10
+          - generic [ref=e1352]:
+            - img [ref=e1353]
+            - button "All(10)" [ref=e1355] [cursor=pointer]:
+              - text: All
+              - generic [ref=e1356]: (10)
+            - button "★ Very High(1)" [ref=e1357] [cursor=pointer]:
+              - text: ★ Very High
+              - generic [ref=e1358]: (1)
+            - button "High(3)" [ref=e1359] [cursor=pointer]:
+              - text: High
+              - generic [ref=e1360]: (3)
+            - button "Medium(5)" [ref=e1361] [cursor=pointer]:
+              - text: Medium
+              - generic [ref=e1362]: (5)
+            - button "Low(1)" [ref=e1363] [cursor=pointer]:
+              - text: Low
+              - generic [ref=e1364]: (1)
+          - generic [ref=e1365]:
+            - 'button "High The ''Pre-Sub'' Integration by Parts An integral that looks like IBP but requires a u-substitution first to remove a radical. Canonical Form A transcendental function (exponential or trig) with $\\sqrt{x}$ inside, explicitly divided by $\\sqrt{x}$. Not practiced yet Open Workbench" [ref=e1367] [cursor=pointer]':
+              - generic [ref=e1368]:
+                - generic [ref=e1370]: High
+                - generic [ref=e1371]:
+                  - heading "The 'Pre-Sub' Integration by Parts" [level=3] [ref=e1372]
+                  - paragraph [ref=e1373]: An integral that looks like IBP but requires a u-substitution first to remove a radical.
+                - generic [ref=e1374]:
+                  - generic [ref=e1375]: Canonical Form
+                  - generic [ref=e1379]:
+                    - math [ref=e1381]:
+                      - generic [ref=e1383]:
+                        - generic [ref=e1384]: ∫
+                        - generic [ref=e1385]:
+                          - generic [ref=e1386]:
+                            - generic [ref=e1387]:
+                              - generic [ref=e1388]: e
+                              - generic [ref=e1389]:
+                                - generic [ref=e1390]: a
+                                - generic [ref=e1392]: x
+                            - generic [ref=e1393]: ⋅
+                            - generic [ref=e1394]:
+                              - generic [ref=e1395]: t
+                              - generic [ref=e1396]: r
+                              - generic [ref=e1397]: i
+                              - generic [ref=e1398]: g
+                            - generic [ref=e1399]: (
+                            - generic [ref=e1400]: b
+                            - generic [ref=e1402]: x
+                            - generic [ref=e1403]: )
+                          - generic [ref=e1405]: x
+                        - generic [ref=e1407]: d
+                        - generic [ref=e1408]: x
+                    - generic [ref=e1410]:
+                      - text: ∫
+                      - generic [ref=e1417]:
+                        - generic [ref=e1425]:
+                          - generic [ref=e1428]: x
+                          - img [ref=e1432]
+                        - generic [ref=e1444]:
+                          - generic [ref=e1445]:
+                            - text: e
+                            - generic [ref=e1453]:
+                              - text: a
+                              - generic [ref=e1457]:
+                                - generic [ref=e1460]: x
+                                - img [ref=e1464]
+                          - text: ⋅
+                          - generic [ref=e1470]: trig
+                          - text: (b
+                          - generic [ref=e1474]:
+                            - generic [ref=e1477]: x
+                            - img [ref=e1481]
+                          - text: )
+                      - text: dx
+                - generic [ref=e1492]:
+                  - img [ref=e1493]
+                  - paragraph [ref=e1496]: "A transcendental function (exponential or trig) with $\\sqrt{x}$ inside, explicitly divided by $\\sqrt{x}$."
+                - generic [ref=e1497]:
+                  - generic [ref=e1499]: Not practiced yet
+                  - generic [ref=e1500]:
+                    - generic [ref=e1501]: Open Workbench
+                    - img [ref=e1502]
+            - button "★ Very High (Exact Duplicate) The 'Log-Power' Improper Integral A specific convergence test combining Improper Integrals, IBP, and L'Hopital's Rule. Canonical Form Infinite upper bound, $\\ln(x)$ in numerator, power of x in denominator. Not practiced yet Open Workbench" [ref=e1506] [cursor=pointer]:
+              - generic [ref=e1507]:
+                - generic [ref=e1509]: ★ Very High (Exact Duplicate)
+                - generic [ref=e1510]:
+                  - heading "The 'Log-Power' Improper Integral" [level=3] [ref=e1511]
+                  - paragraph [ref=e1512]: A specific convergence test combining Improper Integrals, IBP, and L'Hopital's Rule.
+                - generic [ref=e1513]:
+                  - generic [ref=e1514]: Canonical Form
+                  - generic [ref=e1518]:
+                    - math [ref=e1520]:
+                      - generic [ref=e1522]:
+                        - generic [ref=e1523]:
+                          - generic [ref=e1524]: ∫
+                          - generic [ref=e1525]: "1"
+                          - generic [ref=e1526]: ∞
+                        - generic [ref=e1527]:
+                          - generic [ref=e1528]:
+                            - generic [ref=e1529]: ln
+                            - generic: ⁡
+                            - generic [ref=e1530]: (
+                            - generic [ref=e1531]: x
+                            - generic [ref=e1532]: )
+                          - generic [ref=e1533]:
+                            - generic [ref=e1534]: x
+                            - generic [ref=e1535]: p
+                        - generic [ref=e1537]: d
+                        - generic [ref=e1538]: x
+                        - generic [ref=e1540]: (
+                        - generic [ref=e1541]: p
+                        - generic [ref=e1542]: ">"
+                        - generic [ref=e1543]: "1"
+                        - generic [ref=e1544]: )
+                    - generic [ref=e1545]:
+                      - generic [ref=e1546]:
+                        - generic [ref=e1548]:
+                          - text: ∫
+                          - generic [ref=e1552]:
+                            - generic [ref=e1555]: "1"
+                            - generic [ref=e1559]: ∞
+                        - generic [ref=e1569]:
+                          - generic [ref=e1574]:
+                            - text: x
+                            - generic [ref=e1581]: p
+                          - generic [ref=e1588]:
+                            - generic [ref=e1589]: ln
+                            - text: (x)
+                        - text: dx (p >
+                      - generic [ref=e1595]: 1)
+                - generic [ref=e1597]:
+                  - img [ref=e1598]
+                  - paragraph [ref=e1601]: Infinite upper bound, $\ln(x)$ in numerator, power of x in denominator.
+                - generic [ref=e1602]:
+                  - generic [ref=e1604]: Not practiced yet
+                  - generic [ref=e1605]:
+                    - generic [ref=e1606]: Open Workbench
+                    - img [ref=e1607]
+            - button "High The 'Form-Only' Partial Fraction A massive rational function decomposition where solving for constants is explicitly forbidden. Canonical Form Denominator has high powers (e.g., cubed terms). Question text says 'Do NOT evaluate constants'. Not practiced yet Open Workbench" [ref=e1611] [cursor=pointer]:
+              - generic [ref=e1612]:
+                - generic [ref=e1614]: High
+                - generic [ref=e1615]:
+                  - heading "The 'Form-Only' Partial Fraction" [level=3] [ref=e1616]
+                  - paragraph [ref=e1617]: A massive rational function decomposition where solving for constants is explicitly forbidden.
+                - generic [ref=e1618]:
+                  - generic [ref=e1619]: Canonical Form
+                  - generic [ref=e1623]:
+                    - math [ref=e1625]:
+                      - generic [ref=e1628]:
+                        - generic [ref=e1629]:
+                          - generic [ref=e1630]: P
+                          - generic [ref=e1631]: (
+                          - generic [ref=e1632]: x
+                          - generic [ref=e1633]: )
+                        - generic [ref=e1634]:
+                          - generic [ref=e1635]: (
+                          - generic [ref=e1636]: x
+                          - generic [ref=e1637]: −
+                          - generic [ref=e1638]: a
+                          - generic [ref=e1639]:
+                            - generic [ref=e1640]: )
+                            - generic [ref=e1641]: "n"
+                          - generic [ref=e1642]: (
+                          - generic [ref=e1643]:
+                            - generic [ref=e1644]: x
+                            - generic [ref=e1645]: "2"
+                          - generic [ref=e1646]: +
+                          - generic [ref=e1647]: b
+                          - generic [ref=e1648]: x
+                          - generic [ref=e1649]: +
+                          - generic [ref=e1650]: c
+                          - generic [ref=e1651]:
+                            - generic [ref=e1652]: )
+                            - generic [ref=e1653]: m
+                    - generic [ref=e1662]:
+                      - generic [ref=e1666]:
+                        - text: (x−a
+                        - generic [ref=e1667]:
+                          - text: )
+                          - generic [ref=e1674]: "n"
+                        - text: (
+                        - generic [ref=e1675]:
+                          - text: x
+                          - generic [ref=e1682]: "2"
+                        - text: +bx+c
+                        - generic [ref=e1683]:
+                          - text: )
+                          - generic [ref=e1690]: m
+                      - generic [ref=e1697]: P(x)
+                - generic [ref=e1703]:
+                  - img [ref=e1704]
+                  - paragraph [ref=e1707]: Denominator has high powers (e.g., cubed terms). Question text says 'Do NOT evaluate constants'.
+                - generic [ref=e1708]:
+                  - generic [ref=e1710]: Not practiced yet
+                  - generic [ref=e1711]:
+                    - generic [ref=e1712]: Open Workbench
+                    - img [ref=e1713]
+            - button "High The 'Hidden' First-Order Linear DE A Linear Differential Equation disguised by a leading coefficient that must be divided out. Canonical Form y' is multiplied by x or x^2. It is NOT in the standard form y' + P(x)y = Q(x). Not practiced yet Open Workbench" [ref=e1717] [cursor=pointer]:
+              - generic [ref=e1718]:
+                - generic [ref=e1720]: High
+                - generic [ref=e1721]:
+                  - heading "The 'Hidden' First-Order Linear DE" [level=3] [ref=e1722]
+                  - paragraph [ref=e1723]: A Linear Differential Equation disguised by a leading coefficient that must be divided out.
+                - generic [ref=e1724]:
+                  - generic [ref=e1725]: Canonical Form
+                  - generic [ref=e1729]:
+                    - math [ref=e1731]:
+                      - generic [ref=e1733]:
+                        - generic [ref=e1734]:
+                          - generic [ref=e1735]: x
+                          - generic [ref=e1736]: "n"
+                        - generic [ref=e1737]:
+                          - generic [ref=e1738]: "y"
+                          - generic [ref=e1739]: ′
+                        - generic [ref=e1740]: +
+                        - generic [ref=e1741]: a
+                        - generic [ref=e1742]:
+                          - generic [ref=e1743]: x
+                          - generic [ref=e1744]:
+                            - generic [ref=e1745]: "n"
+                            - generic [ref=e1746]: −
+                            - generic [ref=e1747]: "1"
+                        - generic [ref=e1748]: "y"
+                        - generic [ref=e1749]: =
+                        - generic [ref=e1750]: f
+                        - generic [ref=e1751]: (
+                        - generic [ref=e1752]: x
+                        - generic [ref=e1753]: )
+                    - generic [ref=e1754]:
+                      - generic [ref=e1755]:
+                        - generic [ref=e1757]:
+                          - text: x
+                          - generic [ref=e1764]: "n"
+                        - generic [ref=e1765]:
+                          - text: "y"
+                          - generic [ref=e1773]: ′
+                        - text: +
+                      - generic [ref=e1774]:
+                        - text: a
+                        - generic [ref=e1776]:
+                          - text: x
+                          - generic [ref=e1784]: n−1
+                        - text: y =
+                      - generic [ref=e1785]: f(x)
+                - generic [ref=e1787]:
+                  - img [ref=e1788]
+                  - paragraph [ref=e1791]: y' is multiplied by x or x^2. It is NOT in the standard form y' + P(x)y = Q(x).
+                - generic [ref=e1792]:
+                  - generic [ref=e1794]: Not practiced yet
+                  - generic [ref=e1795]:
+                    - generic [ref=e1796]: Open Workbench
+                    - img [ref=e1797]
+            - button "Medium The 'Stealth' Improper Integral A definite integral with finite bounds where one bound (or a middle point) causes division by zero. Canonical Form Finite bounds (e.g., 0 to 2). Function is undefined at a bound or in between. Not practiced yet Open Workbench" [ref=e1801] [cursor=pointer]:
+              - generic [ref=e1802]:
+                - generic [ref=e1804]: Medium
+                - generic [ref=e1805]:
+                  - heading "The 'Stealth' Improper Integral" [level=3] [ref=e1806]
+                  - paragraph [ref=e1807]: A definite integral with finite bounds where one bound (or a middle point) causes division by zero.
+                - generic [ref=e1808]:
+                  - generic [ref=e1809]: Canonical Form
+                  - generic [ref=e1813]:
+                    - math [ref=e1815]:
+                      - generic [ref=e1817]:
+                        - generic [ref=e1818]:
+                          - generic [ref=e1819]: ∫
+                          - generic [ref=e1820]: a
+                          - generic [ref=e1821]: b
+                        - generic [ref=e1822]:
+                          - generic [ref=e1823]: "1"
+                          - generic [ref=e1824]:
+                            - generic [ref=e1825]: (
+                            - generic [ref=e1826]: x
+                            - generic [ref=e1827]: −
+                            - generic [ref=e1828]: c
+                            - generic [ref=e1829]:
+                              - generic [ref=e1830]: )
+                              - generic [ref=e1831]: p
+                        - generic [ref=e1833]: d
+                        - generic [ref=e1834]: x
+                        - generic [ref=e1836]: (
+                        - generic [ref=e1837]: a
+                        - generic [ref=e1838]: ≤
+                        - generic [ref=e1839]: c
+                        - generic [ref=e1840]: ≤
+                        - generic [ref=e1841]: b
+                        - generic [ref=e1842]: )
+                    - generic [ref=e1843]:
+                      - generic [ref=e1844]:
+                        - generic [ref=e1846]:
+                          - text: ∫
+                          - generic [ref=e1850]:
+                            - generic [ref=e1853]: a
+                            - generic [ref=e1856]: b
+                        - generic [ref=e1866]:
+                          - generic [ref=e1870]:
+                            - text: (x−c
+                            - generic [ref=e1871]:
+                              - text: )
+                              - generic [ref=e1878]: p
+                          - generic [ref=e1885]: "1"
+                        - text: dx (a ≤
+                      - generic [ref=e1891]: c ≤
+                      - generic [ref=e1893]: b)
+                - generic [ref=e1895]:
+                  - img [ref=e1896]
+                  - paragraph [ref=e1899]: Finite bounds (e.g., 0 to 2). Function is undefined at a bound or in between.
+                - generic [ref=e1900]:
+                  - generic [ref=e1902]: Not practiced yet
+                  - generic [ref=e1903]:
+                    - generic [ref=e1904]: Open Workbench
+                    - img [ref=e1905]
+            - button "Medium The 'Reduction' Trig Integral Integrals of high powers of tangent or secant requiring identity manipulation. Canonical Form Even power of tangent ($\\tan^4$) or odd tangent with secant. Not practiced yet Open Workbench" [ref=e1909] [cursor=pointer]:
+              - generic [ref=e1910]:
+                - generic [ref=e1912]: Medium
+                - generic [ref=e1913]:
+                  - heading "The 'Reduction' Trig Integral" [level=3] [ref=e1914]
+                  - paragraph [ref=e1915]: Integrals of high powers of tangent or secant requiring identity manipulation.
+                - generic [ref=e1916]:
+                  - generic [ref=e1917]: Canonical Form
+                  - generic [ref=e1921]:
+                    - math [ref=e1923]:
+                      - generic [ref=e1925]:
+                        - generic [ref=e1926]: ∫
+                        - generic [ref=e1927]:
+                          - generic [ref=e1928]:
+                            - generic [ref=e1929]: tan
+                            - generic: ⁡
+                          - generic [ref=e1930]: "4"
+                        - generic [ref=e1931]: (
+                        - generic [ref=e1932]: x
+                        - generic [ref=e1933]: )
+                        - generic [ref=e1935]: d
+                        - generic [ref=e1936]: x
+                    - generic [ref=e1938]:
+                      - text: ∫
+                      - generic [ref=e1940]:
+                        - text: tan
+                        - generic [ref=e1947]: "4"
+                      - text: (x) dx
+                - generic [ref=e1948]:
+                  - img [ref=e1949]
+                  - paragraph [ref=e1952]: Even power of tangent ($\tan^4$) or odd tangent with secant.
+                - generic [ref=e1953]:
+                  - generic [ref=e1955]: Not practiced yet
+                  - generic [ref=e1956]:
+                    - generic [ref=e1957]: Open Workbench
+                    - img [ref=e1958]
+            - button "Medium Comparison Test with Sine Squared An improper integral testing convergence using the bounds of sine. Canonical Form Improper integral with $\\sin^2(x)$ or $\\cos^2(x)$ added to a polynomial. Not practiced yet Open Workbench" [ref=e1962] [cursor=pointer]:
+              - generic [ref=e1963]:
+                - generic [ref=e1965]: Medium
+                - generic [ref=e1966]:
+                  - heading "Comparison Test with Sine Squared" [level=3] [ref=e1967]
+                  - paragraph [ref=e1968]: An improper integral testing convergence using the bounds of sine.
+                - generic [ref=e1969]:
+                  - generic [ref=e1970]: Canonical Form
+                  - generic [ref=e1974]:
+                    - math [ref=e1976]:
+                      - generic [ref=e1978]:
+                        - generic [ref=e1979]:
+                          - generic [ref=e1980]: ∫
+                          - generic [ref=e1981]: "1"
+                          - generic [ref=e1982]: ∞
+                        - generic [ref=e1983]:
+                          - generic [ref=e1984]:
+                            - generic [ref=e1985]: ⋯
+                            - generic [ref=e1986]: +
+                            - generic [ref=e1987]:
+                              - generic [ref=e1988]:
+                                - generic [ref=e1989]: sin
+                                - generic: ⁡
+                              - generic [ref=e1990]: "2"
+                            - generic [ref=e1991]: (
+                            - generic [ref=e1992]: x
+                            - generic [ref=e1993]: )
+                          - generic [ref=e1994]:
+                            - generic [ref=e1995]: x
+                            - generic [ref=e1996]: p
+                        - generic [ref=e1998]: d
+                        - generic [ref=e1999]: x
+                    - generic [ref=e2001]:
+                      - generic [ref=e2003]:
+                        - text: ∫
+                        - generic [ref=e2007]:
+                          - generic [ref=e2010]: "1"
+                          - generic [ref=e2014]: ∞
+                      - generic [ref=e2024]:
+                        - generic [ref=e2029]:
+                          - text: x
+                          - generic [ref=e2036]: p
+                        - generic [ref=e2043]:
+                          - text: ⋯+
+                          - generic [ref=e2044]:
+                            - generic [ref=e2045]: sin
+                            - generic [ref=e2052]: "2"
+                          - text: (x)
+                      - text: dx
+                - generic [ref=e2058]:
+                  - img [ref=e2059]
+                  - paragraph [ref=e2062]: Improper integral with $\sin^2(x)$ or $\cos^2(x)$ added to a polynomial.
+                - generic [ref=e2063]:
+                  - generic [ref=e2065]: Not practiced yet
+                  - generic [ref=e2066]:
+                    - generic [ref=e2067]: Open Workbench
+                    - img [ref=e2068]
+            - button "Low (but tricky) Completing the Square Trig Sub Trig substitution required on a quadratic that is not a standard difference of squares. Canonical Form Radical contains a quadratic with a middle 'x' term (e.g., 4x^2 + 4x + 5). Not practiced yet Open Workbench" [ref=e2072] [cursor=pointer]:
+              - generic [ref=e2073]:
+                - generic [ref=e2075]: Low (but tricky)
+                - generic [ref=e2076]:
+                  - heading "Completing the Square Trig Sub" [level=3] [ref=e2077]
+                  - paragraph [ref=e2078]: Trig substitution required on a quadratic that is not a standard difference of squares.
+                - generic [ref=e2079]:
+                  - generic [ref=e2080]: Canonical Form
+                  - generic [ref=e2084]:
+                    - math [ref=e2086]:
+                      - generic [ref=e2088]:
+                        - generic [ref=e2089]: ∫
+                        - generic [ref=e2090]:
+                          - generic [ref=e2091]: "1"
+                          - generic [ref=e2093]:
+                            - generic [ref=e2094]: A
+                            - generic [ref=e2095]:
+                              - generic [ref=e2096]: x
+                              - generic [ref=e2097]: "2"
+                            - generic [ref=e2098]: +
+                            - generic [ref=e2099]: B
+                            - generic [ref=e2100]: x
+                            - generic [ref=e2101]: +
+                            - generic [ref=e2102]: C
+                        - generic [ref=e2104]: d
+                        - generic [ref=e2105]: x
+                    - generic [ref=e2107]:
+                      - text: ∫
+                      - generic [ref=e2114]:
+                        - generic [ref=e2122]:
+                          - generic [ref=e2125]:
+                            - text: A
+                            - generic [ref=e2126]:
+                              - text: x
+                              - generic [ref=e2133]: "2"
+                            - text: +Bx+C
+                          - img [ref=e2137]
+                        - generic [ref=e2149]: "1"
+                      - text: dx
+                - generic [ref=e2155]:
+                  - img [ref=e2156]
+                  - paragraph [ref=e2159]: Radical contains a quadratic with a middle 'x' term (e.g., 4x^2 + 4x + 5).
+                - generic [ref=e2160]:
+                  - generic [ref=e2162]: Not practiced yet
+                  - generic [ref=e2163]:
+                    - generic [ref=e2164]: Open Workbench
+                    - img [ref=e2165]
+            - button "Medium Separable DE via Grouping A Differential Equation that looks impossible until you factor by grouping. Canonical Form Four terms on the RHS involving mixed x and y, usually with squared terms. Not practiced yet Open Workbench" [ref=e2169] [cursor=pointer]:
+              - generic [ref=e2170]:
+                - generic [ref=e2172]: Medium
+                - generic [ref=e2173]:
+                  - heading "Separable DE via Grouping" [level=3] [ref=e2174]
+                  - paragraph [ref=e2175]: A Differential Equation that looks impossible until you factor by grouping.
+                - generic [ref=e2176]:
+                  - generic [ref=e2177]: Canonical Form
+                  - generic [ref=e2181]:
+                    - math [ref=e2183]:
+                      - generic [ref=e2185]:
+                        - generic [ref=e2186]:
+                          - generic [ref=e2187]:
+                            - generic [ref=e2189]: d
+                            - generic [ref=e2190]: "y"
+                          - generic [ref=e2191]:
+                            - generic [ref=e2193]: d
+                            - generic [ref=e2194]: x
+                        - generic [ref=e2195]: =
+                        - generic [ref=e2196]: x
+                        - generic [ref=e2197]:
+                          - generic [ref=e2198]: "y"
+                          - generic [ref=e2199]: "2"
+                        - generic [ref=e2200]: +
+                        - generic [ref=e2201]: a
+                        - generic [ref=e2202]:
+                          - generic [ref=e2203]: "y"
+                          - generic [ref=e2204]: "2"
+                        - generic [ref=e2205]: +
+                        - generic [ref=e2206]: b
+                        - generic [ref=e2207]: x
+                        - generic [ref=e2208]: +
+                        - generic [ref=e2209]: a
+                        - generic [ref=e2210]: b
+                    - generic [ref=e2211]:
+                      - generic [ref=e2212]:
+                        - generic [ref=e2219]:
+                          - generic [ref=e2223]: dx
+                          - generic [ref=e2230]: dy
+                        - text: =
+                      - generic [ref=e2236]:
+                        - text: x
+                        - generic [ref=e2238]:
+                          - text: "y"
+                          - generic [ref=e2245]: "2"
+                        - text: +
+                      - generic [ref=e2246]:
+                        - text: a
+                        - generic [ref=e2248]:
+                          - text: "y"
+                          - generic [ref=e2255]: "2"
+                        - text: +
+                      - generic [ref=e2256]: bx +
+                      - generic [ref=e2258]: ab
+                - generic [ref=e2260]:
+                  - img [ref=e2261]
+                  - paragraph [ref=e2264]: Four terms on the RHS involving mixed x and y, usually with squared terms.
+                - generic [ref=e2265]:
+                  - generic [ref=e2267]: Not practiced yet
+                  - generic [ref=e2268]:
+                    - generic [ref=e2269]: Open Workbench
+                    - img [ref=e2270]
+            - button "Medium Half-Angle Integration by Parts An integral of x multiplied by sin^2 or cos^2, requiring a double-angle identity before IBP. Canonical Form Polynomial x times an even power of sine or cosine. Not practiced yet Open Workbench" [ref=e2274] [cursor=pointer]:
+              - generic [ref=e2275]:
+                - generic [ref=e2277]: Medium
+                - generic [ref=e2278]:
+                  - heading "Half-Angle Integration by Parts" [level=3] [ref=e2279]
+                  - paragraph [ref=e2280]: An integral of x multiplied by sin^2 or cos^2, requiring a double-angle identity before IBP.
+                - generic [ref=e2281]:
+                  - generic [ref=e2282]: Canonical Form
+                  - generic [ref=e2286]:
+                    - math [ref=e2288]:
+                      - generic [ref=e2290]:
+                        - generic [ref=e2291]: ∫
+                        - generic [ref=e2292]: x
+                        - generic [ref=e2293]:
+                          - generic [ref=e2294]:
+                            - generic [ref=e2295]: sin
+                            - generic: ⁡
+                          - generic [ref=e2296]: "2"
+                        - generic [ref=e2297]: (
+                        - generic [ref=e2298]: a
+                        - generic [ref=e2299]: x
+                        - generic [ref=e2300]: )
+                        - generic [ref=e2302]: d
+                        - generic [ref=e2303]: x
+                    - generic [ref=e2305]:
+                      - text: ∫ x
+                      - generic [ref=e2307]:
+                        - text: sin
+                        - generic [ref=e2314]: "2"
+                      - text: (ax) dx
+                - generic [ref=e2315]:
+                  - img [ref=e2316]
+                  - paragraph [ref=e2319]: Polynomial x times an even power of sine or cosine.
+                - generic [ref=e2320]:
+                  - generic [ref=e2322]: Not practiced yet
+                  - generic [ref=e2323]:
+                    - generic [ref=e2324]: Open Workbench
+                    - img [ref=e2325]
+          - generic [ref=e2329]:
+            - img [ref=e2330]
+            - generic [ref=e2332]:
+              - heading "Study Strategy" [level=4] [ref=e2333]
+              - paragraph [ref=e2334]:
+                - text: Start with
+                - strong [ref=e2335]: ★ Very High
+                - text: frequency patterns first - these have appeared repeatedly on past exams. Practice recognition until you can identify the pattern within 5 seconds of reading the question.

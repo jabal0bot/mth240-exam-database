@@ -1,6 +1,7 @@
 import { test, expect, type Page, type TestInfo } from '@playwright/test';
 
 const midtermUrl = '/course/mth240/midterm-review?demo=true';
+const E2E_SESSION_TOKEN = 'e2e-session-token';
 
 const capture = async (page: Page, testInfo: TestInfo, name: string) => {
   await page.screenshot({
@@ -12,6 +13,23 @@ const capture = async (page: Page, testInfo: TestInfo, name: string) => {
 async function mockMidtermApi(page: Page) {
   await page.route('**/api/**', async (route) => {
     const url = new URL(route.request().url());
+    if (url.pathname === '/api/auth/me') {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          user: {
+            id: 'e2e-user',
+            email: 'e2e@arkived.org',
+            plan: 'unlimited',
+            credits: 999,
+            has_unlimited: 1,
+          },
+        }),
+      });
+      return;
+    }
+
     if (url.pathname === '/api/credits/balance') {
       await route.fulfill({
         status: 200,
@@ -29,8 +47,15 @@ async function mockMidtermApi(page: Page) {
   });
 }
 
+async function primeAuth(page: Page) {
+  await page.addInitScript(([token]) => {
+    window.localStorage.setItem('session', token);
+  }, [E2E_SESSION_TOKEN]);
+}
+
 test.describe('Midterm review quality gate', () => {
   test.beforeEach(async ({ page }) => {
+    await primeAuth(page);
     await mockMidtermApi(page);
   });
 

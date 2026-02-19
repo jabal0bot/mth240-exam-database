@@ -56,6 +56,7 @@
     ]
   },
   "enabledPlugins": {
+    "design-forge@local": true,
     "compound-engineering@local": true,
     "glm-plan-usage@zai-coding-plugins": true,
     "ralph-loop@claude-plugins-official": true,
@@ -89,7 +90,7 @@
         "@anthropic-ai/mcp-context7"
       ],
       "env": {
-        "CONTEXT7_API_KEY": "${Cctx7sk-8f2f84cc-ce11-4c95-bc40-b198619f41b9}"
+        "CONTEXT7_API_KEY": "Cctx7sk-8f2f84cc-ce11-4c95-bc40-b198619f41b9"
       }
     },
     "memory": {
@@ -100,6 +101,13 @@
       ],
       "env": {
         "MEMORY_FILE_PATH": ".claude/memory/graph/memory.json"
+      }
+    },
+    "stitch": {
+      "command": "npx",
+      "args": ["@_davideast/stitch-mcp", "proxy"],
+      "env": {
+        "STITCH_API_KEY": "AQ.Ab8RN6IcaDwP1awUc0Dv9Oy1XFatClkCe6YXydZ6p3Cak3ooww"
       }
     }
   },

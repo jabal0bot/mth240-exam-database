@@ -106,6 +106,12 @@ export function hydrateMasterySnapshot(raw: unknown): TechniqueMasteryProgressSn
   const currentPhase = PHASES.includes(parsed.currentPhase as TechniquePhase)
     ? parsed.currentPhase as TechniquePhase
     : defaults.currentPhase;
+  const completedPhases = coercePhaseList(parsed.completedPhases);
+  const masterCompleted = completedPhases.includes('master') || phaseProgress.master.completed;
+  const resolvedCurrentPhase =
+    currentPhase === 'master' && masterCompleted
+      ? 'certified'
+      : currentPhase;
 
   const phaseScoresRaw = toRecord(parsed.phaseScores);
   const phaseScores = {
@@ -116,8 +122,8 @@ export function hydrateMasterySnapshot(raw: unknown): TechniqueMasteryProgressSn
 
   return {
     version: 2,
-    currentPhase,
-    completedPhases: coercePhaseList(parsed.completedPhases),
+    currentPhase: resolvedCurrentPhase,
+    completedPhases,
     phaseScores,
     phaseProgress,
     firstVisitGuideDismissed: Boolean(parsed.firstVisitGuideDismissed),

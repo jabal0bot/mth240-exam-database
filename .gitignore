@@ -62,3 +62,4 @@ exams/*.pdf
 *.zip
 *.tar.gz
 .worktrees/
+.worktrees/

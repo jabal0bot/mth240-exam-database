@@ -36,6 +36,23 @@ const authHeaders = (): Record<string, string> => {
   return token ? { Authorization: `Bearer ${token}` } : {};
 };
 
+const maybeLogEntitlementDiagnostics = (status: number, path: string, payload: unknown): void => {
+  if (!import.meta.env.DEV || status !== 402 || !payload || typeof payload !== 'object') return;
+  const data = payload as { code?: string; feature?: string; action?: string; current_plan?: string; required_plan?: string; credits_needed?: number; credits_available?: number };
+  if (!data.code) return;
+
+  console.info('[entitlement:diagnostic]', {
+    path,
+    code: data.code,
+    feature: data.feature ?? null,
+    action: data.action ?? null,
+    currentPlan: data.current_plan ?? null,
+    requiredPlan: data.required_plan ?? null,
+    creditsNeeded: typeof data.credits_needed === 'number' ? data.credits_needed : null,
+    creditsAvailable: typeof data.credits_available === 'number' ? data.credits_available : null,
+  });
+};
+
 export async function apiGet<T>(path: string): Promise<T> {
   const res = await fetch(`${API_URL}${path}`, {
     headers: { 'Content-Type': 'application/json', ...authHeaders() } as HeadersInit,
@@ -43,6 +60,7 @@ export async function apiGet<T>(path: string): Promise<T> {
   });
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
+    maybeLogEntitlementDiagnostics(res.status, path, data);
     const message = (data as { error?: string })?.error || `Request failed: ${res.status}`;
     throw new ApiError(res.status, message, data);
   }
@@ -58,6 +76,7 @@ export async function apiPost<T>(path: string, body: unknown): Promise<T> {
   });
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
+    maybeLogEntitlementDiagnostics(res.status, path, data);
     const message = (data as { error?: string })?.error || `Request failed: ${res.status}`;
     throw new ApiError(res.status, message, data);
   }
@@ -76,6 +95,26 @@ export async function deleteAccount(): Promise<void> {
   });
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
-    throw new Error(data.message || `Request failed: ${res.status}`);
+    const message = (data as { error?: string })?.error || `Request failed: ${res.status}`;
+    throw new ApiError(res.status, message, data);
+  }
+}
+
+export interface PasswordChangeRequest {
+  code: string;  // 6-digit verification code from email
+  newPassword: string;
+}
+
+export async function changePassword(body: PasswordChangeRequest): Promise<void> {
+  const res = await fetch(`${API_URL}/api/user/change-password`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...authHeaders() } as HeadersInit,
+    body: JSON.stringify(body),
+    credentials: 'include',
+  });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    const message = (data as { error?: string })?.error || `Request failed: ${res.status}`;
+    throw new ApiError(res.status, message, data);
   }
 }

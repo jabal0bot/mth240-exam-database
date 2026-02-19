@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Link as RouterLink, useLocation } from 'react-router-dom';
+import { Link as RouterLink } from 'react-router-dom';
 import { CheckCircle2, Link2 } from 'lucide-react';
 import LatexRenderer from '../LatexRenderer';
 import type { WorkedExample, SolutionStep } from '../../types/midtermReview';
@@ -41,18 +41,15 @@ function TopicBadgeLink({
   topic: string;
   courseSlug?: string;
 }) {
-  const location = useLocation();
   const topicRoute = resolveMidtermTopicRoute(topic);
 
   if (!courseSlug || !topicRoute) {
     return <span className="topic-tag">{topic}</span>;
   }
 
-  const query = new URLSearchParams(location.search).get('demo') === 'true' ? '?demo=true' : '';
-
   return (
     <RouterLink
-      to={`/course/${courseSlug}/analysis/${topicRoute}${query}`}
+      to={`/course/${courseSlug}/analysis/${topicRoute}`}
       className="topic-tag hover:bg-blueprint-navy hover:text-paper-cream transition-colors cursor-pointer inline-flex items-center gap-1"
     >
       {topic}

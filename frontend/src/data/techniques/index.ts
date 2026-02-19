@@ -150,7 +150,6 @@ const contentCache: Map<string, TechniqueContent> = new Map();
 
 /**
  * Load technique content from JSON file
- * Falls back to placeholder if file doesn't exist yet
  */
 export async function loadTechniqueContent(techniqueId: TechniqueId): Promise<TechniqueContent> {
   // Check cache first
@@ -172,8 +171,8 @@ export async function loadTechniqueContent(techniqueId: TechniqueId): Promise<Te
     contentCache.set(techniqueId, techniqueContent);
     return techniqueContent;
   } catch (error) {
-    console.warn(`Failed to load technique content for ${techniqueId}, using placeholder`, error);
-    return getPlaceholderContent(techniqueId);
+    console.error(`Failed to load technique content for ${techniqueId}`, error);
+    throw new Error(`Technique content unavailable for ${techniqueId}`);
   }
 }
 
@@ -212,92 +211,6 @@ export async function loadTechniquesForSection(sectionNum: string): Promise<Tech
  */
 export function getTechniqueIdsForSection(sectionNum: string): TechniqueId[] {
   return TECHNIQUE_IDS.filter(id => TECHNIQUE_SECTIONS[id] === sectionNum);
-}
-
-// =============================================================================
-// PLACEHOLDER CONTENT (for development before JSON files are ready)
-// =============================================================================
-
-function getPlaceholderContent(techniqueId: TechniqueId): TechniqueContent {
-  const displayName = TECHNIQUE_DISPLAY_NAMES[techniqueId];
-
-  return {
-    id: techniqueId,
-    displayName,
-    recognition: {
-      visualSignals: ['Content coming soon...'],
-      verbalTriggers: ['Content coming soon...'],
-      nonExamples: ['Content coming soon...'],
-    },
-    algorithm: {
-      decisionTree: [
-        {
-          question: 'Is this technique appropriate?',
-          ifYes: 'Proceed with technique',
-          ifNo: 'Consider a different approach',
-        },
-      ],
-      steps: [
-        {
-          stepNumber: 1,
-          instruction: 'Content will be loaded from generated JSON file',
-          pitfall: 'Waiting for content generation',
-          check: 'Check back soon',
-        },
-      ],
-      timeEstimate: '5-8 min',
-    },
-    commonErrors: [
-      {
-        symptom: 'Content not yet available',
-        diagnosis: 'JSON file not generated yet',
-        fix: 'Generate content using Gemini prompt',
-        example: '\\text{See docs/technique-content-generation/}',
-      },
-    ],
-    workedExamples: [
-      {
-        difficulty: 'Easy',
-        problem: '\\text{Example coming soon}',
-        solution: [
-          {
-            step: 1,
-            math: '\\text{Content generation in progress}',
-            explanation: 'Use the Gemini prompt to generate technique content',
-          },
-        ],
-        keyInsight: 'Generate content to see full examples',
-        timeEstimate: '5 min',
-      },
-    ],
-    drillSets: {
-      recognitionDrill: {
-        title: 'Recognition Practice',
-        questions: [],
-      },
-      executionDrill: {
-        title: 'Execution Practice',
-        problems: [],
-      },
-      examStyleDrill: {
-        title: 'Exam-Style Practice',
-        problems: [],
-      },
-    },
-    cheatSheet: {
-      oneLiner: 'Content coming soon - generate using Gemini prompt',
-      whenToUse: ['Waiting for content generation'],
-      formula: '\\text{See docs/technique-content-generation/gemini-generation-prompt.md}',
-      quickCheck: 'Generate JSON files to see full content',
-    },
-    patternConnections: [],
-    masteryCriteria: {
-      recognitionSpeed: 'Generate content to set targets',
-      executionSpeed: 'Generate content to set targets',
-      accuracyTarget: '8/10 correct',
-      selfCheckQuestions: ['Content coming soon...'],
-    },
-  };
 }
 
 // =============================================================================

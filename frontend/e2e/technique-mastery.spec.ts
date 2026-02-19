@@ -1,8 +1,28 @@
 import { expect, test, type Page } from '@playwright/test';
 
-const email = process.env.E2E_EMAIL ?? 'unlimited@example.com';
-const password = process.env.E2E_PASSWORD ?? 'test123';
 const techniquePath = '/course/mth240/technique/cyclic_integration';
+const E2E_SESSION_TOKEN = 'e2e-session-token';
+const E2E_EMAIL = 'unlimited@example.com';
+const PRACTICE_QUESTIONS = [
+  {
+    id: 'practice-a',
+    question_text: '\\int x\\sin(x)dx',
+    solution_steps: 'Step 1: Set u=x and dv=sin(x)dx\\nStep 2: du=dx and v=-cos(x)',
+    answer: '-x\\cos(x)+\\sin(x)+C',
+  },
+  {
+    id: 'practice-b',
+    question_text: '\\int \\ln(x)dx',
+    solution_steps: 'Step 1: Rewrite as \\ln(x)\\cdot 1\\nStep 2: Use integration by parts',
+    answer: 'x\\ln(x)-x+C',
+  },
+  {
+    id: 'practice-c',
+    question_text: '\\int x e^x dx',
+    solution_steps: 'Step 1: Set u=x and dv=e^x dx\\nStep 2: du=dx and v=e^x',
+    answer: '(x-1)e^x+C',
+  },
+];
 
 async function mockApi(page: Page) {
   await page.route('**/api/**', async (route) => {
@@ -13,7 +33,7 @@ async function mockApi(page: Page) {
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
-        body: JSON.stringify({ token: 'e2e-session-token' }),
+        body: JSON.stringify({ token: E2E_SESSION_TOKEN }),
       });
       return;
     }
@@ -22,7 +42,7 @@ async function mockApi(page: Page) {
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
-        body: JSON.stringify({ user: { id: 'e2e', email, plan: 'unlimited' } }),
+        body: JSON.stringify({ user: { id: 'e2e', email: E2E_EMAIL, plan: 'unlimited' } }),
       });
       return;
     }
@@ -32,6 +52,15 @@ async function mockApi(page: Page) {
         status: 200,
         contentType: 'application/json',
         body: JSON.stringify({ credits: 999, plan: 'unlimited' }),
+      });
+      return;
+    }
+
+    if (path === '/api/courses/mth240/techniques/cyclic_integration/practice') {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ questions: PRACTICE_QUESTIONS }),
       });
       return;
     }
@@ -53,21 +82,14 @@ async function mockApi(page: Page) {
   });
 }
 
-async function login(page: Page) {
-  await page.goto('/login');
-  await page.getByRole('textbox', { name: 'you@university.edu' }).fill(email);
-  await page.getByRole('textbox', { name: 'Enter your password' }).fill(password);
-  await page.getByRole('button', { name: 'Sign In' }).click();
-  await expect(page).toHaveURL(/\/dashboard/);
-  await expect(page.getByRole('heading', { name: /Study Desk/i })).toBeVisible();
+async function primeAuth(page: Page) {
+  await page.addInitScript(([token]) => {
+    window.localStorage.setItem('session', token);
+  }, [E2E_SESSION_TOKEN]);
 }
 
 async function openTechnique(page: Page) {
   await page.goto(techniquePath);
-  if (page.url().includes('/login')) {
-    await login(page);
-    await page.goto(techniquePath);
-  }
   await expect(page.getByTestId('tm-page')).toBeVisible();
 
   const restart = page.getByRole('button', { name: /Restart Learning Path/i });
@@ -122,8 +144,8 @@ async function completeMasterPhase(page: Page) {
 
 test.describe('Technique Mastery flow', () => {
   test('completes 4-step flow and persists progress across reload', async ({ page }) => {
+    await primeAuth(page);
     await mockApi(page);
-    await login(page);
     await openTechnique(page);
 
     await completeRecognizePhase(page);
@@ -137,8 +159,8 @@ test.describe('Technique Mastery flow', () => {
   });
 
   test('captures visual snapshots for key states', async ({ page }, testInfo) => {
+    await primeAuth(page);
     await mockApi(page);
-    await login(page);
     await openTechnique(page);
 
     await page.screenshot({
@@ -165,5 +187,33 @@ test.describe('Technique Mastery flow', () => {
       path: testInfo.outputPath('spotit-post-submit.png'),
       fullPage: true,
     });
+  });
+
+  test('renders distinct final answers for distinct practice question instances', async ({ page }) => {
+    await primeAuth(page);
+    await mockApi(page);
+    await openTechnique(page);
+
+    await completeRecognizePhase(page);
+    await completeUnderstandPhase(page);
+
+    const finalAnswers: string[] = [];
+    for (let i = 0; i < 3; i += 1) {
+      await page.getByTestId('tm-master-show-solution').click();
+
+      while (await page.getByTestId('tm-master-next-step').isVisible()) {
+        await page.getByTestId('tm-master-next-step').click();
+      }
+
+      const finalAnswerText = await page
+        .getByRole('heading', { name: /Final Answer/i })
+        .locator('..')
+        .innerText();
+      finalAnswers.push(finalAnswerText.replace(/\s+/g, ' ').trim());
+
+      await page.getByTestId('tm-master-self-right').click();
+    }
+
+    expect(new Set(finalAnswers).size).toBe(3);
   });
 });

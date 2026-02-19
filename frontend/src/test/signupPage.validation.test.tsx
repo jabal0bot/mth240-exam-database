@@ -4,6 +4,12 @@ import { MemoryRouter } from 'react-router-dom';
 import SignupPage from '../pages/SignupPage';
 import * as api from '../lib/api';
 
+vi.mock('../contexts/AuthContext', () => ({
+  useAuth: () => ({
+    login: vi.fn(),
+  }),
+}));
+
 vi.mock('react-router-dom', async () => {
   const actual = await vi.importActual<typeof import('react-router-dom')>('react-router-dom');
   return {
@@ -22,21 +28,21 @@ describe('SignupPage password validation', () => {
       </MemoryRouter>
     );
 
-    fireEvent.change(screen.getByPlaceholderText('John Doe'), {
+    fireEvent.change(screen.getByPlaceholderText('Dr. Eleanor Ainsworth'), {
       target: { value: 'Student Name' },
     });
-    fireEvent.change(screen.getByPlaceholderText('you@university.edu'), {
+    fireEvent.change(screen.getByPlaceholderText('name@institution.edu'), {
       target: { value: 'student@example.com' },
     });
-    fireEvent.change(screen.getByPlaceholderText('At least 8 characters'), {
+    fireEvent.change(screen.getByPlaceholderText('••••••••••••'), {
       target: { value: 'password' },
     });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Create Free Account' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Request Clearance' }));
 
     expect(apiPostSpy).not.toHaveBeenCalled();
     expect(
-      screen.getByText('Password must be at least 8 characters and include at least one letter and one number.')
+      screen.getByText('Password must be at least 8 characters with one letter and one number.')
     ).toBeInTheDocument();
   });
 });

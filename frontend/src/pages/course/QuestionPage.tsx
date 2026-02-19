@@ -1,7 +1,8 @@
 import { useEffect, useState, useRef } from 'react';
 import { useNavigate, useParams, useSearchParams, Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Lock, Compass, Ruler, Eye, EyeOff, Bookmark, Check } from 'lucide-react';
-import { apiGet } from '../../lib/api';
+import { apiGet, ApiError } from '../../lib/api';
+import { toTeachingSentence, toTeachingStep } from '../../lib/teachingCopy';
 import LatexRenderer from '../../components/LatexRenderer';
 
 // Helper to convert escaped newlines to real newlines
@@ -32,15 +33,18 @@ export default function QuestionPage() {
 
     const loadSingle = async () => {
       if (!id) return;
+
       try {
         const resp = await apiGet<{ question: any }>(`/api/questions/${id}`);
         setQuestions([resp.question]);
       } catch (err) {
-        console.error(err);
+        if (!(err instanceof ApiError && err.status === 401)) {
+          console.error(err);
+        }
       }
     };
     loadSingle();
-  }, [id]);
+  }, [id, slug]);
 
 
   const question = questions[currentIndex] ?? {};
@@ -263,6 +267,7 @@ export default function QuestionPage() {
               <div className="space-y-0">
                 {previewSteps.map((step: string, idx: number) => {
                   const stepContent = step.replace(/^Step \d+[:.]?\s*/, '');
+                  const teachingStep = toTeachingStep(stepContent, idx + 1, 'Set up the next transformation.');
                   return (
                     <div
                       key={idx}
@@ -278,7 +283,7 @@ export default function QuestionPage() {
 
                       {/* Step Content */}
                       <div className="font-sans text-ink-black leading-relaxed">
-                        <LatexRenderer tex={stepContent} />
+                        <LatexRenderer tex={teachingStep} />
                       </div>
 
                       {/* Leader Line */}
@@ -294,13 +299,14 @@ export default function QuestionPage() {
                     <div className="blur-[4px] opacity-50 select-none space-y-0">
                       {steps.slice(2, 4).map((step: string, idx: number) => {
                         const stepContent = step.replace(/^Step \d+[:.]?\s*/, '');
+                        const previewLine = toTeachingSentence(stepContent, 'Continue with the next setup move.');
                         return (
                           <div key={idx} className="relative pl-12 py-4 border-b border-blueprint-navy/10">
                             <div className="absolute left-0 top-4 w-8 h-8 bg-blueprint-navy/30 flex items-center justify-center">
                               <span className="font-mono text-xs text-paper-cream/70 font-bold">{idx + 3}</span>
                             </div>
                             <p className="font-sans text-ink-black/50 text-sm truncate">
-                              {stepContent.substring(0, 80)}...
+                              {previewLine.substring(0, 80)}...
                             </p>
                           </div>
                         );
@@ -316,7 +322,7 @@ export default function QuestionPage() {
                         {remainingCount} more step{remainingCount > 1 ? 's' : ''} hidden
                       </p>
                       <p className="font-sans text-pencil-gray text-sm mb-4 text-center max-w-xs">
-                        Sign up to access the complete solution and all practice problems
+                        Unlock the full worked solution and follow the complete reasoning sequence.
                       </p>
                       <Link
                         to="/signup"
@@ -332,6 +338,7 @@ export default function QuestionPage() {
                 {isLoggedIn &&
                   steps.slice(2).map((step: string, idx: number) => {
                     const stepContent = step.replace(/^Step \d+[:.]?\s*/, '');
+                    const teachingStep = toTeachingStep(stepContent, idx + 3, 'Apply the next algebra check.');
                     const actualIdx = idx + 2;
                     return (
                       <div
@@ -348,7 +355,7 @@ export default function QuestionPage() {
                         </div>
                         <div className="absolute left-8 top-6 w-3 h-px bg-blueprint-navy/20" />
                         <div className="font-sans text-ink-black leading-relaxed">
-                          <LatexRenderer tex={stepContent} />
+                          <LatexRenderer tex={teachingStep} />
                         </div>
                       </div>
                     );
@@ -356,7 +363,9 @@ export default function QuestionPage() {
               </div>
             ) : (
               <div className="text-center py-8">
-                <p className="font-sans text-pencil-gray">Solution not available for this problem.</p>
+                <p className="font-sans text-pencil-gray">
+                  Full solution notes are not available for this problem yet.
+                </p>
               </div>
             )}
           </div>

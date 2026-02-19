@@ -15,6 +15,9 @@ import {
   Lightbulb
 } from 'lucide-react';
 import { apiGet } from '../../lib/api';
+import { useUserPlan } from '../../hooks/useUserPlan';
+import { hasPlanAccess, planDisplayName, type UserPlan } from '../../lib/planAccess';
+import LockedFeatureGate from '../../components/access/LockedFeatureGate';
 
 interface Exam {
   id: string;
@@ -31,6 +34,7 @@ interface CourseStats {
   questions: number;
 }
 
+
 interface StudyAction {
   id: string;
   title: string;
@@ -40,6 +44,8 @@ interface StudyAction {
   badge?: string;
   color: 'navy' | 'yellow' | 'cream' | 'accent';
   features: string[];
+  requiredPlan: UserPlan;
+  lockNote: string;
 }
 
 export default function CourseHome() {
@@ -48,6 +54,7 @@ export default function CourseHome() {
   const [exams, setExams] = useState<Exam[]>([]);
   const [loading, setLoading] = useState(true);
   const [showExams, setShowExams] = useState(false);
+  const { plan: userPlan, isLoading: isPlanLoading } = useUserPlan();
 
   useEffect(() => {
     const loadData = async () => {
@@ -76,7 +83,9 @@ export default function CourseHome() {
       icon: BarChart3,
       badge: '2 credits',
       color: 'navy',
-      features: ['Frequency breakdown', 'Question patterns', 'Common traps', 'Study strategies']
+      features: ['Frequency breakdown', 'Question patterns', 'Common traps', 'Study strategies'],
+      requiredPlan: 'free',
+      lockNote: '',
     },
     {
       id: 'practice',
@@ -86,7 +95,9 @@ export default function CourseHome() {
       icon: Brain,
       badge: '1 credit / Q',
       color: 'yellow',
-      features: ['Topic targeting', 'Progress tracking', 'Hint system', 'Step-by-step solutions']
+      features: ['Topic targeting', 'Progress tracking', 'Hint system', 'Step-by-step solutions'],
+      requiredPlan: 'starter',
+      lockNote: 'Question practice with full solutions unlocks on Starter and Unlimited.',
     },
     {
       id: 'archive',
@@ -96,7 +107,9 @@ export default function CourseHome() {
       icon: FileText,
       badge: '3 Q / 1 credit',
       color: 'cream',
-      features: ['Browse by section', 'Real exam questions', 'Practice midterms', 'Difficulty filtering']
+      features: ['Browse by section', 'Real exam questions', 'Practice midterms', 'Difficulty filtering'],
+      requiredPlan: 'starter',
+      lockNote: 'Archive browsing and full question access unlock on Starter and Unlimited.',
     },
     {
       id: 'midterm',
@@ -106,7 +119,21 @@ export default function CourseHome() {
       icon: Target,
       badge: '3 credits',
       color: 'accent',
-      features: ['Easy / Sample / Hard modes', 'Timed simulation', 'Real question mix', 'Performance analysis']
+      features: ['Easy / Sample / Hard modes', 'Timed simulation', 'Real question mix', 'Performance analysis'],
+      requiredPlan: 'free',
+      lockNote: '',
+    },
+    {
+      id: 'past-exams',
+      title: 'Past Exams',
+      description: 'Take actual past exams from previous years. Questions appear in original order.',
+      path: `/course/${slug}/past-exams`,
+      icon: Calendar,
+      badge: 'Free',
+      color: 'navy',
+      features: ['2015-2025 exams', 'Original question order', 'Progress tracking', 'Save and resume'],
+      requiredPlan: 'free',
+      lockNote: '',
     }
   ];
 
@@ -120,6 +147,51 @@ export default function CourseHome() {
       case 'hard': return 'bg-red-100 text-red-700 border-red-200';
       default: return 'bg-yellow-100 text-yellow-700 border-yellow-200';
     }
+  };
+
+  const renderActionCard = (action: StudyAction) => {
+    const Icon = action.icon;
+    const colorClasses = {
+      navy: 'bg-blueprint-navy text-paper-cream hover:bg-blueprint-navy/90',
+      yellow: 'bg-highlighter-yellow text-blueprint-navy hover:bg-highlighter-yellow/90',
+      cream: 'bg-paper-aged text-ink-black hover:bg-paper-cream',
+      accent: 'bg-stamp-red text-paper-cream hover:bg-stamp-red/90',
+    };
+
+    return (
+      <div className="index-card p-6 h-full transition-all duration-300 hover:shadow-index-hover hover:-translate-y-1">
+        <div className="flex items-start justify-between mb-4">
+          <div className={`w-14 h-14 flex items-center justify-center ${colorClasses[action.color]} transition-transform group-hover:scale-105`}>
+            <Icon className="w-7 h-7" strokeWidth={1.5} />
+          </div>
+          {action.badge && (
+            <span className="date-stamp">{action.badge}</span>
+          )}
+        </div>
+
+        <h3 className="font-serif font-semibold text-ink-black text-xl mb-2 group-hover:text-blueprint-navy transition-colors">
+          {action.title}
+        </h3>
+        <p className="font-sans text-pencil-gray text-sm mb-4 leading-relaxed">
+          {action.description}
+        </p>
+
+        <div className="flex flex-wrap gap-2">
+          {action.features.map((feature) => (
+            <span
+              key={feature}
+              className="font-condensed text-[10px] uppercase tracking-wider text-pencil-gray bg-paper-aged px-2 py-1"
+            >
+              {feature}
+            </span>
+          ))}
+        </div>
+
+        <div className="absolute bottom-6 right-6 opacity-0 group-hover:opacity-100 transition-opacity">
+          <ChevronRight className="w-5 h-5 text-blueprint-navy" />
+        </div>
+      </div>
+    );
   };
 
   return (
@@ -159,13 +231,23 @@ export default function CourseHome() {
       {/* Study Actions Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
         {studyActions.map((action) => {
-          const Icon = action.icon;
-          const colorClasses = {
-            navy: 'bg-blueprint-navy text-paper-cream hover:bg-blueprint-navy/90',
-            yellow: 'bg-highlighter-yellow text-blueprint-navy hover:bg-highlighter-yellow/90',
-            cream: 'bg-paper-aged text-ink-black hover:bg-paper-cream',
-            accent: 'bg-stamp-red text-paper-cream hover:bg-stamp-red/90'
-          };
+          const locked = !isPlanLoading && !hasPlanAccess(userPlan, action.requiredPlan);
+
+          if (locked) {
+            return (
+              <LockedFeatureGate
+                key={action.id}
+                locked
+                upgradePath='/upgrade'
+                title={`${planDisplayName(action.requiredPlan)} required`}
+                description={action.lockNote}
+              >
+                <div className="group relative">
+                  {renderActionCard(action)}
+                </div>
+              </LockedFeatureGate>
+            );
+          }
 
           return (
             <Link
@@ -173,42 +255,7 @@ export default function CourseHome() {
               to={action.path}
               className="group relative"
             >
-              <div className={`index-card p-6 h-full transition-all duration-300 hover:shadow-index-hover hover:-translate-y-1 ${action.color === 'cream' ? '' : ''}`}>
-                {/* Top Row */}
-                <div className="flex items-start justify-between mb-4">
-                  <div className={`w-14 h-14 flex items-center justify-center ${colorClasses[action.color]} transition-transform group-hover:scale-105`}>
-                    <Icon className="w-7 h-7" strokeWidth={1.5} />
-                  </div>
-                  {action.badge && (
-                    <span className="date-stamp">{action.badge}</span>
-                  )}
-                </div>
-
-                {/* Title & Description */}
-                <h3 className="font-serif font-semibold text-ink-black text-xl mb-2 group-hover:text-blueprint-navy transition-colors">
-                  {action.title}
-                </h3>
-                <p className="font-sans text-pencil-gray text-sm mb-4 leading-relaxed">
-                  {action.description}
-                </p>
-
-                {/* Features */}
-                <div className="flex flex-wrap gap-2">
-                  {action.features.map((feature) => (
-                    <span
-                      key={feature}
-                      className="font-condensed text-[10px] uppercase tracking-wider text-pencil-gray bg-paper-aged px-2 py-1"
-                    >
-                      {feature}
-                    </span>
-                  ))}
-                </div>
-
-                {/* Hover Arrow */}
-                <div className="absolute bottom-6 right-6 opacity-0 group-hover:opacity-100 transition-opacity">
-                  <ChevronRight className="w-5 h-5 text-blueprint-navy" />
-                </div>
-              </div>
+              {renderActionCard(action)}
             </Link>
           );
         })}
@@ -242,7 +289,7 @@ export default function CourseHome() {
               exams.map((exam) => (
                 <Link
                   key={exam.id}
-                  to={`/course/${slug}/archive?exam=${exam.id}`}
+                  to={`/course/${slug}/past-exams?exam=${exam.id}`}
                   className="index-card p-5 hover:shadow-md transition-all hover:-translate-y-0.5 group"
                 >
                   <div className="flex items-start justify-between mb-3">

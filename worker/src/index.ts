@@ -9,7 +9,7 @@ import IBP_CONTENT from './data/ibp-content.json';
 import { PATTERN_WORKBENCH_SEED } from './data/patternWorkbenchSeed';
 
 // Type definitions for Cloudflare D1 binding
-type Bindings = {
+export type Bindings = {
   DB: D1Database;
   ENVIRONMENT: string;
   JWT_SECRET: string;
@@ -54,6 +54,32 @@ function safeParseJson<T>(raw: string | null | undefined, fallback: T): T {
   } catch {
     return fallback;
   }
+}
+
+// Helper to generate unique IDs
+function generateId(): string {
+  return crypto.randomUUID();
+}
+
+// Helper to log credit transactions
+async function logCreditTransaction(
+  db: D1Database,
+  userId: string,
+  amount: number,
+  type: string,
+  description: string
+): Promise<void> {
+  await db.prepare(`
+    INSERT INTO credit_transactions (id, user_id, amount, type, description, created_at)
+    VALUES (?, ?, ?, ?, ?, ?)
+  `).bind(
+    generateId(),
+    userId,
+    amount,
+    type,
+    description,
+    nowTs()
+  ).run();
 }
 
 async function ensurePatternWorkbenchTable(db: D1Database): Promise<void> {
@@ -105,6 +131,94 @@ async function ensureLoginRateLimitTable(db: D1Database): Promise<void> {
   `).run();
   await db.prepare(`CREATE INDEX IF NOT EXISTS idx_login_rate_limits_blocked_until ON login_rate_limits(blocked_until)`).run();
 }
+
+async function ensureTechniqueMasteryTable(db: D1Database): Promise<void> {
+  await db.prepare(`
+    CREATE TABLE IF NOT EXISTS user_technique_mastery (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id TEXT NOT NULL,
+      technique_id TEXT NOT NULL,
+      technique_name TEXT NOT NULL,
+      mastery_status INTEGER DEFAULT 0,
+      recognition_score INTEGER DEFAULT 0,
+      algorithm_score INTEGER DEFAULT 0,
+      practice_accuracy INTEGER DEFAULT 0,
+      overall_score INTEGER DEFAULT 0,
+      time_spent_minutes INTEGER DEFAULT 0,
+      completed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      UNIQUE(user_id, technique_id)
+    )
+  `).run();
+  await db.prepare(`
+    CREATE INDEX IF NOT EXISTS idx_user_technique_mastery_user
+    ON user_technique_mastery(user_id, completed_at DESC)
+  `).run();
+}
+
+async function ensureUserMidtermsTable(db: D1Database): Promise<void> {
+  await db.prepare(`
+    CREATE TABLE IF NOT EXISTS user_midterms (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      course_id TEXT NOT NULL,
+      name TEXT,
+      template_type TEXT,
+      config_json TEXT,
+      question_ids TEXT NOT NULL DEFAULT '[]',
+      current_question_index INTEGER DEFAULT 0,
+      time_spent_seconds INTEGER DEFAULT 0,
+      status TEXT DEFAULT 'in_progress',
+      completed_at INTEGER,
+      created_at INTEGER NOT NULL,
+      updated_at INTEGER NOT NULL,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    )
+  `).run();
+
+  const addColumn = async (column: string) => {
+    try {
+      await db.prepare(`ALTER TABLE user_midterms ADD COLUMN ${column}`).run();
+    } catch {
+      // ignore if column already exists
+    }
+  };
+
+  await addColumn('name TEXT');
+  await addColumn('template_type TEXT');
+  await addColumn('config_json TEXT');
+  await addColumn('question_ids TEXT DEFAULT "[]"');
+  await addColumn('current_question_index INTEGER DEFAULT 0');
+  await addColumn('time_spent_seconds INTEGER DEFAULT 0');
+  await addColumn('status TEXT DEFAULT "in_progress"');
+  await addColumn('completed_at INTEGER');
+  await addColumn('created_at INTEGER');
+  await addColumn('updated_at INTEGER');
+
+  await db.prepare(`CREATE INDEX IF NOT EXISTS idx_user_midterms_user_course_status ON user_midterms(user_id, course_id, status)`).run();
+  await db.prepare(`CREATE INDEX IF NOT EXISTS idx_user_midterms_updated_at ON user_midterms(updated_at DESC)`).run();
+}
+
+const CORS_ALLOWED_ORIGINS = [
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
+  'http://localhost:5174',
+  'http://127.0.0.1:5174',
+  'http://localhost:5175',
+  'http://127.0.0.1:5175',
+  'http://localhost:5176',
+  'http://127.0.0.1:5176',
+  'http://localhost:4173',
+  'http://127.0.0.1:4173',
+  'http://localhost:4174',
+  'http://127.0.0.1:4174',
+  'http://localhost:4175',
+  'http://127.0.0.1:4175',
+  'https://arkived.org',
+  'https://www.arkived.org',
+  'https://arkived.clawdbotinstaller.workers.dev',
+  'https://staging.arkived.org',
+] as const;
 
 function toPatternWorkbenchDto(row: PatternWorkbenchRow) {
   return {
@@ -170,11 +284,20 @@ async function ensurePatternWorkbenchSeeded(db: D1Database, courseId = 'calc2'):
   }
 }
 
+// Security headers middleware
+app.use('*', async (c, next) => {
+  c.header('X-Content-Type-Options', 'nosniff');
+  c.header('X-Frame-Options', 'DENY');
+  c.header('X-XSS-Protection', '1; mode=block');
+  c.header('Referrer-Policy', 'strict-origin-when-cross-origin');
+  await next();
+});
+
 // Middleware
 app.use('*', logger());
 app.use('*', poweredBy());
 app.use('*', cors({
-  origin: ['http://localhost:5173', 'https://arkived.org', 'https://www.arkived.org'],
+  origin: [...CORS_ALLOWED_ORIGINS],
   allowMethods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowHeaders: ['Content-Type', 'Authorization', 'x-admin-key'],
   credentials: true,
@@ -535,6 +658,19 @@ const clearLoginRateLimit = async (db: D1Database, key: string) => {
 
 const TRUSTED_ORIGIN_HOSTS = new Set([
   'localhost:5173',
+  '127.0.0.1:5173',
+  'localhost:5174',
+  '127.0.0.1:5174',
+  'localhost:5175',
+  '127.0.0.1:5175',
+  'localhost:5176',
+  '127.0.0.1:5176',
+  'localhost:4173',
+  '127.0.0.1:4173',
+  'localhost:4174',
+  '127.0.0.1:4174',
+  'localhost:4175',
+  '127.0.0.1:4175',
   'arkived.org',
   'www.arkived.org',
   'arkived.clawdbotinstaller.workers.dev',
@@ -585,7 +721,7 @@ const sendEmailViaResend = async (input: SendEmailInput) => {
   }
 };
 
-type StripeFormValue = string | number | boolean | undefined;
+type StripeFormValue = string | number | boolean | string[] | undefined;
 
 const encodeStripeFormBody = (values: Record<string, StripeFormValue>) => {
   const params = new URLSearchParams();
@@ -858,6 +994,217 @@ const isUnlimitedPlan = (user: any) => {
   return false;
 };
 
+type EffectivePlan = 'free' | 'starter' | 'unlimited';
+type FeatureKey =
+  | 'question_library'
+  | 'question_practice'
+  | 'question_bundle'
+  | 'midterm_extended_presets'
+  | 'midterm_custom_weighting';
+
+type EntitlementAction =
+  | 'analysis'
+  | 'analysis_detailed'
+  | 'question_bundle'
+  | 'question_practice'
+  | 'midterm_generate';
+
+const PLAN_RANK: Record<EffectivePlan, number> = {
+  free: 0,
+  starter: 1,
+  unlimited: 2,
+};
+
+const FEATURE_REQUIREMENTS: Record<FeatureKey, { requiredPlan: EffectivePlan; message: string }> = {
+  question_library: {
+    requiredPlan: 'starter',
+    message: 'Question Library is available on Starter and Unlimited plans.',
+  },
+  question_practice: {
+    requiredPlan: 'starter',
+    message: 'Practice Questions are available on Starter and Unlimited plans.',
+  },
+  question_bundle: {
+    requiredPlan: 'starter',
+    message: 'Question bundles are available on Starter and Unlimited plans.',
+  },
+  midterm_extended_presets: {
+    requiredPlan: 'starter',
+    message: 'Extended midterm presets are available on Starter and Unlimited plans.',
+  },
+  midterm_custom_weighting: {
+    requiredPlan: 'unlimited',
+    message: 'Custom midterm weighting is available on the Unlimited plan.',
+  },
+};
+
+const MIDTERM_PRESET_DEFAULTS: Record<string, { creditCost: number; questionCount: number }> = {
+  past_exam: { creditCost: 0, questionCount: 7 },
+  quick: { creditCost: 2, questionCount: 5 },
+  easy: { creditCost: 2, questionCount: 6 },
+  medium: { creditCost: 3, questionCount: 8 },
+  standard: { creditCost: 3, questionCount: 7 },
+  hard: { creditCost: 3, questionCount: 10 },
+  deep: { creditCost: 4, questionCount: 10 },
+  balanced: { creditCost: 3, questionCount: 7 },
+  cram: { creditCost: 2, questionCount: 5 },
+  weakness: { creditCost: 3, questionCount: 10 },
+  technique: { creditCost: 3, questionCount: 8 },
+  exam: { creditCost: 3, questionCount: 7 },
+  comprehensive: { creditCost: 4, questionCount: 10 },
+};
+
+const clampMidtermQuestionCount = (value: number): number => {
+  return Math.max(1, Math.min(25, Math.round(value)));
+};
+
+const resolveEffectivePlan = (user: any): EffectivePlan => {
+  if (isUnlimitedPlan(user)) return 'unlimited';
+  if (user?.plan === 'starter') return 'starter';
+  return 'free';
+};
+
+const planHasAccess = (current: EffectivePlan, required: EffectivePlan) => {
+  return PLAN_RANK[current] >= PLAN_RANK[required];
+};
+
+const assertFeatureAccess = (
+  c: Context<any>,
+  user: any,
+  feature: FeatureKey
+) => {
+  const requirement = FEATURE_REQUIREMENTS[feature];
+  const currentPlan = resolveEffectivePlan(user);
+  const allowed = planHasAccess(currentPlan, requirement.requiredPlan);
+  const env = c.env.ENVIRONMENT ?? 'development';
+
+  if (env !== 'production') {
+    c.header('x-entitlement-feature', feature);
+    c.header('x-entitlement-current-plan', currentPlan);
+    c.header('x-entitlement-required-plan', requirement.requiredPlan);
+    c.header('x-entitlement-allowed', allowed ? '1' : '0');
+  }
+
+  if (allowed) return null;
+
+  return c.json(
+    {
+      error: 'Upgrade required',
+      code: 'FEATURE_LOCKED',
+      feature,
+      message: requirement.message,
+      current_plan: currentPlan,
+      required_plan: requirement.requiredPlan,
+      upgrade_path: '/upgrade',
+    },
+    402
+  );
+};
+
+const insufficientCreditsResponse = (
+  c: Context<any>,
+  user: any,
+  creditsNeeded: number,
+  action: EntitlementAction
+) => {
+  const available = Number(user?.credits ?? 0);
+  const currentPlan = resolveEffectivePlan(user);
+  const env = c.env.ENVIRONMENT ?? 'development';
+
+  if (env !== 'production') {
+    c.header('x-entitlement-action', action);
+    c.header('x-entitlement-current-plan', currentPlan);
+    c.header('x-entitlement-credits-needed', String(creditsNeeded));
+    c.header('x-entitlement-credits-available', String(available));
+    c.header('x-entitlement-allowed', '0');
+  }
+
+  return c.json(
+    {
+      error: 'Insufficient credits',
+      code: 'INSUFFICIENT_CREDITS',
+      message: `You need ${creditsNeeded} credits but only have ${available}.`,
+      action,
+      credits_needed: creditsNeeded,
+      credits_available: available,
+      current_plan: currentPlan,
+      upgrade_path: '/upgrade',
+    },
+    402
+  );
+};
+
+const assertEntitled = (
+  c: Context<any>,
+  user: any,
+  options: {
+    feature?: FeatureKey | null;
+    creditsNeeded?: number;
+    action: EntitlementAction;
+  }
+) => {
+  if (options.feature) {
+    const featureGate = assertFeatureAccess(c, user, options.feature);
+    if (featureGate) return featureGate;
+  }
+
+  const creditsNeeded = Math.max(0, Number(options.creditsNeeded ?? 0));
+  if (creditsNeeded > 0 && !isUnlimitedPlan(user) && Number(user?.credits ?? 0) < creditsNeeded) {
+    return insufficientCreditsResponse(c, user, creditsNeeded, options.action);
+  }
+
+  return null;
+};
+
+const getMidtermFeatureRequirement = (config: any, fallbackPresetId?: string): FeatureKey | null => {
+  const presetId =
+    typeof config?.id === 'string' && config.id.length > 0
+      ? config.id
+      : (typeof fallbackPresetId === 'string' ? fallbackPresetId : '');
+
+  if (!presetId) return null;
+  if (
+    presetId === 'quick' ||
+    presetId === 'easy' ||
+    presetId === 'medium' ||
+    presetId === 'hard' ||
+    presetId === 'past_exam'
+  ) {
+    return null;
+  }
+
+  if (
+    presetId === 'standard' ||
+    presetId === 'deep' ||
+    presetId === 'balanced' ||
+    presetId === 'cram' ||
+    presetId === 'weakness' ||
+    presetId === 'technique' ||
+    presetId === 'exam' ||
+    presetId === 'comprehensive'
+  ) {
+    return 'midterm_extended_presets';
+  }
+
+  return 'midterm_custom_weighting';
+};
+
+const resolveMidtermCreditCost = (presetId: string): number => {
+  const mapped = MIDTERM_PRESET_DEFAULTS[presetId]?.creditCost;
+  if (typeof mapped === 'number') return mapped;
+  return 3;
+};
+
+const resolveMidtermQuestionCount = (presetId: string, requestedCount: unknown): number => {
+  const mapped = MIDTERM_PRESET_DEFAULTS[presetId]?.questionCount;
+  const parsed = Number(requestedCount);
+  if (Number.isFinite(parsed) && parsed > 0) {
+    return clampMidtermQuestionCount(parsed);
+  }
+  if (typeof mapped === 'number') return clampMidtermQuestionCount(mapped);
+  return 8;
+};
+
 import { Context, Next } from 'hono';
 
 const requireAuth = async (c: Context<{ Bindings: Bindings, Variables: { userId: string } }>, next: Next) => {
@@ -906,17 +1253,20 @@ const requireAdmin = async (c: Context<{ Bindings: Bindings }>, next: Next) => {
 app.post('/init', requireAdmin, async (c) => {
   try {
     const db = c.env.DB;
+    const runSql = async (sql: string) => {
+      await db.prepare(sql).run();
+    };
 
     const addColumn = async (table: string, columnDef: string) => {
       try {
-        await db.exec(`ALTER TABLE ${table} ADD COLUMN ${columnDef}`);
+        await runSql(`ALTER TABLE ${table} ADD COLUMN ${columnDef}`);
       } catch {
         // ignore if column exists
       }
     };
 
     // Create users table
-    await db.exec(`
+    await runSql(`
       CREATE TABLE IF NOT EXISTS users (
         id TEXT PRIMARY KEY,
         name TEXT,
@@ -936,7 +1286,7 @@ app.post('/init', requireAdmin, async (c) => {
     `);
 
     // Create sessions table
-    await db.exec(`
+    await runSql(`
       CREATE TABLE IF NOT EXISTS sessions (
         id TEXT PRIMARY KEY,
         user_id TEXT NOT NULL,
@@ -947,7 +1297,7 @@ app.post('/init', requireAdmin, async (c) => {
     `);
 
     // Create courses table
-    await db.exec(`
+    await runSql(`
       CREATE TABLE IF NOT EXISTS courses (
         id TEXT PRIMARY KEY,
         name TEXT NOT NULL,
@@ -958,7 +1308,7 @@ app.post('/init', requireAdmin, async (c) => {
       )
     `);
 
-    await db.exec(`
+    await runSql(`
       CREATE TABLE IF NOT EXISTS exams (
         id TEXT PRIMARY KEY,
         course_id TEXT NOT NULL,
@@ -974,13 +1324,14 @@ app.post('/init', requireAdmin, async (c) => {
     `);
 
     // Create topics table
-    await db.exec(`
+    await runSql(`
       CREATE TABLE IF NOT EXISTS topics (
         id TEXT PRIMARY KEY,
         course_id TEXT NOT NULL,
         name TEXT NOT NULL,
         slug TEXT NOT NULL,
         category TEXT NOT NULL,
+        section TEXT,
         difficulty INTEGER CHECK (difficulty BETWEEN 1 AND 5),
         frequency_score DECIMAL(3,2),
         avg_points DECIMAL(4,1),
@@ -990,7 +1341,7 @@ app.post('/init', requireAdmin, async (c) => {
     `);
 
     // Create exam_questions table (matches API queries)
-    await db.exec(`
+    await runSql(`
       CREATE TABLE IF NOT EXISTS exam_questions (
         id TEXT PRIMARY KEY,
         exam_id TEXT NOT NULL,
@@ -1047,6 +1398,7 @@ app.post('/init', requireAdmin, async (c) => {
     await addColumn('users', 'has_unlimited INTEGER DEFAULT 0');
     await addColumn('users', 'unlimited_until INTEGER');
 
+    await addColumn('topics', 'section TEXT');
     await addColumn('questions', 'exam_id TEXT');
     await addColumn('questions', 'pattern_id TEXT');
     await addColumn('questions', 'techniques TEXT');
@@ -1064,7 +1416,7 @@ app.post('/init', requireAdmin, async (c) => {
     await addColumn('questions', 'similar_to_exams TEXT');
     await addColumn('questions', 'source_type TEXT DEFAULT "exam_archive"');
 
-    await db.exec(`
+    await runSql(`
       CREATE TABLE IF NOT EXISTS question_patterns (
         id TEXT PRIMARY KEY,
         course_id TEXT NOT NULL,
@@ -1085,9 +1437,11 @@ app.post('/init', requireAdmin, async (c) => {
     `);
 
     await ensurePatternWorkbenchTable(db);
+    await ensureTechniqueMasteryTable(db);
+    await ensureUserMidtermsTable(db);
 
     // Create credit_transactions table
-    await db.exec(`
+    await runSql(`
       CREATE TABLE IF NOT EXISTS credit_transactions (
         id TEXT PRIMARY KEY,
         user_id TEXT NOT NULL,
@@ -1101,7 +1455,7 @@ app.post('/init', requireAdmin, async (c) => {
     `);
 
     // Create contact_submissions table
-    await db.exec(`
+    await runSql(`
       CREATE TABLE IF NOT EXISTS contact_submissions (
         id TEXT PRIMARY KEY,
         name TEXT NOT NULL,
@@ -1116,7 +1470,7 @@ app.post('/init', requireAdmin, async (c) => {
     `);
 
     // Create password_change_codes table
-    await db.exec(`
+    await runSql(`
       CREATE TABLE IF NOT EXISTS password_change_codes (
         user_id TEXT PRIMARY KEY,
         code TEXT NOT NULL,
@@ -1127,7 +1481,7 @@ app.post('/init', requireAdmin, async (c) => {
       )
     `);
 
-    await db.exec(`
+    await runSql(`
       CREATE TABLE IF NOT EXISTS password_reset_tokens (
         id TEXT PRIMARY KEY,
         user_id TEXT NOT NULL,
@@ -1139,7 +1493,7 @@ app.post('/init', requireAdmin, async (c) => {
       )
     `);
 
-    await db.exec(`
+    await runSql(`
       CREATE TABLE IF NOT EXISTS login_rate_limits (
         key TEXT PRIMARY KEY,
         attempts INTEGER NOT NULL DEFAULT 0,
@@ -1150,20 +1504,21 @@ app.post('/init', requireAdmin, async (c) => {
     `);
 
     // Create indexes
-    await db.exec(`CREATE INDEX IF NOT EXISTS idx_users_email ON users(email)`);
-    await db.exec(`CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id)`);
-    await db.exec(`CREATE INDEX IF NOT EXISTS idx_topics_course ON topics(course_id)`);
-    await db.exec(`CREATE INDEX IF NOT EXISTS idx_topics_category ON topics(category)`);
-    await db.exec(`CREATE INDEX IF NOT EXISTS idx_questions_topic ON questions(topic_id)`);
-    await db.exec(`CREATE INDEX IF NOT EXISTS idx_questions_course ON questions(course_id)`);
-    await db.exec(`CREATE INDEX IF NOT EXISTS idx_transactions_user_type ON credit_transactions(user_id, type)`);
-    await db.exec(`CREATE INDEX IF NOT EXISTS idx_transactions_user_created ON credit_transactions(user_id, created_at)`);
-    await db.exec(`CREATE INDEX IF NOT EXISTS idx_password_reset_token_hash ON password_reset_tokens(token_hash)`);
-    await db.exec(`CREATE INDEX IF NOT EXISTS idx_password_reset_user ON password_reset_tokens(user_id, created_at)`);
-    await db.exec(`CREATE INDEX IF NOT EXISTS idx_login_rate_limits_blocked_until ON login_rate_limits(blocked_until)`);
+    await runSql(`CREATE INDEX IF NOT EXISTS idx_users_email ON users(email)`);
+    await runSql(`CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id)`);
+    await runSql(`CREATE INDEX IF NOT EXISTS idx_topics_course ON topics(course_id)`);
+    await runSql(`CREATE INDEX IF NOT EXISTS idx_topics_category ON topics(category)`);
+    await runSql(`CREATE INDEX IF NOT EXISTS idx_exam_questions_topic ON exam_questions(topic_id)`);
+    await runSql(`CREATE INDEX IF NOT EXISTS idx_exam_questions_course ON exam_questions(course_id)`);
+    await runSql(`CREATE INDEX IF NOT EXISTS idx_exam_questions_section ON exam_questions(section)`);
+    await runSql(`CREATE INDEX IF NOT EXISTS idx_transactions_user_type ON credit_transactions(user_id, type)`);
+    await runSql(`CREATE INDEX IF NOT EXISTS idx_transactions_user_created ON credit_transactions(user_id, created_at)`);
+    await runSql(`CREATE INDEX IF NOT EXISTS idx_password_reset_token_hash ON password_reset_tokens(token_hash)`);
+    await runSql(`CREATE INDEX IF NOT EXISTS idx_password_reset_user ON password_reset_tokens(user_id, created_at)`);
+    await runSql(`CREATE INDEX IF NOT EXISTS idx_login_rate_limits_blocked_until ON login_rate_limits(blocked_until)`);
 
     // Seed initial course data
-    await db.exec(`
+    await runSql(`
       INSERT OR IGNORE INTO courses (id, name, description, exam_count) VALUES
       ('calc2', 'Calculus 2', 'Integration techniques, series, parametric equations, and applications', 5)
     `);
@@ -1181,14 +1536,14 @@ app.post('/api/admin/seed-mth240', requireAdmin, async (c) => {
     const db = c.env.DB;
 
     // Insert exams
-    await db.exec(`
+    await db.prepare(`
       INSERT OR IGNORE INTO exams (id, course_id, course_code, year, semester, exam_type, total_points, exam_date, difficulty_label) VALUES
       ('2015_winter_midterm1', 'calc2', 'MTH240', 2015, 'Winter', 'Midterm 1', 50, 1422576000, 'medium'),
       ('2019_winter_midterm2', 'calc2', 'MTH240', 2019, 'Winter', 'Midterm 2', 50, 1553817600, 'hard'),
       ('2024_spring_midterm', 'calc2', 'MTH240', 2024, 'Spring', 'Midterm', 40, 1716768000, 'medium'),
       ('2025_winter_midterm', 'calc2', 'MTH240', 2025, 'Winter', 'Midterm', 60, 1739491200, 'medium'),
       ('2025_summer_midterm', 'calc2', 'MTH240', 2025, 'Summer', 'Midterm', 40, 1751088000, 'medium')
-    `);
+    `).run();
 
     // Insert topics for MTH240
     await db.prepare(`
@@ -1593,6 +1948,8 @@ app.get('/api/auth/me', requireAuth, async (c) => {
   const userId = c.get('userId') as string;
   const user = await ensureMonthlyCredits(c.env.DB, userId);
   if (!user) return c.json({ error: 'Not found' }, 404);
+  // Determine effective plan based on has_unlimited flag
+  const effectivePlan = isUnlimitedPlan(user) ? 'unlimited' : user.plan;
   return c.json({
     user: {
       id: user.id,
@@ -1601,7 +1958,7 @@ app.get('/api/auth/me', requireAuth, async (c) => {
       has_unlimited: user.has_unlimited,
       unlimited_until: user.unlimited_until,
       credits_reset_at: user.credits_reset_at,
-      plan: user.plan,
+      plan: effectivePlan,
       monthly_credits: user.monthly_credits,
       created_at: user.created_at,
     },
@@ -1758,26 +2115,27 @@ app.post('/api/user/request-password-change', requireTrustedOrigin, requireAuth,
         used = 0
     `).bind(userId, verificationCode, expiresAt, Date.now()).run();
 
-    if (c.env.RESEND_API_KEY) {
-      await sendEmailViaResend({
-        apiKey: c.env.RESEND_API_KEY,
-        from: c.env.RESEND_FROM_EMAIL || 'noreply@arkived.org',
-        to: user.email,
-        subject: 'Your Arkived verification code',
-        html: `
-          <p>Hello${user.name ? ` ${user.name}` : ''},</p>
-          <p>Your password change verification code is:</p>
-          <p><strong style="font-size:20px;letter-spacing:2px;">${verificationCode}</strong></p>
-          <p>This code expires in 10 minutes.</p>
-        `,
-        text: `Your Arkived verification code is ${verificationCode}. It expires in 10 minutes.`,
-      });
-    } else {
+    if (!c.env.RESEND_API_KEY) {
       console.warn('RESEND_API_KEY not configured; verification email not sent.');
+      return c.json({
+        error: 'Email service not configured',
+        message: 'Password change is temporarily unavailable. Please contact support.'
+      }, 503);
     }
 
-    // For development: log the code
-    console.log(`[DEV] Password change code for ${user.email}: ${verificationCode}`);
+    await sendEmailViaResend({
+      apiKey: c.env.RESEND_API_KEY,
+      from: c.env.RESEND_FROM_EMAIL || 'noreply@arkived.org',
+      to: user.email,
+      subject: 'Your Arkived verification code',
+      html: `
+        <p>Hello${user.name ? ` ${user.name}` : ''},</p>
+        <p>Your password change verification code is:</p>
+        <p><strong style="font-size:20px;letter-spacing:2px;">${verificationCode}</strong></p>
+        <p>This code expires in 10 minutes.</p>
+      `,
+      text: `Your Arkived verification code is ${verificationCode}. It expires in 10 minutes.`,
+    });
 
     return c.json({
       success: true,
@@ -1878,24 +2236,7 @@ app.post('/api/user/technique-mastered', requireAuth, async (c) => {
       stats,
     } = body;
 
-    // Ensure table exists
-    await db.prepare(`
-      CREATE TABLE IF NOT EXISTS user_technique_mastery (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        user_id TEXT NOT NULL,
-        technique_id TEXT NOT NULL,
-        technique_name TEXT NOT NULL,
-        mastery_status INTEGER DEFAULT 0,
-        recognition_score INTEGER DEFAULT 0,
-        algorithm_score INTEGER DEFAULT 0,
-        practice_accuracy INTEGER DEFAULT 0,
-        overall_score INTEGER DEFAULT 0,
-        time_spent_minutes INTEGER DEFAULT 0,
-        completed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        UNIQUE(user_id, technique_id)
-      )
-    `).run();
+    await ensureTechniqueMasteryTable(db);
 
     // Insert or update mastery record
     await db.prepare(`
@@ -1940,6 +2281,8 @@ app.get('/api/user/technique-mastery', requireAuth, async (c) => {
   const db = c.env.DB;
 
   try {
+    await ensureTechniqueMasteryTable(db);
+
     const masteryRecords = await db.prepare(`
       SELECT
         technique_id,
@@ -2052,6 +2395,80 @@ app.post('/api/stripe/create-checkout', requireTrustedOrigin, requireAuth, async
 
     let customerId = user.stripe_customer_id;
     if (!customerId) {
+      let customer;
+      try {
+        customer = await stripeApiRequest<StripeCustomerResponse>(
+          c.env.STRIPE_SECRET_KEY,
+          'POST',
+          '/customers',
+          {
+            email: user.email,
+            'metadata[userId]': userId,
+          }
+        );
+      } catch (stripeError: any) {
+        throw new Error(`Failed to create Stripe customer: ${stripeError.message}`);
+      }
+      customerId = customer.id;
+      await db.prepare('UPDATE users SET stripe_customer_id = ?, updated_at = ? WHERE id = ?')
+        .bind(customerId, nowTs(), userId)
+        .run();
+    }
+
+    const origin = getRequestOrigin(c);
+    let session;
+    try {
+      session = await stripeApiRequest<StripeCheckoutSessionResponse>(
+        c.env.STRIPE_SECRET_KEY,
+        'POST',
+        '/checkout/sessions',
+        {
+          customer: customerId,
+          mode: 'subscription',
+          success_url: `${origin}/success?session_id={CHECKOUT_SESSION_ID}`,
+          cancel_url: `${origin}/upgrade?payment=cancelled`,
+          'line_items[0][price]': priceId,
+          'line_items[0][quantity]': 1,
+          client_reference_id: userId,
+          'metadata[userId]': userId,
+          'metadata[plan]': plan,
+        }
+      );
+    } catch (stripeError: any) {
+      throw new Error(`Failed to create checkout session: ${stripeError.message}`);
+    }
+
+    return c.json({
+      checkout_url: session.url,
+      session_id: session.id,
+    });
+  } catch (error: any) {
+    console.error('Stripe checkout error:', error?.message || 'Unknown error');
+    return c.json({ error: 'Failed to create checkout session', details: error?.message }, 500);
+  }
+});
+
+// Embedded checkout: Create SetupIntent for collecting payment method
+app.post('/api/stripe/setup-intent', requireTrustedOrigin, requireAuth, async (c) => {
+  const userId = c.get('userId') as string;
+  const db = c.env.DB;
+
+  try {
+    if (!c.env.STRIPE_SECRET_KEY) {
+      return c.json({ error: 'Stripe is not configured on server' }, 500);
+    }
+
+    // Get or create customer
+    const user = await db.prepare('SELECT email, stripe_customer_id FROM users WHERE id = ?')
+      .bind(userId)
+      .first<{ email: string; stripe_customer_id?: string }>();
+
+    if (!user) {
+      return c.json({ error: 'User not found' }, 404);
+    }
+
+    let customerId = user.stripe_customer_id;
+    if (!customerId) {
       const customer = await stripeApiRequest<StripeCustomerResponse>(
         c.env.STRIPE_SECRET_KEY,
         'POST',
@@ -2067,31 +2484,96 @@ app.post('/api/stripe/create-checkout', requireTrustedOrigin, requireAuth, async
         .run();
     }
 
-    const origin = getRequestOrigin(c);
-    const session = await stripeApiRequest<StripeCheckoutSessionResponse>(
+    // Create SetupIntent
+    const setupIntent = await stripeApiRequest<{ id: string; client_secret: string }>(
       c.env.STRIPE_SECRET_KEY,
       'POST',
-      '/checkout/sessions',
+      '/setup_intents',
       {
         customer: customerId,
-        mode: 'subscription',
-        success_url: `${origin}/success?session_id={CHECKOUT_SESSION_ID}`,
-        cancel_url: `${origin}/upgrade?payment=cancelled`,
-        'line_items[0][price]': priceId,
-        'line_items[0][quantity]': 1,
-        client_reference_id: userId,
         'metadata[userId]': userId,
-        'metadata[plan]': plan,
+        usage: 'off_session',
       }
     );
 
     return c.json({
-      checkout_url: session.url,
-      session_id: session.id,
+      client_secret: setupIntent.client_secret,
+      customer_id: customerId,
     });
   } catch (error: any) {
-    console.error('Stripe checkout error:', error);
-    return c.json({ error: 'Failed to create checkout session', details: error.message }, 500);
+    console.error('Setup intent error:', error?.message || 'Unknown error');
+    return c.json({ error: 'Failed to create setup intent', details: error?.message }, 500);
+  }
+});
+
+// Embedded checkout: Create subscription after payment method confirmed
+app.post('/api/stripe/subscribe', requireTrustedOrigin, requireAuth, async (c) => {
+  const userId = c.get('userId') as string;
+  const db = c.env.DB;
+
+  try {
+    if (!c.env.STRIPE_SECRET_KEY) {
+      return c.json({ error: 'Stripe is not configured on server' }, 500);
+    }
+
+    const body = await json<{ plan?: string; payment_method_id?: string; customer_id?: string }>(c);
+    const plan = parsePaidPlan(body.plan || 'unlimited');
+    if (!plan) {
+      return c.json({ error: 'Invalid plan selected' }, 400);
+    }
+
+    const priceId = plan === 'starter' ? c.env.STRIPE_PRICE_ID_STARTER : c.env.STRIPE_PRICE_ID_UNLIMITED;
+    if (!priceId) {
+      return c.json({ error: `${plan} plan checkout is not configured on server` }, 500);
+    }
+
+    if (!body.payment_method_id || !body.customer_id) {
+      return c.json({ error: 'Payment method and customer ID required' }, 400);
+    }
+
+    // Attach payment method to customer
+    await stripeApiRequest<{ id: string }>(
+      c.env.STRIPE_SECRET_KEY,
+      'POST',
+      `/payment_methods/${body.payment_method_id}/attach`,
+      {
+        customer: body.customer_id,
+      }
+    );
+
+    // Create subscription
+    const subscription = await stripeApiRequest<{
+      id: string;
+      status: string;
+      latest_invoice?: { payment_intent?: { client_secret?: string; status?: string } };
+    }>(
+      c.env.STRIPE_SECRET_KEY,
+      'POST',
+      '/subscriptions',
+      {
+        customer: body.customer_id,
+        'items[0][price]': priceId,
+        default_payment_method: body.payment_method_id,
+        'metadata[userId]': userId,
+        'metadata[plan]': plan,
+        expand: ['latest_invoice.payment_intent'],
+      }
+    );
+
+    await setUserPaidPlan(db, userId, plan, {
+      customerId: body.customer_id,
+      subscriptionId: subscription.id,
+      source: `Embedded subscribe (${plan})`,
+    });
+
+    return c.json({
+      subscription_id: subscription.id,
+      status: subscription.status,
+      plan: plan,
+    });
+  } catch (error: any) {
+    console.error('Subscribe error:', error?.message || 'Unknown error');
+    return c.json({ error: 'Failed to create subscription', details: error?.message }, 500);
   }
 });
 
@@ -2138,6 +2620,49 @@ app.get('/api/stripe/session/:sessionId', requireAuth, async (c) => {
   }
 });
 
+// Public Stripe session verification for post-checkout redirects when auth is unavailable.
+app.get('/api/stripe/session/public/:sessionId', requireTrustedOrigin, async (c) => {
+  const sessionId = c.req.param('sessionId');
+  const db = c.env.DB;
+
+  if (!c.env.STRIPE_SECRET_KEY) {
+    return c.json({ error: 'Stripe is not configured on server' }, 500);
+  }
+
+  try {
+    const session = await stripeApiRequest<StripeCheckoutSessionResponse>(
+      c.env.STRIPE_SECRET_KEY,
+      'GET',
+      `/checkout/sessions/${sessionId}`
+    );
+
+    const sessionUserId = session.metadata?.userId || session.client_reference_id;
+    if (!sessionUserId) {
+      return c.json({ error: 'Invalid checkout session' }, 400);
+    }
+
+    if (session.payment_status === 'paid' || session.status === 'complete') {
+      const sessionPlan = parsePaidPlan(session.metadata?.plan);
+      const resolvedPlan = sessionPlan || await resolvePlanFromSubscription(c.env, session.subscription);
+      await setUserPaidPlan(db, sessionUserId, resolvedPlan || 'unlimited', {
+        customerId: session.customer,
+        subscriptionId: session.subscription,
+        source: `Public checkout session completed (${resolvedPlan || 'unlimited'})`,
+      });
+    }
+
+    return c.json({
+      id: session.id,
+      status: session.status,
+      payment_status: session.payment_status,
+      applied_plan: parsePaidPlan(session.metadata?.plan),
+    });
+  } catch (error: any) {
+    console.error('Public Stripe session lookup error:', error);
+    return c.json({ error: 'Failed to verify session', details: error.message }, 500);
+  }
+});
+
 app.post('/api/stripe/cancel-subscription', requireTrustedOrigin, requireAuth, async (c) => {
   const userId = c.get('userId') as string;
   const db = c.env.DB;
@@ -2167,6 +2692,149 @@ app.post('/api/stripe/cancel-subscription', requireTrustedOrigin, requireAuth, a
   } catch (error: any) {
     console.error('Stripe cancel subscription error:', error);
     return c.json({ error: 'Failed to cancel subscription', details: error.message }, 500);
+  }
+});
+
+// Get subscription details for customer portal
+app.get('/api/stripe/subscription', requireTrustedOrigin, requireAuth, async (c) => {
+  const userId = c.get('userId') as string;
+  const db = c.env.DB;
+
+  if (!c.env.STRIPE_SECRET_KEY) {
+    return c.json({ error: 'Stripe is not configured on server' }, 500);
+  }
+
+  try {
+    const user = await db.prepare('SELECT stripe_customer_id, stripe_subscription_id, plan, unlimited_until FROM users WHERE id = ?')
+      .bind(userId)
+      .first<{ stripe_customer_id?: string; stripe_subscription_id?: string; plan?: string; unlimited_until?: number }>();
+
+    if (!user?.stripe_subscription_id) {
+      return c.json({ error: 'No active subscription found' }, 404);
+    }
+
+    const subscription = await stripeApiRequest<{
+      id: string;
+      status: string;
+      current_period_end: number;
+      current_period_start: number;
+      cancel_at_period_end: boolean;
+      canceled_at?: number;
+      items: { data: [{ price: { id: string; unit_amount: number; nickname?: string } }] };
+    }>(
+      c.env.STRIPE_SECRET_KEY,
+      'GET',
+      `/subscriptions/${user.stripe_subscription_id}`
+    );
+
+    return c.json({
+      id: subscription.id,
+      status: subscription.status,
+      current_period_end: subscription.current_period_end,
+      current_period_start: subscription.current_period_start,
+      cancel_at_period_end: subscription.cancel_at_period_end,
+      canceled_at: subscription.canceled_at,
+      plan_name: user.plan,
+      price: subscription.items.data[0]?.price.unit_amount ? subscription.items.data[0].price.unit_amount / 100 : 0,
+    });
+  } catch (error: any) {
+    console.error('Get subscription error:', error?.message || 'Unknown error');
+    return c.json({ error: 'Failed to fetch subscription', details: error?.message }, 500);
+  }
+});
+
+// Get invoice history
+app.get('/api/stripe/invoices', requireTrustedOrigin, requireAuth, async (c) => {
+  const userId = c.get('userId') as string;
+  const db = c.env.DB;
+
+  if (!c.env.STRIPE_SECRET_KEY) {
+    return c.json({ error: 'Stripe is not configured on server' }, 500);
+  }
+
+  try {
+    const user = await db.prepare('SELECT stripe_customer_id FROM users WHERE id = ?')
+      .bind(userId)
+      .first<{ stripe_customer_id?: string }>();
+
+    if (!user?.stripe_customer_id) {
+      return c.json({ invoices: [] });
+    }
+
+    const invoices = await stripeApiRequest<{
+      data: Array<{
+        id: string;
+        number?: string;
+        status: string;
+        amount_due: number;
+        amount_paid: number;
+        currency: string;
+        created: number;
+        period_end: number;
+        invoice_pdf?: string;
+        hosted_invoice_url?: string;
+      }>;
+    }>(
+      c.env.STRIPE_SECRET_KEY,
+      'GET',
+      `/invoices?customer=${user.stripe_customer_id}&limit=10`
+    );
+
+    return c.json({
+      invoices: invoices.data.map(inv => ({
+        id: inv.id,
+        number: inv.number,
+        status: inv.status,
+        amount: inv.amount_due / 100,
+        amount_paid: inv.amount_paid / 100,
+        currency: inv.currency,
+        date: inv.created,
+        period_end: inv.period_end,
+        pdf_url: inv.invoice_pdf,
+        hosted_url: inv.hosted_invoice_url,
+      })),
+    });
+  } catch (error: any) {
+    console.error('Get invoices error:', error?.message || 'Unknown error');
+    return c.json({ error: 'Failed to fetch invoices', details: error?.message }, 500);
+  }
+});
+
+// Create setup intent for updating payment method
+app.post('/api/stripe/update-payment-method', requireTrustedOrigin, requireAuth, async (c) => {
+  const userId = c.get('userId') as string;
+  const db = c.env.DB;
+
+  if (!c.env.STRIPE_SECRET_KEY) {
+    return c.json({ error: 'Stripe is not configured on server' }, 500);
+  }
+
+  try {
+    const user = await db.prepare('SELECT stripe_customer_id FROM users WHERE id = ?')
+      .bind(userId)
+      .first<{ stripe_customer_id?: string }>();
+
+    if (!user?.stripe_customer_id) {
+      return c.json({ error: 'No customer record found' }, 404);
+    }
+
+    const setupIntent = await stripeApiRequest<{ id: string; client_secret: string }>(
+      c.env.STRIPE_SECRET_KEY,
+      'POST',
+      '/setup_intents',
+      {
+        customer: user.stripe_customer_id,
+        'metadata[userId]': userId,
+        usage: 'off_session',
+      }
+    );
+
+    return c.json({
+      client_secret: setupIntent.client_secret,
+    });
+  } catch (error: any) {
+    console.error('Update payment method error:', error?.message || 'Unknown error');
+    return c.json({ error: 'Failed to create setup intent', details: error?.message }, 500);
   }
 });
 
@@ -2288,16 +2956,18 @@ app.get('/api/courses/:id/analysis', requireAuth, async (c) => {
   const user = await ensureMonthlyCredits(db, userId);
   if (!user) return c.json({ error: 'Not found' }, 404);
 
-  if (!isUnlimitedPlan(user) && user.credits < 2) {
-    return c.json({ error: 'Insufficient credits', credits_needed: 2, credits_available: user.credits }, 402);
-  }
+  const entitlementGate = assertEntitled(c, user, {
+    creditsNeeded: 2,
+    action: 'analysis',
+  });
+  if (entitlementGate) return entitlementGate;
 
   const shouldCharge = !isUnlimitedPlan(user);
   let chargeResult: CreditChargeResult | null = null;
   if (shouldCharge) {
     chargeResult = await chargeCredits(db, userId, 2, 'analysis_view', 'Exam analysis');
     if (!chargeResult.ok && chargeResult.reason === 'insufficient') {
-      return c.json({ error: 'Insufficient credits', credits_needed: 2, credits_available: user.credits }, 402);
+      return insufficientCreditsResponse(c, user, 2, 'analysis');
     }
     if (!chargeResult.ok) {
       return c.json({ error: 'Unable to charge credits right now' }, 500);
@@ -2400,6 +3070,156 @@ app.get('/api/courses/:id/analysis', requireAuth, async (c) => {
   }
 });
 
+const SECTION_TO_CHAPTER: Record<string, { chapterId: string; chapterNum: string; chapterName: string; sectionName: string }> = {
+  '3.1': { chapterId: 'integration', chapterNum: '3', chapterName: 'Integration', sectionName: 'Integration by Parts' },
+  '3.2': { chapterId: 'integration', chapterNum: '3', chapterName: 'Integration', sectionName: 'Trigonometric Integrals' },
+  '3.3': { chapterId: 'integration', chapterNum: '3', chapterName: 'Integration', sectionName: 'Trigonometric Substitution' },
+  '3.4': { chapterId: 'integration', chapterNum: '3', chapterName: 'Integration', sectionName: 'Partial Fractions' },
+  '3.7': { chapterId: 'integration', chapterNum: '3', chapterName: 'Integration', sectionName: 'Improper Integrals' },
+  '4.1': { chapterId: 'differential_equations', chapterNum: '4', chapterName: 'Differential Equations', sectionName: 'Directly Integrable DEs' },
+  '4.2': { chapterId: 'differential_equations', chapterNum: '4', chapterName: 'Differential Equations', sectionName: 'Separable DEs' },
+  '4.5': { chapterId: 'differential_equations', chapterNum: '4', chapterName: 'Differential Equations', sectionName: 'First-Order Linear DEs' },
+};
+
+const buildDetailedAnalysisChapters = async (db: D1Database, courseId: string) => {
+  const examCountResult = await db.prepare('SELECT COUNT(*) as count FROM exams WHERE course_id = ?').bind(courseId).first<{ count: number }>();
+  const totalExams = examCountResult?.count ?? 1;
+
+  const questionsResult = await db.prepare(`
+    SELECT q.id, q.section, q.techniques, q.difficulty, q.estimated_time, q.topic_id,
+           e.year, e.semester, e.exam_type, q.question_text, q.points
+    FROM exam_questions q
+    LEFT JOIN exams e ON q.exam_id = e.id
+    WHERE q.course_id = ?
+  `).bind(courseId).all();
+
+  const questions = (questionsResult.results ?? []) as any[];
+  const chaptersMap = new Map<string, any>();
+  const sectionsMap = new Map<string, any>();
+  const techniquesMap = new Map<string, any>();
+
+  for (const q of questions) {
+    const section = q.section;
+    if (!section || !SECTION_TO_CHAPTER[section]) continue;
+
+    const sectionMeta = SECTION_TO_CHAPTER[section];
+    const chapterId = sectionMeta.chapterId;
+
+    if (!chaptersMap.has(chapterId)) {
+      chaptersMap.set(chapterId, {
+        id: chapterId,
+        name: sectionMeta.chapterName,
+        chapterNum: sectionMeta.chapterNum,
+        totalQuestions: 0,
+        frequencyScore: 0,
+        sections: [],
+        sectionIds: new Set(),
+      });
+    }
+    const chapter = chaptersMap.get(chapterId);
+    chapter.totalQuestions++;
+    chapter.sectionIds.add(section);
+
+    const sectionKey = `${chapterId}_${section}`;
+    if (!sectionsMap.has(sectionKey)) {
+      const newSection = {
+        id: sectionMeta.sectionName.toLowerCase().replace(/\s+/g, '_').replace(/[^a-z_]/g, ''),
+        name: sectionMeta.sectionName,
+        sectionNum: section,
+        totalQuestions: 0,
+        avgDifficulty: 0,
+        avgTime: 0,
+        frequency: 0,
+        techniques: [],
+        techniqueIds: new Set(),
+        difficultySum: 0,
+        timeSum: 0,
+        examIds: new Set(),
+      };
+      sectionsMap.set(sectionKey, newSection);
+      chapter.sections.push(newSection);
+    }
+
+    const sectionData = sectionsMap.get(sectionKey);
+    sectionData.totalQuestions++;
+    sectionData.difficultySum += q.difficulty ?? 3;
+    sectionData.timeSum += q.estimated_time ?? 8;
+    if (q.year) sectionData.examIds.add(`${q.year}_${q.semester}_${q.exam_type}`);
+
+    let techniques: string[] = [];
+    try {
+      if (q.techniques) {
+        techniques = JSON.parse(q.techniques);
+      }
+    } catch {
+      // Skip malformed techniques.
+    }
+
+    for (const techId of techniques) {
+      const techKey = `${sectionKey}_${techId}`;
+      if (!techniquesMap.has(techKey)) {
+        const newTech = {
+          id: techId,
+          count: 0,
+          sampleQuestions: [],
+        };
+        techniquesMap.set(techKey, newTech);
+        sectionData.techniques.push(newTech);
+        sectionData.techniqueIds.add(techId);
+      }
+      const techData = techniquesMap.get(techKey);
+      techData.count++;
+      if (techData.sampleQuestions.length < 3) {
+        techData.sampleQuestions.push({
+          id: q.id,
+          question_text: q.question_text,
+          difficulty: q.difficulty,
+          points: q.points,
+          year: q.year,
+          semester: q.semester,
+          exam_type: q.exam_type,
+        });
+      }
+    }
+  }
+
+  for (const chapter of chaptersMap.values()) {
+    for (const section of chapter.sections) {
+      section.avgDifficulty = section.totalQuestions > 0
+        ? Math.round((section.difficultySum / section.totalQuestions) * 10) / 10
+        : 0;
+      section.avgTime = section.totalQuestions > 0
+        ? Math.round(section.timeSum / section.totalQuestions)
+        : 0;
+      section.frequency = Math.min(1, section.examIds.size / totalExams);
+
+      delete section.difficultySum;
+      delete section.timeSum;
+      delete section.examIds;
+      delete section.techniqueIds;
+    }
+
+    const sectionFreqs = chapter.sections.map((s: any) => s.frequency);
+    chapter.frequencyScore = sectionFreqs.length > 0
+      ? Math.round((sectionFreqs.reduce((a: number, b: number) => a + b, 0) / sectionFreqs.length) * 100) / 100
+      : 0;
+
+    delete chapter.sectionIds;
+  }
+
+  const chapters = Array.from(chaptersMap.values()).sort((a, b) =>
+    parseInt(a.chapterNum) - parseInt(b.chapterNum)
+  );
+
+  for (const chapter of chapters) {
+    chapter.sections.sort((a: any, b: any) =>
+      parseFloat(a.sectionNum) - parseFloat(b.sectionNum)
+    );
+  }
+
+  return chapters;
+};
+
 // Detailed Analysis (unified topic analysis hub - costs 2 credits)
 app.get('/api/courses/:id/analysis-detailed', requireAuth, async (c) => {
   const userId = c.get('userId') as string;
@@ -2409,17 +3229,18 @@ app.get('/api/courses/:id/analysis-detailed', requireAuth, async (c) => {
   const user = await ensureMonthlyCredits(db, userId);
   if (!user) return c.json({ error: 'Not found' }, 404);
 
-  // Check credits
-  if (!isUnlimitedPlan(user) && user.credits < 2) {
-    return c.json({ error: 'Insufficient credits', credits_needed: 2, credits_available: user.credits }, 402);
-  }
+  const entitlementGate = assertEntitled(c, user, {
+    creditsNeeded: 2,
+    action: 'analysis_detailed',
+  });
+  if (entitlementGate) return entitlementGate;
 
   const shouldCharge = !isUnlimitedPlan(user);
   let chargeResult: CreditChargeResult | null = null;
   if (shouldCharge) {
     chargeResult = await chargeCredits(db, userId, 2, 'analysis_detailed', 'Detailed topic analysis');
     if (!chargeResult.ok && chargeResult.reason === 'insufficient') {
-      return c.json({ error: 'Insufficient credits', credits_needed: 2, credits_available: user.credits }, 402);
+      return insufficientCreditsResponse(c, user, 2, 'analysis_detailed');
     }
     if (!chargeResult.ok) {
       return c.json({ error: 'Unable to charge credits right now' }, 500);
@@ -2427,171 +3248,11 @@ app.get('/api/courses/:id/analysis-detailed', requireAuth, async (c) => {
   }
 
   try {
-    // Get total exam count for frequency calculation
-    const examCountResult = await db.prepare('SELECT COUNT(*) as count FROM exams WHERE course_id = ?').bind(courseId).first<{ count: number }>();
-    const totalExams = examCountResult?.count ?? 1;
-
-    // Get all questions with their techniques and section data
-    const questionsResult = await db.prepare(`
-      SELECT q.id, q.section, q.techniques, q.difficulty, q.estimated_time, q.topic_id,
-             e.year, e.semester, e.exam_type, q.question_text, q.points
-      FROM exam_questions q
-      LEFT JOIN exams e ON q.exam_id = e.id
-      WHERE q.course_id = ?
-    `).bind(courseId).all();
-
-    const questions = (questionsResult.results ?? []) as any[];
-
-    // Section to chapter mapping - MIDTERM TOPICS ONLY (can be expanded later)
-    // Based on OpenStax Calculus Vol 2: Ch 3 (3.1-3.4, 3.7) + Ch 4 (4.1, 4.2, 4.5)
-    // Excludes: 3.5, 3.6, 4.3, 4.4, and all of Ch 5-7
-    const sectionToChapter: Record<string, { chapterId: string; chapterNum: string; chapterName: string; sectionName: string }> = {
-      '3.1': { chapterId: 'integration', chapterNum: '3', chapterName: 'Integration', sectionName: 'Integration by Parts' },
-      '3.2': { chapterId: 'integration', chapterNum: '3', chapterName: 'Integration', sectionName: 'Trigonometric Integrals' },
-      '3.3': { chapterId: 'integration', chapterNum: '3', chapterName: 'Integration', sectionName: 'Trigonometric Substitution' },
-      '3.4': { chapterId: 'integration', chapterNum: '3', chapterName: 'Integration', sectionName: 'Partial Fractions' },
-      '3.7': { chapterId: 'integration', chapterNum: '3', chapterName: 'Integration', sectionName: 'Improper Integrals' },
-      '4.1': { chapterId: 'differential_equations', chapterNum: '4', chapterName: 'Differential Equations', sectionName: 'Directly Integrable DEs' },
-      '4.2': { chapterId: 'differential_equations', chapterNum: '4', chapterName: 'Differential Equations', sectionName: 'Separable DEs' },
-      '4.5': { chapterId: 'differential_equations', chapterNum: '4', chapterName: 'Differential Equations', sectionName: 'First-Order Linear DEs' },
-    };
-
-    // Build nested structure
-    const chaptersMap = new Map<string, any>();
-    const sectionsMap = new Map<string, any>();
-    const techniquesMap = new Map<string, any>();
-
-    for (const q of questions) {
-      const section = q.section;
-      if (!section || !sectionToChapter[section]) continue;
-
-      const sectionMeta = sectionToChapter[section];
-      const chapterId = sectionMeta.chapterId;
-
-      // Initialize chapter
-      if (!chaptersMap.has(chapterId)) {
-        chaptersMap.set(chapterId, {
-          id: chapterId,
-          name: sectionMeta.chapterName,
-          chapterNum: sectionMeta.chapterNum,
-          totalQuestions: 0,
-          frequencyScore: 0,
-          sections: [],
-          sectionIds: new Set(),
-        });
-      }
-      const chapter = chaptersMap.get(chapterId);
-      chapter.totalQuestions++;
-      chapter.sectionIds.add(section);
-
-      // Initialize section
-      const sectionKey = `${chapterId}_${section}`;
-      if (!sectionsMap.has(sectionKey)) {
-        const newSection = {
-          id: sectionMeta.sectionName.toLowerCase().replace(/\s+/g, '_').replace(/[^a-z_]/g, ''),
-          name: sectionMeta.sectionName,
-          sectionNum: section,
-          totalQuestions: 0,
-          avgDifficulty: 0,
-          avgTime: 0,
-          frequency: 0,
-          techniques: [],
-          techniqueIds: new Set(),
-          difficultySum: 0,
-          timeSum: 0,
-          examIds: new Set(),
-        };
-        sectionsMap.set(sectionKey, newSection);
-        chapter.sections.push(newSection);
-      }
-      const sectionData = sectionsMap.get(sectionKey);
-      sectionData.totalQuestions++;
-      sectionData.difficultySum += q.difficulty ?? 3;
-      sectionData.timeSum += q.estimated_time ?? 8;
-      if (q.year) sectionData.examIds.add(`${q.year}_${q.semester}_${q.exam_type}`);
-
-      // Parse techniques
-      let techniques: string[] = [];
-      try {
-        if (q.techniques) {
-          techniques = JSON.parse(q.techniques);
-        }
-      } catch {
-        // Skip malformed techniques
-      }
-
-      for (const techId of techniques) {
-        const techKey = `${sectionKey}_${techId}`;
-        if (!techniquesMap.has(techKey)) {
-          const newTech = {
-            id: techId,
-            count: 0,
-            sampleQuestions: [],
-          };
-          techniquesMap.set(techKey, newTech);
-          sectionData.techniques.push(newTech);
-          sectionData.techniqueIds.add(techId);
-        }
-        const techData = techniquesMap.get(techKey);
-        techData.count++;
-
-        // Add sample question (max 3 per technique)
-        if (techData.sampleQuestions.length < 3) {
-          techData.sampleQuestions.push({
-            id: q.id,
-            question_text: q.question_text,
-            difficulty: q.difficulty,
-            points: q.points,
-            year: q.year,
-            semester: q.semester,
-            exam_type: q.exam_type,
-          });
-        }
-      }
-    }
-
-    // Calculate averages and frequencies
-    for (const chapter of chaptersMap.values()) {
-      for (const section of chapter.sections) {
-        section.avgDifficulty = section.totalQuestions > 0
-          ? Math.round((section.difficultySum / section.totalQuestions) * 10) / 10
-          : 0;
-        section.avgTime = section.totalQuestions > 0
-          ? Math.round(section.timeSum / section.totalQuestions)
-          : 0;
-        section.frequency = Math.min(1, section.examIds.size / totalExams);
-
-        // Clean up temp fields
-        delete section.difficultySum;
-        delete section.timeSum;
-        delete section.examIds;
-        delete section.techniqueIds;
-      }
-
-      // Calculate chapter frequency as average of section frequencies
-      const sectionFreqs = chapter.sections.map((s: any) => s.frequency);
-      chapter.frequencyScore = sectionFreqs.length > 0
-        ? Math.round((sectionFreqs.reduce((a: number, b: number) => a + b, 0) / sectionFreqs.length) * 100) / 100
-        : 0;
-
-      delete chapter.sectionIds;
-    }
-
-    // Convert Maps to arrays and sort
-    const chapters = Array.from(chaptersMap.values()).sort((a, b) =>
-      parseInt(a.chapterNum) - parseInt(b.chapterNum)
-    );
-
-    for (const chapter of chapters) {
-      chapter.sections.sort((a: any, b: any) =>
-        parseFloat(a.sectionNum) - parseFloat(b.sectionNum)
-      );
-    }
-
+    const chapters = await buildDetailedAnalysisChapters(db, courseId);
     return c.json({
       credits_deducted: shouldCharge ? 2 : 0,
       credits_remaining: shouldCharge ? chargeResult?.creditsRemaining ?? null : null,
-      chapters: chapters,
+      chapters,
     });
   } catch (error) {
     console.error('Detailed analysis error:', error);
@@ -2602,6 +3263,22 @@ app.get('/api/courses/:id/analysis-detailed', requireAuth, async (c) => {
         console.error('Detailed analysis refund failed:', refundError);
       }
     }
+    return c.json({ error: 'Failed to generate analysis', details: String(error) }, 500);
+  }
+});
+
+// Public detailed analysis payload (no auth, no credit charge)
+app.get('/api/courses/:id/analysis-detailed/public', async (c) => {
+  const courseId = c.req.param('id');
+  try {
+    const chapters = await buildDetailedAnalysisChapters(c.env.DB, courseId);
+    return c.json({
+      credits_deducted: 0,
+      credits_remaining: null,
+      chapters,
+    });
+  } catch (error) {
+    console.error('Public detailed analysis error:', error);
     return c.json({ error: 'Failed to generate analysis', details: String(error) }, 500);
   }
 });
@@ -2632,6 +3309,70 @@ app.get('/api/courses/:id/techniques/:techniqueId/count', async (c) => {
   ).bind(courseId, `%"${techniqueId}"%`).first<{ count: number }>();
 
   return c.json({ count: result?.count ?? 0 });
+});
+
+// Authenticated technique-specific practice feed (no credit charge).
+// Used by Technique Mastery Phase 3 to avoid template-only local drill solutions.
+app.get('/api/courses/:id/techniques/:techniqueId/practice', requireAuth, async (c) => {
+  const userId = c.get('userId') as string;
+  const courseId = c.req.param('id');
+  const techniqueId = c.req.param('techniqueId');
+  const limit = Math.min(8, Math.max(1, Number(c.req.query('limit') ?? 4)));
+
+  const user = await ensureMonthlyCredits(c.env.DB, userId);
+  if (!user) return c.json({ error: 'Not found' }, 404);
+
+  const featureGate = assertFeatureAccess(c, user, 'question_practice');
+  if (featureGate) return featureGate;
+
+  const result = await c.env.DB.prepare(`
+    SELECT
+      q.id,
+      q.question_text,
+      q.solution_steps,
+      q.answer,
+      q.difficulty,
+      q.points,
+      q.source_exam_year,
+      q.source_exam_type,
+      q.topic_id,
+      t.name as topic_name
+    FROM exam_questions q
+    LEFT JOIN topics t ON q.topic_id = t.id
+    WHERE q.course_id = ? AND q.techniques LIKE ?
+    ORDER BY q.difficulty ASC, q.source_exam_year DESC, q.id ASC
+    LIMIT ?
+  `).bind(courseId, `%"${techniqueId}"%`, limit).all();
+
+  return c.json({ questions: result.results ?? [] });
+});
+
+// Authenticated technique preview feed used for locked overlays.
+// Returns question stems only and intentionally omits full solutions.
+app.get('/api/courses/:id/techniques/:techniqueId/practice-preview', requireAuth, async (c) => {
+  const userId = c.get('userId') as string;
+  const courseId = c.req.param('id');
+  const techniqueId = c.req.param('techniqueId');
+  const limit = Math.min(8, Math.max(1, Number(c.req.query('limit') ?? 4)));
+
+  const user = await ensureMonthlyCredits(c.env.DB, userId);
+  if (!user) return c.json({ error: 'Not found' }, 404);
+
+  const result = await c.env.DB.prepare(`
+    SELECT
+      q.id,
+      q.question_text,
+      q.difficulty,
+      q.points,
+      q.source_exam_year,
+      q.source_exam_type
+    FROM exam_questions q
+    WHERE q.course_id = ? AND q.techniques LIKE ?
+    ORDER BY q.difficulty ASC, q.source_exam_year DESC, q.id ASC
+    LIMIT ?
+  `).bind(courseId, `%"${techniqueId}"%`, limit).all();
+
+  return c.json({ questions: result.results ?? [] });
 });
 
 // Topics (auth required)
@@ -3157,10 +3898,12 @@ app.post('/api/questions/bundle', requireAuth, async (c) => {
   const userId = c.get('userId') as string;
   const user = await ensureMonthlyCredits(c.env.DB, userId);
   if (!user) return c.json({ error: 'Not found' }, 404);
-
-  if (!isUnlimitedPlan(user) && user.credits < 1) {
-    return c.json({ error: 'Insufficient credits', credits_needed: 1, credits_available: user.credits }, 402);
-  }
+  const entitlementGate = assertEntitled(c, user, {
+    feature: 'question_bundle',
+    creditsNeeded: 1,
+    action: 'question_bundle',
+  });
+  if (entitlementGate) return entitlementGate;
 
   const query = body.topic_id
     ? 'SELECT q.*, t.name as topic_name FROM exam_questions q LEFT JOIN topics t ON q.topic_id = t.id WHERE q.course_id = ? AND q.topic_id = ? LIMIT ?'
@@ -3174,7 +3917,7 @@ app.post('/api/questions/bundle', requireAuth, async (c) => {
   if (!isUnlimitedPlan(user)) {
     const chargeResult = await chargeCredits(c.env.DB, userId, 1, 'question_view', 'Topic bundle');
     if (!chargeResult.ok && chargeResult.reason === 'insufficient') {
-      return c.json({ error: 'Insufficient credits', credits_needed: 1, credits_available: user.credits }, 402);
+      return insufficientCreditsResponse(c, user, 1, 'question_bundle');
     }
     if (!chargeResult.ok) {
       return c.json({ error: 'Unable to charge credits right now' }, 500);
@@ -3194,10 +3937,12 @@ app.post('/api/questions/practice', requireAuth, async (c) => {
   const userId = c.get('userId') as string;
   const user = await ensureMonthlyCredits(c.env.DB, userId);
   if (!user) return c.json({ error: 'Not found' }, 404);
-
-  if (!isUnlimitedPlan(user) && user.credits < count) {
-    return c.json({ error: 'Insufficient credits', credits_needed: count, credits_available: user.credits }, 402);
-  }
+  const entitlementGate = assertEntitled(c, user, {
+    feature: 'question_practice',
+    creditsNeeded: count,
+    action: 'question_practice',
+  });
+  if (entitlementGate) return entitlementGate;
 
   let results;
 
@@ -3229,7 +3974,7 @@ app.post('/api/questions/practice', requireAuth, async (c) => {
   if (!isUnlimitedPlan(user)) {
     const chargeResult = await chargeCredits(c.env.DB, userId, count, 'question_view', 'Practice questions');
     if (!chargeResult.ok && chargeResult.reason === 'insufficient') {
-      return c.json({ error: 'Insufficient credits', credits_needed: count, credits_available: user.credits }, 402);
+      return insufficientCreditsResponse(c, user, count, 'question_practice');
     }
     if (!chargeResult.ok) {
       return c.json({ error: 'Unable to charge credits right now' }, 500);
@@ -3242,6 +3987,12 @@ app.post('/api/questions/practice', requireAuth, async (c) => {
 
 // Questions list (browse)
 app.get('/api/questions', requireAuth, async (c) => {
+  const userId = c.get('userId') as string;
+  const user = await ensureMonthlyCredits(c.env.DB, userId);
+  if (!user) return c.json({ error: 'Not found' }, 404);
+  const featureGate = assertFeatureAccess(c, user, 'question_library');
+  if (featureGate) return featureGate;
+
   const courseId = c.req.query('course_id');
   const topicId = c.req.query('topic_id');
   const limit = Number(c.req.query('limit') ?? 20);
@@ -3259,6 +4010,12 @@ app.get('/api/questions', requireAuth, async (c) => {
 
 // Single question
 app.get('/api/questions/:id', requireAuth, async (c) => {
+  const userId = c.get('userId') as string;
+  const user = await ensureMonthlyCredits(c.env.DB, userId);
+  if (!user) return c.json({ error: 'Not found' }, 404);
+  const featureGate = assertFeatureAccess(c, user, 'question_library');
+  if (featureGate) return featureGate;
+
   const q = await c.env.DB.prepare('SELECT q.*, t.name as topic_name FROM exam_questions q LEFT JOIN topics t ON q.topic_id = t.id WHERE q.id = ?')
     .bind(c.req.param('id'))
     .first();
@@ -3351,15 +4108,32 @@ app.post('/api/midterm/generate', requireAuth, async (c) => {
 
   // Support both old difficulty param and new config param
   const config = body.config;
-  const creditCost = config?.creditCost || (body.difficulty === 'easy' ? 2 : body.difficulty === 'hard' ? 3 : 3);
-  const questionCount = config?.questionCount || (body.difficulty === 'easy' ? 6 : body.difficulty === 'hard' ? 10 : 8);
+  const templateId =
+    (typeof config?.id === 'string' && config.id.length > 0 ? config.id : null) ||
+    (typeof body.difficulty === 'string' && body.difficulty.length > 0 ? body.difficulty : 'custom');
+  const creditCost = resolveMidtermCreditCost(templateId);
+  let questionCount = resolveMidtermQuestionCount(templateId, config?.questionCount);
 
   const userId = c.get('userId') as string;
   const user = await ensureMonthlyCredits(c.env.DB, userId);
   if (!user) return c.json({ error: 'Not found' }, 404);
-  if (!isUnlimitedPlan(user) && user.credits < creditCost) {
-    return c.json({ error: 'Insufficient credits', credits_needed: creditCost, credits_available: user.credits }, 402);
-  }
+  await ensureUserMidtermsTable(c.env.DB);
+
+  const featureRequirement = getMidtermFeatureRequirement(config, templateId);
+  const entitlementGate = assertEntitled(c, user, {
+    feature: featureRequirement,
+    creditsNeeded: creditCost,
+    action: 'midterm_generate',
+  });
+  if (entitlementGate) return entitlementGate;
+
+  const selectedQuestionIds = Array.from(
+    new Set(
+      (Array.isArray(body.selected_question_ids) ? body.selected_question_ids : config?.selected_question_ids || [])
+        .filter((id: unknown) => typeof id === 'string' && id.length > 0)
+    )
+  ) as string[];
+  const selectedQuestionIdSet = new Set(selectedQuestionIds);
 
   // Determine difficulty distribution
   const fallbackDist = body.difficulty === 'easy'
@@ -3419,6 +4193,120 @@ app.post('/api/midterm/generate', requireAuth, async (c) => {
   const focusTechniques = filters.focusTechniques || [];
   const excludeTechniques = filters.excludeTechniques || [];
   const minExamFrequency = filters.minExamFrequency ?? 0;
+  const examId = config?.examId;
+
+  const persistMidtermSession = async (
+    midtermId: string,
+    questionIds: string[],
+    templateType: string,
+    configPayload: any
+  ) => {
+    const now = nowTs();
+    await c.env.DB.prepare(
+      `INSERT INTO user_midterms (
+        id, user_id, course_id, name, template_type, config_json, question_ids,
+        current_question_index, time_spent_seconds, status, created_at, updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    ).bind(
+      midtermId,
+      userId,
+      courseId,
+      configPayload?.name || templateType,
+      templateType,
+      JSON.stringify(configPayload || {}),
+      JSON.stringify(questionIds),
+      0,
+      0,
+      'in_progress',
+      now,
+      now
+    ).run();
+  };
+
+  // If examId is provided, fetch questions from that specific exam
+  if (examId) {
+    const examQuestions = await c.env.DB.prepare(
+      `SELECT q.*, t.name as topic_name
+       FROM exam_questions q
+       LEFT JOIN topics t ON q.topic_id = t.id
+       WHERE q.course_id = ? AND q.exam_id = ?
+       ORDER BY q.question_number`
+    ).bind(courseId, examId).all();
+
+    let candidates = (examQuestions.results || []) as any[];
+    if (candidates.length === 0) {
+      return c.json({ error: 'No questions found for this exam' }, 404);
+    }
+
+    if (selectedQuestionIdSet.size > 0) {
+      const byId = new Map(candidates.map((candidate: any) => [candidate.id, candidate]));
+      candidates = selectedQuestionIds.map((id) => byId.get(id)).filter(Boolean);
+      if (candidates.length === 0) {
+        return c.json({ error: 'Selected questions were not found for this exam' }, 400);
+      }
+    }
+
+    const questions = candidates.map((q) => ({
+      id: q.id,
+      question_text: q.question_text,
+      solution_steps: q.solution_steps,
+      answer: q.answer,
+      section: q.section,
+      topic_id: q.topic_id,
+      topic_name: q.topic_name,
+      difficulty: q.difficulty,
+      points: q.points,
+      source_exam_year: q.source_exam_year,
+      source_exam_type: q.source_exam_type,
+    }));
+
+    const midtermId = generateId();
+    const templateType = config?.id || body.difficulty || 'exam';
+    const resolvedConfig = {
+      ...(config || {}),
+      examId,
+      selected_question_ids: selectedQuestionIds,
+      questionCount: questions.length,
+    };
+
+    try {
+      await persistMidtermSession(midtermId, questions.map((q) => q.id), templateType, resolvedConfig);
+    } catch (error) {
+      console.error('Failed to persist full-exam midterm session', error);
+      return c.json({ error: 'Unable to save this midterm session' }, 500);
+    }
+
+    let creditsRemaining: number | null = null;
+    if (!isUnlimitedPlan(user)) {
+      const chargeResult = await chargeCredits(
+        c.env.DB,
+        userId,
+        creditCost,
+        'midterm',
+        config?.name || `Full exam: ${examId}`
+      );
+
+      if (!chargeResult.ok) {
+        await c.env.DB.prepare('DELETE FROM user_midterms WHERE id = ? AND user_id = ?')
+          .bind(midtermId, userId)
+          .run();
+      }
+
+      if (!chargeResult.ok && chargeResult.reason === 'insufficient') {
+        return insufficientCreditsResponse(c, user, creditCost, 'midterm_generate');
+      }
+      if (!chargeResult.ok) {
+        return c.json({ error: 'Unable to charge credits right now' }, 500);
+      }
+      creditsRemaining = chargeResult.creditsRemaining;
+    }
+
+    return c.json({
+      questions,
+      midterm_id: midtermId,
+      credits_remaining: creditsRemaining,
+    });
+  }
 
   let query = `
     SELECT q.*, t.name as topic_name
@@ -3481,44 +4369,53 @@ app.post('/api/midterm/generate', requireAuth, async (c) => {
     });
   }
 
-  const computeScore = (q: any) => {
-    if (!config?.weights) return Math.random() * 0.01;
-    let score = 0;
-    const year = q.source_exam_year || 2015;
-    if (year >= 2024) score += config.weights.recency * 1.0;
-    else if (year >= 2020) score += config.weights.recency * 0.5;
-    else score += config.weights.recency * 0.25;
-    if (q.canonical_form && q.canonical_form.length > 10) score += config.weights.repetition * 0.7;
-    score += config.weights.coverage * 0.5;
-    score += config.weights.difficulty * (1 - Math.abs(q.difficulty - 3) / 5);
-    return score + Math.random() * 0.01;
-  };
-
-  const scored = candidates.map(q => ({ ...q, _score: computeScore(q) }));
-  const counts = allocateCounts(questionCount, difficultyDistribution);
-
-  const byBucket = {
-    easy: scored.filter(q => (q.difficulty ?? 3) <= 2),
-    medium: scored.filter(q => (q.difficulty ?? 3) === 3),
-    hard: scored.filter(q => (q.difficulty ?? 3) >= 4),
-  };
-
-  const selectedIds = new Set<string>();
-  const pickFrom = (list: any[], n: number) => {
-    const available = list.filter(q => !selectedIds.has(q.id)).sort((a, b) => b._score - a._score);
-    const chosen = available.slice(0, n);
-    chosen.forEach(q => selectedIds.add(q.id));
-    return chosen;
-  };
-
   let selectedQuestions: any[] = [];
-  selectedQuestions = selectedQuestions.concat(pickFrom(byBucket.easy, counts.easy));
-  selectedQuestions = selectedQuestions.concat(pickFrom(byBucket.medium, counts.medium));
-  selectedQuestions = selectedQuestions.concat(pickFrom(byBucket.hard, counts.hard));
+  if (selectedQuestionIdSet.size > 0) {
+    const byId = new Map(candidates.map((candidate: any) => [candidate.id, candidate]));
+    selectedQuestions = selectedQuestionIds.map((id) => byId.get(id)).filter(Boolean);
+    if (selectedQuestions.length === 0) {
+      return c.json({ error: 'Selected questions were not found for this course' }, 400);
+    }
+    questionCount = selectedQuestions.length;
+  } else {
+    const computeScore = (q: any) => {
+      if (!config?.weights) return Math.random() * 0.01;
+      let score = 0;
+      const year = q.source_exam_year || 2015;
+      if (year >= 2024) score += config.weights.recency * 1.0;
+      else if (year >= 2020) score += config.weights.recency * 0.5;
+      else score += config.weights.recency * 0.25;
+      if (q.canonical_form && q.canonical_form.length > 10) score += config.weights.repetition * 0.7;
+      score += config.weights.coverage * 0.5;
+      score += config.weights.difficulty * (1 - Math.abs(q.difficulty - 3) / 5);
+      return score + Math.random() * 0.01;
+    };
 
-  if (selectedQuestions.length < questionCount) {
-    const remaining = scored.filter(q => !selectedIds.has(q.id)).sort((a, b) => b._score - a._score);
-    selectedQuestions = selectedQuestions.concat(remaining.slice(0, questionCount - selectedQuestions.length));
+    const scored = candidates.map((q) => ({ ...q, _score: computeScore(q) }));
+    const counts = allocateCounts(questionCount, difficultyDistribution);
+
+    const byBucket = {
+      easy: scored.filter((q) => (q.difficulty ?? 3) <= 2),
+      medium: scored.filter((q) => (q.difficulty ?? 3) === 3),
+      hard: scored.filter((q) => (q.difficulty ?? 3) >= 4),
+    };
+
+    const selectedIds = new Set<string>();
+    const pickFrom = (list: any[], n: number) => {
+      const available = list.filter((q) => !selectedIds.has(q.id)).sort((a, b) => b._score - a._score);
+      const chosen = available.slice(0, n);
+      chosen.forEach((q) => selectedIds.add(q.id));
+      return chosen;
+    };
+
+    selectedQuestions = selectedQuestions.concat(pickFrom(byBucket.easy, counts.easy));
+    selectedQuestions = selectedQuestions.concat(pickFrom(byBucket.medium, counts.medium));
+    selectedQuestions = selectedQuestions.concat(pickFrom(byBucket.hard, counts.hard));
+
+    if (selectedQuestions.length < questionCount) {
+      const remaining = scored.filter((q) => !selectedIds.has(q.id)).sort((a, b) => b._score - a._score);
+      selectedQuestions = selectedQuestions.concat(remaining.slice(0, questionCount - selectedQuestions.length));
+    }
   }
 
   // Generate midterm ID
@@ -3526,45 +4423,19 @@ app.post('/api/midterm/generate', requireAuth, async (c) => {
 
   // Save for resume/progress tracking
   try {
-    await c.env.DB.prepare(
-      `INSERT INTO user_midterms (
-        id, user_id, course_id, template_type, config_json, question_ids,
-        current_question_index, time_spent_seconds, status, created_at, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-    ).bind(
+    await persistMidtermSession(
       midtermId,
-      userId,
-      courseId,
+      selectedQuestions.map((q) => q.id),
       config?.id || body.difficulty || 'custom',
-      JSON.stringify(config || { id: body.difficulty || 'custom' }),
-      JSON.stringify(selectedQuestions.map(q => q.id)),
-      0,
-      0,
-      'in_progress',
-      nowTs()
-      ,
-      nowTs()
-    ).run();
+      {
+        ...(config || { id: body.difficulty || 'custom' }),
+        selected_question_ids: selectedQuestionIds,
+        questionCount,
+      }
+    );
   } catch (error) {
-    console.error('Failed to persist midterm session with new schema', error);
-    // Backward-compatible fallback for older table schema.
-    try {
-      await c.env.DB.prepare(
-        'INSERT INTO user_midterms (id, user_id, course_id, template_type, question_ids, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
-      ).bind(
-        midtermId,
-        userId,
-        courseId,
-        config?.id || body.difficulty || 'custom',
-        JSON.stringify(selectedQuestions.map(q => q.id)),
-        'in_progress',
-        nowTs(),
-        nowTs()
-      ).run();
-    } catch (legacyError) {
-      console.error('Failed to persist midterm session with legacy schema', legacyError);
-      // Continue even when persistence is unavailable.
-    }
+    console.error('Failed to persist midterm session', error);
+    return c.json({ error: 'Unable to save this midterm session' }, 500);
   }
 
   let creditsRemaining: number | null = null;
@@ -3576,8 +4447,13 @@ app.post('/api/midterm/generate', requireAuth, async (c) => {
       'midterm',
       config?.name || `Midterm ${body.difficulty || 'custom'}`
     );
+    if (!chargeResult.ok) {
+      await c.env.DB.prepare('DELETE FROM user_midterms WHERE id = ? AND user_id = ?')
+        .bind(midtermId, userId)
+        .run();
+    }
     if (!chargeResult.ok && chargeResult.reason === 'insufficient') {
-      return c.json({ error: 'Insufficient credits', credits_needed: creditCost, credits_available: user.credits }, 402);
+      return insufficientCreditsResponse(c, user, creditCost, 'midterm_generate');
     }
     if (!chargeResult.ok) {
       return c.json({ error: 'Unable to charge credits right now' }, 500);
@@ -3600,6 +4476,7 @@ app.get('/api/midterm/saved', requireAuth, async (c) => {
   const limit = Math.min(50, Math.max(1, Number(c.req.query('limit') || 20)));
 
   try {
+    await ensureUserMidtermsTable(c.env.DB);
     const result = await c.env.DB.prepare(
       `SELECT id, template_type, question_ids, current_question_index, time_spent_seconds, status, created_at, updated_at
        FROM user_midterms
@@ -3639,6 +4516,7 @@ app.get('/api/midterm/:id', requireAuth, async (c) => {
   const midtermId = c.req.param('id');
 
   try {
+    await ensureUserMidtermsTable(c.env.DB);
     const session = await c.env.DB.prepare(
       `SELECT id, template_type, config_json, question_ids, current_question_index, time_spent_seconds, status
        FROM user_midterms
@@ -3702,6 +4580,7 @@ app.post('/api/midterm/:id/progress', requireAuth, async (c) => {
   const body = await json<any>(c);
 
   try {
+    await ensureUserMidtermsTable(c.env.DB);
     const updates: string[] = [];
     const params: any[] = [];
 
@@ -3748,6 +4627,7 @@ app.post('/api/midterm/:id/delete', requireAuth, async (c) => {
   const midtermId = c.req.param('id');
 
   try {
+    await ensureUserMidtermsTable(c.env.DB);
     await c.env.DB.prepare(
       `DELETE FROM user_midterms WHERE id = ? AND user_id = ?`
     ).bind(midtermId, userId).run();
@@ -3864,6 +4744,12 @@ app.get('/api/courses/:id/stats', requireAuth, async (c) => {
 
 // Get questions for a course
 app.get('/api/courses/:id/questions', requireAuth, async (c) => {
+  const userId = c.get('userId') as string;
+  const user = await ensureMonthlyCredits(c.env.DB, userId);
+  if (!user) return c.json({ error: 'Not found' }, 404);
+  const featureGate = assertFeatureAccess(c, user, 'question_library');
+  if (featureGate) return featureGate;
+
   const courseId = c.req.param('id');
   const limit = Number(c.req.query('limit') ?? 50);
 

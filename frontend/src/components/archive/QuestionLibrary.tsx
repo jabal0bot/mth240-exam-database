@@ -1,7 +1,13 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { Search, SlidersHorizontal, ArrowUpDown } from 'lucide-react';
-import { apiGet } from '../../lib/api';
+import { apiGet, ApiError } from '../../lib/api';
+import {
+  buildInsufficientCreditsMessage,
+  getEntitlementError,
+  isFeatureLocked,
+  isInsufficientCredits,
+} from '../../lib/entitlements';
 import { FilterPills } from './FilterPills';
 import { QuestionCard } from './QuestionCard';
 import { QuestionLibrarySkeleton } from './ArchiveSkeleton';
@@ -22,6 +28,23 @@ interface Question {
 }
 
 interface TopicOption {
+  readonly id: string;
+  readonly name: string;
+}
+
+interface QuestionApiRecord {
+  readonly id: string;
+  readonly question_text?: string;
+  readonly text?: string;
+  readonly topic_id?: string;
+  readonly topic?: string;
+  readonly topic_name?: string;
+  readonly difficulty?: number;
+  readonly source_exam_type?: string;
+  readonly source_exam_year?: number;
+}
+
+interface TopicApiRecord {
   readonly id: string;
   readonly name: string;
 }
@@ -104,47 +127,75 @@ export function QuestionLibrary({ courseId, onQuestionClick }: QuestionLibraryPr
   // Debounced search
   const debouncedSearch = useDebounce(searchQuery, 300);
 
+  const toQuestion = (q: QuestionApiRecord): Question => ({
+    id: q.id,
+    text: q.question_text ?? q.text ?? '',
+    topicId: q.topic_id ?? q.topic ?? 'unknown',
+    topicName: q.topic_name ?? q.topic ?? 'Unknown Topic',
+    difficulty: (q.difficulty ?? 3) >= 4 ? 'Hard' : (q.difficulty ?? 3) <= 2 ? 'Easy' : 'Medium',
+    source: q.source_exam_type ?? 'Exam',
+    year: q.source_exam_year ?? 2023,
+  });
+
   // Fetch data
   useEffect(() => {
+    let canceled = false;
+
     const loadData = async () => {
+      if (canceled) return;
       setIsLoading(true);
       setError(null);
 
       try {
-        // Fetch questions
-        const questionsResp = await apiGet<{ questions: any[] }>(
-          `/api/questions?course_id=${courseId}&limit=50`
-        );
-
-        const mappedQuestions: Question[] = (questionsResp.questions ?? []).map((q) => ({
-          id: q.id,
-          text: q.question_text ?? q.text ?? '',
-          topicId: q.topic_id ?? q.topic ?? 'unknown',
-          topicName: q.topic_name ?? q.topic ?? 'Unknown Topic',
-          difficulty: q.difficulty >= 4 ? 'Hard' : q.difficulty <= 2 ? 'Easy' : 'Medium',
-          source: q.source_exam_type ?? 'Exam',
-          year: q.source_exam_year ?? 2023,
-        }));
-
-        setQuestions(mappedQuestions);
+        let questionRows: QuestionApiRecord[] = [];
+        try {
+          const questionsResp = await apiGet<{ questions: QuestionApiRecord[] }>(
+            `/api/questions?course_id=${courseId}&limit=50`
+          );
+          questionRows = questionsResp.questions ?? [];
+        } catch (err) {
+          const entitlement = getEntitlementError(err);
+          if (isFeatureLocked(entitlement)) {
+            const previewResp = await apiGet<{ questions: QuestionApiRecord[] }>(
+              `/api/questions/public?course_id=${courseId}&limit=50`
+            );
+            questionRows = previewResp.questions ?? [];
+          } else if (isInsufficientCredits(entitlement)) {
+            throw new ApiError(402, buildInsufficientCreditsMessage(entitlement), entitlement);
+          } else {
+            throw err;
+          }
+        }
+        if (canceled) return;
+        setQuestions(questionRows.map(toQuestion));
 
         // Fetch topics
-        const topicsResp = await apiGet<{ topics: any[] }>(`/api/courses/${courseId}/topics`);
+        const topicsResp = await apiGet<{ topics: TopicApiRecord[] }>(`/api/courses/${courseId}/topics`);
         const mappedTopics: TopicOption[] = (topicsResp.topics ?? []).map((t) => ({
           id: t.id,
           name: t.name,
         }));
 
+        if (canceled) return;
         setTopics(mappedTopics);
       } catch (err) {
-        console.error('Failed to load question library:', err);
+        if (canceled) return;
+        if (!(err instanceof ApiError && err.status === 401)) {
+          console.error('Failed to load question library:', err);
+        }
         setError('Failed to load questions. Please try again.');
       } finally {
-        setIsLoading(false);
+        if (!canceled) {
+          setIsLoading(false);
+        }
       }
     };
 
     loadData();
+
+    return () => {
+      canceled = true;
+    };
   }, [courseId]);
 
   // Filter options

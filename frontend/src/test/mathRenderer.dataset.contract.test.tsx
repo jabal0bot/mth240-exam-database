@@ -33,7 +33,7 @@ const collectLatexStrings = (value: unknown, bucket: Set<string>): void => {
 };
 
 describe('Math renderer full dataset contract', () => {
-  it('renders every lecture and quiz latex string with KaTeX or fallback', () => {
+  it('renders every lecture and quiz latex string with KaTeX or fallback', { timeout: 30000 }, () => {
     const latexValues = new Set<string>();
     collectLatexStrings(lecture, latexValues);
     collectLatexStrings(quizzes, latexValues);

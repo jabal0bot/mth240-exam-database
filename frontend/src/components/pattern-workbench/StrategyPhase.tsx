@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { BookOpen, CheckCircle2, Lock, ArrowLeft, AlertCircle } from 'lucide-react';
 import type { Pattern } from '../../types/pattern';
+import { toTeachingLine, toTeachingSentence } from '../../lib/teachingCopy';
 import ContinueButton, { ContinueButtonContainer } from './ContinueButton';
 
 interface StrategyPhaseProps {
@@ -34,21 +35,21 @@ function buildFallbackSteps(pattern: Pattern): ViewStep[] {
     options: [
       {
         id: 'a',
-        text: 'This should be my next step for this pattern.',
+      text: 'This should be my next step for this pattern.',
         isCorrect: true,
         whyCorrect: 'This follows the expected sequence for the pattern.',
         whyWrong: '',
       },
       {
         id: 'b',
-        text: 'Skip this step and jump ahead.',
+      text: 'Skip this step and jump ahead.',
         isCorrect: false,
         whyCorrect: '',
         whyWrong: 'Skipping core steps creates avoidable mistakes on exams.',
       },
       {
         id: 'c',
-        text: 'Switch to a different technique immediately.',
+      text: 'Switch to a different technique immediately.',
         isCorrect: false,
         whyCorrect: '',
         whyWrong: 'Pattern steps should be followed in order unless the form changes.',
@@ -212,9 +213,15 @@ export default function StrategyPhase({
                     <p className="text-ink-black font-semibold">{step.prompt}</p>
                     <p className="text-sm text-pencil-gray">
                       <span className="workbench-badge mr-2">Exam Cue</span>
-                      {step.examCue}
+                      {toTeachingSentence(step.examCue, 'Check the cue before committing to a move.')}
                     </p>
-                    <p className="text-xs text-pencil-gray/90 border-l-2 border-pencil-gray/40 pl-3">{step.duahAnchor}</p>
+                    <p className="text-xs text-pencil-gray/90 border-l-2 border-pencil-gray/40 pl-3">
+                      {toTeachingLine(
+                        'Instructional anchor',
+                        step.duahAnchor,
+                        'Instructional anchor: justify each move before you simplify.'
+                      )}
+                    </p>
 
                     <div className="space-y-2">
                       {step.options.map((option) => {
@@ -232,7 +239,9 @@ export default function StrategyPhase({
                                 : ''
                             } ${isComplete ? 'cursor-default' : ''}`}
                           >
-                            <span className="text-ink-black text-sm">{option.text}</span>
+                            <span className="text-ink-black text-sm">
+                              {toTeachingSentence(option.text, 'Choose the next move that preserves the pattern.')}
+                            </span>
                           </button>
                         );
                       })}
@@ -247,7 +256,7 @@ export default function StrategyPhase({
                         }`}
                       >
                         {isComplete ? <CheckCircle2 className="w-4 h-4 mt-0.5 text-[#5b461f]" /> : <AlertCircle className="w-4 h-4 mt-0.5 text-stamp-red" />}
-                        <p>{feedback}</p>
+                        <p>{toTeachingSentence(feedback, 'Review the cue and retry the current decision step.')}</p>
                       </div>
                     )}
                   </div>

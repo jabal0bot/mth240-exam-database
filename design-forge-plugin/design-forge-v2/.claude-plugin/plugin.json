@@ -1,0 +1,15 @@
+{
+  "name": "design-forge",
+  "version": "2.0.0",
+  "description": "Complete design-to-code workflow with Cloudflare backend integration. Works seamlessly with Arkived plugin for full-stack React + Cloudflare development.",
+  "author": {
+    "name": "DesignForge",
+    "email": "designforge@example.com"
+  },
+  "keywords": ["design", "frontend", "cloudflare", "react", "animation", "accessibility", "ui", "ux", "full-stack"],
+  "commands": "./commands",
+  "agents": "./agents",
+  "skills": "./skills",
+  "hooks": "./hooks/hooks.json",
+  "mcpServers": "./.mcp.json"
+}

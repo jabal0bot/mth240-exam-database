@@ -1,0 +1,462 @@
+- generic [ref=e256]:
+  - complementary [ref=e257]:
+    - generic [ref=e258]:
+      - link "Back to Dashboard" [ref=e259] [cursor=pointer]:
+        - /url: /dashboard?demo=true
+        - img [ref=e260]
+        - generic [ref=e262]: Back to Dashboard
+      - heading "Calculus 2" [level=2] [ref=e263]
+      - generic [ref=e264]: Calc II
+    - navigation [ref=e265]:
+      - list [ref=e266]:
+        - listitem [ref=e267]:
+          - link "Course Home" [ref=e268] [cursor=pointer]:
+            - /url: /course/calc2?demo=true
+            - img [ref=e269]
+            - text: Course Home
+        - listitem [ref=e272]:
+          - link "Analysis" [ref=e273] [cursor=pointer]:
+            - /url: /course/calc2/analysis?demo=true
+            - img [ref=e274]
+            - text: Analysis
+        - listitem [ref=e276]:
+          - link "Archive" [ref=e277] [cursor=pointer]:
+            - /url: /course/calc2/archive?demo=true
+            - img [ref=e278]
+            - text: Archive
+    - generic [ref=e281]:
+      - link "0 credits" [ref=e282] [cursor=pointer]:
+        - /url: /upgrade?demo=true
+        - img [ref=e283]
+        - generic [ref=e285]: 0 credits
+      - generic [ref=e286]:
+        - link "Profile" [ref=e287] [cursor=pointer]:
+          - /url: /profile?demo=true
+          - img [ref=e288]
+          - generic [ref=e291]: Profile
+        - button "Sign out" [ref=e292] [cursor=pointer]
+      - generic [ref=e294]: "SYS: ONLINE • DOC: 0082-C2"
+  - main [ref=e296]:
+    - generic [ref=e404]:
+      - generic [ref=e406]:
+        - img [ref=e408]
+        - generic [ref=e411]:
+          - heading "Exam Archive" [level=1] [ref=e412]
+          - paragraph [ref=e413]: Master techniques, simulate exams, and browse the complete question library
+      - generic [ref=e415]:
+        - generic [ref=e416]:
+          - button "Technique Mastery" [ref=e417] [cursor=pointer]:
+            - img [ref=e419]
+            - generic [ref=e423]: Technique Mastery
+          - button "Pattern Workbench" [ref=e425] [cursor=pointer]:
+            - img [ref=e427]
+            - generic [ref=e430]: Pattern Workbench
+          - button "Exam Simulation" [ref=e431] [cursor=pointer]:
+            - img [ref=e433]
+            - generic [ref=e436]: Exam Simulation
+          - button "Question Library" [active] [ref=e437] [cursor=pointer]:
+            - img [ref=e439]
+            - generic [ref=e441]: Question Library
+        - paragraph [ref=e2488]: Browse all questions
+      - main [ref=e444]:
+        - generic [ref=e2489]:
+          - generic:
+            - generic:
+              - generic:
+                - generic:
+                  - img
+                  - textbox "Search questions..."
+                - generic:
+                  - img
+                  - combobox:
+                    - option "Newest First" [selected]
+                    - option "Difficulty"
+                    - option "Topic"
+              - generic:
+                - generic:
+                  - generic:
+                    - img
+                    - generic: Topics
+                  - generic:
+                    - generic:
+                      - generic:
+                        - button "Integration by Parts"
+                        - button "Trigonometric Substitution"
+                        - button "Trigonometric Integrals"
+                        - button "Improper Integrals"
+                - generic:
+                  - generic:
+                    - img
+                    - generic: Difficulty
+                  - generic:
+                    - generic:
+                      - generic:
+                        - button "Easy"
+                        - button "Medium"
+                        - button "Hard"
+              - generic:
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: Integration by Parts
+                          - generic: Hard
+                          - generic: "2025"
+                        - generic:
+                          - generic:
+                            - generic: Evaluate integrals involving
+                            - generic:
+                              - generic:
+                                - generic:
+                                  - math:
+                                    - generic:
+                                      - generic:
+                                        - generic:
+                                          - generic: e
+                                          - generic:
+                                            - generic: x
+                                        - generic: cos
+                                        - generic: ⁡
+                                        - generic: (
+                                        - generic:
+                                          - generic: x
+                                        - generic: )
+                                - generic:
+                                  - generic:
+                                    - generic:
+                                      - text: e
+                                      - generic:
+                                        - generic:
+                                          - generic:
+                                            - generic:
+                                              - generic:
+                                                - generic:
+                                                  - generic:
+                                                    - generic:
+                                                      - generic:
+                                                        - generic:
+                                                          - generic: x
+                                                          - generic:
+                                                            - img
+                                    - text: cos(
+                                    - generic:
+                                      - generic:
+                                        - generic:
+                                          - generic:
+                                            - generic: x
+                                            - generic:
+                                              - img
+                                    - text: )
+                        - generic:
+                          - generic: Click to view
+                          - generic: →
+                      - generic:
+                        - img
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: Trigonometric Integrals
+                          - generic: Medium
+                          - generic: "2015"
+                        - generic:
+                          - generic:
+                            - generic: Evaluate
+                            - generic:
+                              - generic:
+                                - generic:
+                                  - math:
+                                    - generic:
+                                      - generic:
+                                        - generic: ∫
+                                        - generic:
+                                          - generic:
+                                            - generic: tan
+                                            - generic: ⁡
+                                          - generic: "5"
+                                        - generic: (
+                                        - generic: x
+                                        - generic: )
+                                        - generic:
+                                          - generic:
+                                            - generic: sec
+                                            - generic: ⁡
+                                          - generic: "6"
+                                        - generic: (
+                                        - generic: x
+                                        - generic: )
+                                        - generic: d
+                                        - generic: x
+                                - generic:
+                                  - generic:
+                                    - text: ∫
+                                    - generic:
+                                      - text: tan
+                                      - generic:
+                                        - generic:
+                                          - generic:
+                                            - generic:
+                                              - generic:
+                                                - generic: "5"
+                                    - text: (x)
+                                    - generic:
+                                      - text: sec
+                                      - generic:
+                                        - generic:
+                                          - generic:
+                                            - generic:
+                                              - generic:
+                                                - generic: "6"
+                                    - text: (x)dx
+                        - generic:
+                          - generic: Click to view
+                          - generic: →
+                      - generic:
+                        - img
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: Integration by Parts
+                          - generic: Hard
+                          - generic: "2015"
+                        - generic:
+                          - generic:
+                            - generic: Evaluate
+                            - generic:
+                              - generic:
+                                - generic:
+                                  - math:
+                                    - generic:
+                                      - generic:
+                                        - generic: ∫
+                                        - generic:
+                                          - generic:
+                                            - generic:
+                                              - generic: e
+                                              - generic:
+                                                - generic: −
+                                                - generic:
+                                                  - generic: x
+                                            - generic: sin
+                                            - generic: ⁡
+                                            - generic: (
+                                            - generic:
+                                              - generic: x
+                                            - generic: )
+                                          - generic:
+                                            - generic: x
+                                        - generic: d
+                                        - generic: x
+                                - generic:
+                                  - generic:
+                                    - text: ∫
+                                    - generic:
+                                      - generic:
+                                        - generic:
+                                          - generic:
+                                            - generic:
+                                              - generic:
+                                                - generic:
+                                                  - generic:
+                                                    - generic:
+                                                      - generic:
+                                                        - generic:
+                                                          - generic: x
+                                                          - generic:
+                                                            - img
+                                              - generic:
+                                                - generic:
+                                                  - generic:
+                                                    - text: e
+                                                    - generic:
+                                                      - generic:
+                                                        - generic:
+                                                          - generic:
+                                                            - generic:
+                                                              - generic:
+                                                                - text: −
+                                                                - generic:
+                                                                  - generic:
+                                                                    - generic:
+                                                                      - generic:
+                                                                        - generic: x
+                                                                        - generic:
+                                                                          - img
+                                                  - generic: sin
+                                                  - text: (
+                                                  - generic:
+                                                    - generic:
+                                                      - generic:
+                                                        - generic:
+                                                          - generic: x
+                                                          - generic:
+                                                            - img
+                                                  - text: )
+                                    - text: dx
+                        - generic:
+                          - generic: Click to view
+                          - generic: →
+                      - generic:
+                        - img
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: Trigonometric Substitution
+                          - generic: Hard
+                          - generic: "2015"
+                        - generic:
+                          - generic:
+                            - generic: Evaluate
+                            - generic:
+                              - generic:
+                                - generic:
+                                  - math:
+                                    - generic:
+                                      - generic:
+                                        - generic:
+                                          - generic: ∫
+                                          - generic: "0"
+                                          - generic:
+                                            - generic: "1"
+                                            - generic: /
+                                            - generic: "4"
+                                        - generic:
+                                          - generic:
+                                            - generic: x
+                                            - generic: "2"
+                                          - generic:
+                                            - generic:
+                                              - generic: "1"
+                                              - generic: −
+                                              - generic: "4"
+                                              - generic:
+                                                - generic: x
+                                                - generic: "2"
+                                        - generic: d
+                                        - generic: x
+                                - generic:
+                                  - generic:
+                                    - generic:
+                                      - text: ∫
+                                      - generic:
+                                        - generic:
+                                          - generic:
+                                            - generic:
+                                              - generic:
+                                                - generic: "0"
+                                              - generic:
+                                                - generic: 1/4
+                                    - generic:
+                                      - generic:
+                                        - generic:
+                                          - generic:
+                                            - generic:
+                                              - generic:
+                                                - generic:
+                                                  - generic:
+                                                    - generic:
+                                                      - generic:
+                                                        - generic:
+                                                          - generic:
+                                                            - text: 1−4
+                                                            - generic:
+                                                              - text: x
+                                                              - generic:
+                                                                - generic:
+                                                                  - generic:
+                                                                    - generic:
+                                                                      - generic:
+                                                                        - generic: "2"
+                                                          - generic:
+                                                            - img
+                                              - generic:
+                                                - generic:
+                                                  - generic:
+                                                    - text: x
+                                                    - generic:
+                                                      - generic:
+                                                        - generic:
+                                                          - generic:
+                                                            - generic:
+                                                              - generic: "2"
+                                    - text: dx
+                        - generic:
+                          - generic: Click to view
+                          - generic: →
+                      - generic:
+                        - img
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: Improper Integrals
+                          - generic: Hard
+                          - generic: "2015"
+                        - generic:
+                          - generic:
+                            - generic: "Determine whether convergent or divergent:"
+                            - generic:
+                              - generic:
+                                - generic:
+                                  - math:
+                                    - generic:
+                                      - generic:
+                                        - generic:
+                                          - generic: ∫
+                                          - generic: "0"
+                                          - generic: "1"
+                                        - generic:
+                                          - generic: z
+                                          - generic: "2"
+                                        - generic: ln
+                                        - generic: ⁡
+                                        - generic: (
+                                        - generic: z
+                                        - generic: )
+                                        - generic: d
+                                        - generic: z
+                                - generic:
+                                  - generic:
+                                    - generic:
+                                      - text: ∫
+                                      - generic:
+                                        - generic:
+                                          - generic:
+                                            - generic:
+                                              - generic:
+                                                - generic: "0"
+                                              - generic:
+                                                - generic: "1"
+                                    - generic:
+                                      - text: z
+                                      - generic:
+                                        - generic:
+                                          - generic:
+                                            - generic:
+                                              - generic:
+                                                - generic: "2"
+                                    - text: ln(z)dz
+                            - generic: . Find value if convergent.
+                        - generic:
+                          - generic: Click to view
+                          - generic: →
+                      - generic:
+                        - img
+              - generic:
+                - paragraph: Showing 5 questions
+          - generic [ref=e2491]:
+            - paragraph [ref=e2492]:
+              - img [ref=e2493]
+              - text: Starter required
+            - paragraph [ref=e2496]: Question Library is available on Starter and Unlimited plans.
+            - link "View plans" [ref=e2497] [cursor=pointer]:
+              - /url: /upgrade?demo=true
+              - text: View plans
+              - img [ref=e2498]

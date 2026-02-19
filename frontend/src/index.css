@@ -1375,6 +1375,851 @@
 }
 
 /* ==========================================================================
+   STITCH DASHBOARD STYLES - Folder Tabs & Engineering Library
+   ========================================================================== */
+
+/* Grid texture background */
+.bg-grid-texture {
+  background-image: linear-gradient(to right, rgba(27, 34, 51, 0.05) 1px, transparent 1px),
+                    linear-gradient(to bottom, rgba(27, 34, 51, 0.05) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Folder tabs */
+.folder-tab-active {
+  background-color: var(--paper-aged);
+  border-top: 3px solid #D9B45A;
+  z-index: 20;
+  color: var(--ink-black);
+  position: relative;
+  clip-path: polygon(10% 0, 90% 0, 100% 100%, 0% 100%);
+  margin-bottom: -1px;
+}
+
+.folder-tab-active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: -10px;
+  right: -10px;
+  height: 1px;
+  background: var(--paper-aged);
+  z-index: 30;
+}
+
+.folder-tab-inactive {
+  background-color: #E8E4DA;
+  color: var(--pencil-gray);
+  border-bottom: 1px solid var(--pencil-gray);
+  opacity: 0.7;
+  position: relative;
+  clip-path: polygon(10% 0, 90% 0, 100% 100%, 0% 100%);
+  margin-bottom: -1px;
+  transition: opacity 0.2s ease;
+}
+
+.folder-tab-inactive:hover {
+  opacity: 1;
+}
+
+/* Maintenance stamp - exact match from Stitch */
+.stamp-maintenance {
+  mask-image: url('data:image/svg+xml;utf8,<svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><filter id="noise"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(%23noise)" opacity="0.5"/></svg>');
+  transform: rotate(-8deg);
+  border: 3px solid #C94A4A;
+  color: #C94A4A;
+  padding: 1rem 2rem;
+  display: inline-block;
+  font-family: 'Space Grotesk', 'IBM Plex Sans Condensed', sans-serif;
+  text-transform: uppercase;
+  font-weight: 700;
+  font-size: 1.125rem;
+  letter-spacing: 0.12em;
+  position: relative;
+  line-height: 1.4;
+}
+
+.stamp-maintenance::before {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  background: #C94A4A;
+  opacity: 0.15;
+  filter: blur(0.5px);
+  z-index: -1;
+}
+
+/* Frosted paper overlay for maintenance screen - exact match from Stitch */
+.frosted-paper {
+  background: rgba(248, 243, 232, 0.65);
+  backdrop-filter: blur(1.5px);
+  -webkit-backdrop-filter: blur(1.5px);
+}
+
+/* Task checkbox styling - Notebook Style */
+.task-checkbox {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid var(--pencil-gray);
+  background-color: var(--paper-cream);
+  cursor: pointer;
+  position: relative;
+  margin: 0;
+  padding: 0;
+  flex-shrink: 0;
+  border-radius: 2px;
+  transition: all 0.2s ease;
+}
+
+.task-checkbox:hover {
+  border-color: var(--blueprint-navy);
+  background-color: rgba(30, 58, 95, 0.05);
+}
+
+.task-checkbox:checked {
+  background-color: var(--blueprint-navy);
+  border-color: var(--blueprint-navy);
+}
+
+.task-checkbox:checked::after {
+  content: '';
+  position: absolute;
+  left: 3.5px;
+  top: 0.5px;
+  width: 4px;
+  height: 8px;
+  border: solid var(--paper-cream);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.task-label {
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+/* Strikethrough animation for completed tasks */
+.task-checkbox:checked + .task-label {
+  color: var(--pencil-gray);
+}
+
+.task-checkbox:checked + .task-label::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: var(--red-pen);
+  opacity: 0.6;
+  animation: strikethrough 0.3s ease forwards;
+}
+
+@keyframes strikethrough {
+  from { transform: scaleX(0); transform-origin: left; }
+  to { transform: scaleX(1); transform-origin: left; }
+}
+
+/* Notebook red margin line */
+.notebook-red-margin {
+  position: relative;
+}
+
+.notebook-red-margin::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 48px;
+  width: 1.5px;
+  background: linear-gradient(
+    to bottom,
+    rgba(192, 57, 43, 0.15) 0%,
+    rgba(192, 57, 43, 0.35) 10%,
+    rgba(192, 57, 43, 0.35) 90%,
+    rgba(192, 57, 43, 0.15) 100%
+  );
+  pointer-events: none;
+}
+
+/* Notebook ruled lines */
+.notebook-ruled {
+  background-image: repeating-linear-gradient(
+    transparent,
+    transparent 39px,
+    rgba(27, 34, 51, 0.08) 39px,
+    rgba(27, 34, 51, 0.08) 40px
+  );
+  background-attachment: local;
+  line-height: 40px;
+}
+
+/* Graph paper background for dashboard */
+.graph-paper-bg {
+  background-color: var(--paper-cream);
+  background-image:
+    linear-gradient(rgba(30, 58, 95, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(30, 58, 95, 0.05) 1px, transparent 1px),
+    linear-gradient(rgba(30, 58, 95, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(30, 58, 95, 0.08) 1px, transparent 1px);
+  background-size: 20px 20px, 20px 20px, 100px 100px, 100px 100px;
+  background-position: -1px -1px;
+}
+
+/* ==========================================================================
+   BLUEPRINT AUTHENTICATION TERMINAL - Technical Precision Aesthetic
+   ========================================================================== */
+
+/* ==========================================================================
+   FOLDER TAB CARD DESIGN - Merged from generated-page (1).html
+   ========================================================================== */
+
+/* Folder tab card container */
+.folder-card-container {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+/* Folder tab */
+.folder-tab {
+  width: 120px;
+  height: 32px;
+  background: var(--paper-aged);
+  border: 1px solid rgba(27, 34, 51, 0.18);
+  border-bottom: none;
+  border-radius: 8px 8px 0 0;
+  margin-left: 24px;
+  position: relative;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  top: 1px;
+}
+
+.folder-tab-text {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--pencil-gray);
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+}
+
+/* Stacked paper cards behind main card */
+.paper-stack-1 {
+  position: absolute;
+  top: 16px;
+  left: 12px;
+  right: -12px;
+  bottom: -12px;
+  background: #E7DDCB;
+  border: 1px solid rgba(27, 34, 51, 0.2);
+  border-radius: 4px;
+  z-index: 1;
+  box-shadow: 0 2px 4px rgba(27, 34, 51, 0.08);
+}
+
+.paper-stack-2 {
+  position: absolute;
+  top: 32px;
+  left: 24px;
+  right: -24px;
+  bottom: -24px;
+  background: #FFFCF5;
+  border: 1px solid rgba(27, 34, 51, 0.12);
+  border-radius: 4px;
+  z-index: 0;
+  box-shadow: 0 1px 2px rgba(27, 34, 51, 0.05);
+}
+
+/* Main authentication card */
+.auth-card {
+  position: relative;
+  background: var(--paper-aged);
+  border: 1px solid rgba(27, 34, 51, 0.18);
+  border-radius: 2px 4px 4px 4px;
+  padding: 40px 36px 32px;
+  z-index: 10;
+  box-shadow:
+    0 20px 40px rgba(27, 34, 51, 0.1),
+    0 1px 0 rgba(255, 255, 255, 0.5) inset;
+  overflow: hidden;
+}
+
+/* Corner fold effect */
+.corner-fold {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 40px;
+  height: 40px;
+  background: #E7DDCB;
+  border-radius: 0 0 0 8px;
+  box-shadow: -1px 1px 2px rgba(27, 34, 51, 0.1);
+  border-left: 1px solid rgba(27, 34, 51, 0.1);
+  border-bottom: 1px solid rgba(27, 34, 51, 0.1);
+}
+
+.corner-fold::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 0 40px 40px 0;
+  border-color: transparent var(--paper-aged) transparent transparent;
+}
+
+/* Academic input style - border bottom only */
+.input-academic {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(27, 34, 51, 0.18);
+  padding: 10px 28px 10px 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  color: var(--ink-black);
+  transition: all 0.2s ease;
+}
+
+.input-academic::placeholder {
+  color: rgba(90, 101, 122, 0.5);
+}
+
+.input-academic:hover {
+  border-bottom-color: rgba(27, 34, 51, 0.3);
+}
+
+.input-academic:focus {
+  outline: none;
+  border-bottom-color: #D9B45A;
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* Autofill override */
+.input-academic:-webkit-autofill,
+.input-academic:-webkit-autofill:hover,
+.input-academic:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0px 1000px var(--paper-aged) inset;
+  -webkit-text-fill-color: var(--ink-black);
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+/* Academic label */
+.label-academic {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--pencil-gray);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 6px;
+}
+
+/* Input icon */
+.input-icon {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  color: rgba(90, 101, 122, 0.5);
+  transition: all 0.2s ease;
+}
+
+.input-wrapper:focus-within .input-icon {
+  color: #D9B45A;
+  opacity: 1;
+}
+
+/* Auth button - paper texture */
+.auth-btn {
+  position: relative;
+  width: 100%;
+  background: var(--ink-black);
+  border: 1px solid rgba(27, 34, 51, 0.3);
+  border-radius: 2px;
+  padding: 14px 24px;
+  font-family: 'IBM Plex Sans Condensed', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--paper-cream);
+  cursor: pointer;
+  overflow: hidden;
+  transition: all 0.15s ease;
+  box-shadow:
+    0 4px 8px rgba(27, 34, 51, 0.15),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.auth-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(27, 34, 51, 0.05) 0,
+    rgba(27, 34, 51, 0.05) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+  pointer-events: none;
+  opacity: 0.5;
+}
+
+.auth-btn:hover:not(:disabled) {
+  background: #2C3448;
+  transform: translateY(-1px);
+  box-shadow:
+    0 6px 12px rgba(27, 34, 51, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.auth-btn:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow:
+    0 2px 4px rgba(27, 34, 51, 0.1),
+    inset 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.auth-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Authorized Personnel stamp */
+.stamp-authorized {
+  display: inline-block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--blueprint-navy);
+  border: 1.5px solid var(--blueprint-navy);
+  padding: 6px 10px;
+  line-height: 1.4;
+  transform: rotate(-2deg);
+  opacity: 0.8;
+  background: rgba(30, 58, 95, 0.03);
+}
+
+/* Gold accent link */
+.link-gold {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 600;
+  color: #B8860B;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  transition: all 0.2s ease;
+}
+
+.link-gold:hover {
+  color: #B0443D;
+  text-decoration: underline;
+}
+
+/* Footer dashed border */
+.footer-dashed {
+  margin-top: 32px;
+  padding-top: 20px;
+  border-top: 1px dashed rgba(27, 34, 51, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Error seal */
+.seal-error {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: rgba(176, 68, 61, 0.08);
+  border: 1.5px solid rgba(176, 68, 61, 0.4);
+  border-radius: 2px;
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  color: #B0443D;
+  transform: rotate(-1deg);
+}
+
+/* Selection color */
+.auth-selection::selection {
+  background: rgba(217, 180, 90, 0.3);
+  color: var(--ink-black);
+}
+
+/* Key icon circle */
+.key-icon-circle {
+  width: 48px;
+  height: 48px;
+  background: var(--ink-black);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--paper-cream);
+  box-shadow: 0 2px 4px rgba(27, 34, 51, 0.2);
+}
+
+/* Auth title */
+.auth-title {
+  font-family: 'Inter', sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--ink-black);
+  text-transform: uppercase;
+  letter-spacing: 0.25em;
+  margin-bottom: 4px;
+}
+
+.auth-subtitle {
+  font-family: 'Source Serif 4', serif;
+  font-size: 14px;
+  color: var(--pencil-gray);
+  font-style: italic;
+}
+
+/* Custom checkbox */
+.checkbox-academic {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  background: transparent;
+  border: 1px solid rgba(27, 34, 51, 0.25);
+  border-radius: 2px;
+  cursor: pointer;
+  position: relative;
+  transition: all 0.2s ease;
+}
+
+.checkbox-academic:checked {
+  background: var(--ink-black);
+  border-color: var(--ink-black);
+}
+
+.checkbox-academic:checked::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 1px;
+  width: 5px;
+  height: 9px;
+  border: solid var(--paper-cream);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+/* Card pattern texture */
+.card-pattern {
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(27, 34, 51, 0.03) 0,
+    rgba(27, 34, 51, 0.03) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+}
+
+/* Seal drop animation */
+@keyframes seal-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-20px) scale(1.1);
+  }
+  40% {
+    transform: translateY(4px) scale(0.98);
+  }
+  60% {
+    transform: translateY(-2px) scale(1.01);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.seal-animate {
+  animation: seal-drop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+/* Card unfold animation */
+@keyframes card-unfold {
+  0% {
+    opacity: 0;
+    transform: perspective(1000px) rotateX(-8deg) translateY(20px);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1000px) rotateX(0) translateY(0);
+  }
+}
+
+.card-unfold {
+  animation: card-unfold 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  transform-origin: top center;
+}
+
+/* Performance Ledger - Notebook Style */
+.ledger-notebook {
+  background: var(--paper-cream);
+  border: 1px solid var(--pencil-gray);
+  position: relative;
+}
+
+.ledger-notebook::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 36px;
+  width: 1px;
+  background: rgba(192, 57, 43, 0.25);
+  pointer-events: none;
+}
+
+.ledger-row {
+  position: relative;
+  border-bottom: 1px solid rgba(27, 34, 51, 0.06);
+  transition: all 0.2s ease;
+}
+
+.ledger-row::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 36px;
+  background: repeating-linear-gradient(
+    transparent,
+    transparent 11px,
+    rgba(27, 34, 51, 0.1) 11px,
+    rgba(27, 34, 51, 0.1) 12px
+  );
+  pointer-events: none;
+}
+
+.ledger-row:hover {
+  background: rgba(30, 58, 95, 0.02);
+}
+
+.ledger-row-complete {
+  background: rgba(42, 100, 75, 0.04);
+}
+
+/* Activity Log Timeline */
+.activity-timeline {
+  position: relative;
+}
+
+.activity-timeline-line {
+  position: absolute;
+  left: 5px;
+  top: 20px;
+  bottom: 20px;
+  width: 1px;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    var(--pencil-gray) 10%,
+    var(--pencil-gray) 90%,
+    transparent 100%
+  );
+  opacity: 0.3;
+}
+
+.activity-timeline-end {
+  position: absolute;
+  left: 1px;
+  bottom: 8px;
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid var(--pencil-gray);
+  border-radius: 50%;
+  background: var(--paper-cream);
+  opacity: 0.5;
+}
+
+/* Continue Button with Arrow Animation */
+.continue-btn {
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.continue-btn:hover {
+  transform: translateX(2px);
+  box-shadow:
+    2px 2px 0px rgba(0, 0, 0, 0.15),
+    4px 4px 0px rgba(0, 0, 0, 0.1);
+}
+
+.continue-btn:active {
+  transform: translateX(0);
+  box-shadow: 1px 1px 0px rgba(0, 0, 0, 0.2);
+}
+
+.continue-btn .arrow-icon {
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.continue-btn:hover .arrow-icon {
+  transform: translateX(4px);
+}
+
+/* Study streak purpose styling */
+.streak-purpose {
+  position: relative;
+  background: linear-gradient(135deg, var(--paper-aged) 0%, var(--paper-cream) 100%);
+}
+
+.streak-days {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+/* Todo time badges */
+.todo-time-done {
+  background: rgba(42, 100, 75, 0.1);
+  color: #2a644b;
+  border: 1px solid rgba(42, 100, 75, 0.3);
+}
+
+.todo-time-urgent {
+  background: rgba(197, 48, 48, 0.1);
+  color: var(--stamp-red);
+  border: 1px solid rgba(197, 48, 48, 0.4);
+  animation: pulse-urgent 2s ease-in-out infinite;
+}
+
+@keyframes pulse-urgent {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+.todo-time-normal {
+  background: rgba(30, 58, 95, 0.06);
+  color: var(--blueprint-navy);
+  border: 1px solid rgba(30, 58, 95, 0.2);
+}
+
+/* Progress bar segment style */
+.progress-segment {
+  transition: all 0.3s ease;
+}
+
+.progress-segment.active {
+  background: var(--ink-black);
+}
+
+.progress-segment.inactive {
+  background: transparent;
+}
+
+/* Ruled lines for paper */
+.ruled-lines {
+  background-image: repeating-linear-gradient(transparent, transparent 39px, rgba(27, 34, 51, 0.1) 40px);
+  background-attachment: local;
+  line-height: 40px;
+}
+
+/* Stamp effect */
+.stamp-effect {
+  mask-image: url('data:image/svg+xml;utf8,<svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><filter id="noise"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(%23noise)" opacity="0.5"/></svg>');
+  transform: rotate(-2deg);
+  border: 2px solid currentColor;
+  padding: 0.25rem 0.5rem;
+  display: inline-block;
+  font-family: 'IBM Plex Sans Condensed', sans-serif;
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  position: relative;
+}
+
+/* Blueprint corner marks */
+.blueprint-mark {
+  position: absolute;
+  width: 8px;
+  height: 1px;
+  background-color: var(--pencil-gray);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.blueprint-mark.vertical {
+  width: 1px;
+  height: 8px;
+}
+
+.blueprint-container:hover .blueprint-mark {
+  opacity: 0.3;
+}
+
+/* Paper button */
+.btn-paper {
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+.btn-paper:active {
+  transform: scale(0.98);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* Float animation for maintenance stamp */
+@keyframes float-stamp {
+  0%, 100% {
+    transform: rotate(-12deg) translateY(0);
+  }
+  50% {
+    transform: rotate(-12deg) translateY(-8px);
+  }
+}
+
+.animate-float-stamp {
+  animation: float-stamp 4s ease-in-out infinite;
+}
+
+/* Pulse slow animation */
+@keyframes pulse-slow {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.animate-pulse-slow {
+  animation: pulse-slow 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* Hide scrollbar */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* ==========================================================================
    PREMIUM BLUEPRINT CARD SYSTEM
    Content-first design with progressive enhancement
    ========================================================================== */

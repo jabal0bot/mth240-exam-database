@@ -17,6 +17,7 @@ module.exports = {
         'stamp-red': '#C53030',
         'forest-green': '#22543D',
         'gold-stamp': '#D69E2E',
+        'gold': '#D9B45A',
 
         /* Master Craftsman's Codex Palette */
         'codex': {

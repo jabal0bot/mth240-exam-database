@@ -4,6 +4,7 @@ import { AlertTriangle, Zap, ChevronDown, Info, ExternalLink, FileQuestion } fro
 import { Link } from 'react-router-dom';
 import type { TopicPattern, ColorScheme } from './types';
 import LatexRenderer, { LatexDisplay } from '../LatexRenderer';
+import { toTeachingLine, toTeachingSentence } from '../../lib/teachingCopy';
 
 interface TopicPatternTabProps {
   pattern: TopicPattern;
@@ -67,9 +68,18 @@ function EfficiencyTrick({
       )}
 
       {trick.description && (
-        <p className="font-sans text-sm text-ink-black mb-4">
-          <LatexRenderer tex={trick.description} />
-        </p>
+        <>
+          <p className="font-sans text-sm text-ink-black mb-2">
+            <LatexRenderer tex={trick.description} />
+          </p>
+          <p className="font-sans text-xs text-pencil-gray mb-4">
+            {toTeachingLine(
+              'Teaching note',
+              trick.description,
+              'Teaching note: use this shortcut only after confirming the pattern.'
+            )}
+          </p>
+        </>
       )}
 
       {trick.steps && (
@@ -113,7 +123,7 @@ function EfficiencyTrick({
                     {title}
                   </p>
                   <p className="font-sans text-xs text-pencil-gray">
-                    {rest.join(':').trim()}
+                    {toTeachingSentence(rest.join(':').trim(), 'Use this tool when the expression matches its trigger.')}
                   </p>
                 </div>
               );
@@ -347,7 +357,13 @@ function WorkedExample({
                   </p>
                   {step.reasoning && (
                     <p className="font-sans text-xs text-pencil-gray mb-2">
-                      <LatexRenderer tex={step.reasoning} />
+                      <LatexRenderer
+                        tex={toTeachingLine(
+                          'Reasoning',
+                          step.reasoning,
+                          'Reasoning: connect this algebra move to the pattern signal.'
+                        )}
+                      />
                     </p>
                   )}
                   <div className="p-3 bg-white rounded-sm border border-pencil-gray/20">
@@ -443,7 +459,16 @@ export default function TopicPatternTab({ pattern, colorScheme, courseId }: Topi
             Recognition Signal
           </h2>
         </div>
-        <p className="font-sans text-lg text-ink-black"><LatexRenderer tex={pattern.recognition_signal} /></p>
+        <p className="font-sans text-lg text-ink-black">
+          <LatexRenderer tex={pattern.recognition_signal} />
+        </p>
+        <p className="font-sans text-xs text-pencil-gray mt-2">
+          {toTeachingLine(
+            'Recognition signal',
+            pattern.recognition_signal,
+            'Recognition signal: identify the visual structure before computing.'
+          )}
+        </p>
       </div>
 
       {/* Canonical Forms */}
@@ -454,7 +479,16 @@ export default function TopicPatternTab({ pattern, colorScheme, courseId }: Topi
         <h2 className="font-condensed text-xs uppercase tracking-wide text-blueprint-navy mb-3">
           The Logic
         </h2>
-        <p className="font-sans text-lg text-ink-black leading-relaxed"><LatexRenderer tex={pattern.logic} /></p>
+        <p className="font-sans text-lg text-ink-black leading-relaxed">
+          <LatexRenderer tex={pattern.logic} />
+        </p>
+        <p className="font-sans text-xs text-pencil-gray mt-2">
+          {toTeachingLine(
+            'Core logic',
+            pattern.logic,
+            'Core logic: this pattern works because each rewrite preserves structure.'
+          )}
+        </p>
       </div>
 
       {/* Efficiency Trick */}

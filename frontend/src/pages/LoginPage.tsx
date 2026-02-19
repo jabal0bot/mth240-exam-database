@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff, Loader2, AlertCircle, UserRound, ArrowRight } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 import AuthLayout from '../components/auth/AuthLayout';
-import { apiPost } from '../lib/api';
+import { apiPost, ApiError } from '../lib/api';
 import { useAuth } from '../contexts/AuthContext';
+import { EASING, DURATION } from '../lib/animations';
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -11,14 +13,20 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [shake, setShake] = useState(false);
+  const [focusedField, setFocusedField] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     email: '',
     password: '',
   });
 
+  // Note: focusedField state kept for future extension
+  void focusedField;
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
+    setError(null);
 
     try {
       const response = await apiPost<{ token: string }>('/api/auth/login', formData);
@@ -26,107 +34,258 @@ export default function LoginPage() {
       navigate('/dashboard');
     } catch (err) {
       console.error(err);
-      if (err instanceof Error) {
-        const statusMatch = err.message.match(/Request failed: (\d+)/);
-        const status = statusMatch ? parseInt(statusMatch[1], 10) : null;
-        if (status === 401) {
-          setError('Invalid email or password');
-        } else if (status === 400) {
-          setError('Please fill in all fields');
+      if (err instanceof ApiError) {
+        if (err.status === 401) {
+          setError('Invalid credentials. Access denied.');
         } else {
-          setError('Something went wrong. Please try again.');
+          setError(err.message);
         }
+      } else if (err instanceof Error) {
+        setError(err.message || 'System error — retry');
       } else {
-        setError('Something went wrong. Please try again.');
+        setError('System error — retry');
       }
+      setShake(true);
+      setTimeout(() => setShake(false), 500);
       setIsSubmitting(false);
     }
   };
 
+  // Form item animations - staggered entrance
+  const formItemVariants = {
+    hidden: { opacity: 0, y: 15 },
+    visible: (i: number) => ({
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: DURATION.normal,
+        ease: EASING.entrance,
+        delay: 0.5 + i * 0.1,
+      },
+    }),
+  };
+
+  // Error seal drop animation
+  const errorVariants = {
+    hidden: { opacity: 0, y: -20, scale: 0.9, rotate: -5 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      scale: 1,
+      rotate: 0,
+      transition: {
+        duration: DURATION.slow,
+        ease: [0.34, 1.56, 0.64, 1] as const,
+      },
+    },
+    exit: {
+      opacity: 0,
+      y: -10,
+      transition: { duration: DURATION.fast },
+    },
+  };
+
+  // Shake animation for error feedback
+  const shakeAnimation = shake
+    ? { x: [0, -6, 6, -6, 6, 0], transition: { duration: 0.4 } }
+    : {};
+
   return (
     <AuthLayout>
-      <div className="text-center mb-8">
-        <h2 className="font-serif font-semibold text-ink-black text-3xl mb-2">
-          Welcome Back
-        </h2>
-        <p className="font-sans text-pencil-gray text-sm">
-          Sign in to continue studying
-        </p>
-      </div>
+      <motion.div animate={shakeAnimation} className="relative">
+        <form onSubmit={handleSubmit} className="space-y-5">
+          {/* Employee ID Field */}
+          <motion.div
+            custom={0}
+            variants={formItemVariants}
+            initial="hidden"
+            animate="visible"
+            className="space-y-2 group"
+          >
+            <label className="flex items-center justify-between">
+              <span className="text-[10px] font-mono font-bold text-ink-muted uppercase tracking-[0.2em]">
+                Student ID / Email
+              </span>
+            </label>
+            <div className="relative">
+              <input
+                type="email"
+                required
+                value={formData.email}
+                onChange={(e) => {
+                  setFormData({ ...formData, email: e.target.value });
+                  setError(null);
+                }}
+                onFocus={() => setFocusedField('email')}
+                onBlur={() => setFocusedField(null)}
+                className="w-full bg-transparent border-b border-ink-black/20 py-2.5 pr-8 text-ink-black font-mono text-sm placeholder:text-ink-muted/50 focus:outline-none focus:border-b-gold transition-all duration-200"
+                placeholder="name@institution.edu"
+                autoComplete="email"
+              />
+              <UserRound className="absolute right-0 top-3 w-4 h-4 text-ink-muted opacity-50 group-focus-within:text-gold group-focus-within:opacity-100 transition-all duration-200" />
+            </div>
+          </motion.div>
 
-      <form onSubmit={handleSubmit} className="space-y-5">
-        <div>
-          <label className="font-condensed text-pencil-gray text-[10px] uppercase tracking-widest mb-2 block">
-            Email Address
-          </label>
-          <input
-            type="email"
-            required
-            value={formData.email}
-            onChange={(e) => {
-              setFormData({ ...formData, email: e.target.value });
-              setError(null);
-            }}
-            className="w-full bg-paper-cream border border-pencil-gray/30 rounded-sm px-4 py-3 font-sans text-ink-black text-sm placeholder:text-pencil-gray/50 focus:outline-none focus:border-blueprint-navy transition-colors"
-            placeholder="you@university.edu"
-          />
-        </div>
+          {/* Access Code Field */}
+          <motion.div
+            custom={1}
+            variants={formItemVariants}
+            initial="hidden"
+            animate="visible"
+            className="space-y-2 group"
+          >
+            <label className="flex items-center justify-between">
+              <span className="text-[10px] font-mono font-bold text-ink-muted uppercase tracking-[0.2em]">
+                Passcode
+              </span>
+              <Link
+                to="/forgot-password"
+                className="text-[10px] font-mono text-gold hover:text-stamp-red hover:underline uppercase tracking-wide transition-colors"
+              >
+                Forgot?
+              </Link>
+            </label>
+            <div className="relative">
+              <input
+                type={showPassword ? 'text' : 'password'}
+                required
+                value={formData.password}
+                onChange={(e) => {
+                  setFormData({ ...formData, password: e.target.value });
+                  setError(null);
+                }}
+                onFocus={() => setFocusedField('password')}
+                onBlur={() => setFocusedField(null)}
+                className="w-full bg-transparent border-b border-ink-black/20 py-2.5 pr-8 text-ink-black font-mono text-sm placeholder:text-ink-muted/50 focus:outline-none focus:border-b-gold transition-all duration-200"
+                placeholder="••••••••••••"
+                autoComplete="current-password"
+              />
+              <motion.button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-0 top-3 text-ink-muted opacity-50 hover:text-ink-muted hover:opacity-100 focus-within:text-gold focus-within:opacity-100 transition-all duration-150"
+                whileHover={{ scale: 1.1 }}
+                whileTap={{ scale: 0.95 }}
+              >
+                <AnimatePresence mode="wait">
+                  {showPassword ? (
+                    <motion.div
+                      key="eyeoff"
+                      initial={{ opacity: 0, scale: 0.8 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.8 }}
+                      transition={{ duration: 0.15 }}
+                    >
+                      <EyeOff className="w-4 h-4" />
+                    </motion.div>
+                  ) : (
+                    <motion.div
+                      key="eye"
+                      initial={{ opacity: 0, scale: 0.8 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.8 }}
+                      transition={{ duration: 0.15 }}
+                    >
+                      <Eye className="w-4 h-4" />
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </motion.button>
+            </div>
+          </motion.div>
 
-        <div>
-          <label className="font-condensed text-pencil-gray text-[10px] uppercase tracking-widest mb-2 block">
-            Password
-          </label>
-          <div className="relative">
-            <input
-              type={showPassword ? 'text' : 'password'}
-              required
-              value={formData.password}
-              onChange={(e) => {
-                setFormData({ ...formData, password: e.target.value });
-                setError(null);
-              }}
-              className="w-full bg-paper-cream border border-pencil-gray/30 rounded-sm px-4 py-3 font-sans text-ink-black text-sm placeholder:text-pencil-gray/50 focus:outline-none focus:border-blueprint-navy transition-colors pr-10"
-              placeholder="Enter your password"
-            />
-            <button
-              type="button"
-              onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-pencil-gray/50 hover:text-pencil-gray"
+          {/* Error Message with seal drop animation */}
+          <AnimatePresence mode="wait">
+            {error && (
+              <motion.div
+                variants={errorVariants}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+                className="overflow-hidden"
+              >
+                <div className="bg-stamp-red/10 border-2 border-stamp-red/40 px-4 py-3 flex items-start gap-3 relative">
+                  {/* Stamp texture overlay */}
+                  <div
+                    className="absolute inset-0 opacity-30 pointer-events-none"
+                    style={{
+                      maskImage: `url("data:image/svg+xml,%3Csvg width='100%25' height='100%25' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`,
+                    }}
+                  />
+                  <AlertCircle className="w-4 h-4 text-stamp-red flex-shrink-0 mt-0.5 relative z-10" />
+                  <span className="font-mono text-xs text-stamp-red relative z-10 font-semibold">
+                    {error}
+                  </span>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {/* Access Logbook Button - Lever style */}
+          <motion.div
+            custom={3}
+            variants={formItemVariants}
+            initial="hidden"
+            animate="visible"
+            className="pt-4"
+          >
+            <motion.button
+              type="submit"
+              disabled={isSubmitting}
+              className="w-full relative group outline-none disabled:opacity-70"
+              whileHover={{ y: -1 }}
+              whileTap={{ y: 2 }}
             >
-              {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-            </button>
-          </div>
-        </div>
+              {/* Shadow/depth layer */}
+              <div className="absolute inset-0 bg-ink-black/80 rounded-sm translate-y-1.5" />
 
-        <div className="flex items-center justify-end">
-          <Link to="/forgot-password" className="font-sans text-blueprint-navy text-sm hover:underline">
-            Forgot password?
-          </Link>
-        </div>
+              {/* Main button */}
+              <div className="relative bg-ink-black text-paper-surface py-3.5 px-4 rounded-sm shadow-[0_4px_0_#0f1623,0_5px_10px_rgba(0,0,0,0.3)] active:shadow-[0_0_0_#0f1623,inset_0_2px_5px_rgba(0,0,0,0.2)] active:translate-y-[2px] transition-all flex items-center justify-center gap-2 overflow-hidden">
+                <span className="relative z-10 tracking-wider uppercase text-xs font-bold">
+                  {isSubmitting ? 'Authenticating...' : 'Access Logbook'}
+                </span>
+                {isSubmitting ? (
+                  <Loader2 className="w-4 h-4 animate-spin relative z-10" />
+                ) : (
+                  <ArrowRight className="w-4 h-4 relative z-10 group-hover:translate-x-1 transition-transform duration-200" />
+                )}
+                {/* Button Texture Overlay */}
+                <div
+                  className="absolute inset-0 opacity-10 pointer-events-none"
+                  style={{
+                    backgroundImage: 'repeating-linear-gradient(45deg, rgba(255,255,255,0.1) 0, rgba(255,255,255,0.1) 1px, transparent 1px, transparent 4px)',
+                  }}
+                />
+              </div>
+            </motion.button>
+          </motion.div>
+        </form>
 
-        {error && (
-          <div className="bg-red-50 border border-red-200 rounded-sm px-4 py-3 text-red-700 text-sm font-sans">
-            {error}
-          </div>
-        )}
-
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="w-full bg-blueprint-navy text-paper-cream font-condensed text-xs uppercase tracking-widest py-4 hover:bg-ink-black transition-colors disabled:opacity-50"
+        {/* Footer */}
+        <motion.div
+          className="mt-8 pt-6 border-t border-dashed border-ink-black/20 flex items-center justify-between"
+          custom={4}
+          variants={formItemVariants}
+          initial="hidden"
+          animate="visible"
         >
-          {isSubmitting ? 'Signing In...' : 'Sign In'}
-        </button>
-      </form>
-
-      <div className="mt-6 pt-6 border-t border-pencil-gray/20">
-        <p className="font-sans text-pencil-gray text-sm text-center">
-          Don't have an account?{' '}
-          <Link to="/signup" className="text-blueprint-navy hover:underline">
-            Sign up free
-          </Link>
-        </p>
-      </div>
+          <div
+            className="border border-blueprint-navy text-blueprint-navy text-[9px] font-mono uppercase tracking-wider px-2 py-1 transform -rotate-1 opacity-80"
+            style={{ fontFamily: 'IBM Plex Mono, monospace' }}
+          >
+            Authorized<br />Personnel
+          </div>
+          <div className="text-right">
+            <span className="block text-[10px] font-mono text-ink-muted uppercase">New Student?</span>
+            <Link
+              to="/signup"
+              className="text-xs font-serif text-ink-black border-b border-gold hover:border-stamp-red transition-colors pb-0.5"
+            >
+              Register Enrollment
+            </Link>
+          </div>
+        </motion.div>
+      </motion.div>
     </AuthLayout>
   );
 }

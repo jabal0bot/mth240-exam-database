@@ -10,7 +10,7 @@
  */
 
 import { useEffect, useState, useCallback } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Archive, GraduationCap } from 'lucide-react';
 import { apiPost, apiGet, ApiError, publishCreditBalance } from '../../lib/api';
@@ -24,11 +24,27 @@ import { ArchivePageSkeleton } from '../../components/archive/ArchiveSkeleton';
 import { ArchiveErrorBoundary } from '../../components/archive/ArchiveErrorBoundary';
 import { MidtermCustomizer } from '../../components/MidtermCustomizer';
 import { SavedMidtermsPanel, type SavedMidtermItem } from '../../components/archive/SavedMidtermsPanel';
+import { PastExamsSection } from '../../components/archive/PastExamsSection';
 import { PRESETS } from '../../data/midtermPresets';
 import type { PresetConfig, MidtermWeightingConfig } from '../../types/midterm';
 import { EASING, DURATION, STAGGER } from '../../lib/animations';
+import { hasPlanAccess, normalizeUserPlan, type UserPlan } from '../../lib/planAccess';
+import LockedFeatureGate from '../../components/access/LockedFeatureGate';
+import {
+  getEntitlementError,
+  isFeatureLocked,
+  isInsufficientCredits,
+} from '../../lib/entitlements';
 
 const MODE_STORAGE_KEY = 'epp_archive_mode';
+const DEFAULT_MODE: ModeId = 'technique';
+
+const parseArchiveMode = (value: string | null): ModeId | null => {
+  if (value === 'technique' || value === 'patterns' || value === 'exam' || value === 'library') {
+    return value;
+  }
+  return null;
+};
 
 // =============================================================================
 // EXAM SIMULATION SECTION COMPONENT
@@ -36,9 +52,14 @@ const MODE_STORAGE_KEY = 'epp_archive_mode';
 
 // Readonly interfaces (react:components)
 interface ExamSimulationSectionProps {
+  readonly slug: string;
+  readonly navigate: (path: string) => void;
   readonly userCredits: number;
   readonly isUnlimited: boolean;
+  readonly userPlan: UserPlan;
+  readonly upgradePath: string;
   readonly isCreditLoading: boolean;
+  readonly isStartingMidterm: boolean;
   readonly savedMidterms: SavedMidtermItem[];
   readonly savedMidtermsLoading: boolean;
   readonly onRefreshSavedMidterms: () => void;
@@ -113,9 +134,14 @@ const tipsVariants = {
 };
 
 function ExamSimulationSection({
+  slug,
+  navigate,
   userCredits,
   isUnlimited,
+  userPlan,
+  upgradePath,
   isCreditLoading,
+  isStartingMidterm,
   savedMidterms,
   savedMidtermsLoading,
   onRefreshSavedMidterms,
@@ -126,6 +152,8 @@ function ExamSimulationSection({
 }: ExamSimulationSectionProps) {
   const [customizerOpen, setCustomizerOpen] = useState(false);
   const [customizerBase, setCustomizerBase] = useState<PresetConfig | null>(null);
+  const canCustomize = hasPlanAccess(userPlan, 'unlimited');
+  const canAccessAllPresets = hasPlanAccess(userPlan, 'starter');
 
   const handleCustomize = (preset: PresetConfig) => {
     setCustomizerBase(preset);
@@ -167,11 +195,23 @@ function ExamSimulationSection({
 
       {/* Saved Configs Dropdown */}
       <motion.div className="flex justify-end" variants={headerVariants}>
-        <SavedConfigDropdown
-          onSelectConfig={(config) => onStartCustom(config)}
-          onConfigsChange={() => {}}
-        />
+        <LockedFeatureGate
+          locked={!canCustomize}
+          upgradePath={upgradePath}
+          title="Unlimited required"
+          description="Custom weighting profiles unlock on the Unlimited plan."
+        >
+          <SavedConfigDropdown
+            onSelectConfig={(config) => onStartCustom(config)}
+            onConfigsChange={() => {}}
+          />
+        </LockedFeatureGate>
       </motion.div>
+      {!canCustomize && (
+        <p className="font-sans text-sm text-pencil-gray">
+          Custom midterm weighting is available on the Unlimited plan.
+        </p>
+      )}
 
       <SavedMidtermsPanel
         sessions={savedMidterms}
@@ -188,18 +228,34 @@ function ExamSimulationSection({
         initial="hidden"
         animate="visible"
       >
-        {Object.values(PRESETS).map((preset) => (
-          <motion.div key={preset.id} variants={cardVariants}>
-            <ExamOptionCard
-              preset={preset}
-              userCredits={userCredits}
-              isUnlimited={isUnlimited}
-              isCreditLoading={isCreditLoading}
-              onStart={() => onStartPreset(preset)}
-              onCustomize={() => handleCustomize(preset)}
-            />
-          </motion.div>
-        ))}
+        {Object.values(PRESETS).map((preset, index) => {
+          const presetLocked = !canAccessAllPresets && index > 0;
+
+          return (
+            <motion.div key={preset.id} variants={cardVariants}>
+              <LockedFeatureGate
+                locked={presetLocked}
+                upgradePath={upgradePath}
+                title="Starter required"
+                description="Additional exam presets unlock on Starter and Unlimited."
+              >
+                <ExamOptionCard
+                  preset={preset}
+                  userCredits={userCredits}
+                  isUnlimited={isUnlimited}
+                  isCreditLoading={isCreditLoading || isStartingMidterm}
+                  onStart={() => onStartPreset(preset)}
+                  onCustomize={() => {
+                    if (!canCustomize) {
+                      return;
+                    }
+                    handleCustomize(preset);
+                  }}
+                />
+              </LockedFeatureGate>
+            </motion.div>
+          );
+        })}
       </motion.div>
 
       {/* Customizer Modal */}
@@ -210,6 +266,19 @@ function ExamSimulationSection({
           onCancel={() => setCustomizerOpen(false)}
         />
       )}
+
+      {/* Full Past Exams Section */}
+      <motion.div className="mt-12" variants={tipsVariants}>
+        <PastExamsSection
+          courseId={slug || ''}
+          userCredits={userCredits}
+          isUnlimited={isUnlimited}
+          onStartExam={(exam) => {
+            // Navigate to the Past Exams page with the selected exam ID
+            navigate(`/course/${slug}/past-exams?exam=${exam.id}`);
+          }}
+        />
+      </motion.div>
 
       {/* Tips Section */}
       <motion.div
@@ -237,13 +306,17 @@ function ExamSimulationSection({
 export default function CourseArchive() {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const modeParam = searchParams.get('mode');
 
   // State
   const [activeMode, setActiveMode] = useState<ModeId>('technique');
   const [isLoading, setIsLoading] = useState(true);
+  const [userPlan, setUserPlan] = useState<UserPlan>('free');
   const [userCredits, setUserCredits] = useState(0);
   const [isUnlimited, setIsUnlimited] = useState(false);
   const [isCreditLoading, setIsCreditLoading] = useState(true);
+  const [isStartingMidterm, setIsStartingMidterm] = useState(false);
   const [savedMidterms, setSavedMidterms] = useState<SavedMidtermItem[]>([]);
   const [savedMidtermsLoading, setSavedMidtermsLoading] = useState(true);
 
@@ -268,20 +341,29 @@ export default function CourseArchive() {
     const loadInitialData = async () => {
       setIsLoading(true);
 
-      // Load saved mode from localStorage
-      const savedMode = localStorage.getItem(MODE_STORAGE_KEY) as ModeId | null;
-      if (savedMode && ['technique', 'exam', 'library', 'patterns'].includes(savedMode)) {
-        setActiveMode(savedMode);
-      }
+      const queryMode = parseArchiveMode(modeParam);
+      const savedMode = parseArchiveMode(localStorage.getItem(MODE_STORAGE_KEY));
+      const initialMode = queryMode ?? savedMode ?? DEFAULT_MODE;
+      setActiveMode(initialMode);
+      localStorage.setItem(MODE_STORAGE_KEY, initialMode);
 
-      // Load user credits from API
+      // Load user plan and credits from API
       try {
-        const balance = await apiGet<{ credits: number; has_unlimited?: number; plan?: string }>('/api/credits/balance');
-        setUserCredits(Number(balance.credits) || 0);
-        setIsUnlimited(Boolean(balance.has_unlimited) || balance.plan === 'unlimited');
+        const me = await apiGet<{
+          user?: {
+            credits?: number;
+            has_unlimited?: number;
+            plan?: string;
+          };
+        }>('/api/auth/me');
+        const resolvedPlan = normalizeUserPlan(me.user?.plan);
+        setUserCredits(Number(me.user?.credits) || 0);
+        setUserPlan(resolvedPlan);
+        setIsUnlimited(Boolean(me.user?.has_unlimited) || resolvedPlan === 'unlimited');
       } catch (err) {
         console.error('Failed to load credits:', err);
         setUserCredits(0);
+        setUserPlan('free');
         setIsUnlimited(false);
       } finally {
         setIsCreditLoading(false);
@@ -292,17 +374,33 @@ export default function CourseArchive() {
     };
 
     loadInitialData();
-  }, [loadSavedMidterms]);
+  }, [loadSavedMidterms, modeParam]);
+
+  useEffect(() => {
+    const queryMode = parseArchiveMode(modeParam);
+    if (!queryMode || queryMode === activeMode) return;
+    setActiveMode(queryMode);
+    localStorage.setItem(MODE_STORAGE_KEY, queryMode);
+  }, [activeMode, modeParam]);
 
   // Persist mode changes
   const handleModeChange = useCallback((mode: ModeId) => {
     setActiveMode(mode);
     localStorage.setItem(MODE_STORAGE_KEY, mode);
-  }, []);
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.set('mode', mode);
+    setSearchParams(nextParams, { replace: true });
+  }, [searchParams, setSearchParams]);
+
+  const upgradePath = '/upgrade';
 
   // Handle starting a midterm (preset or custom)
   const startMidterm = async (config: PresetConfig | MidtermWeightingConfig) => {
+    if (isStartingMidterm) {
+      return;
+    }
     try {
+      setIsStartingMidterm(true);
       const resp = await apiPost<{ questions: any[]; midterm_id?: string; credits_remaining?: number | null }>(
         '/api/midterm/generate',
         {
@@ -326,8 +424,13 @@ export default function CourseArchive() {
       navigate(`/course/${slug}/archive/midterm/${config.id}`);
     } catch (err: unknown) {
       console.error('Failed to start midterm:', err);
-      if (err instanceof ApiError && err.status === 402) {
-        navigate('/upgrade');
+      const entitlement = getEntitlementError(err);
+      if (isFeatureLocked(entitlement)) {
+        navigate(entitlement?.upgrade_path || '/upgrade');
+        return;
+      }
+      if (isInsufficientCredits(entitlement)) {
+        navigate(`${entitlement?.upgrade_path || '/upgrade'}?reason=credits`);
         return;
       }
       if (err instanceof ApiError) {
@@ -335,6 +438,8 @@ export default function CourseArchive() {
         return;
       }
       alert('Unable to start midterm right now.');
+    } finally {
+      setIsStartingMidterm(false);
     }
   };
 
@@ -451,9 +556,14 @@ export default function CourseArchive() {
 
             {activeMode === 'exam' && (
               <ExamSimulationSection
+                slug={slug || ''}
+                navigate={navigate}
                 userCredits={userCredits}
                 isUnlimited={isUnlimited}
+                userPlan={userPlan}
+                upgradePath={upgradePath}
                 isCreditLoading={isCreditLoading}
+                isStartingMidterm={isStartingMidterm}
                 savedMidterms={savedMidterms}
                 savedMidtermsLoading={savedMidtermsLoading}
                 onRefreshSavedMidterms={loadSavedMidterms}
@@ -465,10 +575,17 @@ export default function CourseArchive() {
             )}
 
             {activeMode === 'library' && slug && (
-              <QuestionLibrary
-                courseId={slug}
-                onQuestionClick={handleSelectQuestion}
-              />
+              <LockedFeatureGate
+                locked={!hasPlanAccess(userPlan, 'starter')}
+                upgradePath={upgradePath}
+                title="Starter required"
+                description="Question Library is available on Starter and Unlimited plans."
+              >
+                <QuestionLibrary
+                  courseId={slug}
+                  onQuestionClick={handleSelectQuestion}
+                />
+              </LockedFeatureGate>
             )}
           </main>
         </ArchiveErrorBoundary>

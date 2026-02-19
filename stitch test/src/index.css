@@ -1,0 +1,396 @@
+/* Google Fonts - must be first */
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Merriweather:wght@400;700;900&display=swap');
+@import url('https://fonts.googleapis.com/icon?family=Material+Icons');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Merriweather', Georgia, serif;
+  }
+}
+
+/* Material Symbols */
+.material-icons {
+  font-family: 'Material Symbols Outlined';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'liga';
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+/* Grid texture background */
+.bg-grid-texture {
+  background-image: linear-gradient(to right, rgba(27, 34, 51, 0.05) 1px, transparent 1px),
+                    linear-gradient(to bottom, rgba(27, 34, 51, 0.05) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Folder tabs */
+.folder-tab {
+  position: relative;
+  clip-path: polygon(10% 0, 90% 0, 100% 100%, 0% 100%);
+  margin-bottom: -1px;
+  z-index: 10;
+}
+
+.folder-tab-active {
+  background-color: #F8F3E8;
+  border-top: 3px solid #D9B45A;
+  z-index: 20;
+  color: #1B2233;
+}
+
+.folder-tab-active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: -10px;
+  right: -10px;
+  height: 1px;
+  background: #F8F3E8;
+  z-index: 30;
+}
+
+.folder-tab-inactive {
+  background-color: #F3EEE3;
+  color: #5A657A;
+  border-bottom: 1px solid #1B2233;
+  opacity: 0.7;
+}
+
+.folder-tab-inactive:hover {
+  opacity: 1;
+}
+
+.folder-tab-inactive::before {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 0;
+  height: 2px;
+  background-color: #D9B45A;
+  transition: width 0.3s ease, left 0.3s ease;
+  z-index: 15;
+}
+
+.folder-tab-inactive:hover::before {
+  width: 60%;
+  left: 20%;
+}
+
+/* Tech sheet clip path */
+.tech-sheet {
+  clip-path: polygon(
+    0 0,
+    calc(100% - 20px) 0,
+    100% 20px,
+    100% 100%,
+    0 100%
+  );
+  background-color: #F8F3E8;
+  border: 1px solid #1B2233;
+  position: relative;
+}
+
+/* Clipped corner */
+.clipped-corner-tr {
+  position: relative;
+  background: #F8F3E8;
+  border: 1px solid #1B2233;
+}
+
+.clipped-corner-tr::after {
+  content: '';
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  width: 20px;
+  height: 20px;
+  background: #F3EEE3;
+  border-bottom: 1px solid #1B2233;
+  border-left: 1px solid #1B2233;
+  z-index: 10;
+}
+
+/* Stamp effect with noise texture */
+.stamp-effect {
+  mask-image: url('data:image/svg+xml;utf8,<svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><filter id="noise"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(%23noise)" opacity="0.5"/></svg>');
+  transform: rotate(-2deg);
+  border: 2px solid currentColor;
+  padding: 0.25rem 0.5rem;
+  display: inline-block;
+  font-family: 'Space Grotesk', sans-serif;
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  position: relative;
+}
+
+.stamp-effect::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  background: currentColor;
+  opacity: 0.1;
+  filter: blur(0.5px);
+  z-index: -1;
+  mix-blend-mode: multiply;
+}
+
+/* Ruled lines for paper */
+.ruled-lines {
+  background-image: repeating-linear-gradient(transparent, transparent 39px, rgba(27, 34, 51, 0.1) 40px);
+  background-attachment: local;
+  line-height: 40px;
+}
+
+/* Index card */
+.index-card {
+  background-color: #F8F3E8;
+  border: 1px solid #1B2233;
+  box-shadow: 2px 2px 0px rgba(27, 34, 51, 0.1);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.index-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 2px 2px 0px rgba(27, 34, 51, 0.1), 0px 4px 8px rgba(27, 34, 51, 0.08);
+}
+
+/* Hide scrollbar */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Task checkbox styling - matching Stitch */
+.task-checkbox {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  border: 1px solid #1B2233;
+  background-color: #F8F3E8;
+  cursor: pointer;
+  position: relative;
+  margin: 0;
+  padding: 0;
+}
+
+.task-checkbox:checked {
+  background-color: #1B2233;
+  border-color: #1B2233;
+}
+
+.task-checkbox:checked::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 1px;
+  width: 5px;
+  height: 10px;
+  border: solid #F8F3E8;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.task-checkbox:active {
+  transform: translateY(1px);
+  transition: transform 120ms ease-out;
+}
+
+.task-label {
+  transition: color 0.3s ease;
+  position: relative;
+}
+
+.task-checkbox:checked + .task-label {
+  color: #5A657A;
+  text-decoration: line-through;
+}
+
+.task-checkbox:checked + .task-label::after {
+  display: none;
+}
+
+/* Paper button */
+.btn-paper {
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+.btn-paper:active {
+  transform: scale(0.98);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* Blueprint marks */
+.blueprint-mark {
+  position: absolute;
+  width: 8px;
+  height: 1px;
+  background-color: #1B2233;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.blueprint-mark.vertical {
+  width: 1px;
+  height: 8px;
+}
+
+.blueprint-container:hover .blueprint-mark {
+  opacity: 0.3;
+}
+
+/* Animation */
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.animate-pulse-slow {
+  animation: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* Float animation for maintenance stamp */
+@keyframes float-stamp {
+  0%, 100% {
+    transform: rotate(-12deg) translateY(0);
+  }
+  50% {
+    transform: rotate(-12deg) translateY(-8px);
+  }
+}
+
+.animate-float-stamp {
+  animation: float-stamp 4s ease-in-out infinite;
+}
+
+/* Explicit color utilities (fallback for Tailwind) */
+.bg-ink-primary {
+  background-color: #1B2233;
+}
+
+.text-ink-primary {
+  color: #1B2233;
+}
+
+.text-ink-muted {
+  color: #5A657A;
+}
+
+.bg-paper-surface {
+  background-color: #F8F3E8;
+}
+
+.bg-paper-base {
+  background-color: #F3EEE3;
+}
+
+.text-paper-surface {
+  color: #F8F3E8;
+}
+
+.bg-accent-gold {
+  background-color: #D9B45A;
+}
+
+.text-accent-gold {
+  color: #D9B45A;
+}
+
+.text-accent-stampRed {
+  color: #B0443D;
+}
+
+.bg-accent-stampRed {
+  background-color: #B0443D;
+}
+
+.border-ink-primary {
+  border-color: #1B2233;
+}
+
+.border-accent-gold {
+  border-color: #D9B45A;
+}
+
+.border-accent-stampRed {
+  border-color: #B0443D;
+}
+
+/* Frosted paper overlay for maintenance screen */
+.frosted-paper {
+  background: rgba(248, 243, 232, 0.85);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* Maintenance stamp - larger red stamp */
+.stamp-maintenance {
+  mask-image: url('data:image/svg+xml;utf8,<svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><filter id="noise"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(%23noise)" opacity="0.5"/></svg>');
+  transform: rotate(-8deg);
+  border: 3px solid #C94A4A;
+  color: #C94A4A;
+  padding: 1rem 2rem;
+  display: inline-block;
+  font-family: 'Space Grotesk', sans-serif;
+  text-transform: uppercase;
+  font-weight: 700;
+  font-size: 1.125rem;
+  letter-spacing: 0.12em;
+  position: relative;
+  line-height: 1.4;
+}
+
+.stamp-maintenance::before {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  background: #C94A4A;
+  opacity: 0.15;
+  filter: blur(0.5px);
+  z-index: -1;
+}
+
+/* Locked course tab with lock icon */
+.folder-tab-locked {
+  background-color: #E8E4DA;
+  color: #5A657A;
+  opacity: 0.6;
+}
+
+.folder-tab-locked .material-icons {
+  font-size: 16px;
+  margin-left: 4px;
+  vertical-align: middle;
+}
+
+body {
+  background-color: #F3EEE3;
+}

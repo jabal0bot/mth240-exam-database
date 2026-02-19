@@ -63,6 +63,7 @@ interface SolutionStep {
   step: number;
   content: string;
   latex?: string;
+  questionId?: string;
 }
 
 type DifficultyLevel = 'Easy' | 'Medium' | 'Hard' | 'Tricky' | 'Exam-Style';
@@ -76,6 +77,7 @@ interface Problem {
 }
 
 interface Difficulty {
+  id?: string;
   level: DifficultyLevel;
   status: 'locked' | 'available' | 'completed';
   problem?: Problem;
@@ -103,6 +105,11 @@ interface TechniqueMasteryContainerProps {
   algorithmSteps: AlgorithmStepData[];
   comprehensionQuiz: ComprehensionQuestion[];
   practiceProblems: Difficulty[];
+  practiceGate?: {
+    code: 'FEATURE_LOCKED' | 'INSUFFICIENT_CREDITS';
+    message: string;
+    upgradePath: string;
+  } | null;
   relatedTechniques?: RelatedTechnique[];
   sourceContent?: TechniqueContent;
   onBack?: () => void;
@@ -122,6 +129,7 @@ export default function TechniqueMasteryContainer({
   algorithmSteps,
   comprehensionQuiz,
   practiceProblems,
+  practiceGate = null,
   relatedTechniques = [],
   sourceContent,
   onBack,
@@ -422,6 +430,7 @@ export default function TechniqueMasteryContainer({
               <MasterPhase
                 techniqueName={techniqueName}
                 difficulties={practiceProblems}
+                practiceGate={practiceGate}
                 onAttempt={(attempt) => {
                   const struggleTags = attempt.correct
                     ? []

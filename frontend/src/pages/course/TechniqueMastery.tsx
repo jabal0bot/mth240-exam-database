@@ -13,8 +13,14 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { TechniqueMasteryContainer } from '../../components/technique-mastery';
 import LoadingState from '../../components/LoadingState';
 import ErrorApology from '../../components/ErrorApology';
+import { apiGet } from '../../lib/api';
+import { getEntitlementError, buildInsufficientCreditsMessage } from '../../lib/entitlements';
 import type { TechniqueContent, TechniqueProgress } from '../../types/technique';
 import { buildCoverageMap } from '../../features/technique-mastery/qualityGate';
+import {
+  buildPracticeDifficultiesFromQuestions,
+  type TechniquePracticeQuestionApi,
+} from '../../features/technique-mastery/practiceQuestions';
 import {
   loadTechniqueContent,
   getTechniqueProgress,
@@ -330,6 +336,7 @@ export function transformContentToNewFormat(content: TechniqueContent) {
   // Transform practice problems from worked examples and drills
   const practiceProblems = [
     ...content.workedExamples.map((ex, i) => ({
+      id: `worked-${i}`,
       level: ex.difficulty as 'Easy' | 'Medium' | 'Hard' | 'Tricky' | 'Exam-Style',
       status: (i === 0 ? 'available' : 'locked') as 'locked' | 'available' | 'completed',
       problem: {
@@ -347,6 +354,7 @@ export function transformContentToNewFormat(content: TechniqueContent) {
       },
     })),
     ...content.drillSets.examStyleDrill.problems.slice(0, 2).map((p, i) => ({
+      id: `exam-${i}`,
       level: (i === 0 ? 'Tricky' : 'Exam-Style') as 'Easy' | 'Medium' | 'Hard' | 'Tricky' | 'Exam-Style',
       status: 'locked' as 'locked' | 'available' | 'completed',
       problem: {
@@ -409,6 +417,11 @@ export default function TechniqueMastery() {
   const [progress, setProgress] = useState<TechniqueProgress | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [practiceGate, setPracticeGate] = useState<{
+    code: 'FEATURE_LOCKED' | 'INSUFFICIENT_CREDITS';
+    message: string;
+    upgradePath: string;
+  } | null>(null);
 
   // Load content and progress
   useEffect(() => {
@@ -417,6 +430,7 @@ export default function TechniqueMastery() {
 
       setIsLoading(true);
       setError(null);
+      setPracticeGate(null);
 
       try {
         // Load technique content
@@ -425,6 +439,57 @@ export default function TechniqueMastery() {
 
         // Transform to new format
         const transformed = transformContentToNewFormat(techniqueContent);
+        // Phase 3 problems are always backend-driven.
+        transformed.practiceProblems = [];
+
+        // Use backend question instances for Phase 3 when available.
+        // This prevents shared template solutions across distinct questions.
+        const courseId = slug || 'calc2';
+        const loadPracticePreview = async () => {
+          const preview = await apiGet<{ questions: TechniquePracticeQuestionApi[] }>(
+            `/api/courses/${encodeURIComponent(courseId)}/techniques/${encodeURIComponent(techniqueId)}/practice-preview?limit=4`
+          );
+          const previewProblems = buildPracticeDifficultiesFromQuestions(preview.questions ?? []);
+          if (previewProblems.length > 0) {
+            transformed.practiceProblems = previewProblems;
+          }
+        };
+
+        try {
+          const response = await apiGet<{ questions: TechniquePracticeQuestionApi[] }>(
+            `/api/courses/${encodeURIComponent(courseId)}/techniques/${encodeURIComponent(techniqueId)}/practice?limit=4`
+          );
+          const practiceFromApi = buildPracticeDifficultiesFromQuestions(response.questions ?? []);
+          if (practiceFromApi.length > 0) {
+            transformed.practiceProblems = practiceFromApi;
+          } else {
+            await loadPracticePreview();
+          }
+        } catch (apiError) {
+          const entitlement = getEntitlementError(apiError);
+          if (entitlement?.code === 'FEATURE_LOCKED') {
+            setPracticeGate({
+              code: 'FEATURE_LOCKED',
+              message: entitlement.message || 'Technique practice questions are available on Starter and Unlimited plans.',
+              upgradePath: entitlement.upgrade_path || '/upgrade',
+            });
+          } else if (entitlement?.code === 'INSUFFICIENT_CREDITS') {
+            setPracticeGate({
+              code: 'INSUFFICIENT_CREDITS',
+              message: buildInsufficientCreditsMessage(entitlement, 'You need more credits to load technique practice questions.'),
+              upgradePath: entitlement.upgrade_path || '/upgrade',
+            });
+          } else {
+            console.error('Failed to load backend practice questions for technique mastery:', apiError);
+          }
+
+          try {
+            await loadPracticePreview();
+          } catch (previewError) {
+            console.error('Failed to load backend practice preview for technique mastery:', previewError);
+          }
+        }
+
         setTransformedData(transformed);
 
         // Load user progress
@@ -439,7 +504,7 @@ export default function TechniqueMastery() {
     };
 
     loadData();
-  }, [techniqueId]);
+  }, [techniqueId, slug]);
 
   // Handle mastery completion
   const handleMasteryComplete = useCallback(async (
@@ -516,6 +581,7 @@ export default function TechniqueMastery() {
   return (
     <TechniqueMasteryContainer
       {...transformedData}
+      practiceGate={practiceGate}
       sourceContent={content}
       onBack={() => navigate(`/course/${slug}/archive`)}
       onDashboardClick={() => navigate('/dashboard')}

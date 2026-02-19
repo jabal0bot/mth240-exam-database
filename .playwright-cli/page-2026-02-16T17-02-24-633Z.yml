@@ -1,0 +1,94 @@
+- generic [ref=e3]:
+  - complementary [ref=e4]:
+    - generic [ref=e5]:
+      - link "Back to Dashboard" [ref=e6] [cursor=pointer]:
+        - /url: /dashboard?demo=true
+        - img [ref=e7]
+        - generic [ref=e9]: Back to Dashboard
+      - heading "Calculus 2" [level=2] [ref=e10]
+      - generic [ref=e11]: Calc II
+    - navigation [ref=e12]:
+      - list [ref=e13]:
+        - listitem [ref=e14]:
+          - link "Course Home" [ref=e15] [cursor=pointer]:
+            - /url: /course/calc2?demo=true
+            - img [ref=e16]
+            - text: Course Home
+        - listitem [ref=e19]:
+          - link "Analysis" [ref=e20] [cursor=pointer]:
+            - /url: /course/calc2/analysis?demo=true
+            - img [ref=e21]
+            - text: Analysis
+        - listitem [ref=e23]:
+          - link "Archive" [ref=e24] [cursor=pointer]:
+            - /url: /course/calc2/archive?demo=true
+            - img [ref=e25]
+            - text: Archive
+    - generic [ref=e28]:
+      - link "0 credits" [ref=e29] [cursor=pointer]:
+        - /url: /upgrade?demo=true
+        - img [ref=e30]
+        - generic [ref=e32]: 0 credits
+      - generic [ref=e33]:
+        - link "Profile" [ref=e34] [cursor=pointer]:
+          - /url: /profile?demo=true
+          - img [ref=e35]
+          - generic [ref=e38]: Profile
+        - button "Sign out" [ref=e39] [cursor=pointer]
+      - generic [ref=e41]: "SYS: ONLINE • DOC: 0082-C2"
+  - main [ref=e43]:
+    - generic [ref=e45]:
+      - generic [ref=e47]:
+        - img [ref=e49]
+        - generic [ref=e52]:
+          - heading "Exam Archive" [level=1] [ref=e53]
+          - paragraph [ref=e54]: Master techniques, simulate exams, and browse the complete question library
+      - generic [ref=e56]:
+        - generic [ref=e57]:
+          - button "Technique Mastery" [ref=e58] [cursor=pointer]:
+            - img [ref=e60]
+            - generic [ref=e64]: Technique Mastery
+          - button "Pattern Workbench" [ref=e65] [cursor=pointer]:
+            - img [ref=e67]
+            - generic [ref=e70]: Pattern Workbench
+          - button "Exam Simulation" [ref=e71] [cursor=pointer]:
+            - img [ref=e73]
+            - generic [ref=e76]: Exam Simulation
+          - button "Question Library" [ref=e77] [cursor=pointer]:
+            - img [ref=e79]
+            - generic [ref=e81]: Question Library
+        - paragraph [ref=e83]: Browse all questions
+      - main [ref=e84]:
+        - generic [ref=e85]:
+          - generic:
+            - generic:
+              - generic:
+                - generic:
+                  - generic:
+                    - generic:
+                      - img
+                - generic:
+                  - generic:
+                    - generic:
+                      - img
+                - generic:
+                  - generic:
+                    - generic:
+                      - img
+                - generic:
+                  - generic:
+                    - generic:
+                      - img
+                - generic:
+                  - generic:
+                    - generic:
+                      - img
+          - status [ref=e87]:
+            - paragraph [ref=e88]:
+              - img [ref=e89]
+              - text: Starter required
+            - paragraph [ref=e92]: Question Library is available on Starter and Unlimited plans.
+            - link "View plans" [ref=e93] [cursor=pointer]:
+              - /url: /upgrade?demo=true
+              - text: View plans
+              - img [ref=e94]

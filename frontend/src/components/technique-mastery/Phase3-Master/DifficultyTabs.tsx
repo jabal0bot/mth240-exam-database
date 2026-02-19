@@ -5,14 +5,15 @@ type DifficultyLevel = 'Easy' | 'Medium' | 'Hard' | 'Tricky' | 'Exam-Style';
 type DifficultyStatus = 'locked' | 'available' | 'completed';
 
 interface Difficulty {
+  id?: string;
   level: DifficultyLevel;
   status: DifficultyStatus;
 }
 
 interface DifficultyTabsProps {
   difficulties: Difficulty[];
-  activeDifficulty: DifficultyLevel;
-  onSelect: (difficulty: DifficultyLevel) => void;
+  activeDifficultyId: string;
+  onSelect: (difficultyId: string) => void;
 }
 
 const difficultyColors: Record<DifficultyLevel, string> = {
@@ -25,22 +26,23 @@ const difficultyColors: Record<DifficultyLevel, string> = {
 
 export default function DifficultyTabs({
   difficulties,
-  activeDifficulty,
+  activeDifficultyId,
   onSelect,
 }: DifficultyTabsProps) {
   return (
     <div className="w-full overflow-x-auto">
       <div className="flex gap-2 min-w-max pb-2">
-        {difficulties.map((diff) => {
-          const isActive = activeDifficulty === diff.level;
+        {difficulties.map((diff, index) => {
+          const diffId = diff.id ?? `${diff.level}-${index}`;
+          const isActive = activeDifficultyId === diffId;
           const isLocked = diff.status === 'locked';
           const isCompleted = diff.status === 'completed';
           const colors = difficultyColors[diff.level];
 
           return (
             <motion.button
-              key={diff.level}
-              onClick={() => !isLocked && onSelect(diff.level)}
+              key={diffId}
+              onClick={() => !isLocked && onSelect(diffId)}
               disabled={isLocked}
               whileHover={!isLocked ? { scale: 1.02 } : {}}
               whileTap={!isLocked ? { scale: 0.98 } : {}}

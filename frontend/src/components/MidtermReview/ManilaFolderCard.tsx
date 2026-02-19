@@ -1,4 +1,4 @@
-import { Link, useLocation } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowRight, FileText } from 'lucide-react';
 
@@ -62,9 +62,6 @@ const FolderTabShape = () => (
 );
 
 export default function ManilaFolderCard({ slug, className = '' }: ManilaFolderCardProps) {
-  const location = useLocation();
-  const query = new URLSearchParams(location.search).get('demo') === 'true' ? '?demo=true' : '';
-
   return (
     <motion.div
       className={`relative ${className}`}
@@ -73,7 +70,7 @@ export default function ManilaFolderCard({ slug, className = '' }: ManilaFolderC
       transition={{ duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] }}
     >
       <Link
-        to={`/course/${slug}/midterm-review${query}`}
+        to={`/course/${slug}/midterm-review`}
         className="group block relative"
         aria-label="Access Midterm Review materials"
       >

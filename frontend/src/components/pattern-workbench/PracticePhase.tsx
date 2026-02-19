@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Calculator, CheckCircle2, XCircle, ArrowLeft, RotateCcw, AlertTriangle } from 'lucide-react';
 import type { Pattern } from '../../types/pattern';
 import LatexRenderer from '../LatexRenderer';
+import { toTeachingLine, toTeachingSentence } from '../../lib/teachingCopy';
 import ContinueButton, { ContinueButtonContainer } from './ContinueButton';
 import { getPatternPracticeQuestions } from '../../features/pattern-tutor';
 
@@ -290,7 +291,7 @@ export default function PracticePhase({
           {error && (
             <div className="p-3 rounded-lg border border-amber-300 bg-amber-50 text-amber-900 text-sm flex items-start gap-2">
               <AlertTriangle className="w-4 h-4 mt-0.5" />
-              <p>{error}</p>
+              <p>{toTeachingSentence(error, 'Loaded fallback questions while live stems were unavailable.')}</p>
             </div>
           )}
 
@@ -316,10 +317,12 @@ export default function PracticePhase({
 
           <div className="rounded-lg border border-pencil-gray/25 bg-paper-aged/60 p-4">
             <p className="font-mono text-xs uppercase tracking-wider text-ink-black mb-1">Decision Prompt</p>
-            <p className="font-semibold text-ink-black">{currentStep.prompt}</p>
+            <p className="font-semibold text-ink-black">
+              {toTeachingSentence(currentStep.prompt, 'Choose the next move that keeps the setup consistent.')}
+            </p>
             <p className="text-sm text-pencil-gray mt-2">
               <span className="workbench-badge mr-2">Exam Cue</span>
-              {currentStep.examCue}
+              {toTeachingSentence(currentStep.examCue, 'Use the cue to verify your next decision.')}
             </p>
           </div>
 
@@ -342,7 +345,9 @@ export default function PracticePhase({
                   }`}
                 >
                   <div className="flex items-center justify-between gap-4">
-                    <span className="text-ink-black font-medium">{option.text}</span>
+                    <span className="text-ink-black font-medium">
+                      {toTeachingSentence(option.text, 'Select the option that preserves pattern structure.')}
+                    </span>
                     {showFeedback && selected &&
                       (option.isCorrect ? (
                         <CheckCircle2 className="w-5 h-5 text-[#5b461f]" />
@@ -364,7 +369,14 @@ export default function PracticePhase({
               }`}
             >
               <p className="font-semibold">{isCorrectSelection ? 'Correct decision.' : 'Incorrect decision.'}</p>
-              <p className="mt-1 text-sm">{feedback}</p>
+              <p className="mt-1 text-sm">
+                {toTeachingSentence(
+                  feedback,
+                  isCorrectSelection
+                    ? 'Correct move. Continue with the next decision.'
+                    : 'Review the cue and retry this decision.'
+                )}
+              </p>
             </div>
           )}
 
@@ -411,7 +423,11 @@ export default function PracticePhase({
 
           {isLastQuestion && isLastStep && showFeedback && isCorrectSelection && !canComplete && (
             <div className="rounded-lg p-4 border border-amber-300 bg-amber-50 text-amber-900 text-sm">
-              Need more correct decisions before mastery. Retry this pattern to improve readiness.
+              {toTeachingLine(
+                'Mastery gate',
+                'need more correct decisions before mastery, so retry this pattern to improve readiness',
+                'Mastery gate: continue practicing until you clear the required decision threshold.'
+              )}
             </div>
           )}
         </div>

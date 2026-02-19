@@ -16,9 +16,9 @@ export default defineConfig({
   server: {
     proxy: {
       '/api': {
-        target: 'https://arkived.clawdbotinstaller.workers.dev',
+        target: process.env.VITE_API_PROXY_TARGET || 'http://127.0.0.1:8787',
         changeOrigin: true,
-        secure: true,
+        secure: false,
       },
     },
   },

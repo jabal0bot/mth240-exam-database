@@ -7,6 +7,9 @@ ENVIRONMENT = "development"
 
 # Admin endpoints: Set ADMIN_API_KEY for production via: wrangler secret put ADMIN_API_KEY
 # Admin routes (/init, /api/admin/*) require x-admin-key header matching ADMIN_API_KEY (or JWT_SECRET fallback)
+#
+# Email service: Set RESEND_API_KEY for production via: wrangler secret put RESEND_API_KEY
+# Password change and welcome emails require RESEND_API_KEY to be configured
 
 [[d1_databases]]
 binding = "DB"

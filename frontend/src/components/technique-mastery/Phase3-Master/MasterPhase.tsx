@@ -1,9 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Target, Trophy, ArrowRight, Lock } from 'lucide-react';
 import { LearningContract, PhaseCard } from '../shared';
 import DifficultyTabs from './DifficultyTabs';
 import ProblemCard from './ProblemCard';
+import { LockedFeatureGate } from '../../access/LockedFeatureGate';
+import LatexRenderer from '../../LatexRenderer';
 
 type DifficultyLevel = 'Easy' | 'Medium' | 'Hard' | 'Tricky' | 'Exam-Style';
 type DifficultyStatus = 'locked' | 'available' | 'completed';
@@ -12,6 +14,7 @@ interface SolutionStep {
   step: number;
   content: string;
   latex?: string;
+  questionId?: string;
 }
 
 interface Problem {
@@ -23,6 +26,7 @@ interface Problem {
 }
 
 interface Difficulty {
+  id?: string;
   level: DifficultyLevel;
   status: DifficultyStatus;
   problem?: Problem;
@@ -32,6 +36,11 @@ interface Difficulty {
 interface MasterPhaseProps {
   techniqueName: string;
   difficulties: Difficulty[];
+  practiceGate?: {
+    code: 'FEATURE_LOCKED' | 'INSUFFICIENT_CREDITS';
+    message: string;
+    upgradePath: string;
+  } | null;
   onAttempt?: (attempt: { difficulty: DifficultyLevel; correct: boolean }) => void;
   onComplete: (score: number) => void;
 }
@@ -39,27 +48,48 @@ interface MasterPhaseProps {
 export default function MasterPhase({
   techniqueName,
   difficulties: initialDifficulties,
+  practiceGate = null,
   onAttempt,
   onComplete,
 }: MasterPhaseProps) {
-  const [difficulties, setDifficulties] = useState<Difficulty[]>(initialDifficulties);
-  const [activeDifficulty, setActiveDifficulty] = useState<DifficultyLevel>(
-    initialDifficulties.find((d) => d.status === 'available')?.level ?? 'Easy'
-  );
+  const normalizeDifficulties = (items: Difficulty[]): Difficulty[] =>
+    items.map((difficulty, index) => ({
+      ...difficulty,
+      id: difficulty.id ?? difficulty.problem?.id ?? `${difficulty.level}-${index}`,
+    }));
 
-  const activeProblem = difficulties.find((d) => d.level === activeDifficulty)?.problem;
+  const [difficulties, setDifficulties] = useState<Difficulty[]>(
+    () => normalizeDifficulties(initialDifficulties)
+  );
+  const [activeDifficultyId, setActiveDifficultyId] = useState<string>(() => {
+    const seeded = normalizeDifficulties(initialDifficulties);
+    return seeded.find((difficulty) => difficulty.status === 'available')?.id ?? seeded[0]?.id ?? '';
+  });
+
+  useEffect(() => {
+    const normalized = normalizeDifficulties(initialDifficulties);
+    setDifficulties(normalized);
+    setActiveDifficultyId(
+      normalized.find((difficulty) => difficulty.status === 'available')?.id ?? normalized[0]?.id ?? ''
+    );
+  }, [initialDifficulties]);
+
+  const activeDifficulty = difficulties.find((difficulty) => difficulty.id === activeDifficultyId);
+  const activeProblem = activeDifficulty?.problem;
   const completedCount = difficulties.filter((d) => d.status === 'completed').length;
 
   const handleProblemComplete = (correct: boolean) => {
-    onAttempt?.({ difficulty: activeDifficulty, correct });
+    if (!activeDifficulty) return;
 
-    let nextActiveDifficulty: DifficultyLevel | null = null;
+    onAttempt?.({ difficulty: activeDifficulty.level, correct });
+
+    let nextActiveDifficultyId: string | null = null;
     let completionScore: number | null = null;
 
     setDifficulties((prev) => {
-      const activeIndex = prev.findIndex((d) => d.level === activeDifficulty);
+      const activeIndex = prev.findIndex((difficulty) => difficulty.id === activeDifficulty.id);
       const updated = prev.map((d) =>
-        d.level === activeDifficulty
+        d.id === activeDifficulty.id
           ? { ...d, status: 'completed' as DifficultyStatus, result: correct }
           : d
       );
@@ -81,11 +111,11 @@ export default function MasterPhase({
       const completedProblems = updated.filter((d) => d.problem && d.status === 'completed').length;
       const score = totalProblems > 0 ? Math.round((finalCorrect / totalProblems) * 100) : 0;
 
-      nextActiveDifficulty =
-        updated.find((d) => d.status === 'available')?.level ??
-        updated.find((d) => d.problem && d.status !== 'completed')?.level ??
-        updated[activeIndex]?.level ??
-        updated[0]?.level ??
+      nextActiveDifficultyId =
+        updated.find((d) => d.status === 'available')?.id ??
+        updated.find((d) => d.problem && d.status !== 'completed')?.id ??
+        updated[activeIndex]?.id ??
+        updated[0]?.id ??
         null;
 
       const allCompleted = totalProblems > 0 && completedProblems === totalProblems;
@@ -96,8 +126,8 @@ export default function MasterPhase({
       return updated;
     });
 
-    if (nextActiveDifficulty) {
-      setActiveDifficulty(nextActiveDifficulty);
+    if (nextActiveDifficultyId) {
+      setActiveDifficultyId(nextActiveDifficultyId);
     }
 
     if (completionScore !== null) {
@@ -105,11 +135,11 @@ export default function MasterPhase({
     }
   };
 
-  const handleDifficultySelect = (level: DifficultyLevel) => {
-    setActiveDifficulty(level);
+  const handleDifficultySelect = (difficultyId: string) => {
+    setActiveDifficultyId(difficultyId);
   };
 
-  const problemIndex = difficulties.findIndex((d) => d.level === activeDifficulty) + 1;
+  const problemIndex = difficulties.findIndex((d) => d.id === activeDifficultyId) + 1;
   const nextAction = activeProblem
     ? 'Solve first, then reveal steps and self-assess honestly to unlock the next problem.'
     : 'Use Go to Available Problem to continue your progression.';
@@ -151,19 +181,36 @@ export default function MasterPhase({
       {/* Difficulty Tabs */}
       <DifficultyTabs
         difficulties={difficulties}
-        activeDifficulty={activeDifficulty}
+        activeDifficultyId={activeDifficultyId}
         onSelect={handleDifficultySelect}
       />
 
       {/* Problem Card */}
       <PhaseCard isActive={true}>
-        {activeProblem ? (
+        {activeProblem && !practiceGate ? (
           <ProblemCard
             problem={activeProblem}
             problemNumber={problemIndex}
             totalProblems={difficulties.length}
             onComplete={handleProblemComplete}
           />
+        ) : activeProblem && practiceGate ? (
+          <LockedFeatureGate
+            locked={true}
+            upgradePath={practiceGate.upgradePath}
+            title={practiceGate.code === 'FEATURE_LOCKED' ? 'Starter plan required' : 'More credits required'}
+            ctaLabel={practiceGate.code === 'FEATURE_LOCKED' ? 'Upgrade plan' : 'Get credits'}
+            description={practiceGate.message}
+          >
+            <div className="space-y-4 p-2">
+              <div className="tm-graph-paper tm-frame relative overflow-hidden rounded-sm border-2 border-blueprint-navy/25 p-8 text-center">
+                <LatexRenderer tex={activeProblem.latex} className="text-2xl" />
+              </div>
+              <p className="text-sm text-pencil-gray">
+                Preview unlocked: once access is enabled, this card reveals the full, question-specific worked solution.
+              </p>
+            </div>
+          </LockedFeatureGate>
         ) : (
           <div className="text-center py-12">
             <Lock className="w-12 h-12 text-pencil-gray/30 mx-auto mb-4" />
@@ -176,7 +223,7 @@ export default function MasterPhase({
             <button
               onClick={() => {
                 const available = difficulties.find((d) => d.status === 'available');
-                if (available) setActiveDifficulty(available.level);
+                if (available?.id) setActiveDifficultyId(available.id);
               }}
               className="tm-btn-success px-4 py-2 font-condensed uppercase tracking-wider text-xs transition-colors flex items-center gap-2 mx-auto"
             >

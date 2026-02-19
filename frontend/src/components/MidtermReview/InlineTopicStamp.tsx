@@ -1,4 +1,4 @@
-import { Link, useLocation } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { resolveMidtermTopicRoute } from './topicRouteMap';
 
@@ -13,11 +13,8 @@ export default function InlineTopicStamp({
   courseSlug,
   className = '',
 }: InlineTopicStampProps) {
-  const location = useLocation();
   const route = resolveMidtermTopicRoute(topicName);
-  const baseDestination = route ? `/course/${courseSlug}/analysis/${route}` : `/course/${courseSlug}/analysis`;
-  const query = new URLSearchParams(location.search).get('demo') === 'true' ? '?demo=true' : '';
-  const destination = `${baseDestination}${query}`;
+  const destination = route ? `/course/${courseSlug}/analysis/${route}` : `/course/${courseSlug}/analysis`;
 
   return (
     <motion.span
