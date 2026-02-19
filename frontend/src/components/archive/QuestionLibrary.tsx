@@ -391,11 +391,16 @@ export function QuestionLibrary({ courseId, examId = null, onQuestionClick }: Qu
         animate="visible"
         variants={containerVariants}
       >
-        {filteredQuestions.map((question) => (
+        {filteredQuestions.map((question, index) => (
           <motion.div key={question.id} variants={itemVariants}>
             <QuestionCard
               question={question}
-              onClick={() => onQuestionClick(question.id)}
+              onClick={() =>
+                onQuestionClick(question.id, {
+                  questionIds: filteredQuestions.map((q) => q.id),
+                  index,
+                })
+              }
             />
           </motion.div>
         ))}

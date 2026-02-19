@@ -63,11 +63,11 @@ export function MidtermCustomizer({ basePreset, onSave, onCancel }: MidtermCusto
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="index-card max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+      <div className="index-card max-w-2xl w-full max-h-[90vh] overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="midterm-customizer-title">
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-pencil-gray/10">
           <div>
-            <h2 className="font-serif font-semibold text-ink-black text-xl">
+            <h2 id="midterm-customizer-title" className="font-serif font-semibold text-ink-black text-xl">
               Customize Midterm
             </h2>
             <p className="font-sans text-pencil-gray text-sm">
@@ -75,7 +75,9 @@ export function MidtermCustomizer({ basePreset, onSave, onCancel }: MidtermCusto
             </p>
           </div>
           <button
+            type="button"
             onClick={onCancel}
+            aria-label="Close"
             className="p-2 text-pencil-gray hover:text-ink-black transition-colors"
           >
             <X className="w-5 h-5" />

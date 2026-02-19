@@ -1,12 +1,12 @@
 {
   "topic_id": "partial_fractions",
-  "meta": {
-    "display_name": "Partial Fraction Decomposition (PFD)",
-    "course_context": "Calculus 2 (MTH240 - Section 3.4)",
-    "professor_methodology": "Systematic decomposition. MANDATORY PREREQUISITE: Check degrees first! If degree of numerator $\\geq$ degree of denominator, perform Long Division first. Then identify the 'Case' of the denominator.",
-    "core_formula": "\\frac{P(x)}{Q(x)} = \\frac{A}{x-a} + \\frac{B}{(x-a)^2} + \\frac{Cx+D}{x^2+bx+c}",
-    "description": "A technique to break complex rational functions into simple, integrable pieces (Logarithms and Arctangents). Success depends on identifying the correct decomposition skeleton immediately."
-  },
+"meta": {
+      "display_name": "Partial Fraction Decomposition (PFD)",
+      "course_context": "Calculus 2 (MTH240, Section 3.4). Many integrals involve a rational function $\\frac{P(x)}{Q(x)}$. If the denominator factors, you can split the fraction into simpler terms that integrate to logarithms and arctangents. The method is systematic once you know the \"case\" of your denominator.",
+      "professor_methodology": "Your professor emphasises a fixed order: (1) Always check degrees first — if degree of numerator $\\geq$ degree of denominator, do long division and apply PFD to the proper fraction remainder. (2) Factor the denominator completely. (3) Write the decomposition skeleton (one term per factor, with the right numerator form). (4) Solve for the unknown constants, then integrate each term.",
+      "core_formula": "\\frac{P(x)}{Q(x)} = \\frac{A}{x-a} + \\frac{B}{(x-a)^2} + \\frac{Cx+D}{x^2+bx+c}",
+      "description": "This briefing explains how to decompose a rational function into a sum of simpler fractions (distinct linear, repeated linear, and irreducible quadratic factors), how to find the constants efficiently using the cover-up method and coefficient comparison, and how to integrate the resulting pieces. You will learn when to use $\\ln|x-a|$, when to use the power rule, and when to get $\\arctan$."
+    },
   "patterns": [
     {
       "id": "case_1_distinct_linear",

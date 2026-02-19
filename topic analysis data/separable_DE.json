@@ -2,39 +2,39 @@
     "topic_id": "separable_de",
     "meta": {
       "display_name": "Separable Differential Equations",
-      "course_context": "Calculus 2 (MTH240 - Section 4.2)",
-      "professor_methodology": "Strict separation from Linear. If you can algebraically move all 'y's to one side and 'x's to the other, it is Separable. Emphasis on Implicit vs. Explicit solutions.",
+      "course_context": "Calculus 2 (MTH240, Section 4.2). A differential equation is separable if you can rewrite it so that all terms involving $y$ (and $dy$) are on one side and all terms involving $x$ (and $dx$) are on the other. Then you integrate both sides and solve for $y$ (or leave the answer in implicit form).",
+      "professor_methodology": "Your professor distinguishes separable equations from linear ones: if you can algebraically get all $y$s on one side and all $x$s on the other, it is separable. You then integrate both sides and add the constant $+C$ as soon as you integrate. For many equations the solution is best left in implicit form (e.g. an equation in $x$ and $y$ rather than $y = \\ldots$).",
       "core_formula": "\\frac{dy}{dx} = g(x)h(y) \\implies \\int \\frac{1}{h(y)} dy = \\int g(x) dx",
-      "description": "Solving for y(x) by physically separating the variables. Success depends on algebraic manipulation and remembering the integration constant '+C' immediately."
+      "description": "This briefing explains how to recognise a separable ODE, how to separate variables by cross-multiplying (treating $dy/dx$ as a fraction for this purpose), why you should add $+C$ immediately after integrating, and how to handle initial value problems. You will also learn when to leave the solution implicit instead of solving for $y$ explicitly."
     },
     "patterns": [
       {
         "id": "separable_general",
         "name": "Standard Separable (General Solution)",
-        "recognition_signal": "Equation can be factored into f(x) * g(y).",
+        "recognition_signal": "The equation can be rewritten so that one side depends only on $y$ (and $dy$) and the other only on $x$ (and $dx$). Often it looks like $\\frac{dy}{dx} = g(x)h(y)$ or a product of a function of $x$ and a function of $y$.",
         "canonical_forms": [
           "y' = 2xy",
           "\\frac{dy}{dx} = \\frac{x^2+1}{y^2}"
         ],
-        "logic": "Treat dy/dx as a fraction. Multiply dx to the right, divide/multiply y terms to the left. Integrate both sides.",
+        "logic": "You treat $dy/dx$ as a fraction and rearrange: move all factors involving $y$ to the left with $dy$, and all factors involving $x$ to the right with $dx$. Then you integrate the left side with respect to $y$ and the right side with respect to $x$. Each side gives an antiderivative; equate them and add a single constant $+C$ (on one side) as soon as you integrate. Then solve for $y$ if possible, or leave the equation in implicit form.",
         "efficiency_trick": {
-          "name": "The Cross-Multiply",
-          "trigger": "Fractional DE",
+          "name": "Cross-multiply and integrate",
+          "trigger": "DE is a quotient or product of a function of $x$ and a function of $y$",
           "steps": [
-            "1. Write y' as dy/dx.",
-            "2. Cross-multiply to get terms on opposite sides.",
-            "3. INTEGRATE both sides.",
-            "4. ADD +C to the x-side immediately."
+            "1. Write $y'$ as $\\frac{dy}{dx}$ so you can treat it as a fraction.",
+            "2. Cross-multiply (or divide/multiply) so that all $y$ and $dy$ terms are on one side and all $x$ and $dx$ terms on the other.",
+            "3. Integrate both sides: $\\int \\ldots dy$ on the left, $\\int \\ldots dx$ on the right.",
+            "4. Add $+C$ as soon as you write the antiderivatives — typically on the $x$-side. If you wait until the end, you may lose or misplace the constant."
           ]
         },
         "common_pitfalls": [
           {
-            "name": "The 'Lost Solution' Trap",
-            "description": "Dividing by 'y' implies y is not 0. However, y=0 is often a valid singular solution. Always check if the divisor can be zero."
+            "name": "Lost solution when dividing by $y$",
+            "description": "If you divide both sides by $y$ (or a function of $y$) to separate variables, you are assuming that term is not zero. $y = 0$ (or the constant that makes that factor zero) can still be a valid solution. After finding the general solution, check whether those constant functions also satisfy the original DE and mention them if they do."
           },
           {
-            "name": "Implicit C",
-            "description": "Adding +C at the very end of the problem is dangerous. You must add it exactly when you remove the integral sign."
+            "name": "Where to put $+C$",
+            "description": "You must add the constant of integration at the moment you pass from the integral to the antiderivative — i.e. as soon as you remove the integral sign. If you wait until the very end or try to \"solve for $C$\" without having written it, you often get wrong or inconsistent answers. One constant is enough; put it on one side (e.g. the $x$-side)."
           }
         ],
         "worked_example": {
@@ -71,25 +71,25 @@
       {
         "id": "separable_ivp",
         "name": "Initial Value Problem (IVP)",
-        "recognition_signal": "A Separable DE provided with a condition y(a) = b.",
+        "recognition_signal": "You have a separable DE and an initial condition of the form $y(a) = b$ (e.g. $y(0) = \\pi$). You need the unique solution that passes through that point.",
         "canonical_forms": [
           "y' = \\frac{9x^2-\\sin x}{\\cos y + 5e^y}, \\quad y(0)=\\pi"
         ],
-        "logic": "Find the General Solution first, then plug in the point (a,b) to find the specific value of C.",
+        "logic": "First find the general solution (with $+C$) by separating and integrating. Do not try to solve for $y$ yet. Then substitute $x = a$ and $y = b$ into that implicit equation and solve for $C$. Finally, write the solution with that specific $C$; for many equations you leave it in implicit form.",
         "efficiency_trick": {
-          "name": "The 'Plug-In' Protocol",
-          "trigger": "y(a)=b given",
+          "name": "Plug-in protocol for IVPs",
+          "trigger": "Initial condition $y(a)=b$ is given",
           "steps": [
-            "1. Integrate to find the Implicit General Solution.",
-            "2. STOP. Do not solve for y yet.",
-            "3. Plug in x=a and y=b immediately to find C.",
-            "4. Rewrite the final equation with the known C."
+            "1. Separate variables and integrate to get the general solution (equation in $x$, $y$, and $C$).",
+            "2. Do not solve for $y$ explicitly yet — keep the equation in implicit form.",
+            "3. Substitute $x = a$ and $y = b$ into that equation and solve for $C$.",
+            "4. Replace $C$ in the general solution with this value to get the unique solution (still implicit is fine)."
           ]
         },
         "common_pitfalls": [
           {
-            "name": "Algebraic Overkill",
-            "description": "Trying to solve for 'y=' explicitly before finding C. In complex problems (like the example below), explicit solution is impossible. Leave it implicit."
+            "name": "Solving for $y$ too early",
+            "description": "In many separable IVPs (e.g. when the equation involves $\\sin y$, $e^y$, or other non-polynomial terms), you cannot algebraically solve for $y = \\ldots$. Do not waste time trying. Find $C$ by plugging $(a,b)$ into the implicit general solution; your final answer can stay in implicit form (e.g. $\\sin y + 5e^y = 3x^3 + \\cos x + (5e^{\\pi}-1)$) and is still correct."
           }
         ],
         "worked_example": {
@@ -132,25 +132,25 @@
       "decision_tree": [
         {
           "step": 1,
-          "question": "Can you group terms? (Multiplying/Dividing)",
-          "yes": "It is Separable. Cross-multiply.",
-          "no": "Check if it is Linear (y' + Py = Q)."
+          "question": "Can you algebraically rearrange the DE so that all $y$ (and $dy$) terms are on one side and all $x$ (and $dx$) terms on the other?",
+          "yes": "The DE is separable. Cross-multiply (or divide) to separate, then integrate both sides and add $+C$ right away.",
+          "no": "Check whether the DE is linear in $y$ (form $y' + P(x)y = Q(x)$). If so, use the integrating factor method instead."
         },
         {
           "step": 2,
-          "question": "Is an Initial Value y(a)=b given?",
-          "yes": "Find the Implicit Solution first, THEN plug in values to find C.",
-          "no": "Stop at the General Solution (+C)."
+          "question": "Is an initial value $y(a)=b$ given?",
+          "yes": "Find the general solution (implicit form with $+C$) first. Then substitute $x=a$, $y=b$ to find $C$, and write the unique solution (implicit is fine).",
+          "no": "Stop at the general solution; leave $+C$ in the answer."
         }
       ],
       "professor_tips": [
-        "If the integral is messy, do NOT try to solve for 'y='. Implicit solutions (e.g. sin(y) + e^y = ...) are perfectly acceptable for complex IVPs.",
-        "Don't forget that y' is just notation for dy/dx. Treat it like a fraction."
+        "For many separable DEs you cannot solve for $y$ in closed form. An implicit solution (e.g. $\\sin y + 5e^y = 3x^3 + \\cos x + C$) is a valid and complete answer — do not feel you must get $y = \\ldots$.",
+        "Remember: $y'$ means $\\frac{dy}{dx}$. For separable equations you are allowed to treat it as a fraction and move $dx$ and $dy$ to opposite sides."
       ]
     },
     "confidence_checklist": [
-      "I can cross-multiply to separate x and y variables.",
-      "I remember to add +C as soon as I integrate.",
-      "I know when to stop and leave the solution in implicit form."
+      "I can recognise a separable DE and separate variables (all $y$ and $dy$ on one side, all $x$ and $dx$ on the other).",
+      "I add the constant $+C$ as soon as I write the antiderivatives, and I put it on one side only.",
+      "For IVPs I find the general solution first, then plug in $(a,b)$ to find $C$, and I am comfortable leaving the answer in implicit form when solving for $y$ is not practical."
     ]
   }

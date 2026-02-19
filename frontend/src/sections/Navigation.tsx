@@ -128,7 +128,7 @@ export default function Navigation() {
               onClick={() => scrollTo('contact')}
               className="font-condensed text-xs uppercase tracking-widest text-ink-black text-left py-2"
             >
-              Questions
+              Contact
             </button>
             <Link to="/signup" className="btn-blueprint w-full mt-2">
               Sign Up

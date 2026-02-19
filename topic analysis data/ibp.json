@@ -23,7 +23,7 @@
           "steps": [
             "Col 1 (Signs): Alternating (+, -, +, -).",
             "Col 2 (D): Diff x^n to 0.",
-            "Col 3 (I): Integrate v repeatedy.",
+            "Col 3 (I): Integrate v repeatedly.",
             "Multiply diagonals. Stop at 0."
           ]
         },

@@ -31,19 +31,28 @@ import SEPARABLE_DE_JSON from '../../../../topic analysis data/separable_DE.json
 import LINEAR_DE_JSON from '../../../../topic analysis data/linear_DE.json' with { type: 'json' };
 
 // URL topic ID to database topic ID mapping
+// Section IDs from analysis chapter come from section names: "Separable DEs" → separable_des (etc.)
 const URL_TO_DB_TOPIC_MAP: Record<string, string> = {
   'trigonometric_substitution': 'trig_substitution',
   'trigonometric_integrals': 'trig_integrals',
   'separable_differential_equations': 'separable_de',
   'first_order_linear_differential_equations': 'first_order_linear_de',
-  // Add reverse mappings too
+  // Section IDs from CourseAnalysisChapter (sectionName → id: lowercase, spaces→_, strip non a-z_)
+  'directly_integrable_des': 'directly_integrable_de',
+  'separable_des': 'separable_de',
+  'first_order_linear_des': 'first_order_linear_de',
+  'integration_by_parts': 'integration_by_parts',
+  'partial_fractions': 'partial_fractions',
+  'improper_integrals': 'improper_integrals',
+  // Chapter id when linked as topic (fallback to first DE section)
+  'differential_equations': 'separable_de',
+  'differentials': 'separable_de',
+  // Canonical topic IDs (pass-through)
   'trig_substitution': 'trig_substitution',
   'trig_integrals': 'trig_integrals',
   'separable_de': 'separable_de',
   'first_order_linear_de': 'first_order_linear_de',
-  'improper_integrals': 'improper_integrals',
-  'partial_fractions': 'partial_fractions',
-  'integration_by_parts': 'integration_by_parts',
+  'directly_integrable_de': 'directly_integrable_de',
 };
 
 // Validate and normalize topic JSON content at load time
@@ -337,6 +346,7 @@ export default function TopicAnalysisDetail() {
 
       {/* Tab Navigation */}
       <motion.div
+        role="tablist"
         className="flex gap-1 mb-8 border-b border-pencil-gray/20"
         variants={headerVariants}
       >
@@ -347,6 +357,10 @@ export default function TopicAnalysisDetail() {
         ].map((tab) => (
           <button
             key={tab.id}
+            role="tab"
+            aria-selected={activeTab === tab.id}
+            id={`tab-${tab.id}`}
+            aria-controls={`panel-${tab.id}`}
             onClick={() => setActiveTab(tab.id as typeof activeTab)}
             className={`flex items-center gap-2 px-4 py-3 font-condensed text-xs uppercase tracking-widest transition-colors ${activeTab === tab.id
               ? 'text-blueprint-navy border-b-2 border-blueprint-navy -mb-px'
@@ -364,6 +378,9 @@ export default function TopicAnalysisDetail() {
         {activeTab === 'overview' && (
           <motion.div
             key="overview"
+            id="panel-overview"
+            role="tabpanel"
+            aria-labelledby="tab-overview"
             initial="hidden"
             animate="visible"
             exit="exit"
@@ -540,7 +557,7 @@ export default function TopicAnalysisDetail() {
 
       {/* Patterns Tab */}
       {activeTab === 'patterns' && (
-        <>
+        <div id="panel-patterns" role="tabpanel" aria-labelledby="tab-patterns">
           {/* Question Types */}
           <div className="index-card p-6 mb-8">
             <h3 className="font-condensed text-ink-black text-xs uppercase tracking-widest mb-4">
@@ -618,12 +635,12 @@ export default function TopicAnalysisDetail() {
               ))}
             </div>
           </div>
-        </>
+        </div>
       )}
 
       {/* Practice Tab */}
       {activeTab === 'practice' && (
-        <>
+        <div id="panel-practice" role="tabpanel" aria-labelledby="tab-practice">
           {/* Practice Recommendation */}
           <div className="index-card p-6 mb-8 bg-blueprint-navy/5 border-l-4 border-l-blueprint-navy">
             <div className="flex items-center gap-3 mb-4">
@@ -706,7 +723,7 @@ export default function TopicAnalysisDetail() {
               </button>
             </div>
           </div>
-        </>
+        </div>
       )}
     </motion.div>
   );

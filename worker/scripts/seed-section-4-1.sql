@@ -1,18 +1,15 @@
 -- ==========================================
 -- SECTION 4.1: DIRECTLY INTEGRABLE DEs
--- Add topic and 3 practice questions
+-- Add topic (practice exam/Questions removed - Winter 2026 practice card removed)
 -- ==========================================
 
 -- First, add the topic for Section 4.1
 INSERT OR IGNORE INTO topics (id, course_id, name, slug, category, difficulty, frequency_score, avg_points, total_appearances) VALUES
 ('directly_integrable_de', 'calc2', 'Directly Integrable DEs', 'directly-integrable-des', 'differential_equations', 1, 0.15, 6.0, 3);
 
--- Add a practice exam for these questions
+/* Practice exam and questions removed - was showing as "Winter 2026 Practice" card
 INSERT OR IGNORE INTO exams (id, course_id, course_code, year, semester, exam_type, total_points, exam_date, difficulty_label, processed) VALUES
-('practice_4_1_set', 'calc2', 'MTH240', 2026, 'Winter', 'Practice', 18, 63880000000, 'easy', 1);
-
--- Section 4.1: Directly Integrable DE Questions
--- Insert 3 questions of varying difficulty
+('practice_4_1_set', 'calc2', 'MTH240', 2025, 'Winter', 'Practice', 18, 63880000000, 'easy', 1);
 
 INSERT OR IGNORE INTO exam_questions (
   id, exam_id, course_id, question_number, question_text,
@@ -28,7 +25,7 @@ INSERT OR IGNORE INTO exam_questions (
  'directly_integrable_de', '4.1', '["direct_integration", "power_rule"]',
  5, 1, 0, 180,
  0, NULL, 'dy/dx = polynomial', NULL,
- 2026, 'Practice', 5, 'practice', 0);
+ 2025, 'Practice', 5, 'practice', 0);
 
 INSERT OR IGNORE INTO exam_questions (
   id, exam_id, course_id, question_number, question_text,
@@ -44,7 +41,7 @@ INSERT OR IGNORE INTO exam_questions (
  'directly_integrable_de', '4.1', '["direct_integration", "exponential_integral", "trig_integral", "initial_value_problem"]',
  7, 2, 0, 300,
  0, NULL, 'dy/dx = exponential + trig with IVP', NULL,
- 2026, 'Practice', 7, 'practice', 0);
+ 2025, 'Practice', 7, 'practice', 0);
 
 INSERT OR IGNORE INTO exam_questions (
   id, exam_id, course_id, question_number, question_text,
@@ -60,10 +57,11 @@ INSERT OR IGNORE INTO exam_questions (
  'directly_integrable_de', '4.1', '["direct_integration", "log_integral", "power_rule"]',
  6, 2, 1, 240,
  0, NULL, 'dy/dx = rational_function', NULL,
- 2026, 'Practice', 6, 'practice', 0);
+ 2025, 'Practice', 6, 'practice', 0);
+*/
 
--- Update topic count
+-- Update topic count (no practice questions, so 0 appearances)
 UPDATE topics SET
-  total_appearances = 3,
-  avg_points = 6.0
+  total_appearances = 0,
+  avg_points = 0.0
 WHERE id = 'directly_integrable_de';

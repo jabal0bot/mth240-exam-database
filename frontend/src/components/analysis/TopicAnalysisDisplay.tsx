@@ -191,9 +191,8 @@ const QuestionPreview: React.FC<{
   >
     <header className="question-header">
       <span className="question-number date-stamp">Q{index + 1}</span>
-      <span className={`exam-badge ${question.exam_type.toLowerCase().replace(' ', '-')}`}>
-        {question.exam_type}
-        {question.year && ` ${question.year}`}
+      <span className={`exam-badge ${(question.exam_type || '').toLowerCase().replace(/\s+/g, '-')}`}>
+        {question.exam_type?.match(/^Midterm [12]$/) ? question.year : `${question.exam_type}${question.year ? ` ${question.year}` : ''}`}
       </span>
     </header>
     <div className="question-content">
@@ -331,9 +330,11 @@ const SectionCard: React.FC<{
         </div>
 
         <button
+          type="button"
           className="expand-button"
           aria-expanded={isExpanded}
           aria-label={isExpanded ? 'Collapse section' : 'Expand section'}
+          onClick={(e) => { e.stopPropagation(); onToggle(); }}
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"

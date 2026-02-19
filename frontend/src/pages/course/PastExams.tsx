@@ -324,6 +324,9 @@ export default function PastExams() {
   };
 
   const formatExamLabel = (exam: Exam) => {
+    if (exam.exam_type?.match(/^Midterm [12]$/)) {
+      return `${exam.semester} ${exam.year}`;
+    }
     return `${exam.semester} ${exam.year} ${exam.exam_type}`;
   };
 
@@ -340,6 +343,7 @@ export default function PastExams() {
             <div className="flex items-center justify-between">
               <button
                 onClick={exitExam}
+                aria-label="Exit Exam"
                 className="flex items-center gap-2 text-pencil-gray hover:text-ink-black transition-colors"
               >
                 <ArrowLeft className="w-4 h-4" />
