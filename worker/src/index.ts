@@ -399,15 +399,28 @@ app.get('/api/stats', async (c) => {
 app.get('/api/questions/public', async (c) => {
   const limit = Number(c.req.query('limit') ?? 20);
   const courseId = c.req.query('course_id') || 'calc2';
+  const topicId = c.req.query('topic_id');
+  const examId = c.req.query('exam_id');
+  const whereClauses = ['q.course_id = ?'];
+  const bindValues: Array<string | number> = [courseId];
+
+  if (topicId) {
+    whereClauses.push('q.topic_id = ?');
+    bindValues.push(topicId);
+  }
+  if (examId) {
+    whereClauses.push('q.exam_id = ?');
+    bindValues.push(examId);
+  }
 
   const results = await c.env.DB.prepare(`
     SELECT q.*, t.name as topic_name
     FROM exam_questions q
     LEFT JOIN topics t ON q.topic_id = t.id
-    WHERE q.course_id = ?
-    ORDER BY q.source_exam_year DESC, q.difficulty ASC
+    WHERE ${whereClauses.join(' AND ')}
+    ORDER BY q.source_exam_year DESC, q.question_number ASC, q.id ASC
     LIMIT ?
-  `).bind(courseId, limit).all();
+  `).bind(...bindValues, limit).all();
 
   return c.json({ questions: results.results ?? [] });
 });
@@ -1580,7 +1593,8 @@ app.post('/api/admin/seed-mth240', requireAdmin, async (c) => {
       {
         id: 'q_2015w_1', exam_id: '2015_winter_midterm1', q_num: '1',
         text: 'Evaluate $\\int \\tan^{5}(x) \\sec^{6}(x) dx$',
-        solution: 'Step 1: Factor $\\sec^{2}(x)$ for substitution.\nStep 2: Convert $\\sec^{4}(x)$ to tangent using identity.\nStep 3: Substitute $u = \\tan(x)$.\nStep 4: Integrate polynomial.\nStep 5: Back-substitute: $\\frac{\\tan^{10}(x)}{10} + \\frac{\\tan^{8}(x)}{4} + \\frac{\\tan^{6}(x)}{6} + C$.',
+        solution: 'Step 1: Strategy (Odd Tangent).\nPull out $\\sec x \\tan x$ to serve as $du$.\n$\\int \\tan^4 x \\sec^5 x (\\sec x \\tan x) dx$.\nConvert $\\tan^4 x = (\\sec^2 x - 1)^2$.\n\nStep 2: Substitute.\nLet $u = \\sec x, du = \\sec x \\tan x dx$.\n$\\int (u^2-1)^2 u^5 du = \\int (u^4 - 2u^2 + 1)u^5 du = \\int (u^9 - 2u^7 + u^5) du$.\n\nStep 3: Integrate.\n$\\frac{1}{10}u^{10} - \\frac{1}{4}u^8 + \\frac{1}{6}u^6 + C$.\n        Back Substitute: $\\frac{1}{10}\\sec^{10}x - \\frac{1}{4}\\sec^8 x + \\frac{1}{6}\\sec^6 x + C$.',
+        answer: '\\frac{\\sec^{10}x}{10} - \\frac{\\sec^8 x}{4} + \\frac{\\sec^6 x}{6} + C',
         topic: 'trig_integrals', section: '3.2', tech: '["trig_identity","u_substitution","power_expansion"]',
         points: 7, diff: 3, tricky: 0, time: 7,
         canon: '\\int \\tan^{c1}(v1) \\sec^{c2}(v1) dv1', similar: '[]'
@@ -1588,7 +1602,8 @@ app.post('/api/admin/seed-mth240', requireAdmin, async (c) => {
       {
         id: 'q_2015w_3', exam_id: '2015_winter_midterm1', q_num: '3',
         text: 'Evaluate $\\int \\frac{e^{-\\sqrt{x}} \\sin(\\sqrt{x})}{\\sqrt{x}} dx$',
-        solution: 'Step 1: Substitute $u = \\sqrt{x}$.\nStep 2: Transform to $2\\int e^{-u} \\sin(u) du$.\nStep 3: Integration by parts twice (cyclic).\nStep 4: Result: $-e^{-u}(\\sin(u) + \\cos(u)) + C$.\nStep 5: Back-substitute.',
+        solution: 'Step 1: Substitute.\nLet $w = \\sqrt{x}, dw = \\frac{1}{2\\sqrt{x}} dx \\implies \\frac{dx}{\\sqrt{x}} = 2dw$.\nIntegral becomes $2 \\int e^{-w} \\sin w dw$.\n\nStep 2: Integration by Parts (Cyclic).\nLet $I = \\int e^{-w} \\sin w dw$. $u=\\sin w, dv=e^{-w}dw$.\n$I = -e^{-w}\\sin w - \\int -e^{-w}\\cos w dw = -e^{-w}\\sin w + \\int e^{-w}\\cos w dw$.\nIBP again: $u=\\cos w, dv=e^{-w}dw$.\n$\\int e^{-w}\\cos w dw = -e^{-w}\\cos w - \\int -e^{-w}(-\\sin w) dw = -e^{-w}\\cos w - I$.\nSo $I = -e^{-w}\\sin w - e^{-w}\\cos w - I \\implies 2I = -e^{-w}(\\sin w + \\cos w)$.\n\nStep 3: Final Answer.\nThe original integral was $2I$, so the answer is $-e^{-w}(\\sin w + \\cos w) + C$.\n$-e^{-\\sqrt{x}}(\\sin\\sqrt{x} + \\cos\\sqrt{x}) + C$.',
+        answer: '-e^{-\\sqrt{x}}(\\sin\\sqrt{x} + \\cos\\sqrt{x}) + C',
         topic: 'integration_by_parts', section: '3.1', tech: '["u_substitution","integration_by_parts","cyclic_integration"]',
         points: 10, diff: 4, tricky: 0, time: 8,
         canon: '\\int \\frac{e^{-v1^{1/2}} \\sin(v1^{1/2})}{v1^{1/2}} dv1', similar: '["2025_winter_midterm"]'
@@ -1596,7 +1611,8 @@ app.post('/api/admin/seed-mth240', requireAdmin, async (c) => {
       {
         id: 'q_2015w_4', exam_id: '2015_winter_midterm1', q_num: '4',
         text: 'Evaluate $\\int_{0}^{1/4} \\frac{x^{2}}{\\sqrt{1-4x^{2}}} dx$',
-        solution: 'Step 1: Rewrite as $\\sqrt{1-(2x)^{2}}$.\nStep 2: Substitute $2x = \\sin(\\theta)$.\nStep 3: Transform to $\\frac{1}{8}\\int_{0}^{\\pi/6} \\sin^{2}(\\theta) d\\theta$.\nStep 4: Power reduction.\nStep 5: Evaluate: $\\frac{\\pi}{96} - \\frac{\\sqrt{3}}{64}$.',
+        solution: 'Step 1: Trig Substitution.\n$\\sqrt{1-(2x)^2}$. Let $2x = \\sin\\theta \\implies x = \\frac{1}{2}\\sin\\theta, dx = \\frac{1}{2}\\cos\\theta d\\theta$.\nBounds: $x=0 \\to \\theta=0$. $x=1/4 \\to \\sin\\theta=1/2 \\to \\theta=\\pi/6$.\nDenominator: $\\sqrt{1-\\sin^2\\theta} = \\cos\\theta$.\n\nStep 2: Substitute.\n$\\int_0^{\\pi/6} \\frac{\\frac{1}{4}\\sin^2\\theta}{\\cos\\theta} \\cdot \\frac{1}{2}\\cos\\theta d\\theta = \\frac{1}{8} \\int_0^{\\pi/6} \\sin^2\\theta d\\theta$.\n\nStep 3: Integrate.\n$\\frac{1}{8} \\int \\frac{1-\\cos(2\\theta)}{2} d\\theta = \\frac{1}{16} [\\theta - \\frac{1}{2}\\sin(2\\theta)]_0^{\\pi/6}$.\n$= \\frac{1}{16} (\\frac{\\pi}{6} - \\frac{1}{2}\\sin(\\frac{\\pi}{3})) = \\frac{1}{16} (\\frac{\\pi}{6} - \\frac{\\sqrt{3}}{4})$.\n$= \\frac{\\pi}{96} - \\frac{\\sqrt{3}}{64}$.',
+        answer: '\\frac{\\pi}{96} - \\frac{\\sqrt{3}}{64}',
         topic: 'trig_substitution', section: '3.3', tech: '["trig_substitution","power_reduction","definite_integral_evaluation"]',
         points: 10, diff: 4, tricky: 0, time: 10,
         canon: '\\int_{c1}^{c2} \\frac{v1^{c3}}{\\sqrt{c4 - c5 v1^{c3}}} dv1', similar: '["2025_winter_midterm"]'
@@ -1604,7 +1620,8 @@ app.post('/api/admin/seed-mth240', requireAdmin, async (c) => {
       {
         id: 'q_2015w_6', exam_id: '2015_winter_midterm1', q_num: '6',
         text: 'Determine whether convergent or divergent: $\\int_{0}^{1} z^{2}\\ln(z) dz$. Find value if convergent.',
-        solution: 'Step 1: Type II improper at $z=0$. Set up limit.\nStep 2: Integration by parts: $u=\\ln(z)$, $dv=z^{2}dz$.\nStep 3: Evaluate and take limit.\nStep 4: Converges to $-\\frac{1}{9}$.',
+        solution: 'Step 1: Setup Limit.\nImproper at $z=0$. Limit $t \\to 0^+$ of $\\int_t^1 z^2 \\ln z dz$.\n\nStep 2: IBP.\n$u=\\ln z, dv=z^2 dz \\implies du=1/z, v=z^3/3$.\n$\\int z^2 \\ln z dz = \\frac{z^3}{3}\\ln z - \\int \\frac{z^2}{3} dz = \\frac{z^3}{3}\\ln z - \\frac{z^3}{9}$.\n\nStep 3: Evaluate.\nAt 1: $0 - 1/9 = -1/9$.\nAt t: $\\frac{t^3}{3}\\ln t - \\frac{t^3}{9}$.\nLimit $t \\to 0^+$: $\\lim \\frac{\\ln t}{3t^{-3}} = \\lim \\frac{1/t}{-9t^{-4}} = \\lim \\frac{t^3}{-9} = 0$. (L\'Hopital)\nResult: $-1/9 - 0 = -1/9$. Convergent.',
+        answer: '-\\frac{1}{9}',
         topic: 'improper_integrals', section: '3.7', tech: '["improper_integral_limit","integration_by_parts","limit_evaluation"]',
         points: 10, diff: 4, tricky: 1, time: 10,
         canon: '\\int_{c1}^{c2} v1^{c3} \\ln(v1) dv1', similar: '["2025_winter_midterm"]'
@@ -1612,7 +1629,8 @@ app.post('/api/admin/seed-mth240', requireAdmin, async (c) => {
       {
         id: 'q_2025w_1', exam_id: '2025_winter_midterm', q_num: '1',
         text: 'Evaluate integrals involving $e^{\\sqrt{x}}\\cos(\\sqrt{x})$',
-        solution: 'Subparts (a) and (b): Substitute u=√x, cyclic IBP twice. Result involves e^√x(sin√x + cos√x).',
+        solution: 'Step 1: U-Substitution.\nLet $w = \\sqrt{x} \\implies dw = \\frac{1}{2\\sqrt{x}}dx \\implies \\frac{dx}{\\sqrt{x}} = 2dw$.\n$I = \\int e^w \\cos(w) \\cdot 2dw = 2 \\int e^w \\cos(w) dw$.\n\nStep 2: Integration by Parts (Cyclic).\nLet $J = \\int e^w \\cos w dw$. Use IBP: $u=e^w, dv=\\cos w dw$.\n$J = e^w \\sin w - \\int e^w \\sin w dw$.\nIBP again: $u=e^w, dv=\\sin w dw$.\n$J = e^w \\sin w - (e^w(-\\cos w) - \\int e^w(-\\cos w) dw)$.\n$J = e^w \\sin w + e^w \\cos w - J \\implies 2J = e^w(\\sin w + \\cos w)$.\nSo $2 \\int e^w \\cos w dw = e^w(\\sin w + \\cos w) + C$.\nBack substitute: $e^{\\sqrt{x}}(\\sin\\sqrt{x} + \\cos\\sqrt{x}) + C$.\n\nStep 3: Definite Integral.\nEvaluate at $\\pi^2$: $e^\\pi(\\sin\\pi + \\cos\\pi) = e^\\pi(0 - 1) = -e^\\pi$.\nEvaluate at $0$: $e^0(\\sin 0 + \\cos 0) = 1(0 + 1) = 1$.\nResult: $-e^\\pi - 1 = -(1+e^\\pi)$.\n\nStep 4: Geometric Interpretation.\nThe definite integral represents the net signed area between the curve $y = \\frac{e^{\\sqrt{x}}\\cos(\\sqrt{x})}{\\sqrt{x}}$ and the x-axis from $x=0$ to $x=\\pi^2$.',
+        answer: '-(1+e^{\\pi})',
         topic: 'integration_by_parts', section: '3.1', tech: '["u_substitution","integration_by_parts","cyclic_integration"]',
         points: 10, diff: 4, tricky: 0, time: 12,
         canon: '\\int \\frac{e^{v1^{1/2}}\\cos(v1^{1/2})}{v1^{1/2}} dv1', similar: '["2015_winter_midterm1"]'
@@ -1629,10 +1647,10 @@ app.post('/api/admin/seed-mth240', requireAdmin, async (c) => {
         (id, exam_id, course_id, question_number, question_text, solution_steps, answer,
          topic_id, section, techniques, points, difficulty, is_tricky, estimated_time,
          canonical_form, similar_to_exams, source_type, source_exam_year, source_exam_type, source_points)
-        VALUES (?, ?, 'calc2', ?, ?, ?, 'See solution',
+        VALUES (?, ?, 'calc2', ?, ?, ?, ?,
                 ?, ?, ?, ?, ?, ?, ?, ?, ?, 'exam_archive', ?, ?, ?)
       `).bind(
-        q.id, q.exam_id, q.q_num, q.text, q.solution,
+        q.id, q.exam_id, q.q_num, q.text, q.solution, (q as { answer?: string }).answer ?? 'See solution',
         q.topic, q.section, q.tech, q.points, q.diff, q.tricky, q.time,
         q.canon, q.similar, examInfo?.year ?? 0, examInfo?.exam_type ?? 'Unknown', q.points
       ).run();
@@ -3301,14 +3319,76 @@ app.get('/api/courses/:id/topics/public', async (c) => {
 });
 
 // Public technique count (no auth) - used for practice UI estimates
+const TECHNIQUE_QUERY_ALIASES: Record<string, string[]> = {
+  partial_fractions_linear: ['partial_fractions', 'partial_fraction_decomposition'],
+  linear_factors: ['partial_fractions', 'partial_fraction_decomposition'],
+  irreducible_quadratics: ['partial_fractions', 'partial_fraction_decomposition'],
+  repeated_roots: ['partial_fractions', 'partial_fraction_decomposition'],
+  polynomial_long_division: ['partial_fractions', 'polynomial_division'],
+  initial_value_problem: ['separation_of_variables'],
+  implicit_solution: ['separation_of_variables'],
+  explicit_solution: ['separation_of_variables'],
+  standard_form: ['integrating_factor'],
+  variation_of_parameters: ['integrating_factor'],
+};
+
+const TECHNIQUE_SECTION_FALLBACK: Record<string, string> = {
+  integration_by_parts: '3.1',
+  cyclic_integration: '3.1',
+  tabular_integration: '3.1',
+  trig_identity: '3.2',
+  power_reduction: '3.2',
+  half_angle: '3.2',
+  product_to_sum: '3.2',
+  trigonometric_substitution: '3.3',
+  inverse_trig: '3.3',
+  partial_fractions_linear: '3.4',
+  linear_factors: '3.4',
+  irreducible_quadratics: '3.4',
+  repeated_roots: '3.4',
+  polynomial_long_division: '3.4',
+  improper_integral_limit: '3.7',
+  comparison_test: '3.7',
+  limit_comparison: '3.7',
+  p_integrals: '3.7',
+  direct_integration: '4.1',
+  initial_value_problem: '4.1',
+  separation_of_variables: '4.2',
+  implicit_solution: '4.2',
+  explicit_solution: '4.2',
+  integrating_factor: '4.5',
+  standard_form: '4.5',
+  variation_of_parameters: '4.5',
+};
+
+const resolveTechniqueTokens = (techniqueId: string): string[] => (
+  Array.from(new Set([techniqueId, ...(TECHNIQUE_QUERY_ALIASES[techniqueId] ?? [])]))
+);
+
 app.get('/api/courses/:id/techniques/:techniqueId/count', async (c) => {
   const courseId = c.req.param('id');
   const techniqueId = c.req.param('techniqueId');
-  const result = await c.env.DB.prepare(
-    'SELECT COUNT(*) as count FROM exam_questions WHERE course_id = ? AND techniques LIKE ?'
-  ).bind(courseId, `%"${techniqueId}"%`).first<{ count: number }>();
+  const tokens = resolveTechniqueTokens(techniqueId);
+  const tokenPredicate = tokens.map(() => 'techniques LIKE ?').join(' OR ');
+  const tokenResult = await c.env.DB.prepare(
+    `SELECT COUNT(*) as count FROM exam_questions WHERE course_id = ? AND (${tokenPredicate})`
+  ).bind(courseId, ...tokens.map((token) => `%"${token}"%`)).first<{ count: number }>();
 
-  return c.json({ count: result?.count ?? 0 });
+  const tokenCount = tokenResult?.count ?? 0;
+  if (tokenCount > 0) {
+    return c.json({ count: tokenCount });
+  }
+
+  const sectionFallback = TECHNIQUE_SECTION_FALLBACK[techniqueId];
+  if (!sectionFallback) {
+    return c.json({ count: 0 });
+  }
+
+  const sectionResult = await c.env.DB.prepare(
+    'SELECT COUNT(*) as count FROM exam_questions WHERE course_id = ? AND section = ?'
+  ).bind(courseId, sectionFallback).first<{ count: number }>();
+
+  return c.json({ count: sectionResult?.count ?? 0 });
 });
 
 // Authenticated technique-specific practice feed (no credit charge).
@@ -3325,7 +3405,10 @@ app.get('/api/courses/:id/techniques/:techniqueId/practice', requireAuth, async 
   const featureGate = assertFeatureAccess(c, user, 'question_practice');
   if (featureGate) return featureGate;
 
-  const result = await c.env.DB.prepare(`
+  const tokens = resolveTechniqueTokens(techniqueId);
+  const tokenPredicate = tokens.map(() => 'q.techniques LIKE ?').join(' OR ');
+
+  let result = await c.env.DB.prepare(`
     SELECT
       q.id,
       q.question_text,
@@ -3339,10 +3422,34 @@ app.get('/api/courses/:id/techniques/:techniqueId/practice', requireAuth, async 
       t.name as topic_name
     FROM exam_questions q
     LEFT JOIN topics t ON q.topic_id = t.id
-    WHERE q.course_id = ? AND q.techniques LIKE ?
+    WHERE q.course_id = ? AND (${tokenPredicate})
     ORDER BY q.difficulty ASC, q.source_exam_year DESC, q.id ASC
     LIMIT ?
-  `).bind(courseId, `%"${techniqueId}"%`, limit).all();
+  `).bind(courseId, ...tokens.map((token) => `%"${token}"%`), limit).all();
+
+  if ((result.results ?? []).length === 0) {
+    const sectionFallback = TECHNIQUE_SECTION_FALLBACK[techniqueId];
+    if (sectionFallback) {
+      result = await c.env.DB.prepare(`
+        SELECT
+          q.id,
+          q.question_text,
+          q.solution_steps,
+          q.answer,
+          q.difficulty,
+          q.points,
+          q.source_exam_year,
+          q.source_exam_type,
+          q.topic_id,
+          t.name as topic_name
+        FROM exam_questions q
+        LEFT JOIN topics t ON q.topic_id = t.id
+        WHERE q.course_id = ? AND q.section = ?
+        ORDER BY q.difficulty ASC, q.source_exam_year DESC, q.id ASC
+        LIMIT ?
+      `).bind(courseId, sectionFallback, limit).all();
+    }
+  }
 
   return c.json({ questions: result.results ?? [] });
 });
@@ -3358,7 +3465,10 @@ app.get('/api/courses/:id/techniques/:techniqueId/practice-preview', requireAuth
   const user = await ensureMonthlyCredits(c.env.DB, userId);
   if (!user) return c.json({ error: 'Not found' }, 404);
 
-  const result = await c.env.DB.prepare(`
+  const tokens = resolveTechniqueTokens(techniqueId);
+  const tokenPredicate = tokens.map(() => 'q.techniques LIKE ?').join(' OR ');
+
+  let result = await c.env.DB.prepare(`
     SELECT
       q.id,
       q.question_text,
@@ -3367,10 +3477,29 @@ app.get('/api/courses/:id/techniques/:techniqueId/practice-preview', requireAuth
       q.source_exam_year,
       q.source_exam_type
     FROM exam_questions q
-    WHERE q.course_id = ? AND q.techniques LIKE ?
+    WHERE q.course_id = ? AND (${tokenPredicate})
     ORDER BY q.difficulty ASC, q.source_exam_year DESC, q.id ASC
     LIMIT ?
-  `).bind(courseId, `%"${techniqueId}"%`, limit).all();
+  `).bind(courseId, ...tokens.map((token) => `%"${token}"%`), limit).all();
+
+  if ((result.results ?? []).length === 0) {
+    const sectionFallback = TECHNIQUE_SECTION_FALLBACK[techniqueId];
+    if (sectionFallback) {
+      result = await c.env.DB.prepare(`
+        SELECT
+          q.id,
+          q.question_text,
+          q.difficulty,
+          q.points,
+          q.source_exam_year,
+          q.source_exam_type
+        FROM exam_questions q
+        WHERE q.course_id = ? AND q.section = ?
+        ORDER BY q.difficulty ASC, q.source_exam_year DESC, q.id ASC
+        LIMIT ?
+      `).bind(courseId, sectionFallback, limit).all();
+    }
+  }
 
   return c.json({ questions: result.results ?? [] });
 });
@@ -3995,16 +4124,31 @@ app.get('/api/questions', requireAuth, async (c) => {
 
   const courseId = c.req.query('course_id');
   const topicId = c.req.query('topic_id');
+  const examId = c.req.query('exam_id');
   const limit = Number(c.req.query('limit') ?? 20);
   if (!courseId) return c.json({ error: 'Missing course_id' }, 400);
 
-  const query = topicId
-    ? 'SELECT q.*, t.name as topic_name FROM exam_questions q LEFT JOIN topics t ON q.topic_id = t.id WHERE q.course_id = ? AND q.topic_id = ? LIMIT ?'
-    : 'SELECT q.*, t.name as topic_name FROM exam_questions q LEFT JOIN topics t ON q.topic_id = t.id WHERE q.course_id = ? LIMIT ?';
-  const stmt = topicId
-    ? c.env.DB.prepare(query).bind(courseId, topicId, limit)
-    : c.env.DB.prepare(query).bind(courseId, limit);
-  const results = await stmt.all();
+  const whereClauses = ['q.course_id = ?'];
+  const bindValues: Array<string | number> = [courseId];
+
+  if (topicId) {
+    whereClauses.push('q.topic_id = ?');
+    bindValues.push(topicId);
+  }
+  if (examId) {
+    whereClauses.push('q.exam_id = ?');
+    bindValues.push(examId);
+  }
+
+  const query = `
+    SELECT q.*, t.name as topic_name
+    FROM exam_questions q
+    LEFT JOIN topics t ON q.topic_id = t.id
+    WHERE ${whereClauses.join(' AND ')}
+    ORDER BY q.source_exam_year DESC, q.question_number ASC, q.id ASC
+    LIMIT ?
+  `;
+  const results = await c.env.DB.prepare(query).bind(...bindValues, limit).all();
   return c.json({ questions: results.results ?? [] });
 });
 
