@@ -3,81 +3,176 @@
   "displayName": "Explicit Solutions (y = ...)",
   "recognition": {
     "visualSignals": [
-      "Solution can be written as y = f(x)",
-      "Often involves log/exp properties to isolate y",
-      "Required for linear equations"
+      "After integration, y appears in a single invertible expression like $\\ln y$, $e^y$, $y^2$, $\\sqrt{y}$, or $y^n$",
+      "Forms like $\\ln y = x^2 + C$ or $\\sqrt{y} = x + C$ that can be algebraically solved for y",
+      "Problem explicitly asks for 'y as a function of x' or 'solve for y'",
+      "Linear differential equations where the solution is naturally explicit: $y' + P(x)y = Q(x)$"
     ],
     "verbalTriggers": [
       "Solve for y",
       "Find y(x)",
-      "Explicit form"
+      "Explicit form",
+      "y as a function of x",
+      "Isolate y"
     ],
     "nonExamples": [
-      "y^2 + y = x (Implicit)",
-      "sin(y) = x (Can be arcsin, but check domain)"
+      "$y^2 + y = x + C$ — Quadratic in y that would require quadratic formula; messy but possible",
+      "$\\sin(y) = x$ — Technically solvable as $y = \\arcsin(x)$, but domain restrictions make explicit form problematic",
+      "$y + e^y = x + C$ — Cannot be solved for y using elementary functions; leave implicit",
+      "$y^2 + \\ln y = x$ — y appears in multiple non-combinable terms; implicit only"
     ]
   },
   "algorithm": {
     "decisionTree": [
       {
-        "question": "Can y be isolated?",
-        "ifYes": "Perform algebra",
-        "ifNo": "Leave Implicit"
+        "question": "Can y be isolated using elementary algebra and standard functions (exp, log, roots, trig)?",
+        "ifYes": "Perform algebraic manipulation to get y = f(x)",
+        "ifNo": "Leave as Implicit Solution"
       }
     ],
     "steps": [
       {
         "stepNumber": 1,
-        "instruction": "Start with implicit form F(y) = G(x) + C.",
-        "pitfall": "Forgetting that C absorbs operations incorrectly.",
-        "check": "Is C correct?"
+        "instruction": "Start with the implicit form $F(y) = G(x) + C$ obtained after integration.",
+        "pitfall": "Starting manipulation before confirming the integration is correct. Fix: Verify the implicit form satisfies the DE before solving for y.",
+        "check": "Is the implicit form correct? Does differentiating it recover the original DE?"
       },
       {
         "stepNumber": 2,
-        "instruction": "Invert operations (e^ln, sqrt, etc.).",
-        "pitfall": "e^{x+C} becomes A e^x, not e^x + C.",
-        "check": "Did you apply operation to the constant too?"
+        "instruction": "Identify the operation needed to isolate y: exponentiate for $\\ln y$, square for $y^2$, take nth root for $y^n$, etc.",
+        "pitfall": "Applying the inverse operation incorrectly. Fix: Remember that $e^{\\ln y} = y$ and $\\sqrt{y^2} = |y|$, not just y.",
+        "check": "What is the outermost operation on y? What is its inverse?"
       },
       {
         "stepNumber": 3,
-        "instruction": "State solution y = ...",
-        "pitfall": "Missing +/- for square roots.",
-        "check": "Check IVP to determine sign."
+        "instruction": "Apply the inverse operation to BOTH sides, including the constant C. Use properties: $e^{a+C} = e^a \\cdot e^C = Ae^a$ and $\\sqrt{a+C}$ stays as is.",
+        "pitfall": "Mishandling the constant when exponentiating: $e^{x+C}$ becomes $Ae^x$, NOT $e^x + C$. Fix: Exponentiation turns sums into products.",
+        "check": "Did I apply the operation to the entire right-hand side, including C?"
+      },
+      {
+        "stepNumber": 4,
+        "instruction": "If an initial condition is given, use it to determine any sign choices (e.g., $+\\sqrt{\\cdot}$ vs $-\\sqrt{\\cdot}$) or specific constant values.",
+        "pitfall": "Forgetting the ± when taking even roots. Fix: $y^2 = f(x) \\implies y = \\pm\\sqrt{f(x)}$. Use the initial condition to pick the correct sign.",
+        "check": "Did I check for ± when taking roots? Does my solution satisfy y(x₀) = y₀?"
+      },
+      {
+        "stepNumber": 5,
+        "instruction": "State the final answer as $y = f(x)$ with any domain restrictions clearly noted.",
+        "pitfall": "Not stating domain restrictions that arise from the solution process (e.g., $y > 0$ if $\\ln y$ appeared). Fix: Note any restrictions imposed by the original DE.",
+        "check": "Are there any values of x where my solution is undefined but should be valid?"
       }
     ],
-    "timeEstimate": "2-3 min"
+    "timeEstimate": "2–3 min"
   },
   "commonErrors": [
     {
       "symptom": "Constant error in exponent",
-      "diagnosis": "Wrote e^{x} + C instead of Ce^x",
-      "fix": "Exponentiation turns sum into product.",
-      "example": "ln y = x + C -> y = e^{x+C} = e^C e^x = A e^x."
+      "diagnosis": "Wrote $e^x + C$ instead of $Ce^x$ when exponentiating both sides",
+      "fix": "Exponentiation distributes over multiplication, not addition: $e^{a+b} = e^a \\cdot e^b$. So $e^{x+C} = e^x \\cdot e^C = Ae^x$ where $A = e^C$ is a new constant.",
+      "example": "$\\ln y = x + C \\implies y = e^{x+C} = e^C \\cdot e^x = Ae^x$. NOT $y = e^x + C$."
+    },
+    {
+      "symptom": "Missing ± with square roots",
+      "diagnosis": "Took square root of both sides but only kept the positive root",
+      "fix": "When $y^2 = f(x)$, the solution is $y = \\pm\\sqrt{f(x)}$. Use the initial condition to determine the sign. If $y(0) = -2$ and $y^2 = x + 4$, then $y = -\\sqrt{x+4}$.",
+      "example": "$y^2 = x + C$ with $y(0) = 3$: $9 = 0 + C$, so $C = 9$. Then $y = +\\sqrt{x+9}$ (positive because y(0) = 3 > 0)."
+    },
+    {
+      "symptom": "Domain violations",
+      "diagnosis": "Didn't check that the explicit solution respects domain restrictions from the original DE",
+      "fix": "If the original DE had $\\ln y$ or $\\ln(y-1)$, the solution must satisfy $y > 0$ or $y > 1$ respectively. State these restrictions explicitly.",
+      "example": "For $y' = y$ with $y(0) = 2$: solution is $y = 2e^x$. This is always positive, satisfying the implicit requirement for $\\ln y$ to be defined if we derived it that way."
     }
   ],
   "workedExamples": [
     {
       "difficulty": "Easy",
-      "problem": "\\ln y = x^2 + C",
+      "problem": "$\\ln y = x^2 + C$ with $y(0) = 2$",
       "solution": [
         {
           "step": 1,
-          "math": "y = e^{x^2+C}",
-          "explanation": "Exponentiate."
+          "math": "y = e^{x^2 + C}",
+          "explanation": "Exponentiate both sides to eliminate the natural log. The inverse of ln is exp."
         },
         {
           "step": 2,
-          "math": "y = e^C e^{x^2}",
-          "explanation": "Exp rules."
+          "math": "y = e^{x^2} \\cdot e^C = Ae^{x^2}",
+          "explanation": "CRITICAL STEP: Use the property $e^{a+b} = e^a \\cdot e^b$. The constant $e^C$ is just another positive constant, which we rename as A."
         },
         {
           "step": 3,
-          "math": "y = A e^{x^2}",
-          "explanation": "Rename constant."
+          "math": "2 = A \\cdot e^{0} = A \\cdot 1 \\implies A = 2",
+          "explanation": "Apply the initial condition y(0) = 2. Since $e^0 = 1$, we get A = 2 directly."
+        },
+        {
+          "step": 4,
+          "math": "y = 2e^{x^2}",
+          "explanation": "Final explicit solution. Verify: $\\ln(2e^{x^2}) = \\ln 2 + x^2$, and at x=0: $\\ln 2 + 0 = \\ln 2$, so $y(0) = e^{\\ln 2} = 2$ ✓"
         }
       ],
-      "keyInsight": "Multiplicative constant.",
+      "keyInsight": "The constant in the exponent becomes a multiplicative constant after exponentiation. This is the most common error in explicit solutions.",
       "timeEstimate": "2 min"
+    },
+    {
+      "difficulty": "Medium",
+      "problem": "$\\frac{1}{y} = x + C$ with $y(1) = \\frac{1}{3}$",
+      "solution": [
+        {
+          "step": 1,
+          "math": "y = \\frac{1}{x + C}",
+          "explanation": "Take reciprocals of both sides. Note: this is $(x+C)^{-1}$, NOT $1/x + C$. The reciprocal applies to the entire right-hand side."
+        },
+        {
+          "step": 2,
+          "math": "\\frac{1}{3} = \\frac{1}{1 + C}",
+          "explanation": "Apply the initial condition y(1) = 1/3. Substitute x=1 and y=1/3."
+        },
+        {
+          "step": 3,
+          "math": "1 + C = 3 \\implies C = 2",
+          "explanation": "Cross-multiply to solve for C. If 1/3 = 1/(1+C), then 1+C = 3."
+        },
+        {
+          "step": 4,
+          "math": "y = \\frac{1}{x + 2}",
+          "explanation": "Final explicit solution. Domain: $x \\neq -2$. Verify at x=1: $y = 1/(1+2) = 1/3$ ✓"
+        }
+      ],
+      "keyInsight": "When inverting fractions, the entire expression inverts. Students often incorrectly write $y = 1/x + C$ instead of $y = 1/(x+C)$.",
+      "timeEstimate": "2–3 min"
+    },
+    {
+      "difficulty": "Medium",
+      "problem": "$y^2 = x^3 + C$ with $y(1) = -2$",
+      "solution": [
+        {
+          "step": 1,
+          "math": "y = \\pm\\sqrt{x^3 + C}",
+          "explanation": "Take the square root of both sides. CRITICAL: Include the ± sign since both positive and negative roots satisfy the equation."
+        },
+        {
+          "step": 2,
+          "math": "(-2)^2 = 1^3 + C \\implies 4 = 1 + C \\implies C = 3",
+          "explanation": "Use the initial condition to find C first, before determining the sign. Substituting y=-2 and x=1."
+        },
+        {
+          "step": 3,
+          "math": "y = \\pm\\sqrt{x^3 + 3}",
+          "explanation": "With C = 3, the general form is $y = \\pm\\sqrt{x^3 + 3}$."
+        },
+        {
+          "step": 4,
+          "math": "-2 = \\pm\\sqrt{1 + 3} = \\pm\\sqrt{4} = \\pm 2",
+          "explanation": "Test the initial condition again. For y = -2, we need the negative sign: $-2 = -2$ ✓"
+        },
+        {
+          "step": 5,
+          "math": "y = -\\sqrt{x^3 + 3}",
+          "explanation": "Final explicit solution with the negative branch chosen. Domain requires $x^3 + 3 \\geq 0$, i.e., $x \\geq -\\sqrt[3]{3}$."
+        }
+      ],
+      "keyInsight": "Always include ± when taking even roots, then use the initial condition to determine which branch is correct. The sign of y at the initial point determines everything.",
+      "timeEstimate": "3 min"
     }
   ],
   "drillSets": {
@@ -86,9 +181,12 @@
       "questions": [
         {
           "integral": "1/y = x + C",
-          "options": ["y = 1/x + C", "y = 1/(x+C)"],
+          "options": [
+            "y = 1/x + C",
+            "y = 1/(x+C)"
+          ],
           "correctAnswer": 1,
-          "explanation": "Invert both sides entirely."
+          "explanation": "Invert both sides entirely. The C is in the denominator."
         }
       ]
     },
@@ -96,8 +194,8 @@
       "title": "Isolate y",
       "problems": [
         {
-          "problem": "\\sqrt{y} = x - 1",
-          "answer": "y = (x-1)^2",
+          "problem": "√y = x - 1",
+          "answer": "y = (x-1)²",
           "hint": "Square both sides",
           "difficulty": "Easy"
         }
@@ -116,16 +214,29 @@
     }
   },
   "cheatSheet": {
-    "oneLiner": "Algebraically manipulate to get y alone.",
-    "whenToUse": ["Simple separable, Linear"],
-    "formula": "y = f(x)",
-    "quickCheck": "Plug back into DE."
+    "oneLiner": "Algebraically manipulate to get y alone: apply inverse operations and handle constants correctly.",
+    "whenToUse": [
+      "Simple separable equations",
+      "Linear first-order DEs",
+      "When y appears in a single invertible term"
+    ],
+    "formula": "$y = f(x)$ — isolated form",
+    "quickCheck": "Does substituting y = f(x) back into the original DE satisfy it? Did I handle the constant correctly (especially with exponents)?"
   },
-  "patternConnections": ["Implicit Solution"],
+  "patternConnections": [
+    "Implicit Solution",
+    "Separation of Variables",
+    "Initial Value Problem"
+  ],
   "masteryCriteria": {
-    "recognitionSpeed": "2 seconds",
-    "executionSpeed": "3 minutes",
-    "accuracyTarget": "100% algebra",
-    "selfCheckQuestions": ["Did I handle C correctly?"]
+    "recognitionSpeed": "Identify explicit-solvable forms within 2 seconds by checking if y appears in a single 'layer'",
+    "executionSpeed": "Convert implicit to explicit form in under 3 minutes",
+    "accuracyTarget": "100% algebra — constant handling and sign choices are critical",
+    "selfCheckQuestions": [
+      "Did I handle the constant C correctly when solving explicitly (e.g., $e^{x+C} = Ae^x$, not $e^x + C$)?",
+      "Did I include ± when taking even roots and use the initial condition to determine the correct sign?",
+      "Did I verify my solution by substituting back into the original DE?",
+      "Did I state any domain restrictions (e.g., $y > 0$ if $\\ln y$ was in the original equation)?"
+    ]
   }
 }

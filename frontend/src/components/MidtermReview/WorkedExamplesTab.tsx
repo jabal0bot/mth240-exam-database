@@ -140,7 +140,7 @@ export default function WorkedExamplesTab({
         <div className="max-w-4xl mx-auto">
           {/* Header */}
           <div className="sticky top-0 z-10 bg-paper-cream/95 backdrop-blur-sm border-b border-pencil-gray/20 p-6 mb-4"
->
+          >
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-sm bg-blueprint-navy flex items-center justify-center">
                 <span className="text-paper-cream text-lg">∫</span>
@@ -150,7 +150,7 @@ export default function WorkedExamplesTab({
                   Worked Examples
                 </h2>
                 <p className="font-mono text-xs text-pencil-gray">
-                  {activities.length} activities with step-by-step solutions
+                  {activities.length} exam-style activities — expand each step to see the reasoning, then test yourself before revealing
                 </p>
               </div>
             </div>

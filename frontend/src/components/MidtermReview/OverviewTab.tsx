@@ -134,8 +134,9 @@ export default function OverviewTab({
           <div>
             <h2 className="font-serif text-2xl text-ink-black">Midterm Review Index Card</h2>
             <p className="font-sans text-sm text-pencil-gray mt-2 leading-relaxed">
-              This page keeps the default view compact while preserving full detail through labeled drawers.
-              You can check prerequisites, open worked-example reasoning, and monitor completion status from one place.
+              Your exam command center. Start with the Calc I warmup quiz below, then work through the 10 activities
+              in the Worked Examples tab. Use the concept map drawers to review decision rules and common traps
+              before each topic.
             </p>
           </div>
           <LibraryBig className="w-6 h-6 text-blueprint-navy/70" />
@@ -199,7 +200,7 @@ export default function OverviewTab({
               <span className="font-condensed text-xs uppercase tracking-wider text-blueprint-navy">Worked Examples</span>
             </div>
             <p className="font-sans text-sm text-pencil-gray">
-              {metadata.totalActivities} activities with compact summaries and explicit expansion controls.
+              {metadata.totalActivities} exam-style activities with step-by-step solutions. Each step explains <strong>why</strong> you make that move, not just <em>what</em> to do.
             </p>
           </div>
           <div className="p-4 bg-paper-aged/30 border border-ink-black/10 rounded-sm">
@@ -208,7 +209,7 @@ export default function OverviewTab({
               <span className="font-condensed text-xs uppercase tracking-wider text-stamp-red">Algebraic Techniques</span>
             </div>
             <p className="font-sans text-sm text-pencil-gray">
-              Technique cards and mistake alerts explain why errors happen and how to avoid them.
+              Every error card shows a symptom → diagnosis → fix pattern so you know <strong>exactly</strong> what went wrong and how to avoid it next time.
             </p>
           </div>
           <div className="p-4 bg-paper-aged/30 border border-ink-black/10 rounded-sm">
@@ -217,7 +218,7 @@ export default function OverviewTab({
               <span className="font-condensed text-xs uppercase tracking-wider text-green-700">Practice Quiz</span>
             </div>
             <p className="font-sans text-sm text-pencil-gray">
-              Submit only after selecting an option, then open the labeled solution drawer.
+              Select your answer, submit, then compare your reasoning against the full solution. Each wrong option explains which common mistake produces it.
             </p>
           </div>
           <div className="p-4 bg-paper-aged/30 border border-ink-black/10 rounded-sm">
@@ -229,7 +230,7 @@ export default function OverviewTab({
               <span className="font-condensed text-xs uppercase tracking-wider text-pencil-gray">Time Estimate</span>
             </div>
             <p className="font-sans text-sm text-pencil-gray">
-              {preReqWarmupQuiz.metadata.recommendedTiming} for warmup, then continue to full activity practice.
+              {preReqWarmupQuiz.metadata.recommendedTiming} for the Calc I warmup, then budget 8–12 min per worked activity. Target 90 min total review.
             </p>
           </div>
         </div>
@@ -427,7 +428,7 @@ export default function OverviewTab({
           <div>
             <h2 className="font-serif text-xl text-ink-black">Pre-Req Warmup Quiz</h2>
             <p className="font-sans text-sm text-pencil-gray">
-              Test Calculus I fundamentals before moving into full midterm activities.
+              Quick 5-question check on Calc I foundations. If you can't recall these instantly, review them before tackling the midterm activities — they appear in nearly every solution.
             </p>
           </div>
         </div>

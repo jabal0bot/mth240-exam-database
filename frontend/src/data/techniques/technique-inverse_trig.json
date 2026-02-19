@@ -1,106 +1,183 @@
 {
   "id": "inverse_trig",
-  "displayName": "Inverse Trig Integrals",
+  "displayName": "Inverse Trig Integrals (Arctan & Arcsin Forms)",
   "recognition": {
     "visualSignals": [
-      "Forms like \\frac{1}{a^2+x^2} or \\frac{1}{\\sqrt{a^2-x^2}}",
-      "Completing the square in denominator leads to these forms",
-      "Often appears as the result of Partial Fractions (Irreducible Quadratic)"
+      "Denominator is $a^2 + u^2$ (no square root) → arctan form: $\\int \\frac{du}{a^2 + u^2} = \\frac{1}{a}\\arctan\\frac{u}{a} + C$",
+      "Denominator is $\\sqrt{a^2 - u^2}$ (square root of difference) → arcsin form: $\\int \\frac{du}{\\sqrt{a^2 - u^2}} = \\arcsin\\frac{u}{a} + C$",
+      "Completing the square in the denominator reveals one of these forms: $x^2 + 6x + 13 = (x+3)^2 + 4$",
+      "After partial fraction decomposition, a remaining term has an irreducible quadratic in the denominator"
     ],
     "verbalTriggers": [
-      "Arctan form",
-      "Arcsin form",
-      "Standard integrals"
+      "Arctan form — sum of squares in denominator",
+      "Arcsin form — square root of difference in denominator",
+      "Standard integral results",
+      "Complete the square to recognize the form"
     ],
     "nonExamples": [
-      "\\int \\frac{x}{1+x^2} \\, dx (Logarithm)",
-      "\\int \\frac{1}{x^2-1} \\, dx (Partial Fractions/Argth)"
+      "$\\int \\frac{x}{1+x^2}\\,dx$ — The $x$ in the numerator makes this a u-substitution problem ($u = 1+x^2$, $du = 2x\\,dx$), giving $\\frac{1}{2}\\ln|1+x^2| + C$. NOT arctan.",
+      "$\\int \\frac{1}{x^2-1}\\,dx$ — This is $a^2 - u^2$ (difference, not sum) and there's no square root. Use partial fractions: $\\frac{1}{2}\\ln|\\frac{x-1}{x+1}| + C$.",
+      "$\\int \\frac{1}{\\sqrt{x^2 + 1}}\\,dx$ — Square root of a SUM, not a difference. This requires trig substitution ($x = \\tan\\theta$), not arcsin.",
+      "$\\int \\frac{2x+3}{x^2+4}\\,dx$ — Split: $\\int \\frac{2x}{x^2+4}dx + \\int \\frac{3}{x^2+4}dx$. First part is u-sub (ln), second is arctan."
     ]
   },
   "algorithm": {
     "decisionTree": [
       {
-        "question": "Is there a square root?",
-        "ifYes": "Check 1/sqrt(a^2-x^2) -> Arcsin",
-        "ifNo": "Check 1/(a^2+x^2) -> Arctan"
+        "question": "Is the denominator under a square root?",
+        "ifYes": "Is it $\\sqrt{a^2 - u^2}$ (difference, constant first)? → Arcsin. Is it $\\sqrt{u^2 \\pm a^2}$? → Trig substitution, not inverse trig.",
+        "ifNo": "Is the denominator $a^2 + u^2$ (sum of squares)? → Arctan."
+      },
+      {
+        "question": "Does the denominator have a linear term (e.g., $x^2 + 4x + 7$)?",
+        "ifYes": "Complete the square first: $(x+2)^2 + 3$. Then $u = x+2$, $a^2 = 3$.",
+        "ifNo": "Read off $a$ and $u$ directly from the standard form."
+      },
+      {
+        "question": "Does the numerator contain $x$ or $u$?",
+        "ifYes": "Split the fraction: $\\frac{Ax+B}{x^2+a^2} = A\\cdot\\frac{x}{x^2+a^2} + B\\cdot\\frac{1}{x^2+a^2}$. First term → ln, second → arctan.",
+        "ifNo": "Apply the inverse trig formula directly."
       }
     ],
     "steps": [
       {
         "stepNumber": 1,
-        "instruction": "Identify 'a' and 'u'.",
-        "pitfall": "Confusing a^2 with a (e.g. 9 means a=3).",
-        "check": "Write u=... and a=..."
+        "instruction": "Determine which form you have: arctan ($\\frac{1}{a^2+u^2}$, no root) or arcsin ($\\frac{1}{\\sqrt{a^2-u^2}}$, root with difference). If the denominator has a linear term, complete the square first.",
+        "pitfall": "Confusing $\\sqrt{a^2 - u^2}$ (arcsin) with $\\sqrt{u^2 + a^2}$ (trig sub). Fix: arcsin requires the constant MINUS the variable squared, under a root. If it's a sum under a root, you need trig substitution.",
+        "check": "Which formula applies? Is it a sum (arctan) or a square root of a difference (arcsin)?"
       },
       {
         "stepNumber": 2,
-        "instruction": "Apply formula.",
-        "pitfall": "Forgetting the 1/a coefficient for Arctan.",
-        "check": "Arctan has 1/a. Arcsin does NOT."
+        "instruction": "Identify $a$ and $u$. The constant term is $a^2$ (so $a = \\sqrt{\\text{constant}}$), and $u$ is the variable expression.",
+        "pitfall": "Taking $a$ as the constant itself instead of its square root. If the denominator is $9 + x^2$, then $a^2 = 9$, so $a = 3$ (NOT $a = 9$). Fix: always extract the square root of the constant term.",
+        "check": "Does $a^2$ match the constant in the denominator? Is $u$ the variable expression (may be $x$, $x+2$, $e^x$, etc.)?"
       },
       {
         "stepNumber": 3,
-        "instruction": "Substitute back u.",
-        "pitfall": "Leaving answer in terms of u.",
-        "check": "Is it a function of x?"
+        "instruction": "Apply the correct formula. For arctan: $\\frac{1}{a}\\arctan\\frac{u}{a} + C$. For arcsin: $\\arcsin\\frac{u}{a} + C$. Note: arctan has a $\\frac{1}{a}$ coefficient; arcsin does NOT.",
+        "pitfall": "Forgetting the $\\frac{1}{a}$ factor for arctan is the #1 exam mistake with this technique. Fix: memorize the mnemonic: 'arcTAN gets 1/a, arcSIN does not.' Verify by differentiating your answer.",
+        "check": "For arctan: did you include $\\frac{1}{a}$ out front? Differentiate: $\\frac{d}{dx}\\left[\\frac{1}{a}\\arctan\\frac{x}{a}\\right] = \\frac{1}{a} \\cdot \\frac{1}{1+(x/a)^2} \\cdot \\frac{1}{a} = \\frac{1}{a^2+x^2}$ ✓"
+      },
+      {
+        "stepNumber": 4,
+        "instruction": "If $u$ was a substitution (e.g., $u = x + 3$ from completing the square), make sure the final answer is in terms of $x$.",
+        "pitfall": "Leaving the answer in terms of $u$ instead of back-substituting. Fix: replace $u$ with its original expression before writing the final answer.",
+        "check": "Is the final answer expressed entirely in terms of the original variable $x$?"
       }
     ],
-    "timeEstimate": "1-2 min"
+    "timeEstimate": "2–4 min (3–5 min with completing the square)"
   },
   "commonErrors": [
     {
-      "symptom": "Wrong coefficient",
-      "diagnosis": "Forgot 1/a rule",
-      "fix": "\\int \\frac{1}{a^2+u^2} = \\frac{1}{a}\\arctan(\\frac{u}{a})",
-      "example": "\\int \\frac{1}{9+x^2} = \\arctan(x/3) \\text{ (Missing 1/3)}"
+      "symptom": "Missing the $\\frac{1}{a}$ coefficient for arctan — answer is off by a factor",
+      "diagnosis": "Applied the arctan formula without the leading $\\frac{1}{a}$",
+      "fix": "$\\int \\frac{du}{a^2+u^2} = \\frac{1}{a}\\arctan\\frac{u}{a} + C$, NOT $\\arctan\\frac{u}{a} + C$. The $1/a$ comes from dividing both numerator and denominator by $a^2$. Verify: differentiate your answer to check.",
+      "example": "$\\int \\frac{dx}{9+x^2} = \\frac{1}{3}\\arctan\\frac{x}{3} + C$. Missing the $\\frac{1}{3}$ is a 2-point deduction on most exams."
     },
     {
-      "symptom": "Used wrong function",
-      "diagnosis": "Confused Arcsin and Arctan",
-      "fix": "Root -> Arcsin. No Root -> Arctan.",
-      "example": "\\int \\frac{1}{\\sqrt{1-x^2}} = \\arctan x \\text{ (WRONG)}"
+      "symptom": "Used arctan when arcsin is needed (or vice versa)",
+      "diagnosis": "Confused the two standard forms",
+      "fix": "Key distinction: **square root of a DIFFERENCE** → arcsin. **No root, SUM of squares** → arctan. Memorize: '$\\sqrt{a^2-u^2}$ gets $\\sin^{-1}$, $a^2+u^2$ gets $\\tan^{-1}$.'",
+      "example": "$\\int \\frac{dx}{\\sqrt{1-x^2}} = \\arcsin x + C$ (NOT $\\arctan x$). $\\int \\frac{dx}{1+x^2} = \\arctan x + C$ (NOT $\\arcsin x$)."
+    },
+    {
+      "symptom": "Didn't recognize inverse trig because the quadratic has a linear term",
+      "diagnosis": "Forgot to complete the square to reveal the standard form",
+      "fix": "For $x^2 + bx + c$: complete the square to get $(x + \\frac{b}{2})^2 + (c - \\frac{b^2}{4})$. Then use $u = x + \\frac{b}{2}$ and $a^2 = c - \\frac{b^2}{4}$.",
+      "example": "$\\int \\frac{dx}{x^2+6x+13}$: complete the square → $(x+3)^2 + 4$. Now $u = x+3$, $a = 2$: $\\frac{1}{2}\\arctan\\frac{x+3}{2} + C$."
+    },
+    {
+      "symptom": "Used inverse trig on an integrand with $x$ in the numerator",
+      "diagnosis": "Didn't split the fraction first",
+      "fix": "When the numerator contains $x$: $\\frac{2x+3}{x^2+4} = \\frac{2x}{x^2+4} + \\frac{3}{x^2+4}$. The first part is u-sub (giving $\\ln$), the second is arctan.",
+      "example": "$\\int \\frac{2x+3}{x^2+4}dx = \\ln(x^2+4) + \\frac{3}{2}\\arctan\\frac{x}{2} + C$."
     }
   ],
   "workedExamples": [
     {
       "difficulty": "Easy",
-      "problem": "\\int \\frac{1}{4+x^2} \\, dx",
+      "problem": "$\\int \\frac{dx}{4+x^2}$",
       "solution": [
         {
           "step": 1,
-          "math": "a^2 = 4 \\implies a = 2",
-          "explanation": "Identify a."
+          "math": "a^2 = 4 \\implies a = 2, \\quad u = x",
+          "explanation": "Identify the standard form: $\\frac{1}{a^2 + u^2}$ with $a^2 = 4$. Take the square root: $a = 2$ (NOT $a = 4$)."
         },
         {
           "step": 2,
-          "math": "\\frac{1}{2} \\arctan(\\frac{x}{2}) + C",
-          "explanation": "Apply formula."
+          "math": "\\frac{1}{2}\\arctan\\frac{x}{2} + C",
+          "explanation": "Apply the arctan formula with the $\\frac{1}{a} = \\frac{1}{2}$ coefficient. Verify: $\\frac{d}{dx}[\\frac{1}{2}\\arctan\\frac{x}{2}] = \\frac{1}{2} \\cdot \\frac{1}{1+(x/2)^2} \\cdot \\frac{1}{2} = \\frac{1}{4+x^2}$ ✓"
         }
       ],
-      "keyInsight": "Standard form recognition.",
-      "timeEstimate": "1 min"
+      "keyInsight": "The $1/a$ coefficient for arctan is the most commonly forgotten detail. Always differentiate to verify.",
+      "timeEstimate": "1–2 min"
+    },
+    {
+      "difficulty": "Medium",
+      "problem": "$\\int \\frac{dx}{x^2+6x+13}$",
+      "solution": [
+        {
+          "step": 1,
+          "math": "x^2 + 6x + 13 = (x+3)^2 + 4",
+          "explanation": "Complete the square: half of 6 is 3, square it to get 9. Then $x^2+6x+9 + 4 = (x+3)^2 + 4$."
+        },
+        {
+          "step": 2,
+          "math": "u = x+3, \\quad a^2 = 4 \\implies a = 2",
+          "explanation": "Identify the substitution: $u = x+3$ (the shifted variable), $a = 2$ (from $a^2 = 4$)."
+        },
+        {
+          "step": 3,
+          "math": "\\frac{1}{2}\\arctan\\frac{x+3}{2} + C",
+          "explanation": "Apply arctan formula: $\\frac{1}{a}\\arctan\\frac{u}{a} = \\frac{1}{2}\\arctan\\frac{x+3}{2}$. The $+C$ completes the answer."
+        }
+      ],
+      "keyInsight": "Completing the square reveals hidden inverse trig integrals. The shifted variable becomes $u$, and the leftover constant becomes $a^2$.",
+      "timeEstimate": "3–4 min"
     }
   ],
   "drillSets": {
     "recognitionDrill": {
-      "title": "Match Form",
+      "title": "Match the Standard Form",
       "questions": [
         {
-          "integral": "\\frac{1}{\\sqrt{1-x^2}}",
-          "options": ["Arcsin", "Arctan", "Arccos", "Log"],
+          "integral": "$\\frac{1}{\\sqrt{1-x^2}}$",
+          "options": [
+            "Arcsin",
+            "Arctan",
+            "Arccos",
+            "Logarithm"
+          ],
           "correctAnswer": 0,
-          "explanation": "Root with difference matches Arcsin."
+          "explanation": "Square root of a difference ($1 - x^2$) → arcsin form with $a = 1$."
+        },
+        {
+          "integral": "$\\frac{1}{x^2+25}$",
+          "options": [
+            "Arcsin",
+            "Arctan",
+            "u-substitution",
+            "Partial fractions"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Sum of squares ($x^2 + 25$), no square root → arctan with $a = 5$. Result: $\\frac{1}{5}\\arctan\\frac{x}{5} + C$."
         }
       ]
     },
     "executionDrill": {
-      "title": "Apply Formula",
+      "title": "Apply the Formula",
       "problems": [
         {
-          "problem": "\\int \\frac{dx}{x^2+3}",
-          "answer": "\\frac{1}{\\sqrt{3}}\\arctan(\\frac{x}{\\sqrt{3}})",
-          "hint": "a = sqrt(3)",
+          "problem": "$\\int \\frac{dx}{x^2+3}$",
+          "answer": "$\\frac{1}{\\sqrt{3}}\\arctan\\frac{x}{\\sqrt{3}} + C$",
+          "hint": "$a^2 = 3 \\implies a = \\sqrt{3}$. Don't forget $1/a$.",
           "difficulty": "Medium"
+        },
+        {
+          "problem": "$\\int \\frac{dx}{\\sqrt{9-x^2}}$",
+          "answer": "$\\arcsin\\frac{x}{3} + C$",
+          "hint": "Arcsin form: $a = 3$. No $1/a$ coefficient for arcsin.",
+          "difficulty": "Easy"
         }
       ]
     },
@@ -108,8 +185,8 @@
       "title": "Hidden Inverse Trig",
       "problems": [
         {
-          "problem": "\\int \\frac{e^x}{1+e^{2x}} \\, dx",
-          "context": "Substitution required first",
+          "problem": "$\\int \\frac{e^x}{1+e^{2x}}\\,dx$",
+          "context": "Substitution $u = e^x$ reveals arctan form: $\\frac{1}{1+u^2}$",
           "primaryTechnique": "inverse_trig",
           "secondaryTechnique": "u_substitution_basic"
         }
@@ -117,16 +194,30 @@
     }
   },
   "cheatSheet": {
-    "oneLiner": "1/(a²+u²) -> (1/a)tan⁻¹(u/a). 1/√(a²-u²) -> sin⁻¹(u/a).",
-    "whenToUse": ["Sum of squares in denom", "Diff of squares in root denom"],
-    "formula": "See above",
-    "quickCheck": "Derivative of arctan(x/a) brings out 1/a?"
+    "oneLiner": "$\\frac{1}{a^2+u^2}$ → $\\frac{1}{a}\\arctan\\frac{u}{a}$. $\\frac{1}{\\sqrt{a^2-u^2}}$ → $\\arcsin\\frac{u}{a}$. Arctan gets $1/a$, arcsin does NOT.",
+    "whenToUse": [
+      "Sum of squares in denominator (arctan)",
+      "Square root of difference in denominator (arcsin)",
+      "After completing the square reveals one of these forms",
+      "After partial fractions leaves an irreducible quadratic"
+    ],
+    "formula": "$\\int \\frac{du}{a^2+u^2} = \\frac{1}{a}\\arctan\\frac{u}{a} + C$, $\\int \\frac{du}{\\sqrt{a^2-u^2}} = \\arcsin\\frac{u}{a} + C$",
+    "quickCheck": "Differentiate your answer. For arctan, you should recover $\\frac{1}{a^2+u^2}$. For arcsin, $\\frac{1}{\\sqrt{a^2-u^2}}$."
   },
-  "patternConnections": ["Completing the Square", "Irreducible Quadratics"],
+  "patternConnections": [
+    "Completing the Square",
+    "Irreducible Quadratics",
+    "Partial Fractions"
+  ],
   "masteryCriteria": {
-    "recognitionSpeed": "2 seconds",
-    "executionSpeed": "2 minutes",
-    "accuracyTarget": "100%",
-    "selfCheckQuestions": ["Did I include 1/a?", "Did I identify u correctly?"]
+    "recognitionSpeed": "Identify arctan vs arcsin form within 3 seconds by checking: root → arcsin, no root → arctan",
+    "executionSpeed": "Apply the formula in under 2 minutes; with completing the square, under 4 minutes",
+    "accuracyTarget": "100% on the $1/a$ coefficient for arctan — this is the most common exam mistake",
+    "selfCheckQuestions": [
+      "Did I identify $a$ correctly as $\\sqrt{\\text{constant}}$, not the constant itself?",
+      "Root of difference → arcsin? No root, sum of squares → arctan?",
+      "For arctan: did I include the $\\frac{1}{a}$ coefficient in front?",
+      "If the quadratic had a linear term, did I complete the square first?"
+    ]
   }
 }

@@ -3,81 +3,132 @@
   "displayName": "Completing the Square (Pre-Integration)",
   "recognition": {
     "visualSignals": [
-      "Quadratic ax^2+bx+c inside a square root",
-      "Quadratic in denominator that doesn't factor (irreducible)",
-      "Need to match form x^2 + a^2 or x^2 - a^2"
+      "Quadratic expression $ax^2 + bx + c$ inside a square root: $\\sqrt{x^2 + 6x + 13}$ requiring trigonometric substitution",
+      "Irreducible quadratic in the denominator: $\\frac{1}{x^2 + 4x + 5}$ where the quadratic doesn't factor over the reals",
+      "Need to match standard forms for inverse trig or trig substitution: $x^2 + a^2$, $x^2 - a^2$, or $a^2 - x^2$",
+      "Quadratic with a linear term (bx where b ≠ 0) that prevents direct application of standard formulas"
     ],
     "verbalTriggers": [
       "Complete the square",
       "Shift the variable",
-      "Standard trig sub form"
+      "Put in standard form",
+      "Prepare for trigonometric substitution",
+      "Rewrite as a perfect square plus constant"
     ],
     "nonExamples": [
-      "x^2 + 4 (Already standard)",
-      "x^2 + 2x + 1 (Factors to (x+1)^2 perfect square)"
+      "$x^2 + 4$ — Already in standard form $x^2 + a^2$ with a=2; no completion needed",
+      "$x^2 + 2x + 1$ — Factors as $(x+1)^2$, a perfect square; already completed",
+      "$\\frac{1}{x^2 - 9}$ — Factors as $\\frac{1}{(x-3)(x+3)}$; use partial fractions, not completing the square",
+      "$\\sqrt{4 - x^2}$ — Already in standard form $\\sqrt{a^2 - x^2}$ with a=2; ready for trig sub directly"
     ]
   },
   "algorithm": {
     "decisionTree": [
       {
-        "question": "Is there a linear term (bx)?",
-        "ifYes": "Complete the square",
-        "ifNo": "Already in standard form"
+        "question": "Is there a linear term (bx term where b ≠ 0)?",
+        "ifYes": "Complete the square — the quadratic is not in standard form",
+        "ifNo": "Already in standard form; proceed with appropriate technique (trig sub, arctan, etc.)"
       }
     ],
     "steps": [
       {
         "stepNumber": 1,
-        "instruction": "Factor out coefficient 'a' if a != 1.",
-        "pitfall": "Completing the square while x^2 has a coefficient.",
-        "check": "Coefficient of x^2 inside parens must be 1."
+        "instruction": "Factor out the leading coefficient 'a' from the x² and x terms if a ≠ 1. Leave the constant term c outside for now.",
+        "pitfall": "Trying to complete the square while the x² coefficient is not 1. Fix: Factor out 'a' first, creating $a(x^2 + \\frac{b}{a}x) + c$.",
+        "check": "Is the coefficient of x² inside the parentheses equal to 1?"
       },
       {
         "stepNumber": 2,
-        "instruction": "Add and subtract (b/2)^2.",
-        "pitfall": "Forgetting to distribute the outer coefficient when subtracting.",
-        "check": "Does expanding return the original quadratic?"
+        "instruction": "Take half of the x-coefficient (b/2 or b/(2a) if you factored), square it, and add AND subtract this value inside the parentheses.",
+        "pitfall": "Adding the square but forgetting to subtract it, changing the value of the expression. Fix: (+ term) - (same term) = 0, so the expression value is unchanged.",
+        "check": "Did I both add AND subtract $(b/2)^2$ (or $(b/2a)^2$ inside the factored form)?"
       },
       {
         "stepNumber": 3,
-        "instruction": "Rewrite as (x + b/2)^2 + K.",
-        "pitfall": "Sign errors in the constant K.",
-        "check": "K should be c - (b/2)^2."
+        "instruction": "Group the first three terms as a perfect square: $(x + b/2)^2$ or $a(x + b/2a)^2$. Combine the remaining constant terms.",
+        "pitfall": "Sign errors when distributing the outer coefficient 'a' to the subtracted term. Fix: Distribute 'a' to BOTH the perfect square and the subtracted constant.",
+        "check": "Does expanding $(x + b/2)^2 + K$ return the original quadratic? Verify by FOIL."
+      },
+      {
+        "stepNumber": 4,
+        "instruction": "Simplify to the form $a(x + h)^2 + k$ or identify the pattern for substitution: $(x-h)^2 \\pm a^2$.",
+        "pitfall": "Confusing $(x + h)^2$ with $(x - h)^2$ — watch the sign! If you have $x^2 - 6x$, half of -6 is -3, giving $(x - 3)^2$. Fix: The sign in the binomial matches the sign of half the linear coefficient.",
+        "check": "Is the final form $(x + h)^2 + k$ where h = b/2? Verify: $(x + 3)^2 = x^2 + 6x + 9$, so $(x + 3)^2 - 9 = x^2 + 6x$."
       }
     ],
-    "timeEstimate": "2-3 min"
+    "timeEstimate": "2–3 min"
   },
   "commonErrors": [
     {
-      "symptom": "Wrong constant term",
-      "diagnosis": "Forgot to subtract the term added",
-      "fix": "+ (b/2)^2 - (b/2)^2.",
-      "example": "x^2+6x -> (x+3)^2 (Missing -9)"
+      "symptom": "Wrong constant term in final answer",
+      "diagnosis": "Forgot to subtract the term that was added, or didn't distribute the leading coefficient 'a' to the subtracted term",
+      "fix": "When factoring out 'a', remember it multiplies everything inside: $a[(x + b/2a)^2 - (b/2a)^2] + c = a(x + b/2a)^2 - a(b/2a)^2 + c$.",
+      "example": "For $2x^2 + 8x + 3$: Factor to $2(x^2 + 4x) + 3$, add/subtract 4 inside: $2[(x+2)^2 - 4] + 3 = 2(x+2)^2 - 8 + 3 = 2(x+2)^2 - 5$."
+    },
+    {
+      "symptom": "Sign error in the binomial",
+      "diagnosis": "Wrote $(x - h)^2$ when it should be $(x + h)^2$ or vice versa",
+      "fix": "The binomial sign matches half the linear coefficient. For $x^2 - 6x$, half of -6 is -3, so use $(x - 3)^2$. For $x^2 + 6x$, use $(x + 3)^2$.",
+      "example": "$x^2 - 4x + 5 = (x - 2)^2 + 1$, NOT $(x + 2)^2 + 1$. Check: $(x-2)^2 = x^2 - 4x + 4$, so $(x-2)^2 + 1 = x^2 - 4x + 5$. ✓"
+    },
+    {
+      "symptom": "Incorrect final form for trig substitution",
+      "diagnosis": "Didn't recognize which standard form the completed square matches",
+      "fix": "After completing the square, identify the pattern: $(x+h)^2 + a^2$ → use $x+h = a\\tan\\theta$; $(x+h)^2 - a^2$ → use $x+h = a\\sec\\theta$; $a^2 - (x+h)^2$ → use $x+h = a\\sin\\theta$.",
+      "example": "$x^2 + 2x + 5 = (x+1)^2 + 4 = (x+1)^2 + 2^2$. This matches $u^2 + a^2$ with $u = x+1$, $a = 2$."
     }
   ],
   "workedExamples": [
     {
       "difficulty": "Easy",
-      "problem": "Rewrite x^2 + 6x + 13",
+      "problem": "Rewrite $x^2 + 6x + 13$ in completed square form",
       "solution": [
         {
           "step": 1,
-          "math": "b=6, b/2=3, (b/2)^2=9",
-          "explanation": "Identify half-b squared."
+          "math": "b = 6, \\quad \\frac{b}{2} = 3, \\quad \\left(\\frac{b}{2}\\right)^2 = 9",
+          "explanation": "Identify the linear coefficient b=6. Take half to get 3, then square to get 9. This is the value we will add and subtract."
         },
         {
           "step": 2,
-          "math": "(x^2 + 6x + 9) - 9 + 13",
-          "explanation": "Add and subtract 9."
+          "math": "x^2 + 6x + 9 - 9 + 13 = (x^2 + 6x + 9) + 4",
+          "explanation": "Add and subtract 9. Group the first three terms — they form a perfect square. The remaining constants combine to +4."
         },
         {
           "step": 3,
-          "math": "(x+3)^2 + 4",
-          "explanation": "Factor and simplify."
+          "math": "(x + 3)^2 + 4",
+          "explanation": "Factor the perfect square trinomial. The final form is $(x + 3)^2 + 2^2$, matching the standard form $u^2 + a^2$ for trigonometric substitution."
         }
       ],
-      "keyInsight": "Now fits form u^2 + a^2 for Trig Sub.",
+      "keyInsight": "The completed square $(x+3)^2 + 4$ tells us to use the substitution $x + 3 = 2\\tan\\theta$ when this appears under a square root or in a denominator.",
       "timeEstimate": "2 min"
+    },
+    {
+      "difficulty": "Medium",
+      "problem": "Complete the square for $2x^2 - 8x + 7$",
+      "solution": [
+        {
+          "step": 1,
+          "math": "2(x^2 - 4x) + 7",
+          "explanation": "Factor out the leading coefficient 2 from the x² and x terms. The constant 7 stays outside for now."
+        },
+        {
+          "step": 2,
+          "math": "b = -4, \\quad \\frac{b}{2} = -2, \\quad \\left(\\frac{b}{2}\\right)^2 = 4",
+          "explanation": "Inside the parentheses, the linear coefficient is -4. Half of -4 is -2, and squaring gives 4."
+        },
+        {
+          "step": 3,
+          "math": "2[(x^2 - 4x + 4) - 4] + 7 = 2(x - 2)^2 - 8 + 7",
+          "explanation": "Add and subtract 4 inside the brackets. Factor the perfect square. CRITICAL: Distribute the 2 to the -4, giving -8."
+        },
+        {
+          "step": 4,
+          "math": "2(x - 2)^2 - 1",
+          "explanation": "Combine the constants: -8 + 7 = -1. The final form is $2(x-2)^2 - 1$, which can be written as $2[(x-2)^2 - \\frac{1}{2}]$ for substitution purposes."
+        }
+      ],
+      "keyInsight": "When a ≠ 1, the outer coefficient must be distributed to the subtracted constant term. This is the most common source of errors.",
+      "timeEstimate": "3 min"
     }
   ],
   "drillSets": {
@@ -86,9 +137,12 @@
       "questions": [
         {
           "integral": "\\frac{1}{\\sqrt{x^2+2x}}",
-          "options": ["Yes", "No"],
+          "options": [
+            "Yes",
+            "No"
+          ],
           "correctAnswer": 0,
-          "explanation": "Has 2x term. Needs completing."
+          "explanation": "Has 2x term. Needs completing to get $(x+1)^2 - 1$ for trig sub."
         }
       ]
     },
@@ -96,9 +150,9 @@
       "title": "Complete it",
       "problems": [
         {
-          "problem": "Complete square for x^2-4x",
-          "answer": "(x-2)^2 - 4",
-          "hint": "Half of -4 is -2. Square is 4.",
+          "problem": "Complete square for x²-4x",
+          "answer": "(x-2)² - 4",
+          "hint": "Half of -4 is -2. Square is 4. Add and subtract 4.",
           "difficulty": "Easy"
         }
       ]
@@ -116,16 +170,29 @@
     }
   },
   "cheatSheet": {
-    "oneLiner": "Turn ax^2+bx+c into a(x+h)^2 + k.",
-    "whenToUse": ["Quadratic denominators/roots with linear terms"],
-    "formula": "(x + b/2)^2 + (c - b^2/4)",
-    "quickCheck": "Expand it back."
+    "oneLiner": "Turn $ax^2 + bx + c$ into $a(x+h)^2 + k$ by adding and subtracting $(b/2)^2$.",
+    "whenToUse": [
+      "Quadratic denominators/roots with linear terms",
+      "Preparing for trigonometric substitution",
+      "Irreducible quadratics that need standard form"
+    ],
+    "formula": "$a(x + \\frac{b}{2a})^2 + (c - \\frac{b^2}{4a})$",
+    "quickCheck": "Expand it back — does it return the original quadratic?"
   },
-  "patternConnections": ["Trig Substitution Setup", "Irreducible Quadratics"],
+  "patternConnections": [
+    "Trigonometric Substitution Setup",
+    "Irreducible Quadratics",
+    "Arctan Form ($\\int \\frac{1}{x^2+a^2}\\,dx$)"
+  ],
   "masteryCriteria": {
-    "recognitionSpeed": "2 seconds",
-    "executionSpeed": "2 minutes",
-    "accuracyTarget": "100%",
-    "selfCheckQuestions": ["Did I halve b correctly?", "Did I subtract the square?"]
+    "recognitionSpeed": "Identify the need for completing the square within 2 seconds by checking for a linear term in a quadratic",
+    "executionSpeed": "Complete the square accurately in under 2 minutes, including cases where a ≠ 1",
+    "accuracyTarget": "100% — algebraic errors here propagate through the entire problem",
+    "selfCheckQuestions": [
+      "Did I factor out the leading coefficient 'a' if a ≠ 1 before completing the square?",
+      "Did I add AND subtract $(b/2)^2$ (not just add)?",
+      "Did I distribute the leading coefficient 'a' to the subtracted constant term?",
+      "Did I verify by expanding $(x+h)^2 + k$ back to the original $ax^2 + bx + c$?"
+    ]
   }
 }

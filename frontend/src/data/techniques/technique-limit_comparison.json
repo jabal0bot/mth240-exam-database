@@ -3,61 +3,76 @@
   "displayName": "Limit Comparison Test (LCT)",
   "recognition": {
     "visualSignals": [
-      "Rational function in improper integral \\int_1^\\infty",
-      "Messy polynomials where direct comparison inequality is hard",
-      "Ratio of dominant terms is easy to find"
+      "Rational function in an improper integral: $\\int_1^\\infty \\frac{P(x)}{Q(x)}\\,dx$ where $P$ and $Q$ are polynomials",
+      "Complex rational expressions where constructing a direct inequality for the Comparison Test is difficult or messy",
+      "Ratio of dominant terms is easy to identify: $\\frac{x^n}{x^m}$ simplifies to a clean power of $x$",
+      "Integrand is eventually positive (check for $x > N$ where the function stays above the x-axis)"
     ],
     "verbalTriggers": [
       "Behaves like...",
       "Limit comparison",
-      "Determine convergence"
+      "Determine convergence",
+      "Asymptotically equivalent to"
     ],
     "nonExamples": [
-      "\\int e^{-x} \\, dx (Direct evaluation)",
-      "\\int \\frac{\\sin x}{x} \\, dx (Not positive, requires Dirichlet or other tests)"
+      "$\\int e^{-x}\\,dx$ — Direct evaluation works immediately; no comparison needed",
+      "$\\int \\frac{\\sin x}{x}\\,dx$ — Not eventually positive (oscillates); requires Dirichlet test or other methods",
+      "$\\int_0^1 \\frac{1}{\\sqrt{x}}\\,dx$ — Type 2 improper integral at finite bound; use p-test directly"
     ]
   },
   "algorithm": {
     "decisionTree": [
       {
-        "question": "Is the integrand positive?",
-        "ifYes": "Proceed",
-        "ifNo": "LCT requires positive terms (check range)"
+        "question": "Is the integrand eventually positive for large $x$?",
+        "ifYes": "Proceed to find comparison function",
+        "ifNo": "LCT requires positive terms — consider absolute convergence or other tests"
       },
       {
-        "question": "Can I find a simple g(x)?",
-        "ifYes": "Use dominant terms",
-        "ifNo": "Try DCT"
+        "question": "Can I identify a simple $g(x)$ by dominant term analysis?",
+        "ifYes": "Use dominant terms to form $g(x) = \\frac{\\text{lead}(P)}{\\text{lead}(Q)}$",
+        "ifNo": "Try Direct Comparison Test or another approach"
       }
     ],
     "steps": [
       {
         "stepNumber": 1,
-        "instruction": "Identify g(x) by keeping highest powers of top and bottom.",
-        "pitfall": "Including lower order terms.",
-        "check": "g(x) should look like 1/x^p."
+        "instruction": "Identify $g(x)$ by keeping only the highest power terms in numerator and denominator: $\\frac{a_n x^n}{b_m x^m}$.",
+        "pitfall": "Including lower-order terms or factoring incorrectly. Fix: Strip away everything except the leading terms — the lower powers become negligible at infinity.",
+        "check": "Does $g(x)$ simplify to $\\frac{C}{x^p}$ for some constant $C$ and power $p$?"
       },
       {
         "stepNumber": 2,
-        "instruction": "Calculate L = lim(x->inf) f(x)/g(x).",
-        "pitfall": "Getting L=0 or Inf (inconclusive usually).",
-        "check": "L should be a positive finite constant (often 1)."
+        "instruction": "Calculate $L = \\lim_{x \\to \\infty} \\frac{f(x)}{g(x)}$ using algebraic simplification.",
+        "pitfall": "Getting $L = 0$ or $L = \\infty$ (inconclusive). Fix: This means your $g(x)$ was not the correct dominant behavior — the powers were wrong. Re-examine the leading terms.",
+        "check": "Is $0 < L < \\infty$? The limit should be a positive finite constant (often exactly 1)."
       },
       {
         "stepNumber": 3,
-        "instruction": "Conclude: Both converge or both diverge.",
-        "pitfall": "Forgetting to state the behavior of g(x).",
-        "check": "Does g(x) converge by p-test?"
+        "instruction": "Apply the LCT conclusion: $f$ and $g$ share the same convergence behavior — both converge or both diverge.",
+        "pitfall": "Forgetting to explicitly state the convergence/divergence of $g(x)$ itself. Fix: Apply the p-test to $g(x) = \\frac{C}{x^p}$: converges if $p > 1$, diverges if $p \\leq 1$.",
+        "check": "Did I verify the p-test condition for $g(x)$ and state the final conclusion clearly?"
       }
     ],
     "timeEstimate": "4-6 min"
   },
   "commonErrors": [
     {
-      "symptom": "Limit is 0 or Infinity",
-      "diagnosis": "Chosen g(x) was not the dominant behavior",
-      "fix": "Re-evaluate dominant terms.",
-      "example": "f=1/(x^2+x), g=1/x -> L=0. g should be 1/x^2."
+      "symptom": "Limit evaluates to 0 or Infinity",
+      "diagnosis": "The chosen $g(x)$ does not capture the dominant behavior of $f(x)$ — the degree difference was misidentified",
+      "fix": "Re-examine: if $L = 0$, your $g(x)$ grows too fast (denominator degree too high). If $L = \\infty$, your $g(x)$ grows too slow.",
+      "example": "For $f(x) = \\frac{1}{x^2+x}$, choosing $g(x) = \\frac{1}{x}$ gives $L = 0$. The correct $g(x) = \\frac{1}{x^2}$ gives $L = 1$."
+    },
+    {
+      "symptom": "Wrong conclusion about convergence",
+      "diagnosis": "Applied the p-test rule incorrectly or confused the boundary case $p = 1$",
+      "fix": "Memorize: For $\\int_1^\\infty \\frac{1}{x^p}\\,dx$: converges if $p > 1$, diverges if $p \\leq 1$. The boundary $p = 1$ (harmonic) always diverges.",
+      "example": "$\\int_1^\\infty \\frac{1}{x^{0.9}}\\,dx$ diverges even though $0.9$ is close to 1. You need $p > 1$ strictly."
+    },
+    {
+      "symptom": "LCT seems to apply but conclusion is invalid",
+      "diagnosis": "Forgot to verify the positive-term requirement — the integrand may change signs",
+      "fix": "Check that $f(x) > 0$ for all sufficiently large $x$. If the function oscillates, LCT does not apply.",
+      "example": "$\\int_1^\\infty \\frac{\\cos x}{x}\\,dx$ — cannot use LCT because $\\cos x$ changes sign infinitely often."
     }
   ],
   "workedExamples": [
@@ -68,26 +83,54 @@
         {
           "step": 1,
           "math": "g(x) = \\frac{x}{x^3} = \\frac{1}{x^2}",
-          "explanation": "Dominant terms."
+          "explanation": "Identify dominant terms: numerator behaves like $x$, denominator like $x^3$. The ratio gives $g(x) = 1/x^2$, which is a p-integral with $p = 2$."
         },
         {
           "step": 2,
-          "math": "L = \\lim_{x \\to \\infty} \\frac{x/(x^3+1)}{1/x^2} = \\lim \\frac{x^3}{x^3+1} = 1",
-          "explanation": "Calculate limit."
+          "math": "L = \\lim_{x \\to \\infty} \\frac{x/(x^3+1)}{1/x^2} = \\lim_{x \\to \\infty} \\frac{x^3}{x^3+1} = \\lim_{x \\to \\infty} \\frac{1}{1+1/x^3} = 1",
+          "explanation": "Compute the ratio limit. Multiply by $x^2/x^2$ and simplify. As $x \\to \\infty$, the $+1$ in the denominator becomes negligible."
         },
         {
           "step": 3,
           "math": "0 < 1 < \\infty",
-          "explanation": "Check finite positive."
+          "explanation": "Verify that $L$ is finite and positive. This confirms that $f$ and $g$ are 'asymptotically equivalent' and share convergence behavior."
         },
         {
           "step": 4,
-          "math": "\\int \\frac{1}{x^2} \\text{ converges (p=2). So f(x) converges.}",
-          "explanation": "Conclusion."
+          "math": "\\int_1^\\infty \\frac{1}{x^2}\\,dx \\text{ converges (}p=2 > 1\\text{). Therefore } \\int_1^\\infty \\frac{x}{x^3+1}\\,dx \\text{ converges.}",
+          "explanation": "Apply p-test to $g(x)$: since $p = 2 > 1$, the integral converges. By LCT, the original integral converges as well."
         }
       ],
-      "keyInsight": "Behaves exactly like 1/x^2 at infinity.",
+      "keyInsight": "The function behaves exactly like $1/x^2$ at infinity — the $+1$ in the denominator is irrelevant for convergence determination.",
       "timeEstimate": "3-4 min"
+    },
+    {
+      "difficulty": "Hard",
+      "problem": "\\int_1^\\infty \\frac{\\sqrt{x^3+1}}{x^2+3x+5} \\, dx",
+      "solution": [
+        {
+          "step": 1,
+          "math": "\\sqrt{x^3+1} \\sim x^{3/2}, \\quad x^2+3x+5 \\sim x^2",
+          "explanation": "Identify dominant terms in numerator and denominator. The square root of $x^3$ is $x^{3/2}$."
+        },
+        {
+          "step": 2,
+          "math": "g(x) = \\frac{x^{3/2}}{x^2} = \\frac{1}{x^{1/2}} = \\frac{1}{\\sqrt{x}}",
+          "explanation": "Form the comparison function by taking the ratio of dominant terms. This simplifies to $1/x^{1/2}$, so $p = 1/2$."
+        },
+        {
+          "step": 3,
+          "math": "L = \\lim_{x \\to \\infty} \\frac{\\sqrt{x^3+1}/(x^2+3x+5)}{1/\\sqrt{x}} = \\lim_{x \\to \\infty} \\frac{\\sqrt{x^4+x}}{x^2+3x+5} = 1",
+          "explanation": "The limit calculation shows the ratio approaches 1. The dominant behavior is correctly captured."
+        },
+        {
+          "step": 4,
+          "math": "\\int_1^\\infty \\frac{1}{x^{1/2}}\\,dx \\text{ diverges (}p=1/2 \\leq 1\\text{). Therefore the original diverges.}",
+          "explanation": "Since $p = 1/2 < 1$, the comparison integral diverges. By LCT, the original integral diverges as well."
+        }
+      ],
+      "keyInsight": "Roots become fractional powers: $\\sqrt{x^3} = x^{3/2}$. Track exponents carefully when dominant terms involve roots.",
+      "timeEstimate": "5-6 min"
     }
   ],
   "drillSets": {
@@ -96,9 +139,14 @@
       "questions": [
         {
           "integral": "\\frac{x^2+1}{x^4+3x}",
-          "options": ["1/x", "1/x^2", "1/x^3", "1/x^4"],
+          "options": [
+            "1/x",
+            "1/x^2",
+            "1/x^3",
+            "1/x^4"
+          ],
           "correctAnswer": 1,
-          "explanation": "x^2/x^4 = 1/x^2."
+          "explanation": "$x^2/x^4 = 1/x^2$, so $p = 2 > 1$ suggests convergence."
         }
       ]
     },
@@ -106,9 +154,9 @@
       "title": "Limit Calc",
       "problems": [
         {
-          "problem": "Limit of (1+x^2)/x^2 at infinity",
+          "problem": "Limit of $(1+x^2)/x^2$ at infinity",
           "answer": "1",
-          "hint": "Divide by x^2",
+          "hint": "Divide numerator and denominator by $x^2$",
           "difficulty": "Easy"
         }
       ]
@@ -126,16 +174,27 @@
     }
   },
   "cheatSheet": {
-    "oneLiner": "Take ratio of function to its dominant term. If limit constant, they share fate.",
-    "whenToUse": ["Rational functions", "Improper integrals"],
-    "formula": "L = lim f/g",
-    "quickCheck": "Is 0 < L < inf?"
+    "oneLiner": "Take ratio of function to its dominant term. If limit is a positive constant, they share fate (both converge or both diverge).",
+    "whenToUse": [
+      "Rational functions in improper integrals",
+      "When direct comparison inequality is hard to establish"
+    ],
+    "formula": "L = \\lim_{x \\to \\infty} \\frac{f(x)}{g(x)}, \\quad 0 < L < \\infty \\implies \\text{same convergence}",
+    "quickCheck": "Is $0 < L < \\infty$? Did you apply p-test to $g(x)$?"
   },
-  "patternConnections": ["Comparison Test", "Improper Integrals"],
+  "patternConnections": [
+    "Comparison Test",
+    "Improper Integrals"
+  ],
   "masteryCriteria": {
-    "recognitionSpeed": "5 seconds",
-    "executionSpeed": "5 minutes",
-    "accuracyTarget": "100% conclusion",
-    "selfCheckQuestions": ["Did I prove L is finite positive?", "Did I check g(x)?"]
+    "recognitionSpeed": "Identify LCT applicability within 5 seconds: rational function, improper integral, eventually positive",
+    "executionSpeed": "Complete full LCT analysis in under 5 minutes",
+    "accuracyTarget": "100% correct conclusion with proper justification",
+    "selfCheckQuestions": [
+      "Did I choose a comparison function $g(x)$ whose convergence/divergence I already know (typically $C/x^p$)?",
+      "Did I compute $L = \\lim_{x \\to \\infty} f(x)/g(x)$ and verify $0 < L < \\infty$?",
+      "Did I correctly apply the p-test to $g(x)$ and state the final conclusion clearly?",
+      "Did I verify that $f(x)$ is eventually positive so that LCT applies?"
+    ]
   }
 }

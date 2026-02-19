@@ -64,6 +64,37 @@ Pipeline stages:
 4. human/agent review queue
 5. publish candidate build to preview
 
+### 1b) LLM-Powered Content Ingestion
+Use an LLM/Perplexity-Pro-style API as a **draft generator** only:
+- **Input sources**: PDF midterms, LaTeX slides, HTML textbook chapters
+- **Extraction pipeline**:
+  1. Convert PDF/HTML → structured text (PyMuPDF, Mammoth, or similar)
+  2. Segment into questions, definitions, theorems, worked examples
+  3. Normalize LaTeX (consistent delimiters, escaping)
+- **Draft generation**:
+  - Input: normalized segments + `course.manifest.json` context
+  - Output: teaching blocks matching premium guidelines:
+    - `goal`, `method`, `commonPitfall`, `check` structure
+    - LaTeX-safe content with correct escaping
+  - LLM prompt template enforces: what/why/pitfall framing, micro-contract checks, difficulty labels
+- **Quality gates** (all must pass before merge):
+  - Schema validators (Zod/JSON Schema)
+  - Math/LaTeX contract tests (no blank renders)
+  - Human/agent review queue for accuracy verification
+  - Content diff review (no unintended field changes)
+
+### 1c) Rapid Course-Adding Flow
+Adding a new course requires only:
+1. Author `course.manifest.json` (course metadata, units, modules)
+2. Point ingestion pipeline at representative midterms, slides, textbook chapters
+3. LLM pipeline proposes initial bundles:
+   - `analysis.json` (topic briefings)
+   - `techniques/*.json` (technique mastery content)
+   - `patterns.json` (pattern workbench data)
+   - `midterm/*.json` (review activities)
+4. Run validators + automated QA suite
+5. Human review, tweak, and publish via admin workflow
+
 ### 2) QA automation suite
 Automate on each course bundle:
 - midterm content coverage report generation

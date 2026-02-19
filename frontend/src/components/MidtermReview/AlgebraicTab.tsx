@@ -48,9 +48,9 @@ export default function AlgebraicTab({ data }: AlgebraicTabProps) {
           </div>
 
           <p className="font-sans text-sm text-ink-black/70 leading-relaxed max-w-3xl">
-            Master these algebraic techniques to avoid the most common errors on the midterm.
-            Each technique includes step-by-step guidance and explains why students typically struggle.
-            Review the common mistakes section to build defensive habits.
+            These are the algebra moves that cost the most marks on midterms. Each technique card shows <strong>when</strong> to
+            reach for it, <strong>how</strong> it works step-by-step, and <strong>why</strong> students lose points.
+            The common mistakes section below is your pre-exam checklist — scan it before every practice session.
           </p>
         </div>
 
@@ -128,10 +128,10 @@ export default function AlgebraicTab({ data }: AlgebraicTabProps) {
           </div>
           <div>
             <p className="font-sans text-sm text-ink-black/80 leading-relaxed">
-              <strong className="text-ink-black">Study Tip:</strong>{' '}
-              Practice each technique with at least 3 different problems before the exam.
-              The mistakes shown here represent the most common point deductions on midterms.
-              When you encounter a problem, mentally check against these pitfalls before starting your solution.
+              <strong className="text-ink-black">Defensive habit:</strong>{' '}
+              Before writing your final answer on the exam, mentally run through the mistake alerts above.
+              Most midterm point deductions come from these exact errors — a 10-second mental check can save 3-5 marks.
+              When practicing, deliberately trigger each mistake once so you recognize the symptom immediately.
             </p>
           </div>
         </div>

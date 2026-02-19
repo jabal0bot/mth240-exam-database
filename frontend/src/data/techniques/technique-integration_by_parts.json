@@ -3,75 +3,81 @@
   "displayName": "Integration by Parts (Standard)",
   "recognition": {
     "visualSignals": [
-      "Integrand is a product of two dissimilar functions (e.g., Algebraic × Exponential)",
-      "Single logarithmic function: \\ln(x)",
-      "Single inverse trigonometric function: \\arctan(x), \\arcsin(x)",
-      "Integrand matches \\int u \\, dv structure where differentiation simplifies u"
+      "Integrand is a product of two dissimilar function types (e.g., polynomial × exponential, polynomial × trig)",
+      "Single logarithmic function: $\\ln(x)$, $\\ln(x^2+1)$",
+      "Single inverse trig function: $\\arctan(x)$, $\\arcsin(x)$",
+      "Integrand looks like it came from the product rule: $\\int u\\,dv$ where differentiating $u$ simplifies the product"
     ],
     "verbalTriggers": [
-      "Use the product rule in reverse",
-      "Reduce the power of x",
-      "Apply LIATE rule"
+      "Product rule in reverse",
+      "Use LIATE to choose u and dv",
+      "Reduce the power of x by differentiating"
     ],
     "nonExamples": [
-      "\\int x \\cos(x^2) \\, dx (Use u-substitution: u=x^2)",
-      "\\int e^{2x} \\, dx (Direct integration)",
-      "\\int \\frac{\\ln(x)}{x} \\, dx (Use u-substitution: u=\\ln(x))"
+      "$\\int x \\cos(x^2)\\,dx$ — Use u-substitution ($u = x^2$, the $x$ outside is the derivative of the inside)",
+      "$\\int e^{2x}\\,dx$ — Direct integration ($\\frac{1}{2}e^{2x}$), no product to split",
+      "$\\int \\frac{\\ln(x)}{x}\\,dx$ — Use u-sub ($u = \\ln x$, $du = dx/x$), not IBP"
     ]
   },
   "algorithm": {
     "decisionTree": [
       {
-        "question": "Is there a composition f(g(x)) * g'(x)?",
-        "ifYes": "Use U-Substitution first",
-        "ifNo": "Check for products of different function types"
+        "question": "Is there a composition $f(g(x)) \\cdot g'(x)$ suggesting u-substitution?",
+        "ifYes": "Use u-substitution first — it is simpler than IBP",
+        "ifNo": "Check if the integrand is a product of different function types"
       },
       {
-        "question": "Does one part simplify when differentiated?",
-        "ifYes": "Assign that as u (following LIATE)",
-        "ifNo": "Consider other techniques or Cyclic IBP"
+        "question": "Does one factor simplify when differentiated (e.g., polynomial, log, inverse trig)?",
+        "ifYes": "Assign that as $u$ following LIATE priority. The other factor becomes $dv$.",
+        "ifNo": "Consider Cyclic IBP (Type 3) if the integrand is $e^{ax} \\cdot \\sin/\\cos$, or other techniques"
       }
     ],
     "steps": [
       {
         "stepNumber": 1,
-        "instruction": "Choose u and dv using LIATE priority: Log > InvTrig > Alg > Trig > Exp.",
-        "pitfall": "Choosing dv that is impossible to integrate.",
-        "check": "Is u the first function type from LIATE present in the integral?"
+        "instruction": "Choose $u$ and $dv$ using LIATE priority: **L**og > **I**nverse trig > **A**lgebraic > **T**rig > **E**xponential. The first function type present becomes $u$.",
+        "pitfall": "Choosing $dv$ that you cannot integrate (e.g., $dv = \\ln x\\,dx$). Fix: if you cannot find $v$, swap your choice.",
+        "check": "Is $u$ the highest-priority LIATE function in the integrand?"
       },
       {
         "stepNumber": 2,
-        "instruction": "Compute du (derivative of u) and v (integral of dv).",
-        "pitfall": "Forgetting the dx in the du term.",
-        "check": "Ensure signs are correct when integrating dv (especially for trig)."
+        "instruction": "Compute $du$ (differentiate $u$) and $v$ (integrate $dv$). Write both on the same line before applying the formula.",
+        "pitfall": "Forgetting the chain rule coefficient when integrating $dv = e^{kx}dx$: $v = \\frac{1}{k}e^{kx}$, not $e^{kx}$. Fix: always write $v$ with the $1/k$ factor explicitly.",
+        "check": "Does $du$ have the correct sign? Does $v$ have the correct coefficient?"
       },
       {
         "stepNumber": 3,
-        "instruction": "Apply the formula: \\int u \\, dv = uv - \\int v \\, du.",
-        "pitfall": "Forgetting to subtract the entire integral \\int v \\, du.",
-        "check": "Is the new integral \\int v \\, du simpler than the original?"
+        "instruction": "Apply the formula: $\\int u\\,dv = uv - \\int v\\,du$. The new integral $\\int v\\,du$ must be simpler than the original.",
+        "pitfall": "Forgetting to subtract the *entire* integral $\\int v\\,du$, not just $v \\cdot du$. Fix: use parentheses: $uv - (\\int v\\,du)$.",
+        "check": "Is $\\int v\\,du$ genuinely simpler? If not, you chose wrong — swap $u$ and $dv$."
       }
     ],
-    "timeEstimate": "3-5 min"
+    "timeEstimate": "3–5 min (Easy), 5–8 min (Medium with second IBP)"
   },
   "commonErrors": [
     {
-      "symptom": "The new integral is more complex than the start",
-      "diagnosis": "Incorrect choice of u and dv (reversed LIATE)",
-      "fix": "Swap your u and dv assignments.",
-      "example": "\\text{For } \\int x e^x dx, \\text{ choosing } u=e^x, dv=x dx \\implies \\int x^2 e^x dx"
+      "symptom": "The new integral $\\int v\\,du$ is more complex than the original",
+      "diagnosis": "LIATE violation — $u$ and $dv$ are reversed",
+      "fix": "Swap assignments. If $u = e^x$ and $dv = x\\,dx$ made it worse, try $u = x$, $dv = e^x\\,dx$.",
+      "example": "For $\\int x e^x\\,dx$: choosing $u = e^x, dv = x\\,dx$ gives $\\int \\frac{x^2}{2}e^x\\,dx$ — harder, not simpler."
     },
     {
-      "symptom": "Sign errors in the result",
-      "diagnosis": "Mishandling the subtraction in the formula or integration signs",
-      "fix": "Use parentheses: uv - ( \\int v du )",
-      "example": "uv + \\int v du \\text{ (Wrong formula)}"
+      "symptom": "Sign error in the final answer",
+      "diagnosis": "Dropped the minus sign in $uv - \\int v\\,du$, or mishandled a negative from $v$ (e.g., $v = -\\cos x$)",
+      "fix": "Always use parentheses: $uv - (\\int v\\,du)$. When $v$ is negative, distribute carefully before simplifying.",
+      "example": "For $\\int x\\sin x\\,dx$: $v = -\\cos x$, so $uv = -x\\cos x$ and $-\\int v\\,du = +\\int \\cos x\\,dx$."
     },
     {
-      "symptom": "Missing coefficients",
-      "diagnosis": "Forgetting chain rule in reverse when finding v",
-      "fix": "Divide by the constant k when integrating e^{kx} or \\sin(kx).",
-      "example": "dv = e^{2x}dx \\implies v = e^{2x} \\text{ (Wrong, should be } \\frac{1}{2}e^{2x}\text{)}"
+      "symptom": "Missing coefficients (1/k factors)",
+      "diagnosis": "Forgetting the chain-rule-in-reverse when integrating $e^{kx}$, $\\sin(kx)$, or $\\cos(kx)$",
+      "fix": "When integrating $e^{kx}$, divide by $k$: $v = \\frac{1}{k}e^{kx}$. Same for $\\sin(kx) \\to -\\frac{1}{k}\\cos(kx)$.",
+      "example": "$dv = e^{2x}\\,dx \\implies v = \\frac{1}{2}e^{2x}$, NOT $v = e^{2x}$."
+    },
+    {
+      "symptom": "Stuck on $\\int \\ln x\\,dx$ or $\\int \\arctan x\\,dx$ — don't know what $dv$ is",
+      "diagnosis": "Didn't use the 'hidden 1' trick",
+      "fix": "Write the integrand as $\\ln x \\cdot 1$. Set $u = \\ln x$, $dv = 1\\,dx$, so $v = x$.",
+      "example": "$\\int \\ln x\\,dx = x\\ln x - \\int x \\cdot \\frac{1}{x}\\,dx = x\\ln x - x + C$."
     }
   ],
   "workedExamples": [
@@ -82,31 +88,26 @@
         {
           "step": 1,
           "math": "u = x, \\quad dv = \\sin(x) \\, dx",
-          "explanation": "Follow LIATE: Algebraic (x) comes before Trig (sin x)."
+          "explanation": "LIATE: Algebraic ($x$) has higher priority than Trig ($\\sin x$), so $x$ is $u$."
         },
         {
           "step": 2,
           "math": "du = dx, \\quad v = -\\cos(x)",
-          "explanation": "Differentiate u, Integrate dv. Watch the negative sign on cos."
+          "explanation": "Differentiate $u$: trivial. Integrate $dv$: $\\int \\sin x\\,dx = -\\cos x$. Watch the negative."
         },
         {
           "step": 3,
-          "math": "uv - \\int v \\, du = x(-\\cos(x)) - \\int (-\\cos(x)) \\, dx",
-          "explanation": "Substitute into the IBP formula."
+          "math": "uv - \\int v \\, du = x(-\\cos x) - \\int (-\\cos x) \\, dx",
+          "explanation": "Substitute into the IBP formula. The double negative becomes a plus."
         },
         {
           "step": 4,
-          "math": "-x\\cos(x) + \\int \\cos(x) \\, dx",
-          "explanation": "Pull out the constant (-1)."
-        },
-        {
-          "step": 5,
-          "math": "-x\\cos(x) + \\sin(x) + C",
-          "explanation": "Evaluate the final simple integral."
+          "math": "-x\\cos(x) + \\int \\cos(x) \\, dx = -x\\cos(x) + \\sin(x) + C",
+          "explanation": "The new integral $\\int \\cos x\\,dx = \\sin x$ is elementary — problem solved in one IBP."
         }
       ],
-      "keyInsight": "The algebraic term x differentiates to 1, removing it from the integral.",
-      "timeEstimate": "3-4 min"
+      "keyInsight": "Differentiating $x$ reduces it to 1, removing the algebraic factor from the integral. This is why polynomials should be $u$.",
+      "timeEstimate": "3–4 min"
     },
     {
       "difficulty": "Medium",
@@ -115,31 +116,26 @@
         {
           "step": 1,
           "math": "u = \\ln(x), \\quad dv = 1 \\, dx",
-          "explanation": "Visual trick: Treat \\ln(x) as \\ln(x) \\cdot 1. Log is top priority for u."
+          "explanation": "Hidden 1 trick: treat the integrand as $\\ln(x) \\cdot 1$. Log is top LIATE priority, so $\\ln x$ is $u$."
         },
         {
           "step": 2,
           "math": "du = \\frac{1}{x} \\, dx, \\quad v = x",
-          "explanation": "Differentiate log, integrate 1."
+          "explanation": "Differentiate $\\ln x$ to get $1/x$. Integrate $1\\,dx$ to get $x$."
         },
         {
           "step": 3,
-          "math": "x\\ln(x) - \\int x \\cdot \\frac{1}{x} \\, dx",
-          "explanation": "Apply formula."
+          "math": "x\\ln(x) - \\int x \\cdot \\frac{1}{x} \\, dx = x\\ln(x) - \\int 1 \\, dx",
+          "explanation": "Apply IBP formula. The $x$ and $1/x$ cancel in the new integral — this is why the trick works."
         },
         {
           "step": 4,
-          "math": "x\\ln(x) - \\int 1 \\, dx",
-          "explanation": "Simplify the integrand algebraically (x * 1/x = 1)."
-        },
-        {
-          "step": 5,
           "math": "x\\ln(x) - x + C",
-          "explanation": "Final integration."
+          "explanation": "Integrate the constant 1. This is a standard result worth memorizing."
         }
       ],
-      "keyInsight": "When integrating single logs or inverse trigs, let dv = dx.",
-      "timeEstimate": "4-5 min"
+      "keyInsight": "When there is no obvious $dv$, $dv = 1\\,dx$ (the 'hidden 1') always works. The resulting integral simplifies because differentiating log/inverse trig creates algebraic fractions.",
+      "timeEstimate": "3–4 min"
     },
     {
       "difficulty": "Hard",
@@ -148,41 +144,41 @@
         {
           "step": 1,
           "math": "u = x^2, \\quad dv = e^{3x} \\, dx",
-          "explanation": "Algebraic (x^2) before Exponential."
+          "explanation": "LIATE: Algebraic ($x^2$) before Exponential ($e^{3x}$). Since the polynomial has degree 2, this requires 2 rounds of IBP (or use the Tabular method)."
         },
         {
           "step": 2,
           "math": "du = 2x \\, dx, \\quad v = \\frac{1}{3}e^{3x}",
-          "explanation": "First pass setup."
+          "explanation": "Critical: $\\int e^{3x}\\,dx = \\frac{1}{3}e^{3x}$, not $e^{3x}$. The $1/3$ factor propagates through the rest."
         },
         {
           "step": 3,
-          "math": "\\frac{1}{3}x^2 e^{3x} - \\frac{2}{3} \\int x e^{3x} \\, dx",
-          "explanation": "Apply formula. Note: New integral still requires IBP."
+          "math": "\\frac{x^2}{3}e^{3x} - \\frac{2}{3} \\int x e^{3x} \\, dx",
+          "explanation": "Apply formula. The new integral $\\int x e^{3x}\\,dx$ still has a polynomial factor, so IBP again."
         },
         {
           "step": 4,
-          "math": "u_2 = x, \\quad dv_2 = e^{3x} \\, dx",
-          "explanation": "Setup second IBP for the remaining integral."
+          "math": "u_2 = x, \\; dv_2 = e^{3x}dx \\implies du_2 = dx, \\; v_2 = \\frac{1}{3}e^{3x}",
+          "explanation": "Second IBP: same idea. The polynomial degree drops from 2 to 1 to 0."
         },
         {
           "step": 5,
-          "math": "\\text{Result 2: } \\frac{1}{3}x e^{3x} - \\frac{1}{9}e^{3x}",
-          "explanation": "Perform second IBP (skipping standard steps for brevity)."
+          "math": "\\int x e^{3x} \\, dx = \\frac{x}{3}e^{3x} - \\frac{1}{3}\\int e^{3x}\\,dx = \\frac{x}{3}e^{3x} - \\frac{1}{9}e^{3x}",
+          "explanation": "Second IBP result. The final integral $\\int e^{3x}\\,dx = \\frac{1}{3}e^{3x}$ is direct."
         },
         {
           "step": 6,
-          "math": "\\frac{1}{3}x^2 e^{3x} - \\frac{2}{3} \\left( \\frac{1}{3}x e^{3x} - \\frac{1}{9}e^{3x} \\right) + C",
-          "explanation": "Substitute Result 2 back into equation from Step 3."
+          "math": "\\frac{x^2}{3}e^{3x} - \\frac{2}{3}\\left( \\frac{x}{3}e^{3x} - \\frac{1}{9}e^{3x} \\right) + C",
+          "explanation": "Substitute the second IBP result back. Distribute the $-2/3$ carefully."
         },
         {
           "step": 7,
-          "math": "\\frac{1}{3}x^2 e^{3x} - \\frac{2}{9}x e^{3x} + \\frac{2}{27}e^{3x} + C",
-          "explanation": "Distribute constants carefully."
+          "math": "\\frac{x^2}{3}e^{3x} - \\frac{2x}{9}e^{3x} + \\frac{2}{27}e^{3x} + C = e^{3x}\\left( \\frac{x^2}{3} - \\frac{2x}{9} + \\frac{2}{27} \\right) + C",
+          "explanation": "Simplify. Factor out $e^{3x}$ for a clean answer. For degree-$n$ polynomials, consider the Tabular method instead to avoid all these nested steps."
         }
       ],
-      "keyInsight": "If u is x^n, you must perform IBP n times (or use Tabular method).",
-      "timeEstimate": "6-8 min"
+      "keyInsight": "Each IBP reduces the polynomial degree by 1. For $x^n$, you need $n$ rounds of IBP. The Tabular (D.I.) method organizes all $n$ rounds into a single table.",
+      "timeEstimate": "6–8 min"
     }
   ],
   "drillSets": {
@@ -191,15 +187,25 @@
       "questions": [
         {
           "integral": "\\int x \\cos(x^2) \\, dx",
-          "options": ["Integration by Parts", "u-Substitution", "Partial Fractions", "Trig Identity"],
+          "options": [
+            "Integration by Parts",
+            "u-Substitution",
+            "Partial Fractions",
+            "Trig Identity"
+          ],
           "correctAnswer": 1,
-          "explanation": "Notice the x is the derivative of x^2. This is a u-sub case."
+          "explanation": "The $x$ outside is the derivative of $x^2$ inside $\\cos(x^2)$. This is a u-sub case ($u = x^2$), not IBP."
         },
         {
           "integral": "\\int x^2 \\ln(x) \\, dx",
-          "options": ["Integration by Parts", "u-Substitution", "Power Rule", "Trig Sub"],
+          "options": [
+            "Integration by Parts",
+            "u-Substitution",
+            "Power Rule",
+            "Trig Sub"
+          ],
           "correctAnswer": 0,
-          "explanation": "Product of Algebraic and Logarithm. Classic IBP."
+          "explanation": "Product of Algebraic ($x^2$) and Logarithmic ($\\ln x$). Classic IBP with $u = \\ln x$ (LIATE: L before A)."
         }
       ]
     },
@@ -209,13 +215,13 @@
         {
           "problem": "\\int x e^{-x} \\, dx",
           "answer": "-xe^{-x} - e^{-x} + C",
-          "hint": "Watch the negative sign when integrating e^-x",
+          "hint": "u = x, dv = e^{-x}dx. Watch: v = -e^{-x} (negative!), and -(-e^{-x}) = e^{-x} in the second integral.",
           "difficulty": "Easy"
         },
         {
           "problem": "\\int \\arctan(x) \\, dx",
           "answer": "x\\arctan(x) - \\frac{1}{2}\\ln(1+x^2) + C",
-          "hint": "Let u = arctan(x), dv = dx",
+          "hint": "Hidden 1: u = arctan(x), dv = 1 dx. Then use u-sub (w = 1+x²) on the resulting integral.",
           "difficulty": "Medium"
         }
       ]
@@ -225,24 +231,39 @@
       "problems": [
         {
           "problem": "\\int_{0}^{1} (2t+1)e^{t} \\, dt",
-          "context": "Definite integral evaluation",
+          "context": "Definite integral — apply IBP then evaluate at bounds. Or use tabular for the polynomial.",
           "primaryTechnique": "integration_by_parts",
-          "secondaryTechniques": ["definite_integral"]
+          "secondaryTechniques": [
+            "definite_integral"
+          ]
         }
       ]
     }
   },
   "cheatSheet": {
-    "oneLiner": "Use LIATE to pick u. Differentiation must simplify the product.",
-    "whenToUse": ["Polynomial * Exp/Trig", "Inverse Trigs", "Logarithms"],
+    "oneLiner": "LIATE picks u. Differentiate u, integrate dv. Formula: uv − ∫v du. The new integral must be simpler.",
+    "whenToUse": [
+      "Polynomial × Exp/Trig",
+      "Logarithms (use hidden 1)",
+      "Inverse Trig (use hidden 1)"
+    ],
     "formula": "\\int u \\, dv = uv - \\int v \\, du",
-    "quickCheck": "Differentiate your result; it must return the original integrand."
+    "quickCheck": "Differentiate your final answer — it must return the original integrand."
   },
-  "patternConnections": ["Pre-Substitution IBP", "Cyclic Integration", "Tabular Integration"],
+  "patternConnections": [
+    "Cyclic Integration (Type 3)",
+    "Tabular Integration (D.I. Method)",
+    "Pre-Substitution IBP"
+  ],
   "masteryCriteria": {
-    "recognitionSpeed": "Identify within 5 seconds",
-    "executionSpeed": "Complete in under 5 minutes",
-    "accuracyTarget": "9/10 correct",
-    "selfCheckQuestions": ["Did I pick u according to LIATE?", "Did I remember the minus sign in the formula?"]
+    "recognitionSpeed": "Identify IBP need within 5 seconds by checking LIATE against the integrand",
+    "executionSpeed": "Complete standard IBP in under 5 minutes",
+    "accuracyTarget": "9/10 correct with no sign or coefficient errors",
+    "selfCheckQuestions": [
+      "Did I choose u according to LIATE priority?",
+      "Did I include the 1/k coefficient when integrating e^{kx} or sin(kx)?",
+      "Did I subtract the entire integral (not just part of it)?",
+      "Is the new integral simpler than what I started with?"
+    ]
   }
 }

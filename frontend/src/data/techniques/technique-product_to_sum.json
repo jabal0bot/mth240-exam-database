@@ -3,55 +3,68 @@
   "displayName": "Product-to-Sum Formulas",
   "recognition": {
     "visualSignals": [
-      "Product of sin(Ax) and cos(Bx) with different arguments",
-      "sin(mx)sin(nx)",
-      "cos(mx)cos(nx)"
+      "Product of trig functions with **different** arguments: $\\sin(mx)\\cos(nx)$ where $m \\ne n$",
+      "$\\sin(mx)\\sin(nx)$ or $\\cos(mx)\\cos(nx)$ with different angles",
+      "Cannot use power reduction (powers are 1, not even) or save-one (not same angle)"
     ],
     "verbalTriggers": [
-      "Split the product",
-      "Use product-to-sum identities"
+      "Product-to-sum identity",
+      "Split the product into a sum",
+      "Different angles in a trig product"
     ],
     "nonExamples": [
-      "\\int \\sin(x)\\cos(x) \\, dx (u-sub or double angle)",
-      "\\int \\sin^2(x) \\, dx (Power reduction)"
+      "$\\int \\sin(x)\\cos(x)\\,dx$ — Same angle: use $u$-sub ($u = \\sin x$) or double-angle identity ($\\sin 2x/2$)",
+      "$\\int \\sin^2(x)\\,dx$ — Even power, same angle: use power reduction"
     ]
   },
   "algorithm": {
     "decisionTree": [
       {
-        "question": "Are the angles different (mx vs nx)?",
-        "ifYes": "Use Product-to-Sum",
-        "ifNo": "Use u-sub or power reduction"
+        "question": "Are the angles of the two trig functions **different** ($mx$ vs $nx$, $m \\ne n$)?",
+        "ifYes": "Use product-to-sum formulas to convert the product into a sum of simple trig terms",
+        "ifNo": "Same angle: try $u$-sub, save-one, power reduction, or double-angle identity instead"
       }
     ],
     "steps": [
       {
         "stepNumber": 1,
-        "instruction": "Identify the type: S*C, S*S, or C*C.",
-        "pitfall": "Using the wrong formula signs.",
-        "check": "S*C -> Sin Sum. C*C/S*S -> Cos Sum/Diff."
+        "instruction": "Identify the product type: $\\sin A \\cdot \\cos B$, $\\sin A \\cdot \\sin B$, or $\\cos A \\cdot \\cos B$.",
+        "pitfall": "Using the wrong formula variant. Fix: memorize: $\\sin \\cdot \\cos \\to \\sin$ sum. $\\cos \\cdot \\cos \\to \\cos$ sum. $\\sin \\cdot \\sin \\to \\cos$ difference.",
+        "check": "Which type: SC, SS, or CC?"
       },
       {
         "stepNumber": 2,
-        "instruction": "Apply formula: \\sin A \\cos B = \\frac{1}{2}[\\sin(A-B) + \\sin(A+B)].",
-        "pitfall": "Forgetting the 1/2 factor.",
-        "check": "You should now have a sum of two simple trig functions."
+        "instruction": "Apply the appropriate formula with the $1/2$ factor: $\\sin A\\cos B = \\frac{1}{2}[\\sin(A-B) + \\sin(A+B)]$.",
+        "pitfall": "Forgetting the $1/2$ factor. Fix: all three product-to-sum formulas have a $\\frac{1}{2}$ out front.",
+        "check": "Is there a $1/2$ factor? Are the arguments $(A-B)$ and $(A+B)$?"
       },
       {
         "stepNumber": 3,
-        "instruction": "Integrate each term individually.",
-        "pitfall": "Chain rule errors (dividing by the new coefficient).",
-        "check": "Integral of sin(kx) is -1/k cos(kx)."
+        "instruction": "Integrate each term: $\\int \\sin(kx)\\,dx = -\\frac{1}{k}\\cos(kx)$ and $\\int \\cos(kx)\\,dx = \\frac{1}{k}\\sin(kx)$.",
+        "pitfall": "Forgetting the $1/k$ coefficient when integrating $\\sin(kx)$ or $\\cos(kx)$. Fix: treat as mini $u$-sub.",
+        "check": "Does every integrated term have the $1/k$ factor?"
       }
     ],
-    "timeEstimate": "3-5 min"
+    "timeEstimate": "3–5 min"
   },
   "commonErrors": [
     {
-      "symptom": "Wrong coefficients",
-      "diagnosis": "Forgot to divide by the new angle coefficient",
-      "fix": "Int sin(5x) -> -1/5 cos(5x).",
-      "example": "cos(5x) (WRONG)"
+      "symptom": "Wrong coefficients in the final answer",
+      "diagnosis": "Forgot the $1/k$ factor when integrating $\\sin(kx)$ or $\\cos(kx)$",
+      "fix": "$\\int \\sin(5x)\\,dx = -\\frac{1}{5}\\cos(5x)$, not $-\\cos(5x)$. Divide by the multiplier of $x$.",
+      "example": "$\\int \\cos(5x)\\,dx = \\cos(5x)$ (WRONG — missing $1/5$)."
+    },
+    {
+      "symptom": "Used the wrong formula sign",
+      "diagnosis": "Mixed up the three variants (SC, SS, CC) or the signs within them",
+      "fix": "The three formulas: SC → $\\frac{1}{2}[\\sin(A-B) + \\sin(A+B)]$. CC → $\\frac{1}{2}[\\cos(A-B) + \\cos(A+B)]$. SS → $\\frac{1}{2}[\\cos(A-B) - \\cos(A+B)]$. Note: SS has a minus.",
+      "example": "$\\sin A \\sin B = \\frac{1}{2}[\\cos(A-B) + \\cos(A+B)]$ is WRONG — should be minus for SS."
+    },
+    {
+      "symptom": "Applied product-to-sum to same-angle products",
+      "diagnosis": "Didn't check if angles are different — used P2S when u-sub or power reduction would be faster",
+      "fix": "Before using P2S, verify $m \\neq n$ in $\\sin(mx)\\cos(nx)$. Same angle: use $u$-sub ($u = \\sin x$ or $u = \\cos x$) or double-angle identity instead.",
+      "example": "$\\int \\sin(x)\\cos(x)\\,dx$ should be $u$-sub with $u = \\sin x$, not P2S. The P2S formula works but creates unnecessary complexity."
     }
   ],
   "workedExamples": [
@@ -61,33 +74,37 @@
       "solution": [
         {
           "step": 1,
-          "math": "\\frac{1}{2}[\\sin(3x-2x) + \\sin(3x+2x)]",
-          "explanation": "Apply identity."
+          "math": "\\sin(3x)\\cos(2x) = \\frac{1}{2}[\\sin(3x-2x) + \\sin(3x+2x)] = \\frac{1}{2}[\\sin(x) + \\sin(5x)]",
+          "explanation": "This is $\\sin A \\cdot \\cos B$ type with $A = 3x$, $B = 2x$. Apply the SC formula: $\\frac{1}{2}[\\sin(A-B) + \\sin(A+B)]$."
         },
         {
           "step": 2,
           "math": "\\frac{1}{2} \\int (\\sin(x) + \\sin(5x)) \\, dx",
-          "explanation": "Simplify arguments."
+          "explanation": "The product is now a sum of two simple sine terms. Integrate each separately."
         },
         {
           "step": 3,
-          "math": "\\frac{1}{2} (-\\cos(x) - \\frac{1}{5}\\cos(5x)) + C",
-          "explanation": "Integrate."
+          "math": "\\frac{1}{2} \\left( -\\cos(x) - \\frac{1}{5}\\cos(5x) \\right) + C = -\\frac{\\cos(x)}{2} - \\frac{\\cos(5x)}{10} + C",
+          "explanation": "$\\int \\sin(x)\\,dx = -\\cos(x)$. $\\int \\sin(5x)\\,dx = -\\frac{1}{5}\\cos(5x)$ (divide by 5). Distribute the $1/2$."
         }
       ],
-      "keyInsight": "Turns a hard product into two easy sums.",
-      "timeEstimate": "3-4 min"
+      "keyInsight": "Product-to-sum converts a hard product of trig functions into a sum of simple trig terms that integrate directly. The key is choosing the right formula variant (SC, SS, or CC).",
+      "timeEstimate": "3–4 min"
     }
   ],
   "drillSets": {
     "recognitionDrill": {
-      "title": "Identify Case",
+      "title": "Identify the case",
       "questions": [
         {
           "integral": "\\int \\sin(4x)\\sin(x) \\, dx",
-          "options": ["Product to Sum", "Half Angle", "U-Sub"],
+          "options": [
+            "Product-to-Sum",
+            "Half-Angle",
+            "u-Sub"
+          ],
           "correctAnswer": 0,
-          "explanation": "Different angles (4x vs x)."
+          "explanation": "Different angles ($4x$ vs $x$), both sines: this is the SS variant. $\\frac{1}{2}[\\cos(3x) - \\cos(5x)]$."
         }
       ]
     },
@@ -95,19 +112,19 @@
       "title": "Apply Formula",
       "problems": [
         {
-          "problem": "Rewrite \\cos(3x)\\cos(x)",
+          "problem": "Rewrite $\\cos(3x)\\cos(x)$ as a sum.",
           "answer": "\\frac{1}{2}(\\cos(2x) + \\cos(4x))",
-          "hint": "Cos sum plus Cos diff",
+          "hint": "CC formula: $\\frac{1}{2}[\\cos(A-B) + \\cos(A+B)]$ with $A = 3x, B = x$.",
           "difficulty": "Easy"
         }
       ]
     },
     "examStyleDrill": {
-      "title": "Orthogonality",
+      "title": "Definite Integral with Orthogonality",
       "problems": [
         {
           "problem": "\\int_0^{2\\pi} \\sin(mx)\\cos(nx) \\, dx",
-          "context": "Fourier series basis",
+          "context": "Fourier series orthogonality: this integral equals 0 for all integers $m, n$ because $\\sin$ and $\\cos$ are orthogonal over $[0, 2\\pi]$.",
           "primaryTechnique": "product_to_sum",
           "secondaryTechnique": "definite_integral"
         }
@@ -115,16 +132,26 @@
     }
   },
   "cheatSheet": {
-    "oneLiner": "S*C -> Sin sum. C*C -> Cos sum. S*S -> Cos diff.",
-    "whenToUse": ["Trig products with different angles"],
-    "formula": "SC = 1/2(S- + S+)",
-    "quickCheck": "Did I get rid of the product?"
+    "oneLiner": "Different angles → product-to-sum. SC → sin sum. CC → cos sum. SS → cos DIFF (minus!).",
+    "whenToUse": [
+      "Trig products with different arguments ($mx$ vs $nx$)"
+    ],
+    "formula": "\\sin A \\cos B = \\frac{1}{2}[\\sin(A-B) + \\sin(A+B)]",
+    "quickCheck": "Did the product become a sum of simple trig terms? Did you include the $1/2$ factor?"
   },
-  "patternConnections": ["Trig Integrals"],
+  "patternConnections": [
+    "Trig Identities",
+    "Power Reduction"
+  ],
   "masteryCriteria": {
-    "recognitionSpeed": "5 seconds",
-    "executionSpeed": "5 minutes",
-    "accuracyTarget": "100% formula use",
-    "selfCheckQuestions": ["Did I split the angles correctly?", "Did I include the 1/2?"]
+    "recognitionSpeed": "Recognize different-angle products within 5 seconds",
+    "executionSpeed": "Complete in under 5 minutes",
+    "accuracyTarget": "100% formula use, especially the $1/2$ factor",
+    "selfCheckQuestions": [
+      "Did I identify the correct type (SC, SS, or CC)?",
+      "Did I include the $1/2$ factor?",
+      "Did I compute $A-B$ and $A+B$ correctly?",
+      "Did I divide by $k$ when integrating $\\sin(kx)$ or $\\cos(kx)$?"
+    ]
   }
 }

@@ -14,6 +14,7 @@ import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Archive, GraduationCap } from 'lucide-react';
 import { apiPost, apiGet, ApiError, publishCreditBalance } from '../../lib/api';
+import { useFeatureUsage } from '../../hooks/useFeatureUsage';
 import ModeSelector, { type ModeId } from '../../components/archive/ModeSelector';
 import { TechniqueGrid } from '../../components/archive/TechniqueGrid';
 import ExamOptionCard from '../../components/archive/ExamOptionCard';
@@ -185,7 +186,7 @@ function ExamSimulationSection({
               Exam Simulation
             </h2>
             <p className="font-sans text-pencil-gray">
-              Practice under realistic exam conditions
+              Build exam-day muscle memory with timed practice and real past-midterm questions
             </p>
           </div>
         </div>
@@ -201,7 +202,7 @@ function ExamSimulationSection({
         >
           <SavedConfigDropdown
             onSelectConfig={(config) => onStartCustom(config)}
-            onConfigsChange={() => {}}
+            onConfigsChange={() => { }}
           />
         </LockedFeatureGate>
       </motion.div>
@@ -308,10 +309,11 @@ function ExamSimulationSection({
           Exam Strategy Tips
         </h3>
         <ul className="font-sans text-sm text-pencil-gray space-y-1 list-disc list-inside">
-          <li>Quick Review: Best for daily warm-up sessions (45 min)</li>
-          <li>Standard Exam: Mimics actual exam conditions (90 min)</li>
-          <li>Deep Dive: Thorough preparation with challenging problems (120 min)</li>
-          <li>Customize any preset to adjust difficulty and topic focus</li>
+          <li>Quick Review (45 min): Daily warm-up — fast-win questions to build pattern fluency</li>
+          <li>Standard Exam (90 min): Full midterm simulation — matches real exam pacing at ~12 min/question</li>
+          <li>Deep Dive (120 min): Extended practice with the hardest problems for thorough preparation</li>
+          <li>Custom presets (Unlimited plan): Adjust topic weights and difficulty to target your weak spots</li>
+          <li>Past exams: Practice with the exact questions from previous midterms — the best predictor of what you’ll see</li>
         </ul>
       </motion.div>
     </motion.div>
@@ -650,7 +652,7 @@ export default function CourseArchive() {
                   Exam Archive
                 </h1>
                 <p className="font-sans text-pencil-gray mt-1 max-w-2xl">
-                  Master techniques, simulate exams, and browse the complete question library
+                  Practice techniques by topic, simulate full midterms under timed conditions, or browse the complete question library from real past exams
                 </p>
               </div>
             </div>

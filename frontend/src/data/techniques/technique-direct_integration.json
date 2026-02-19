@@ -3,69 +3,146 @@
   "displayName": "Direct Integration (DE)",
   "recognition": {
     "visualSignals": [
-      "DE form: $\\frac{dy}{dx} = f(x)$",
-      "RHS contains only independent variable $x$",
-      "Simplest form of differential equation"
+      "Differential equation of the form $\\frac{dy}{dx} = f(x)$ where the right-hand side contains only the independent variable",
+      "No y terms on the right-hand side — the equation is already 'separated'",
+      "Simplest case: $y' = x^2$, $\\frac{dy}{dx} = e^x$, or $\\frac{dy}{dx} = \\sin(x) + 3x$",
+      "Velocity given as function of time: $v(t) = t^2$, find position $s(t)$"
     ],
     "verbalTriggers": [
       "Integrate directly",
-      "Find antiderivative"
+      "Find the antiderivative",
+      "Solve by direct integration",
+      "Find y as a function of x"
     ],
     "nonExamples": [
-      "$\\frac{dy}{dx} = y$ (Separable, not direct)",
-      "$\\frac{dy}{dx} = x + y$ (Linear)"
+      "$\\frac{dy}{dx} = y$ — This is separable (or directly solvable as exponential growth), not direct integration because y appears on the right",
+      "$\\frac{dy}{dx} = x + y$ — This is a linear first-order DE; requires integrating factor method",
+      "$\\frac{dy}{dx} = xy$ — Separable equation; needs separation of variables technique",
+      "$\\frac{dy}{dx} = \\frac{x}{y}$ — Separable; requires algebraic manipulation before integration"
     ]
   },
   "algorithm": {
     "decisionTree": [
       {
-        "question": "Is y present on the RHS?",
-        "ifYes": "Use Separation or Linear methods",
-        "ifNo": "Integrate RHS w.r.t x"
+        "question": "Is y (or the dependent variable) present on the right-hand side?",
+        "ifYes": "Use Separation of Variables, Linear method, or other appropriate technique",
+        "ifNo": "Integrate the RHS directly with respect to the independent variable"
       }
     ],
     "steps": [
       {
         "stepNumber": 1,
-        "instruction": "Identify that RHS is pure function of x.",
-        "pitfall": "Missing hidden y terms.",
-        "check": "No 'y' on the right."
+        "instruction": "Verify that the right-hand side is a pure function of the independent variable (x, t, etc.) with no dependence on the unknown function y.",
+        "pitfall": "Missing hidden y terms disguised in the expression. Fix: Scan carefully for any y, y², ln(y), or other y-dependent terms.",
+        "check": "Is there absolutely no 'y' on the right-hand side? If y appears anywhere, this is NOT direct integration."
       },
       {
         "stepNumber": 2,
-        "instruction": "Integrate: y = \\int f(x) \\, dx.",
-        "pitfall": "Forgetting +C.",
-        "check": "Add C immediately."
+        "instruction": "Write the equation in differential form: $dy = f(x)\\,dx$, or proceed directly to $y = \\int f(x)\\,dx$.",
+        "pitfall": "Algebraic errors when rearranging. Fix: Remember that $\\frac{dy}{dx} = f(x)$ is equivalent to $dy = f(x)\\,dx$ by multiplying both sides by dx.",
+        "check": "Does the differential form correctly represent the original equation?"
+      },
+      {
+        "stepNumber": 3,
+        "instruction": "Integrate both sides. The left side becomes y (plus constant). The right side requires standard integration techniques.",
+        "pitfall": "Forgetting the constant of integration +C. Fix: Every indefinite integral produces a constant. Write +C immediately, not as an afterthought.",
+        "check": "Did I include +C? Is my integration correct? (Differentiate to verify)"
+      },
+      {
+        "stepNumber": 4,
+        "instruction": "If an initial condition is given (e.g., $y(0) = 3$), substitute to find C and write the particular solution.",
+        "pitfall": "Substituting the initial condition into the general solution incorrectly. Fix: Replace x with the x-value and y with the y-value, then solve for C.",
+        "check": "Does my particular solution satisfy both the DE and the initial condition?"
       }
     ],
-    "timeEstimate": "1-2 min"
+    "timeEstimate": "1–2 min"
   },
   "commonErrors": [
     {
-      "symptom": "Variable confusion",
-      "diagnosis": "Trying to separate variables when not needed",
-      "fix": "Just integrate.",
-      "example": "$\\frac{dy}{dx} = x \\implies dy = x \\, dx$ (This is fine, but direct integration is faster conceptually)"
+      "symptom": "Missing constant of integration",
+      "diagnosis": "Forgot to add +C after integrating",
+      "fix": "Always write +C immediately after the integral. The general solution represents a family of curves; C determines which curve passes through the initial point.",
+      "example": "$y' = 2x$ integrates to $y = x^2 + C$, not just $y = x^2$. If $y(0) = 3$, then $3 = 0 + C$, so $C = 3$ and $y = x^2 + 3$."
+    },
+    {
+      "symptom": "Incorrect coefficient when integrating exponentials or trig functions with arguments like kx",
+      "diagnosis": "Forgot the chain rule factor 1/k when integrating $e^{kx}$, $\\sin(kx)$, or $\\cos(kx)$",
+      "fix": "When the argument has coefficient k, divide by k: $\\int e^{kx}\\,dx = \\frac{1}{k}e^{kx} + C$, $\\int \\sin(kx)\\,dx = -\\frac{1}{k}\\cos(kx) + C$.",
+      "example": "$\\int e^{3x}\\,dx = \\frac{1}{3}e^{3x} + C$, NOT $e^{3x} + C$. Verify: $\\frac{d}{dx}(\\frac{1}{3}e^{3x}) = \\frac{1}{3} \\cdot 3e^{3x} = e^{3x}$. ✓"
+    },
+    {
+      "symptom": "Sign errors in trigonometric integrals",
+      "diagnosis": "Confusing the signs of sine and cosine integrals",
+      "fix": "Memorize: $\\int \\sin(x)\\,dx = -\\cos(x) + C$ (negative!), $\\int \\cos(x)\\,dx = \\sin(x) + C$ (positive). The derivative of cosine is negative sine, so the integral of sine needs the negative to cancel.",
+      "example": "$\\int \\sin(2x)\\,dx = -\\frac{1}{2}\\cos(2x) + C$, NOT $\\frac{1}{2}\\cos(2x) + C$."
     }
   ],
   "workedExamples": [
     {
       "difficulty": "Easy",
-      "problem": "y' = 3x^2 - 1",
+      "problem": "Solve: $y' = 3x^2 - 1$ with $y(0) = 2$",
       "solution": [
         {
           "step": 1,
-          "math": "y = \\int (3x^2 - 1) \\, dx",
-          "explanation": "Integrate."
+          "math": "\\frac{dy}{dx} = 3x^2 - 1",
+          "explanation": "The right-hand side contains only x terms — no y. This confirms direct integration is the correct method."
         },
         {
           "step": 2,
+          "math": "y = \\int (3x^2 - 1) \\, dx",
+          "explanation": "Integrate both sides with respect to x. The left side becomes y (plus a constant)."
+        },
+        {
+          "step": 3,
           "math": "y = x^3 - x + C",
-          "explanation": "Result."
+          "explanation": "Apply the power rule: $\\int 3x^2\\,dx = 3 \\cdot \\frac{x^3}{3} = x^3$ and $\\int 1\\,dx = x$. Don't forget +C!"
+        },
+        {
+          "step": 4,
+          "math": "2 = 0^3 - 0 + C \\implies C = 2",
+          "explanation": "Apply the initial condition y(0) = 2. Substitute x=0 and y=2 to find C."
+        },
+        {
+          "step": 5,
+          "math": "y = x^3 - x + 2",
+          "explanation": "Write the particular solution. Verify: y' = 3x² - 1 ✓ and y(0) = 2 ✓"
         }
       ],
-      "keyInsight": "It's just Calc 1 integration.",
-      "timeEstimate": "1 min"
+      "keyInsight": "Direct integration is essentially Calc 1 antiderivative problems dressed up as differential equations. The +C and initial conditions are the only new elements.",
+      "timeEstimate": "1–2 min"
+    },
+    {
+      "difficulty": "Medium",
+      "problem": "A particle has acceleration $a(t) = 6t - 4$. If $v(0) = 1$ and $s(0) = 0$, find $s(t)$.",
+      "solution": [
+        {
+          "step": 1,
+          "math": "v(t) = \\int (6t - 4) \\, dt = 3t^2 - 4t + C_1",
+          "explanation": "Velocity is the integral of acceleration. Integrate directly since a(t) depends only on t."
+        },
+        {
+          "step": 2,
+          "math": "1 = 3(0)^2 - 4(0) + C_1 \\implies C_1 = 1",
+          "explanation": "Use v(0) = 1 to find the first constant. v(t) = 3t² - 4t + 1."
+        },
+        {
+          "step": 3,
+          "math": "s(t) = \\int (3t^2 - 4t + 1) \\, dt = t^3 - 2t^2 + t + C_2",
+          "explanation": "Position is the integral of velocity. Integrate the velocity function we just found."
+        },
+        {
+          "step": 4,
+          "math": "0 = 0^3 - 2(0)^2 + 0 + C_2 \\implies C_2 = 0",
+          "explanation": "Use s(0) = 0 to find the second constant."
+        },
+        {
+          "step": 5,
+          "math": "s(t) = t^3 - 2t^2 + t",
+          "explanation": "Final position function. This is a classic kinematics problem solved by two rounds of direct integration."
+        }
+      ],
+      "keyInsight": "Physics applications often require multiple integrations. Each integration introduces a new constant, and each initial condition determines one constant.",
+      "timeEstimate": "3–4 min"
     }
   ],
   "drillSets": {
@@ -74,9 +151,12 @@
       "questions": [
         {
           "integral": "y' = x + y",
-          "options": ["Yes", "No"],
+          "options": [
+            "Yes",
+            "No"
+          ],
           "correctAnswer": 1,
-          "explanation": "Has y on RHS."
+          "explanation": "Has y on RHS. Use linear DE method, not direct integration."
         }
       ]
     },
@@ -86,7 +166,7 @@
         {
           "problem": "y' = e^x",
           "answer": "y = e^x + C",
-          "hint": "Antiderivative",
+          "hint": "Antiderivative of e^x is e^x.",
           "difficulty": "Easy"
         }
       ]
@@ -104,16 +184,28 @@
     }
   },
   "cheatSheet": {
-    "oneLiner": "If RHS has no y, just integrate x.",
-    "whenToUse": ["y' = f(x)"],
-    "formula": "y = F(x) + C",
-    "quickCheck": "Derivative matches RHS?"
+    "oneLiner": "If the RHS has no y, just integrate: $y = \\int f(x)\\,dx + C$.",
+    "whenToUse": [
+      "$y' = f(x)$ — RHS depends only on independent variable",
+      "Kinematics: finding velocity from acceleration, position from velocity"
+    ],
+    "formula": "$y = F(x) + C$ where $F'(x) = f(x)$",
+    "quickCheck": "Does differentiating my answer give the original RHS? Did I include +C?"
   },
-  "patternConnections": ["Initial Value Problem"],
+  "patternConnections": [
+    "Initial Value Problem",
+    "Separation of Variables",
+    "Linear First-Order DE"
+  ],
   "masteryCriteria": {
-    "recognitionSpeed": "1 second",
-    "executionSpeed": "2 minutes",
-    "accuracyTarget": "100%",
-    "selfCheckQuestions": ["Did I add C?"]
+    "recognitionSpeed": "Identify direct integration within 1 second by checking for absence of y on the RHS",
+    "executionSpeed": "Solve basic direct integration problems in under 2 minutes",
+    "accuracyTarget": "100% — these are fundamental antiderivative skills",
+    "selfCheckQuestions": [
+      "Did I add +C to the final answer?",
+      "Did I include the 1/k coefficient when integrating $e^{kx}$, $\\sin(kx)$, or $\\cos(kx)$?",
+      "Did I verify by differentiating my answer back to the original RHS?",
+      "Did I handle negative signs correctly (e.g., $\\int \\sin x\\,dx = -\\cos x + C$)?"
+    ]
   }
 }

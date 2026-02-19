@@ -281,29 +281,29 @@ export default function QuestionDetail({
         <DrawerToggle
           isOpen={showSteps}
           onToggle={() => setShowSteps((prev) => !prev)}
-          showLabel="Show full steps"
-          hideLabel="Hide full steps"
+          showLabel="Show step-by-step solution"
+          hideLabel="Hide step-by-step solution"
           testId={`activity-show-steps-${activity.id}`}
         />
         <DrawerToggle
           isOpen={showReasoning}
           onToggle={() => setShowReasoning((prev) => !prev)}
-          showLabel="Show full reasoning"
-          hideLabel="Hide full reasoning"
+          showLabel="Show reasoning chain"
+          hideLabel="Hide reasoning chain"
           testId={`activity-show-reasoning-${activity.id}`}
         />
         <DrawerToggle
           isOpen={showProfessorMethod}
           onToggle={() => setShowProfessorMethod((prev) => !prev)}
-          showLabel="Show professor method"
-          hideLabel="Hide professor method"
+          showLabel="Show professor's walkthrough"
+          hideLabel="Hide professor's walkthrough"
           testId={`activity-show-professor-${activity.id}`}
         />
         <DrawerToggle
           isOpen={showSpeedTricks}
           onToggle={() => setShowSpeedTricks((prev) => !prev)}
-          showLabel="Show speed tricks"
-          hideLabel="Hide speed tricks"
+          showLabel="Show exam speed tricks"
+          hideLabel="Hide exam speed tricks"
           testId={`activity-show-speed-${activity.id}`}
         />
         <DrawerToggle
@@ -316,8 +316,8 @@ export default function QuestionDetail({
         <DrawerToggle
           isOpen={showWhyNot}
           onToggle={() => setShowWhyNot((prev) => !prev)}
-          showLabel="Show why not"
-          hideLabel="Hide why not"
+          showLabel="Show why shortcuts fail"
+          hideLabel="Hide why shortcuts fail"
           testId={`activity-show-why-not-${activity.id}`}
         />
       </div>

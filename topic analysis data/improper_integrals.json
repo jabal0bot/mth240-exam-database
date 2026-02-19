@@ -1,227 +1,240 @@
 {
-    "topic_id": "improper_integrals",
-    "meta": {
-      "display_name": "Improper Integrals",
-      "course_context": "Calculus 2 (MTH240, Section 3.7). This topic appears on almost every midterm: integrals with infinite limits or hidden discontinuities. Learning to classify and handle them correctly is essential for full marks.",
-      "professor_methodology": "Your professor expects a clear split: Type 1 (infinite limits) and Type 2 (finite bounds where the function blows up). For integrands you cannot integrate by hand, comparison tests (DCT and LCT) are standard. Always show the limit setup explicitly.",
-      "core_formula": "\\int_1^\\infty \\frac{1}{x^p} \\, dx \\text{ (Type 1)} \\quad \\text{vs} \\quad \\int_0^1 \\frac{1}{x^p} \\, dx \\text{ (Type 2)}",
-      "description": "Improper integrals are definite integrals that extend to infinity (Type 1) or run over a point where the function is undefined (Type 2). This briefing shows how to recognize each type, set up the correct limit, apply the p-test when the integrand looks like $1/x^p$, and use Direct or Limit Comparison when the integral is too hard to evaluate directly."
-    },
-    "patterns": [
-      {
-        "id": "type_1_infinite",
-        "name": "Type 1: Infinite Interval",
-        "recognition_signal": "The integral has $\\infty$ or $-\\infty$ in the bounds (e.g. $\\int_1^\\infty$ or $\\int_{-\\infty}^0$). You never plug in infinity directly; you replace it with a variable and take a limit.",
-        "canonical_forms": [
-          "\\int_1^\\infty \\frac{1}{x^p} \\, dx",
-          "\\int_{-\\infty}^\\infty e^{-x^2} \\, dx"
-        ],
-        "logic": "Type 1 means the interval of integration is unbounded. Since we cannot substitute $\\infty$ into an antiderivative, we define the integral as a limit: replace the infinite bound with a variable $t$ and let $t \\to \\infty$ (or $t \\to -\\infty$). After integrating, you evaluate the limit; if it exists and is finite, the improper integral converges.",
-        "efficiency_trick": {
-          "name": "The p-test for Type 1",
-          "trigger": "Integrand has the form $\\frac{1}{x^p}$ on $[1,\\infty)$",
-          "steps": [
-            "Identify the power $p$ in $1/x^p$.",
-            "If $p > 1$, the integral converges (the tail has finite area).",
-            "If $p \\le 1$, the integral diverges (the area under the curve is infinite).",
-            "Memory aid: $\\int_1^\\infty \\frac{1}{x^2}\\,dx$ converges; $\\int_1^\\infty \\frac{1}{x}\\,dx$ diverges."
-          ]
-        },
-        "common_pitfalls": [
-          {
-            "name": "Writing $\\infty$ in the antiderivative",
-            "description": "Never write something like $[-1/(2x^2)]_1^\\infty$ or \"$-1/\\infty$\". You must define the integral as $\\lim_{t \\to \\infty} \\int_1^t \\ldots$ and then evaluate the limit. Showing the limit explicitly is required for full credit."
-          },
-          {
-            "name": "Forgetting L'Hôpital when the limit is indeterminate",
-            "description": "After substituting the antiderivative, the limit may look like $\\infty/\\infty$ or $0 \\cdot \\infty$. Use L'Hôpital's Rule (or algebraic simplification) to evaluate it; omitting this can lead to wrong convergence conclusions."
-          }
-        ],
-        "worked_example": {
-          "title": "Type 1 Evaluation",
-          "problem_latex": "\\int_1^\\infty \\frac{1}{x^3} \\, dx",
-          "context_source": "Standard Type 1 Example",
-          "solution_steps": [
-            {
-              "step": 1,
-              "action": "Limit Setup",
-              "reasoning": "Replace infinity with t.",
-              "latex": "\\lim_{t \\to \\infty} \\int_1^t x^{-3} \\, dx"
-            },
-            {
-              "step": 2,
-              "action": "Integrate",
-              "reasoning": "Power Rule: x^-2 / -2.",
-              "latex": "\\lim_{t \\to \\infty} \\left[ -\\frac{1}{2x^2} \\right]_1^t"
-            },
-            {
-              "step": 3,
-              "action": "Apply Bounds",
-              "latex": "\\lim_{t \\to \\infty} \\left( -\\frac{1}{2t^2} - \\left(-\\frac{1}{2(1)^2}\\right) \\right)"
-            },
-            {
-              "step": 4,
-              "action": "Evaluate Limit",
-              "reasoning": "As t -> inf, 1/t^2 -> 0.",
-              "latex": "0 + \\frac{1}{2} = \\frac{1}{2} \\quad (\\text{Converges})"
-            }
-          ]
-        }
+  "topic_id": "improper_integrals",
+  "meta": {
+    "display_name": "Improper Integrals",
+    "course_context": "Calculus 2 (MTH240, Section 3.7). Appears on every midterm — typically 2 questions worth 15–20 points combined. One question usually requires direct evaluation (limit setup + antiderivative), and one typically asks you to determine convergence using a comparison test without finding the antiderivative.",
+    "professor_methodology": "Your professor classifies these into Type 1 (infinite bounds) and Type 2 (interior or endpoint discontinuity). For every improper integral the limit setup must be shown explicitly — writing $\\infty$ in an antiderivative loses marks. When the integrand cannot be integrated by hand, use DCT or LCT and cite the p-test result you are comparing against.",
+    "core_formula": "\\int_1^\\infty \\frac{1}{x^p} \\, dx \\text{ converges iff } p > 1 \\quad | \\quad \\int_0^1 \\frac{1}{x^p} \\, dx \\text{ converges iff } p < 1",
+    "description": "Improper integrals are definite integrals where either the interval is unbounded (Type 1) or the integrand has a vertical asymptote within the integration interval (Type 2). The core skill is recognizing which type you have, writing the correct limit definition, applying the p-test when the integrand behaves like $1/x^p$, and using Direct or Limit Comparison when direct evaluation is impossible. Students who master the p-test cutoffs and comparison strategy consistently earn full marks."
+  },
+  "patterns": [
+    {
+      "id": "type_1_infinite",
+      "name": "Type 1: Infinite Interval",
+      "recognition_signal": "You see $\\infty$ or $-\\infty$ in the integration bounds. Never plug infinity into an antiderivative — replace it with a variable $t$ and take a limit.",
+      "canonical_forms": [
+        "\\int_1^\\infty \\frac{1}{x^p} \\, dx",
+        "\\int_{-\\infty}^\\infty e^{-x^2} \\, dx"
+      ],
+      "logic": "The interval of integration is unbounded, so the Fundamental Theorem of Calculus cannot be applied directly. Define the integral as a limit: replace the infinite bound with $t$ and let $t \\to \\infty$ (or $-\\infty$). Evaluate the antiderivative at $t$ and at the finite bound, then take the limit. If the limit is a finite number, the integral converges; otherwise it diverges.",
+      "efficiency_trick": {
+        "name": "The p-test for Type 1",
+        "trigger": "Integrand has the form $\\frac{1}{x^p}$ on $[1,\\infty)$",
+        "steps": [
+          "Identify the power $p$ in $1/x^p$.",
+          "If $p > 1$: converges. Why: the antiderivative $x^{1-p}/(1-p)$ goes to 0 as $x \\to \\infty$.",
+          "If $p \\le 1$: diverges. Why: the antiderivative blows up (for $p=1$ it is $\\ln x$, which diverges).",
+          "Memorize the boundary case: $p=1$ diverges. Think of $\\int_1^\\infty 1/x\\,dx = \\ln(\\infty) = \\infty$."
+        ]
       },
-      {
-        "id": "type_2_stealth",
-        "name": "Type 2: Stealth Discontinuity",
-        "recognition_signal": "The bounds are finite (e.g. 0 to 1), but the integrand has a vertical asymptote somewhere in (or at the edge of) the interval. The function \"blows up\" at that point, so the integral is improper.",
-        "canonical_forms": [
-          "\\int_0^1 \\frac{1}{\\sqrt{x}} \\, dx",
-          "\\int_{-1}^1 \\frac{1}{x^2} \\, dx"
-        ],
-        "logic": "Type 2 integrals have a finite interval but the function is undefined or tends to $\\pm\\infty$ at one or more points (e.g. $1/\\sqrt{x}$ at $x=0$, or $1/x^2$ at $x=0$ inside $[-1,1]$). You replace the \"bad\" bound with a limit (e.g. $t \\to 0^+$) and evaluate. If the bad point is in the interior, split the integral into two improper pieces.",
-        "efficiency_trick": {
-          "name": "The p-test for Type 2 (near 0)",
-          "trigger": "Integrand behaves like $1/x^p$ near the discontinuity (e.g. at 0)",
-          "steps": [
-            "The convergence rule is the opposite of Type 1: for $\\int_0^c \\frac{1}{x^p}\\,dx$ (with $c$ finite), if $p < 1$ the integral converges; if $p \\ge 1$ it diverges.",
-            "Example: $1/\\sqrt{x} = x^{-1/2}$ has $p = 1/2 < 1$, so $\\int_0^1 \\frac{1}{\\sqrt{x}}\\,dx$ converges.",
-            "Example: $1/x^2$ has $p = 2 \\ge 1$, so $\\int_0^1 \\frac{1}{x^2}\\,dx$ diverges.",
-            "If the discontinuity is in the middle of the interval, split into two limits (e.g. $\\int_{-1}^1$ with a blow-up at 0 becomes $\\lim_{t\\to 0^-}\\int_{-1}^t + \\lim_{s\\to 0^+}\\int_s^1$)."
-          ]
-        },
-        "common_pitfalls": [
-          {
-            "name": "Plugging in the bad point as if the integral were ordinary",
-            "description": "For $\\int_{-1}^1 \\frac{1}{x^2}\\,dx$, blindly writing $[-1/x]_{-1}^1 = -1 - 1 = -2$ is wrong: the integrand is undefined at $x=0$, so the integral is improper and diverges. Always check for vertical asymptotes inside the interval."
-          },
-          {
-            "name": "Forgetting to split when the bad point is in the middle",
-            "description": "If the discontinuity is inside the interval (e.g. $x=0$ for $\\int_{-1}^1 \\frac{1}{x^2}\\,dx$), you must split into two improper integrals and evaluate both limits. One divergent piece makes the whole integral divergent."
-          }
-        ],
-        "worked_example": {
-          "title": "Stealth Discontinuity Solution",
-          "problem_latex": "\\int_0^1 \\frac{1}{\\sqrt{x}} \\, dx",
-          "context_source": "LN_05 Example",
-          "solution_steps": [
-            {
-              "step": 1,
-              "action": "Check Domain",
-              "reasoning": "Function is undefined at x=0. Limit needed at lower bound.",
-              "latex": "\\text{Undefined at } x=0"
-            },
-            {
-              "step": 2,
-              "action": "Limit Setup",
-              "latex": "\\lim_{t \\to 0^+} \\int_t^1 x^{-1/2} \\, dx"
-            },
-            {
-              "step": 3,
-              "action": "Integrate",
-              "latex": "\\lim_{t \\to 0^+} \\left[ 2x^{1/2} \\right]_t^1 = \\lim_{t \\to 0^+} (2\\sqrt{1} - 2\\sqrt{t})"
-            },
-            {
-              "step": 4,
-              "action": "Evaluate",
-              "reasoning": "sqrt(0) is 0.",
-              "latex": "2 - 0 = 2 \\quad (\\text{Converges})"
-            }
-          ]
-        }
-      },
-      {
-        "id": "comparison_tests",
-        "name": "Comparison Tests (DCT & LCT)",
-        "recognition_signal": "The integrand is too messy to integrate by hand (e.g. $\\frac{1}{x^2+e^x}$ or $\\frac{\\sin^2 x}{x^2}$), but you only need to decide convergence or divergence. Comparison tests let you compare to a simpler integral whose behavior you know.",
-        "canonical_forms": [
-          "\\int_1^\\infty \\frac{1}{x^2 + 5} \\, dx",
-          "\\int_1^\\infty \\frac{\\sin^2(x)}{x^2} \\, dx"
-        ],
-        "logic": "When you cannot find an antiderivative, you can still often determine convergence by comparing the integrand to a simpler one. Direct Comparison (DCT): if $0 \\le f(x) \\le g(x)$ and $\\int g$ converges, then $\\int f$ converges; if $0 \\le g(x) \\le f(x)$ and $\\int g$ diverges, then $\\int f$ diverges. Limit Comparison (LCT): if $f, g \\ge 0$ and $\\lim_{x\\to\\infty} f(x)/g(x) = L$ with $0 < L < \\infty$, then $\\int f$ and $\\int g$ either both converge or both diverge.",
-        "efficiency_trick": {
-          "name": "Limit Comparison for rational functions",
-          "trigger": "Integrand is a rational function (polynomial over polynomial) on $[1,\\infty)$",
-          "steps": [
-            "For large $x$, only the highest powers matter. Build $g(x)$ from the leading terms (e.g. $f(x) = \\frac{x}{x^3+1}$ suggests $g(x) = \\frac{1}{x^2}$).",
-            "Check whether $\\int_1^\\infty g(x)\\,dx$ converges (p-test: power of $x$ in denominator $> 1$).",
-            "Compute $L = \\lim_{x\\to\\infty} \\frac{f(x)}{g(x)}$. If $0 < L < \\infty$, then $\\int f$ and $\\int g$ have the same behavior.",
-            "Conclude: if $g$ converges then $f$ converges; if $g$ diverges then $f$ diverges."
-          ]
-        },
-        "common_pitfalls": [
-          {
-            "name": "Using the wrong direction in Direct Comparison",
-            "description": "Saying \"$f(x) \\le$ (something divergent)\" does not tell you whether $\\int f$ converges. You need: $f \\le$ (something whose integral converges) to conclude $\\int f$ converges, or $f \\ge$ (something whose integral diverges) to conclude $\\int f$ diverges."
-          },
-          {
-            "name": "LCT when the limit is 0 or $\\infty$",
-            "description": "If $\\lim_{x\\to\\infty} f(x)/g(x) = 0$, the test does not say both behave the same; you need a different choice of $g(x)$ or a different argument (e.g. DCT)."
-          }
-        ],
-        "worked_example": {
-          "title": "Limit Comparison Test (LCT)",
-          "problem_latex": "\\int_1^\\infty \\frac{x}{x^3 + 1} \\, dx",
-          "context_source": "LN_06 LCT Example",
-          "solution_steps": [
-            {
-              "step": 1,
-              "action": "Choose g(x)",
-              "reasoning": "Ignore the +1. Compare terms x / x^3 = 1/x^2.",
-              "latex": "g(x) = \\frac{1}{x^2}"
-            },
-            {
-              "step": 2,
-              "action": "Check g(x)",
-              "reasoning": "Does g(x) converge? Yes, P-Test (p=2 > 1).",
-              "latex": "\\int_1^\\infty \\frac{1}{x^2} dx \\text{ Converges}"
-            },
-            {
-              "step": 3,
-              "action": "Calculate Limit",
-              "latex": "L = \\lim_{x \\to \\infty} \\frac{f(x)}{g(x)} = \\lim_{x \\to \\infty} \\frac{x}{x^3+1} \\cdot \\frac{x^2}{1} = \\lim_{x \\to \\infty} \\frac{x^3}{x^3+1}"
-            },
-            {
-              "step": 4,
-              "action": "Evaluate L",
-              "reasoning": "Coefficients are 1/1.",
-              "latex": "L = 1. \\quad 0 < 1 < \\infty"
-            },
-            {
-              "step": 5,
-              "action": "Conclusion",
-              "latex": "\\text{Since } L \\text{ is finite and } g(x) \\text{ converges, } f(x) \\text{ CONVERGES by LCT.}"
-            }
-          ]
-        }
-      }
-    ],
-    "study_strategy": {
-      "decision_tree": [
+      "common_pitfalls": [
         {
-          "step": 1,
-          "question": "Are the bounds infinite?",
-          "yes": "Type 1. Use Limit t->inf. Check P-Test (p > 1).",
-          "no": "Go to Step 2."
+          "name": "Plugging $\\infty$ directly into the antiderivative",
+          "description": "Writing $[-1/(2x^2)]_1^\\infty$ is not valid notation and loses marks. Fix: always write $\\lim_{t \\to \\infty} [-1/(2x^2)]_1^t$ and evaluate the limit as a separate step."
         },
         {
-          "step": 2,
-          "question": "Is the function undefined at a bound?",
-          "yes": "Type 2 (Stealth). Use Limit t->bad_point. Check P-Test Flip (p < 1).",
-          "no": "Standard Definite Integral."
+          "name": "Forgetting L'Hôpital on indeterminate limits",
+          "description": "After substitution, the limit may be $\\infty/\\infty$ or $0 \\cdot \\infty$ (common with $\\ln(t)/t^{p-1}$). Fix: rewrite as a ratio and apply L'Hôpital's Rule, or note that polynomials dominate logarithms as $t \\to \\infty$."
         },
         {
-          "step": 3,
-          "question": "Is the integral impossible to solve?",
-          "yes": "Use Comparison. If Rational -> LCT. If Trig -> DCT.",
-          "no": "Evaluate directly."
+          "name": "Misidentifying the p-value in disguised forms",
+          "description": "For $\\int_1^\\infty \\frac{3}{x^2+5}\\,dx$, students try to apply the p-test directly. Fix: for large $x$, $x^2+5 \\approx x^2$, so compare with $1/x^2$ using LCT — do not force a p-test on an expression that is not exactly $1/x^p$."
         }
       ],
-      "professor_tips": [
-        "Always write the limit explicitly (e.g. $\\lim_{t \\to \\infty}$ or $\\lim_{t \\to 0^+}$) until you evaluate it; never substitute $\\infty$ or the bad point directly into an antiderivative.",
-        "For DCT with trig: $|\\sin x| \\le 1$, so $0 \\le \\frac{\\sin^2 x}{x^2} \\le \\frac{1}{x^2}$. Since $\\int_1^\\infty \\frac{1}{x^2}\\,dx$ converges, the integral of $\\sin^2 x/x^2$ converges."
-      ]
+      "worked_example": {
+        "title": "Type 1: Direct Evaluation via p-test",
+        "problem_latex": "\\int_1^\\infty \\frac{1}{x^3} \\, dx",
+        "context_source": "Standard Type 1 Example (p = 3 > 1, expect convergence)",
+        "solution_steps": [
+          {
+            "step": 1,
+            "action": "Set up the limit definition",
+            "reasoning": "Replace $\\infty$ with variable $t$. This is required for full credit.",
+            "latex": "\\lim_{t \\to \\infty} \\int_1^t x^{-3} \\, dx"
+          },
+          {
+            "step": 2,
+            "action": "Find the antiderivative using Power Rule",
+            "reasoning": "Power Rule: $\\int x^n dx = x^{n+1}/(n+1)$. Here $n = -3$, so the result is $x^{-2}/(-2)$.",
+            "latex": "\\lim_{t \\to \\infty} \\left[ -\\frac{1}{2x^2} \\right]_1^t"
+          },
+          {
+            "step": 3,
+            "action": "Substitute the bounds",
+            "reasoning": "Plug in $t$ and $1$ separately, keeping the limit outside.",
+            "latex": "\\lim_{t \\to \\infty} \\left( -\\frac{1}{2t^2} + \\frac{1}{2} \\right)"
+          },
+          {
+            "step": 4,
+            "action": "Evaluate the limit and conclude",
+            "reasoning": "As $t \\to \\infty$, $1/t^2 \\to 0$. The surviving term gives the value.",
+            "latex": "0 + \\frac{1}{2} = \\frac{1}{2} \\quad \\text{(Converges to } \\tfrac{1}{2}\\text{)}"
+          }
+        ]
+      }
     },
-    "confidence_checklist": [
-      "I can identify Type 1 (infinite limit) vs Type 2 (blow-up at a point) and set up the correct limit.",
-      "I know the p-test for Type 1 ($p>1$ converges on $[1,\\infty)$) and the reversed rule for Type 2 near 0 ($p<1$ converges).",
-      "I can use Limit Comparison for rational functions and Direct Comparison when I have a simple bound (e.g. $|\\sin x| \\le 1$)."
+    {
+      "id": "type_2_stealth",
+      "name": "Type 2: Stealth Discontinuity",
+      "recognition_signal": "The bounds are finite (e.g. $\\int_0^1$ or $\\int_{-1}^3$), but the integrand has a vertical asymptote at a bound or inside the interval. Check: does the denominator hit 0 anywhere in $[a,b]$?",
+      "canonical_forms": [
+        "\\int_0^1 \\frac{1}{\\sqrt{x}} \\, dx",
+        "\\int_{-1}^1 \\frac{1}{x^2} \\, dx"
+      ],
+      "logic": "The function is undefined or blows up at a point in the integration interval. Replace the problematic bound with a variable and approach it as a limit ($t \\to 0^+$, for instance). If the discontinuity is in the interior of the interval, split into two separate improper integrals, each with its own limit. Both must converge for the whole integral to converge — one divergent piece means the entire integral diverges.",
+      "efficiency_trick": {
+        "name": "The p-test for Type 2 (reversed rule)",
+        "trigger": "Integrand behaves like $1/x^p$ near $x = 0$ (or centered at a shifted point)",
+        "steps": [
+          "The cutoff is reversed: for $\\int_0^c 1/x^p\\,dx$, convergence requires $p < 1$ (not $p > 1$).",
+          "Why reversed: near $x = 0$, $x^{1-p}/(1-p)$ stays finite only when $1 - p > 0$, i.e. $p < 1$.",
+          "Example: $1/\\sqrt{x} = x^{-1/2}$ has $p = 1/2 < 1$ → converges.",
+          "Example: $1/x^2$ has $p = 2 \\ge 1$ → diverges. Fix: do not confuse with the Type 1 rule."
+        ]
+      },
+      "common_pitfalls": [
+        {
+          "name": "Applying FTC across a discontinuity",
+          "description": "For $\\int_{-1}^1 1/x^2\\,dx$, writing $[-1/x]_{-1}^1 = -2$ is wrong — the integrand blows up at $x = 0$. Fix: always scan the denominator at every point in $[a,b]$ before applying FTC. If the integrand is undefined anywhere, the integral is improper."
+        },
+        {
+          "name": "Not splitting at an interior discontinuity",
+          "description": "If the bad point $c$ is inside $(a,b)$, you need two limits: $\\lim_{t \\to c^-}\\int_a^t + \\lim_{s \\to c^+}\\int_s^b$. Fix: always split, even if it looks like the function 'cancels' — one divergent side means the whole integral diverges."
+        },
+        {
+          "name": "Confusing Type 1 and Type 2 p-test rules",
+          "description": "The most common exam mistake: applying the Type 1 rule ($p > 1$ converges) to a Type 2 integral. Fix: remember the mnemonic — 'Type 1 is $> 1$, Type 2 is $< 1$' — the cutoff direction flips."
+        }
+      ],
+      "worked_example": {
+        "title": "Type 2: Discontinuity at a Bound",
+        "problem_latex": "\\int_0^1 \\frac{1}{\\sqrt{x}} \\, dx",
+        "context_source": "Standard Type 2 Example ($p = 1/2 < 1$, expect convergence)",
+        "solution_steps": [
+          {
+            "step": 1,
+            "action": "Identify the discontinuity",
+            "reasoning": "The integrand $1/\\sqrt{x} = x^{-1/2}$ is undefined at $x = 0$, which is the lower bound. This makes it a Type 2 improper integral.",
+            "latex": "\\text{Discontinuity at } x = 0 \\text{ (lower bound)}"
+          },
+          {
+            "step": 2,
+            "action": "Set up the limit definition",
+            "reasoning": "Replace the bad bound $0$ with $t$ and approach from the right: $t \\to 0^+$.",
+            "latex": "\\lim_{t \\to 0^+} \\int_t^1 x^{-1/2} \\, dx"
+          },
+          {
+            "step": 3,
+            "action": "Find the antiderivative and substitute bounds",
+            "reasoning": "Power Rule gives $x^{1/2}/(1/2) = 2\\sqrt{x}$.",
+            "latex": "\\lim_{t \\to 0^+} \\left[ 2\\sqrt{x} \\right]_t^1 = \\lim_{t \\to 0^+} (2\\sqrt{1} - 2\\sqrt{t})"
+          },
+          {
+            "step": 4,
+            "action": "Evaluate the limit and conclude",
+            "reasoning": "As $t \\to 0^+$, $\\sqrt{t} \\to 0$.",
+            "latex": "2 - 0 = 2 \\quad \\text{(Converges to 2)}"
+          }
+        ]
+      }
+    },
+    {
+      "id": "comparison_tests",
+      "name": "Comparison Tests (DCT & LCT)",
+      "recognition_signal": "The integrand is too complex to find an antiderivative (e.g. $\\frac{\\sin^2 x}{x^2}$, $\\frac{1}{x^2+e^x}$), but the question only asks whether the integral converges or diverges. Use a comparison to a known integral.",
+      "canonical_forms": [
+        "\\int_1^\\infty \\frac{1}{x^2 + 5} \\, dx",
+        "\\int_1^\\infty \\frac{\\sin^2(x)}{x^2} \\, dx"
+      ],
+      "logic": "Direct Comparison Test (DCT): bound the integrand above or below by a simpler function whose integral behavior you know. If $0 \\le f(x) \\le g(x)$ and $\\int g$ converges, then $\\int f$ converges (squeeze from above). If $f(x) \\ge g(x) \\ge 0$ and $\\int g$ diverges, then $\\int f$ diverges (push from below). Limit Comparison Test (LCT): if $f, g > 0$ and $\\lim_{x \\to \\infty} f(x)/g(x) = L$ with $0 < L < \\infty$, then $\\int f$ and $\\int g$ share the same convergence behavior.",
+      "efficiency_trick": {
+        "name": "LCT shortcut for rational-looking integrands",
+        "trigger": "Integrand looks like a ratio of polynomials (possibly with extra terms) on $[1,\\infty)$",
+        "steps": [
+          "For large $x$, only the leading powers matter. Build $g(x)$ from the highest-degree terms: e.g. $f(x) = x/(x^3+1)$ → $g(x) = x/x^3 = 1/x^2$.",
+          "Check $g(x)$ via the p-test: is the exponent $> 1$? If yes, $\\int g$ converges.",
+          "Compute $L = \\lim_{x \\to \\infty} f(x)/g(x)$. If $0 < L < \\infty$, both integrals share the same behavior.",
+          "State your conclusion clearly: 'Since $\\int g$ converges and $L = 1$ is finite and positive, $\\int f$ converges by LCT.'"
+        ]
+      },
+      "common_pitfalls": [
+        {
+          "name": "Wrong inequality direction in DCT",
+          "description": "Saying '$f(x) \\le$ [something that diverges]' proves nothing — a function below a divergent one might still converge. Fix: to show convergence, bound $f$ above by something convergent. To show divergence, bound $f$ below by something divergent."
+        },
+        {
+          "name": "LCT limit equals 0 or $\\infty$",
+          "description": "If $L = \\lim f/g = 0$ or $\\infty$, the standard LCT does not apply (the two integrals may behave differently). Fix: choose a different comparison function $g$ so that $L$ is finite and positive."
+        },
+        {
+          "name": "Forgetting to verify $f, g \\ge 0$",
+          "description": "Both DCT and LCT require non-negative integrands on the interval. Fix: state explicitly that $f(x) \\ge 0$ on $[1,\\infty)$ before applying the test — examiners check for this."
+        }
+      ],
+      "worked_example": {
+        "title": "Limit Comparison Test for a Rational Integrand",
+        "problem_latex": "\\int_1^\\infty \\frac{x}{x^3 + 1} \\, dx",
+        "context_source": "Standard LCT Example (compare with $1/x^2$, expect convergence)",
+        "solution_steps": [
+          {
+            "step": 1,
+            "action": "Choose a comparison function $g(x)$",
+            "reasoning": "For large $x$, $x^3 + 1 \\approx x^3$, so $f(x) \\approx x/x^3 = 1/x^2$. Choose $g(x) = 1/x^2$.",
+            "latex": "g(x) = \\frac{1}{x^2}"
+          },
+          {
+            "step": 2,
+            "action": "Verify $\\int g$ converges via p-test",
+            "reasoning": "p-test with $p = 2 > 1$. This is a known convergent integral.",
+            "latex": "\\int_1^\\infty \\frac{1}{x^2} \\, dx \\text{ converges (p = 2 > 1)}"
+          },
+          {
+            "step": 3,
+            "action": "Compute the limit ratio $L$",
+            "reasoning": "Divide $f(x)$ by $g(x)$ and simplify: $\\frac{x/(x^3+1)}{1/x^2} = \\frac{x^3}{x^3+1}$.",
+            "latex": "L = \\lim_{x \\to \\infty} \\frac{x^3}{x^3+1} = \\lim_{x \\to \\infty} \\frac{1}{1 + 1/x^3} = 1"
+          },
+          {
+            "step": 4,
+            "action": "Conclude by LCT",
+            "reasoning": "Since $0 < L = 1 < \\infty$ and $\\int g$ converges, $\\int f$ converges by the Limit Comparison Test.",
+            "latex": "\\text{Since } L = 1 \\text{ and } \\int g \\text{ converges, } \\int_1^\\infty \\frac{x}{x^3+1}\\,dx \\text{ converges by LCT.}"
+          }
+        ]
+      }
+    }
+  ],
+  "study_strategy": {
+    "decision_tree": [
+      {
+        "step": 1,
+        "question": "Do the bounds include $\\infty$ or $-\\infty$?",
+        "yes": "Type 1. Set up $\\lim_{t \\to \\infty}$ and check the p-test ($p > 1$ converges).",
+        "no": "Go to Step 2."
+      },
+      {
+        "step": 2,
+        "question": "Does the integrand blow up at a bound or at any point inside $[a,b]$?",
+        "yes": "Type 2 (Stealth). Set up a one-sided limit at the bad point. If the bad point is interior, split into two limits. Remember: p-test is reversed ($p < 1$ converges).",
+        "no": "This is a standard definite integral — apply FTC directly."
+      },
+      {
+        "step": 3,
+        "question": "Can you find an antiderivative?",
+        "yes": "Evaluate directly: substitute bounds, take the limit, report convergent/divergent.",
+        "no": "Use a comparison test. If the integrand looks rational → try LCT with leading-term $g(x)$. If the integrand has bounded oscillation (like $\\sin^2 x$) → try DCT with a bound."
+      }
+    ],
+    "professor_tips": [
+      "Always write the limit notation ($\\lim_{t \\to \\infty}$ or $\\lim_{t \\to 0^+}$) on the first line before integrating. Omitting it loses marks even if your answer is correct.",
+      "For DCT with trig: $0 \\le \\sin^2 x \\le 1$ means $0 \\le \\frac{\\sin^2 x}{x^2} \\le \\frac{1}{x^2}$. Since $\\int_1^\\infty 1/x^2\\,dx$ converges, so does $\\int_1^\\infty \\sin^2 x / x^2\\,dx$.",
+      "Time strategy: p-test and comparison questions are typically 5–7 minutes. If it takes longer, you likely picked the wrong comparison function — step back and try leading-term analysis."
     ]
-  }
+  },
+  "confidence_checklist": [
+    "I can classify an integral as Type 1 or Type 2 within 10 seconds by checking bounds and scanning the denominator for zeros.",
+    "I know the p-test cutoffs cold: Type 1 converges when $p > 1$, Type 2 (near 0) converges when $p < 1$.",
+    "I can set up the limit definition correctly (replace the bad bound with $t$, specify the direction $t \\to 0^+$ or $t \\to \\infty$) without substituting $\\infty$ into an antiderivative.",
+    "When the integral cannot be evaluated directly, I can choose an appropriate comparison function and correctly apply DCT or LCT, including stating that $f, g \\ge 0$ and that $0 < L < \\infty$."
+  ]
+}

@@ -281,7 +281,7 @@ export default function QuestionPage() {
 
             <h3 className="font-serif text-lg text-blueprint-navy mb-6 flex items-center gap-2">
               <Bookmark className="w-4 h-4" />
-              Step-by-Step Analysis
+              Step-by-Step Solution
             </h3>
 
             {steps.length > 0 ? (
@@ -343,7 +343,7 @@ export default function QuestionPage() {
                         {remainingCount} more step{remainingCount > 1 ? 's' : ''} hidden
                       </p>
                       <p className="font-sans text-pencil-gray text-sm mb-4 text-center max-w-xs">
-                        Unlock the full worked solution and follow the complete reasoning sequence.
+                        Sign up to see every step of the worked solution — including the reasoning behind each move and common pitfalls to avoid.
                       </p>
                       <Link
                         to="/signup"
@@ -385,7 +385,7 @@ export default function QuestionPage() {
             ) : (
               <div className="text-center py-8">
                 <p className="font-sans text-pencil-gray">
-                  Full solution notes are not available for this problem yet.
+                  The full worked solution for this problem is being prepared. Check back soon or try another question.
                 </p>
               </div>
             )}

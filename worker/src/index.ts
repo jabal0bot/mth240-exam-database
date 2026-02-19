@@ -1106,7 +1106,8 @@ type FeatureKey =
   | 'question_bundle'
   | 'midterm_archive'
   | 'midterm_extended_presets'
-  | 'midterm_custom_weighting';
+  | 'midterm_custom_weighting'
+  | 'midterm_archive';
 
 type EntitlementAction =
   | 'analysis'
@@ -1145,6 +1146,10 @@ const FEATURE_REQUIREMENTS: Record<FeatureKey, { requiredPlan: EffectivePlan; me
   midterm_custom_weighting: {
     requiredPlan: 'unlimited',
     message: 'Custom midterm weighting is available on the Unlimited plan.',
+  },
+  midterm_archive: {
+    requiredPlan: 'starter',
+    message: 'Past exam archive access is available on Starter and Unlimited plans.',
   },
 };
 
@@ -1273,6 +1278,12 @@ const getMidtermFeatureRequirement = (config: any, fallbackPresetId?: string): F
       : (typeof fallbackPresetId === 'string' ? fallbackPresetId : '');
 
   if (!presetId) return null;
+
+  // Past exams are gated to Starter
+  if (presetId === 'past_exam' || (config && config.examId)) {
+    return 'midterm_archive';
+  }
+
   if (
     presetId === 'quick' ||
     presetId === 'easy' ||
@@ -2625,6 +2636,148 @@ app.get('/api/user/technique-mastery', requireAuth, async (c) => {
   } catch (error) {
     console.error('Failed to get technique mastery:', error);
     return c.json({ error: 'Failed to get mastery status' }, 500);
+  }
+});
+
+// ==========================================
+// FREE-TIER USAGE TRACKING
+// ==========================================
+
+const FREE_TIER_TECHNIQUE_LIMIT = 3;
+const FREE_TIER_PATTERN_LIMIT = 3;
+const USAGE_WINDOW_DAYS = 30;
+
+// Track a technique or pattern session start
+app.post('/api/usage/track', requireTrustedOrigin, requireAuth, async (c) => {
+  const userId = c.get('userId') as string;
+  const db = c.env.DB;
+
+  try {
+    const body = await json<{ featureType?: string; featureId?: string }>(c);
+    const featureType = body.featureType;
+    const featureId = body.featureId;
+
+    if (!featureType || !featureId) {
+      return c.json({ error: 'featureType and featureId are required' }, 400);
+    }
+    if (featureType !== 'technique' && featureType !== 'pattern') {
+      return c.json({ error: 'featureType must be "technique" or "pattern"' }, 400);
+    }
+
+    await ensureFeatureUsageTable(db);
+
+    // Check if user is on a paid plan — skip limit enforcement
+    const user = await db.prepare('SELECT plan, has_unlimited, unlimited_until FROM users WHERE id = ?')
+      .bind(userId)
+      .first<{ plan?: string; has_unlimited?: number; unlimited_until?: number }>();
+
+    const isPaid = user?.plan === 'starter' || user?.plan === 'unlimited' || isUnlimitedPlan(user as any);
+
+    if (!isPaid) {
+      // Check rolling 30-day usage for free users
+      const windowStart = Date.now() - USAGE_WINDOW_DAYS * 24 * 60 * 60 * 1000;
+      const usageCount = await db.prepare(`
+        SELECT COUNT(DISTINCT feature_id) as count
+        FROM feature_usage
+        WHERE user_id = ? AND feature_type = ? AND created_at > ?
+      `).bind(userId, featureType, windowStart).first<{ count: number }>();
+
+      const limit = featureType === 'technique' ? FREE_TIER_TECHNIQUE_LIMIT : FREE_TIER_PATTERN_LIMIT;
+      const currentCount = usageCount?.count ?? 0;
+
+      // Check if this specific feature is already tracked (doesn't count against limit)
+      const alreadyTracked = await db.prepare(`
+        SELECT 1 FROM feature_usage
+        WHERE user_id = ? AND feature_type = ? AND feature_id = ? AND created_at > ?
+      `).bind(userId, featureType, featureId, windowStart).first();
+
+      if (!alreadyTracked && currentCount >= limit) {
+        return c.json({
+          code: 'FEATURE_LOCKED',
+          message: `You've reached the free limit of ${limit} ${featureType}s this month. Upgrade to continue.`,
+          feature: featureType,
+          action: 'usage_limit',
+          current_plan: 'free',
+          required_plan: 'starter',
+          upgrade_path: '/upgrade',
+          used: currentCount,
+          limit,
+        }, 403);
+      }
+    }
+
+    // Upsert the usage record
+    await db.prepare(`
+      INSERT INTO feature_usage (user_id, feature_type, feature_id, created_at)
+      VALUES (?, ?, ?, ?)
+      ON CONFLICT(user_id, feature_type, feature_id) DO UPDATE SET created_at = excluded.created_at
+    `).bind(userId, featureType, featureId, Date.now()).run();
+
+    return c.json({ success: true });
+  } catch (error: any) {
+    console.error('Usage tracking error:', error);
+    return c.json({ error: 'Failed to track usage' }, 500);
+  }
+});
+
+// Get usage limits for free-tier gating
+app.get('/api/usage/limits', requireAuth, async (c) => {
+  const userId = c.get('userId') as string;
+  const db = c.env.DB;
+
+  try {
+    await ensureFeatureUsageTable(db);
+
+    // Check plan
+    const user = await db.prepare('SELECT plan, has_unlimited, unlimited_until FROM users WHERE id = ?')
+      .bind(userId)
+      .first<{ plan?: string; has_unlimited?: number; unlimited_until?: number }>();
+
+    const isPaid = user?.plan === 'starter' || user?.plan === 'unlimited' || isUnlimitedPlan(user as any);
+
+    if (isPaid) {
+      return c.json({
+        isPaid: true,
+        techniques: { used: 0, limit: Infinity, remaining: Infinity, featureIds: [] },
+        patterns: { used: 0, limit: Infinity, remaining: Infinity, featureIds: [] },
+      });
+    }
+
+    const windowStart = Date.now() - USAGE_WINDOW_DAYS * 24 * 60 * 60 * 1000;
+
+    const techniqueUsage = await db.prepare(`
+      SELECT DISTINCT feature_id FROM feature_usage
+      WHERE user_id = ? AND feature_type = 'technique' AND created_at > ?
+      ORDER BY created_at DESC
+    `).bind(userId, windowStart).all<{ feature_id: string }>();
+
+    const patternUsage = await db.prepare(`
+      SELECT DISTINCT feature_id FROM feature_usage
+      WHERE user_id = ? AND feature_type = 'pattern' AND created_at > ?
+      ORDER BY created_at DESC
+    `).bind(userId, windowStart).all<{ feature_id: string }>();
+
+    const techniqueIds = (techniqueUsage.results ?? []).map(r => r.feature_id);
+    const patternIds = (patternUsage.results ?? []).map(r => r.feature_id);
+
+    return c.json({
+      isPaid: false,
+      techniques: {
+        used: techniqueIds.length,
+        limit: FREE_TIER_TECHNIQUE_LIMIT,
+        remaining: Math.max(0, FREE_TIER_TECHNIQUE_LIMIT - techniqueIds.length),
+        featureIds: techniqueIds,
+      },
+      patterns: {
+        used: patternIds.length,
+        limit: FREE_TIER_PATTERN_LIMIT,
+        remaining: Math.max(0, FREE_TIER_PATTERN_LIMIT - patternIds.length),
+        featureIds: patternIds,
+      },
+    });
+  } catch (error: any) {
+    console.error('Usage limits error:', error);
+    return c.json({ error: 'Failed to get usage limits' }, 500);
   }
 });
 

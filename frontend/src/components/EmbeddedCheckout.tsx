@@ -38,14 +38,14 @@ const plans: Record<PlanId, Plan> = {
     name: 'Starter',
     price: 10,
     priceLabel: '$10',
-    description: 'Full library access for weekly prep',
+    description: 'Full question library, all exam presets, and detailed step-by-step solutions',
   },
   unlimited: {
     id: 'unlimited',
     name: 'Unlimited',
     price: 20,
     priceLabel: '$20',
-    description: 'Everything. No restrictions.',
+    description: 'Everything in Starter plus custom midterm weighting and unlimited practice sessions',
   },
 };
 

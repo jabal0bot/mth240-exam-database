@@ -1,64 +1,71 @@
 {
   "id": "trig_identity",
-  "displayName": "Trig Identities (Pythagorean)",
+  "displayName": "Trig Identities (Odd Power Save-One Strategy)",
   "recognition": {
     "visualSignals": [
-      "Powers of trig functions where one is Odd",
-      "Need to convert \\sin^2 to \\cos^2 or vice versa",
-      "Integrals like \\int \\sin^3 x \\, dx"
+      "Powers of $\\sin x$ and $\\cos x$ where at least one exponent is **odd**: $\\int \\sin^3 x \\cos^2 x\\,dx$",
+      "Need to convert $\\sin^2 x$ to $1 - \\cos^2 x$ (or vice versa) after peeling off one factor",
+      "Integrand is a product of odd-power trig and even-power trig (or odd-power alone)"
     ],
     "verbalTriggers": [
-      "Save one factor",
-      "Convert the rest",
-      "Pythagorean identity"
+      "Save one factor for $du$",
+      "Convert the rest using Pythagorean identity",
+      "Odd power → peel off one"
     ],
     "nonExamples": [
-      "\\int \\sin^2 x \\, dx (Even power - use Power Reduction)",
-      "\\int \\sec x \\, dx (Standard integral)"
+      "$\\int \\sin^2(x)\\,dx$ — Both powers even: use Power Reduction (half-angle identities)",
+      "$\\int \\sec^2(x)\\,dx$ — Direct integral: $\\tan x + C$",
+      "$\\int \\sin(x)\\cos(x)\\,dx$ — Simpler u-sub ($u = \\sin x$) or double angle"
     ]
   },
   "algorithm": {
     "decisionTree": [
       {
-        "question": "Is there an odd power?",
-        "ifYes": "Peel off one factor (save it for du)",
-        "ifNo": "Use Power Reduction (Even case)"
+        "question": "Is there at least one odd power of $\\sin x$ or $\\cos x$?",
+        "ifYes": "Peel off one factor of the odd-powered function (save it for $du$), convert the rest with $\\sin^2 + \\cos^2 = 1$",
+        "ifNo": "Use Power Reduction (half-angle identities). You cannot save-one when both are even."
       }
     ],
     "steps": [
       {
         "stepNumber": 1,
-        "instruction": "Identify the odd power term. (e.g. sin^3).",
-        "pitfall": "Trying to convert the odd term directly without saving a factor.",
-        "check": "Did you separate one sin(x) or cos(x)?"
+        "instruction": "Identify which function has the odd power. Peel off one factor of it and attach it to $dx$ — this will become $du$ after substitution.",
+        "pitfall": "Trying to convert the odd term directly without saving a factor first — you end up with fractional powers. Fix: always separate one factor before converting.",
+        "check": "Does the remaining power of the odd function become even (so you can use the identity)?"
       },
       {
         "stepNumber": 2,
-        "instruction": "Use \\sin^2 + \\cos^2 = 1 to convert the remaining even powers to the opposite function.",
-        "pitfall": "Sign errors in conversion (1-u^2 vs u^2-1).",
-        "check": "Everything except the 'saved' factor should be the same function."
+        "instruction": "Convert the remaining even power to the other trig function using $\\sin^2 x = 1 - \\cos^2 x$ or $\\cos^2 x = 1 - \\sin^2 x$.",
+        "pitfall": "Sign confusion: $\\sin^2 = 1 - \\cos^2$ (not $\\cos^2 - 1$). Fix: memorize 'sin squared equals one minus cos squared'.",
+        "check": "Everything except the saved factor should now be expressed in terms of one trig function."
       },
       {
         "stepNumber": 3,
-        "instruction": "Use u-substitution. Let u = the function you converted TO.",
-        "pitfall": "Forgetting the negative sign if u=cos(x).",
-        "check": "du should match your saved factor."
+        "instruction": "Let $u =$ the function you converted TO (the other trig function). Then $du =$ the derivative of that function times $dx$.",
+        "pitfall": "Forgetting the negative sign when $u = \\cos x$: $du = -\\sin x\\,dx$, so $\\sin x\\,dx = -du$. Fix: write $du$ explicitly and verify the sign matches your saved factor.",
+        "check": "Does $du$ match the saved factor (including sign)? Is the integrand now a polynomial in $u$?"
       }
     ],
-    "timeEstimate": "4-6 min"
+    "timeEstimate": "3–6 min"
   },
   "commonErrors": [
     {
-      "symptom": "Square roots appear in integral",
-      "diagnosis": "Tried to convert the wrong term (the one with even power)",
-      "fix": "Always convert the term that WAS odd (after peeling one off).",
-      "example": "Converting cos^2 in \\int \\sin^3 \\cos^2 is correct. Converting sin^3 directly is wrong."
+      "symptom": "Square roots appear in the integrand after conversion",
+      "diagnosis": "Converted the wrong term — tried to convert the even-powered function instead of the odd-powered one (after peeling)",
+      "fix": "Always convert the function whose power was originally odd (and is now even after peeling). The other function stays as-is.",
+      "example": "In $\\int \\sin^3 x \\cos^2 x\\,dx$: peel $\\sin x$, convert $\\sin^2 x = 1 - \\cos^2 x$. Do NOT convert $\\cos^2 x$."
     },
     {
-      "symptom": "Sign error",
-      "diagnosis": "Derivative of cos is -sin",
-      "fix": "Account for negative du.",
-      "example": "u=cos, du=-sin dx"
+      "symptom": "Sign error in the final answer",
+      "diagnosis": "Forgot that $d(\\cos x) = -\\sin x\\,dx$ (negative sign)",
+      "fix": "When $u = \\cos x$: $du = -\\sin x\\,dx$, so $\\sin x\\,dx = -du$. The negative propagates through the entire integral.",
+      "example": "$u = \\cos x, du = -\\sin x\\,dx \\implies \\int (\\ldots)\\sin x\\,dx = -\\int (\\ldots)\\,du$."
+    },
+    {
+      "symptom": "Forgot to back-substitute $u$",
+      "diagnosis": "Left the answer in terms of $u$ instead of the original trig function",
+      "fix": "After integrating the polynomial in $u$, replace $u$ with $\\cos x$ or $\\sin x$.",
+      "example": "$-u + \\frac{u^3}{3} + C$ → $-\\cos x + \\frac{\\cos^3 x}{3} + C$."
     }
   ],
   "workedExamples": [
@@ -69,31 +76,31 @@
         {
           "step": 1,
           "math": "\\int \\sin^2(x) \\cdot \\sin(x) \\, dx",
-          "explanation": "Save one sin(x)."
+          "explanation": "Power of $\\sin$ is 3 (odd). Peel off one $\\sin x$ to pair with $dx$ — this becomes $-du$."
         },
         {
           "step": 2,
           "math": "\\int (1-\\cos^2(x)) \\sin(x) \\, dx",
-          "explanation": "Convert sin^2 to cos terms."
+          "explanation": "Convert the remaining $\\sin^2 x$ using the Pythagorean identity: $\\sin^2 x = 1 - \\cos^2 x$."
         },
         {
           "step": 3,
-          "math": "u = \\cos(x), du = -\\sin(x)dx",
-          "explanation": "Substitute."
+          "math": "u = \\cos(x), \\; du = -\\sin(x)\\,dx \\implies \\sin(x)\\,dx = -du",
+          "explanation": "Let $u = \\cos x$ (the function we're converting to). Track the negative sign from $du$."
         },
         {
           "step": 4,
-          "math": "-\\int (1-u^2) \\, du = -u + \\frac{1}{3}u^3 + C",
-          "explanation": "Integrate power rule."
+          "math": "-\\int (1-u^2) \\, du = -u + \\frac{u^3}{3} + C",
+          "explanation": "Expand $(1-u^2)$ and integrate term-by-term with the Power Rule. The $-1$ out front comes from $-du$."
         },
         {
           "step": 5,
-          "math": "-\\cos(x) + \\frac{1}{3}\\cos^3(x) + C",
-          "explanation": "Back substitute."
+          "math": "-\\cos(x) + \\frac{\\cos^3(x)}{3} + C",
+          "explanation": "Back-substitute $u = \\cos x$. Verify by differentiating: $\\sin x - \\cos^2 x \\sin x = \\sin x(1 - \\cos^2 x) = \\sin^3 x$ ✓"
         }
       ],
-      "keyInsight": "Peeling off an odd factor sets up the perfect derivative.",
-      "timeEstimate": "3-4 min"
+      "keyInsight": "Peeling off one factor of the odd-powered function sets up the perfect $u$-substitution. The remaining even power converts cleanly via the Pythagorean identity.",
+      "timeEstimate": "3–4 min"
     }
   ],
   "drillSets": {
@@ -102,9 +109,14 @@
       "questions": [
         {
           "integral": "\\int \\sin^5(x)\\cos^2(x) \\, dx",
-          "options": ["Save sine", "Save cosine", "Power reduction", "IBP"],
+          "options": [
+            "Save-one (Identity)",
+            "Power Reduction",
+            "IBP",
+            "Partial Fractions"
+          ],
           "correctAnswer": 0,
-          "explanation": "Sine is odd. Save one sine factor."
+          "explanation": "$\\sin$ has odd power (5). Peel one $\\sin x$, convert $\\sin^4 x = (1-\\cos^2 x)^2$, let $u = \\cos x$."
         }
       ]
     },
@@ -112,9 +124,9 @@
       "title": "Conversion Practice",
       "problems": [
         {
-          "problem": "Convert \\sin^4(x) using identity if u=cos(x)",
-          "answer": "(1-\\cos^2(x))^2",
-          "hint": "(sin^2)^2",
+          "problem": "Convert $\\sin^4(x)$ to cosines (for $u = \\cos x$ substitution)",
+          "answer": "(1-\\cos^2(x))^2 = 1 - 2\\cos^2(x) + \\cos^4(x)",
+          "hint": "$\\sin^4 = (\\sin^2)^2 = (1-\\cos^2)^2$. Expand the square.",
           "difficulty": "Medium"
         }
       ]
@@ -124,7 +136,7 @@
       "problems": [
         {
           "problem": "\\int \\cos^3(x) \\, dx",
-          "context": "Standard odd power",
+          "context": "Standard odd power: peel $\\cos x$, convert $\\cos^2 x = 1 - \\sin^2 x$, let $u = \\sin x$, $du = \\cos x\\,dx$ (no negative sign this time!).",
           "primaryTechnique": "trig_identity",
           "secondaryTechnique": "u_substitution_basic"
         }
@@ -132,16 +144,27 @@
     }
   },
   "cheatSheet": {
-    "oneLiner": "For odd powers, save one factor and convert the rest.",
-    "whenToUse": ["Odd powers of sin/cos"],
-    "formula": "sin² + cos² = 1",
-    "quickCheck": "Does the integral become a polynomial in u?"
+    "oneLiner": "Odd power → peel one factor, convert the even remainder with $\\sin^2 + \\cos^2 = 1$, u-sub.",
+    "whenToUse": [
+      "Odd powers of $\\sin x$ or $\\cos x$",
+      "Mixed products like $\\sin^m x \\cos^n x$ where at least one is odd"
+    ],
+    "formula": "\\sin^2 x + \\cos^2 x = 1 \\implies \\sin^2 x = 1 - \\cos^2 x",
+    "quickCheck": "After substitution, is the integrand a polynomial in $u$? If yes, you're on track."
   },
-  "patternConnections": ["Trig Integrals (Odd)", "Reduction Pattern"],
+  "patternConnections": [
+    "Power Reduction (even case)",
+    "u-Substitution"
+  ],
   "masteryCriteria": {
-    "recognitionSpeed": "5 seconds",
-    "executionSpeed": "5 minutes",
-    "accuracyTarget": "100% substitution",
-    "selfCheckQuestions": ["Did I handle the negative sign for u=cos?", "Did I convert completely?"]
+    "recognitionSpeed": "Identify odd-power save-one opportunity within 5 seconds",
+    "executionSpeed": "Complete in under 5 minutes",
+    "accuracyTarget": "100% sign management (especially $u = \\cos x \\implies du = -\\sin x\\,dx$)",
+    "selfCheckQuestions": [
+      "Did I peel off one factor of the odd-powered function?",
+      "Did I convert the remaining even power (not the already-even one)?",
+      "Did I handle the negative sign correctly when $u = \\cos x$?",
+      "Did I back-substitute $u$ for the final answer?"
+    ]
   }
 }

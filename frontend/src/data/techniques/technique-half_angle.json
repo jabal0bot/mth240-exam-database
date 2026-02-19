@@ -3,62 +3,75 @@
   "displayName": "Half-Angle Substitution (Weierstrass)",
   "recognition": {
     "visualSignals": [
-      "Rational functions of sin(x) and cos(x) like \\int \\frac{1}{1+\\sin x + \\cos x} \\, dx",
-      "No obvious u-substitution works",
-      "Power reduction fails because terms are in the denominator"
+      "Rational function of $\\sin x$ and $\\cos x$ in the denominator: $\\int \\frac{1}{a + b\\sin x + c\\cos x}\\,dx$",
+      "No obvious u-substitution works (no derivative pattern in the numerator)",
+      "Integrand looks like $\\frac{1}{\\text{linear combination of sin and cos}}$"
     ],
     "verbalTriggers": [
       "Weierstrass substitution",
       "Tangent half-angle",
-      "Rationalize the trig"
+      "Universal trig substitution — last resort for rational trig"
     ],
     "nonExamples": [
-      "\\int \\sin^2(x) \\, dx (Use Power Reduction)",
-      "\\int \\frac{\\sin x}{1+\\cos^2 x} \\, dx (Use u = cos x)"
+      "$\\int \\sin^2(x)\\,dx$ — Use power reduction (simpler)",
+      "$\\int \\frac{\\sin x}{1+\\cos^2 x}\\,dx$ — Use $u = \\cos x$ (derivative pattern in numerator)",
+      "$\\int \\sec(x)\\,dx$ — Use the standard formula $\\ln|\\sec x + \\tan x| + C$"
     ]
   },
   "algorithm": {
     "decisionTree": [
       {
-        "question": "Is it a rational function of sin/cos?",
-        "ifYes": "Use t = tan(x/2)",
-        "ifNo": "Check other trig methods"
+        "question": "Is the integrand a rational function of $\\sin x$ and $\\cos x$ with no simpler substitution?",
+        "ifYes": "Use Weierstrass: $t = \\tan(x/2)$. All trig disappears, leaving a rational function of $t$.",
+        "ifNo": "Try u-sub, trig identities, or other standard techniques first — Weierstrass is a last resort."
       }
     ],
     "steps": [
       {
         "stepNumber": 1,
-        "instruction": "Substitute t = \\tan(x/2).",
-        "pitfall": "Forgetting the domain restriction (-pi < x < pi).",
-        "check": "This transforms trig to algebraic."
+        "instruction": "Substitute $t = \\tan(x/2)$. Replace: $\\sin x = \\frac{2t}{1+t^2}$, $\\cos x = \\frac{1-t^2}{1+t^2}$, $dx = \\frac{2}{1+t^2}\\,dt$.",
+        "pitfall": "Mixing up the three formulas. Fix: denominator is always $1+t^2$. Sine has $2t$ (linear), cosine has $1-t^2$ (quadratic, starts with 1).",
+        "check": "Did you replace ALL three: $\\sin x$, $\\cos x$, AND $dx$?"
       },
       {
         "stepNumber": 2,
-        "instruction": "Replace dx, sin(x), cos(x) with t-formulas.",
-        "pitfall": "Mixing up the formulas.",
-        "check": "dx = \\frac{2}{1+t^2} dt, \\sin x = \\frac{2t}{1+t^2}, \\cos x = \\frac{1-t^2}{1+t^2}."
+        "instruction": "Simplify the resulting rational function of $t$. Combine fractions and cancel common factors of $(1+t^2)$.",
+        "pitfall": "Algebra errors when combining fractions with denominator $1+t^2$. Fix: multiply numerator and denominator carefully; factor the result.",
+        "check": "Is the integrand now a rational function of $t$ (no trig left)?"
       },
       {
         "stepNumber": 3,
-        "instruction": "Simplify the rational function and integrate (usually requires Partial Fractions).",
-        "pitfall": "Algebraic errors in simplification.",
-        "check": "Result should be a polynomial or rational function in t."
+        "instruction": "Integrate the rational function of $t$ — typically requires partial fractions or completing the square.",
+        "pitfall": "Forgetting that the result may need PFD (partial fraction decomposition) or an arctan evaluation. Fix: check the degree of the denominator and factor.",
+        "check": "Did you integrate completely and add $+C$?"
+      },
+      {
+        "stepNumber": 4,
+        "instruction": "Back-substitute $t = \\tan(x/2)$ to express the answer in terms of $x$.",
+        "pitfall": "Leaving the answer in terms of $t$. Fix: replace every $t$ with $\\tan(x/2)$.",
+        "check": "Is the final answer expressed in terms of $x$?"
       }
     ],
-    "timeEstimate": "10-15 min"
+    "timeEstimate": "10–15 min (this is the most time-consuming trig technique)"
   },
   "commonErrors": [
     {
-      "symptom": "Integral becomes messier",
-      "diagnosis": "Used substitution on a simple integral",
-      "fix": "Only use this as a last resort for 1/(sin+cos) type problems.",
-      "example": "Using t=tan(x/2) for \\int \\sin x dx is overkill."
+      "symptom": "Integral becomes even messier than the original",
+      "diagnosis": "Used Weierstrass on an integral that had a simpler method available",
+      "fix": "Weierstrass is the universal fallback — not the first choice. Try u-sub, trig identities, and standard formulas first. Only use Weierstrass when nothing else works.",
+      "example": "Using $t = \\tan(x/2)$ for $\\int \\sin x\\,dx$ is massive overkill — direct integration gives $-\\cos x + C$."
     },
     {
-      "symptom": "Wrong dx term",
-      "diagnosis": "Forgot the factor of 2 or the denominator",
-      "fix": "Memorize dx = 2/(1+t^2) dt.",
-      "example": "dx = dt (WRONG)"
+      "symptom": "Wrong $dx$ replacement — entire integral is wrong",
+      "diagnosis": "Forgot the factor of 2 or the denominator in $dx = \\frac{2}{1+t^2}\\,dt$",
+      "fix": "Memorize all three: $dx = \\frac{2}{1+t^2}\\,dt$, $\\sin x = \\frac{2t}{1+t^2}$, $\\cos x = \\frac{1-t^2}{1+t^2}$. The denominator is always $(1+t^2)$.",
+      "example": "Writing $dx = dt$ or $dx = \\frac{1}{1+t^2}\\,dt$ (missing factor of 2) is wrong."
+    },
+    {
+      "symptom": "Forgot to back-substitute $t = \\tan(x/2)$",
+      "diagnosis": "Left the answer in terms of $t$ instead of the original variable $x$",
+      "fix": "After integrating in $t$, replace $t$ with $\\tan(x/2)$ everywhere. This is the final answer.",
+      "example": "$-\\frac{2}{t+1} + C$ should become $-\\frac{2}{\\tan(x/2)+1} + C$."
     }
   ],
   "workedExamples": [
@@ -68,32 +81,32 @@
       "solution": [
         {
           "step": 1,
-          "math": "t = \\tan(x/2) \\implies dx = \\frac{2}{1+t^2}dt, \\sin x = \\frac{2t}{1+t^2}",
-          "explanation": "Standard substitution."
+          "math": "t = \\tan(x/2) \\implies dx = \\frac{2}{1+t^2}\\,dt, \\; \\sin x = \\frac{2t}{1+t^2}",
+          "explanation": "Apply Weierstrass substitution. Replace $\\sin x$ and $dx$ with their $t$-formulas."
         },
         {
           "step": 2,
           "math": "\\int \\frac{1}{1 + \\frac{2t}{1+t^2}} \\cdot \\frac{2}{1+t^2} \\, dt",
-          "explanation": "Substitute."
+          "explanation": "Substitute both into the integral. The denominator has a nested fraction."
         },
         {
           "step": 3,
-          "math": "\\int \\frac{2}{1+t^2+2t} \\, dt = \\int \\frac{2}{(t+1)^2} \\, dt",
-          "explanation": "Simplify denominator (perfect square)."
+          "math": "\\int \\frac{2}{(1+t^2) + 2t} \\, dt = \\int \\frac{2}{t^2+2t+1} \\, dt = \\int \\frac{2}{(t+1)^2} \\, dt",
+          "explanation": "Combine: multiply top and bottom by $(1+t^2)$. Recognize $t^2+2t+1 = (t+1)^2$ (perfect square!)."
         },
         {
           "step": 4,
-          "math": "2 \\int (t+1)^{-2} dt = -\\frac{2}{t+1} + C",
-          "explanation": "Integrate."
+          "math": "2 \\int (t+1)^{-2}\\,dt = -\\frac{2}{t+1} + C",
+          "explanation": "Power rule: $\\int u^{-2}\\,du = -u^{-1}$. Straightforward."
         },
         {
           "step": 5,
           "math": "-\\frac{2}{\\tan(x/2) + 1} + C",
-          "explanation": "Back substitute."
+          "explanation": "Back-substitute $t = \\tan(x/2)$. This is the final answer."
         }
       ],
-      "keyInsight": "Algebraic simplification is the hardest part.",
-      "timeEstimate": "8-10 min"
+      "keyInsight": "The algebraic simplification (recognizing the perfect square) is the crux. Weierstrass always converts trig to algebra — the challenge is the algebra that follows.",
+      "timeEstimate": "8–10 min"
     }
   ],
   "drillSets": {
@@ -102,9 +115,12 @@
       "questions": [
         {
           "integral": "\\int \\frac{dx}{2+\\cos x}",
-          "options": ["Yes", "No"],
+          "options": [
+            "Yes — Weierstrass",
+            "No — u-sub or identity"
+          ],
           "correctAnswer": 0,
-          "explanation": "Rational trig function with no easy u-sub."
+          "explanation": "Rational function of $\\cos x$ in the denominator with no derivative pattern. No simpler method. Weierstrass is appropriate."
         }
       ]
     },
@@ -112,19 +128,25 @@
       "title": "Formula Recall",
       "problems": [
         {
-          "problem": "Expression for cos(x) in terms of t=tan(x/2)",
+          "problem": "Express $\\cos(x)$ in terms of $t = \\tan(x/2)$.",
           "answer": "\\frac{1-t^2}{1+t^2}",
-          "hint": "Denominator is always 1+t^2",
+          "hint": "Denominator is always $1+t^2$. Cosine starts with 1 (then $-t^2$).",
           "difficulty": "Medium"
+        },
+        {
+          "problem": "Express $dx$ in terms of $t = \\tan(x/2)$.",
+          "answer": "\\frac{2}{1+t^2}\\,dt",
+          "hint": "Factor of 2 in the numerator, $(1+t^2)$ in the denominator.",
+          "difficulty": "Easy"
         }
       ]
     },
     "examStyleDrill": {
-      "title": "Rational Trig",
+      "title": "Rational Trig Integral",
       "problems": [
         {
           "problem": "\\int \\frac{1}{\\sin x + \\cos x} \\, dx",
-          "context": "Complex trig integral",
+          "context": "After Weierstrass substitution, this becomes a rational function requiring partial fractions or completing the square.",
           "primaryTechnique": "half_angle",
           "secondaryTechnique": "partial_fractions_linear"
         }
@@ -132,16 +154,27 @@
     }
   },
   "cheatSheet": {
-    "oneLiner": "The 'Universal Substitution' for rational sin/cos integrals.",
-    "whenToUse": ["1/(A sin x + B cos x + C)"],
-    "formula": "t=tan(x/2), dx=2dt/(1+t^2)",
-    "quickCheck": "Did the trig disappear completely?"
+    "oneLiner": "Universal trig sub: $t = \\tan(x/2)$ converts all sin/cos to rational in $t$. Last resort only.",
+    "whenToUse": [
+      "$\\frac{1}{a + b\\sin x + c\\cos x}$",
+      "Rational trig functions with no simpler method"
+    ],
+    "formula": "t = \\tan(x/2): \\; \\sin x = \\frac{2t}{1+t^2}, \\; \\cos x = \\frac{1-t^2}{1+t^2}, \\; dx = \\frac{2}{1+t^2}\\,dt",
+    "quickCheck": "After substitution, is ALL trig gone? Is the integrand a rational function of $t$?"
   },
-  "patternConnections": ["Partial Fractions"],
+  "patternConnections": [
+    "Partial Fractions",
+    "Completing the Square"
+  ],
   "masteryCriteria": {
-    "recognitionSpeed": "10 seconds",
-    "executionSpeed": "12 minutes",
-    "accuracyTarget": "80%",
-    "selfCheckQuestions": ["Did I memorize the 3 formulas?", "Did I back-substitute t?"]
+    "recognitionSpeed": "Recognize Weierstrass opportunity within 10 seconds (after ruling out simpler methods)",
+    "executionSpeed": "Complete in under 12 minutes",
+    "accuracyTarget": "All three formulas memorized correctly",
+    "selfCheckQuestions": [
+      "Did I try simpler methods first (u-sub, identities, standard formulas)?",
+      "Did I replace ALL of $\\sin x$, $\\cos x$, AND $dx$?",
+      "Did I simplify the rational function correctly before integrating?",
+      "Did I back-substitute $t = \\tan(x/2)$ in the final answer?"
+    ]
   }
 }

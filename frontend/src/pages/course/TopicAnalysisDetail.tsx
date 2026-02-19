@@ -9,7 +9,7 @@ import { apiGet } from '../../lib/api';
 import { markTopicBriefingRead } from '../../lib/studyProgress';
 import LatexRenderer from '../../components/LatexRenderer';
 import { humanizeIdentifier, toTeachingLine, toTeachingSentence } from '../../lib/teachingCopy';
-import { type IBPTypeContent as IBPTypeContentData } from '../../data/ibpTypes';
+import { type IBPTypeContent as IBPTypeContentData, type IBPTypePattern } from '../../data/ibpTypes';
 import IBPBriefingPage from '../../components/IBP/IBPBriefingPage';
 import TopicBriefingPage from '../../components/TopicBriefing/TopicBriefingPage';
 import type { TopicContent } from '../../components/TopicBriefing/types';
@@ -70,6 +70,127 @@ const TOPIC_CONTENT_MAP: Record<string, TopicContent> = {
   'separable_de': loadTopicContent(SEPARABLE_DE_JSON),
   'first_order_linear_de': loadTopicContent(LINEAR_DE_JSON),
 };
+
+interface RawIbpPitfall {
+  readonly name: string;
+  readonly description: string;
+}
+
+interface RawIbpPattern {
+  readonly id: string;
+  readonly name: string;
+  readonly recognition_signal: string;
+  readonly canonical_forms: readonly string[];
+  readonly logic: string;
+  readonly efficiency_trick?: {
+    readonly name: string;
+    readonly trigger: string;
+    readonly steps?: readonly string[];
+    readonly description?: string;
+    readonly manipulation_toolbox?: readonly string[];
+  };
+  readonly pitfalls?: readonly RawIbpPitfall[];
+  readonly common_pitfalls?: readonly RawIbpPitfall[];
+  readonly worked_example?: {
+    readonly title: string;
+    readonly problem_latex: string;
+    readonly solution_steps: readonly {
+      readonly action: string;
+      readonly latex: string;
+    }[];
+  };
+}
+
+interface RawIbpContent {
+  readonly topic_id: string;
+  readonly meta: {
+    readonly display_name: string;
+    readonly course_context: string;
+    readonly professor_methodology: string;
+    readonly core_formula: string;
+    readonly description: string;
+  };
+  readonly patterns: readonly RawIbpPattern[];
+  readonly study_strategy:
+    | readonly string[]
+    | {
+      readonly decision_tree?: readonly {
+        readonly step?: number;
+        readonly question: string;
+        readonly yes: string;
+        readonly no: string;
+      }[];
+      readonly professor_tips?: readonly string[];
+    };
+  readonly confidence_checklist: readonly string[];
+}
+
+function normalizeIbpContent(content: RawIbpContent): IBPTypeContentData {
+  const rawStudyStrategy = content.study_strategy;
+  const studyStrategy: string[] = [];
+  if (Array.isArray(rawStudyStrategy)) {
+    studyStrategy.push(...rawStudyStrategy);
+  } else {
+    const strategyObject = rawStudyStrategy as Exclude<RawIbpContent['study_strategy'], readonly string[]>;
+    studyStrategy.push(
+      ...((strategyObject.decision_tree ?? []).map((entry: {
+        readonly step?: number;
+        readonly question: string;
+        readonly yes: string;
+        readonly no: string;
+      }) => {
+        const stepLabel = typeof entry.step === 'number' ? `Step ${entry.step}` : 'Step';
+        return `${stepLabel}: ${entry.question} Yes: ${entry.yes} No: ${entry.no}`;
+      })),
+    );
+    studyStrategy.push(
+      ...((strategyObject.professor_tips ?? []).map((tip: string) => `Tip: ${tip}`)),
+    );
+  }
+
+  const patterns: IBPTypePattern[] = content.patterns.map((pattern) => ({
+    id: pattern.id,
+    name: pattern.name,
+    recognition_signal: pattern.recognition_signal,
+    canonical_forms: [...pattern.canonical_forms],
+    logic: pattern.logic,
+    efficiency_trick: pattern.efficiency_trick
+      ? {
+        name: pattern.efficiency_trick.name,
+        trigger: pattern.efficiency_trick.trigger,
+        steps: pattern.efficiency_trick.steps ? [...pattern.efficiency_trick.steps] : undefined,
+        description: pattern.efficiency_trick.description,
+        manipulation_toolbox: pattern.efficiency_trick.manipulation_toolbox
+          ? [...pattern.efficiency_trick.manipulation_toolbox]
+          : undefined,
+      }
+      : undefined,
+    pitfalls: [...(pattern.pitfalls ?? pattern.common_pitfalls ?? [])].map((pitfall) => ({
+      name: pitfall.name,
+      description: pitfall.description,
+    })),
+    worked_example: pattern.worked_example
+      ? {
+        title: pattern.worked_example.title,
+        problem_latex: pattern.worked_example.problem_latex,
+        solution_steps: pattern.worked_example.solution_steps.map((step) => ({
+          action: step.action,
+          latex: step.latex,
+        })),
+      }
+      : undefined,
+  }));
+
+  return {
+    topic_id: content.topic_id,
+    meta: content.meta,
+    patterns,
+    study_strategy: studyStrategy,
+    confidence_checklist: [...content.confidence_checklist],
+  };
+}
+
+const NORMALIZED_IBP_CONTENT = normalizeIbpContent(IBP_CONTENT_JSON as RawIbpContent);
 
 interface Pattern {
   readonly pattern_id: string;
@@ -268,7 +389,7 @@ export default function TopicAnalysisDetail() {
   if (topicId === 'integration_by_parts') {
     return (
       <IBPBriefingPage
-        content={IBP_CONTENT_JSON as IBPTypeContentData}
+        content={NORMALIZED_IBP_CONTENT}
         courseId={slug || 'calc2'}
       />
     );

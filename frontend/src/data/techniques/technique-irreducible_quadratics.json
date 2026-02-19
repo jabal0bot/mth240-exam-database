@@ -49,10 +49,22 @@
   },
   "commonErrors": [
     {
-      "symptom": "Missing terms",
-      "diagnosis": "Used A instead of Ax+B",
-      "fix": "Quadratic denominators need linear numerators.",
-      "example": "A/(x^2+1) (WRONG) vs (Ax+B)/(x^2+1) (RIGHT)"
+      "symptom": "Missing terms — got only a constant in the numerator for quadratic factor",
+      "diagnosis": "Used $\\frac{A}{x^2+1}$ instead of $\\frac{Ax+B}{x^2+1}$. The degree of the numerator must be exactly one less than the denominator.",
+      "fix": "For irreducible quadratics $x^2 + c$, always use linear numerator $Ax + B$. Check: degree(top) = degree(bottom) - 1.",
+      "example": "$\\frac{1}{x^2+1}$ as a partial fraction term is WRONG. Correct: $\\frac{Ax+B}{x^2+1}$ where $A$ and $B$ are determined by coefficient comparison."
+    },
+    {
+      "symptom": "Forgot the $\\frac{1}{a}$ factor in the arctangent result",
+      "diagnosis": "Used $\\arctan(x)$ when the denominator is $x^2 + a^2$ with $a \\neq 1$. The standard formula has $\\frac{1}{a}\\arctan(x/a)$.",
+      "fix": "For $\\int \\frac{1}{x^2+a^2}\\,dx$, the result is $\\frac{1}{a}\\arctan(x/a) + C$. Identify $a = \\sqrt{\\text{constant}}$ correctly.",
+      "example": "$\\int \\frac{1}{x^2+4}\\,dx = \\frac{1}{2}\\arctan(x/2) + C$, NOT $\\arctan(x/2)$ or $\\arctan(x)$."
+    },
+    {
+      "symptom": "Incorrectly factored the quadratic",
+      "diagnosis": "Miscomputed discriminant $b^2 - 4ac$ or didn't check it. Some quadratics like $x^2 - 3$ ARE reducible over the reals.",
+      "fix": "Always check: if $b^2 - 4ac \\geq 0$, the quadratic factors into linear terms and should use linear partial fractions $\\frac{A}{x-r}$ instead of $\\frac{Ax+B}{x^2+c}$.",
+      "example": "$x^2 - 4$ has discriminant $0 - 4(1)(-4) = 16 > 0$, so it factors as $(x-2)(x+2)$. Use $\\frac{A}{x-2} + \\frac{B}{x+2}$, NOT $\\frac{Ax+B}{x^2-4}$."
     }
   ],
   "workedExamples": [
@@ -133,9 +145,14 @@
   },
   "patternConnections": ["Form-Only Partial Fractions", "Completing the Square"],
   "masteryCriteria": {
-    "recognitionSpeed": "5 seconds",
-    "executionSpeed": "8 minutes",
-    "accuracyTarget": "90%",
-    "selfCheckQuestions": ["Did I split the numerator?", "Did I remember the 1/a for arctan?"]
+    "recognitionSpeed": "Identify irreducible quadratics within 5 seconds by checking discriminant $b^2 - 4ac < 0$",
+    "executionSpeed": "Complete decomposition and integration in 8 minutes",
+    "accuracyTarget": "90% — especially the $Ax+B$ numerator form and $1/a$ arctan factor",
+    "selfCheckQuestions": [
+      "Did I use $Ax+B$ (linear) numerator for the quadratic factor?",
+      "Did I remember the $1/a$ factor for $\\arctan(x/a)$?",
+      "Did I verify the discriminant is negative (irreducible)?",
+      "Did I split the quadratic integral into Log (u-sub) and Arctan parts?"
+    ]
   }
 }

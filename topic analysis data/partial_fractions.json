@@ -1,80 +1,85 @@
 {
   "topic_id": "partial_fractions",
-"meta": {
-      "display_name": "Partial Fraction Decomposition (PFD)",
-      "course_context": "Calculus 2 (MTH240, Section 3.4). Many integrals involve a rational function $\\frac{P(x)}{Q(x)}$. If the denominator factors, you can split the fraction into simpler terms that integrate to logarithms and arctangents. The method is systematic once you know the \"case\" of your denominator.",
-      "professor_methodology": "Your professor emphasises a fixed order: (1) Always check degrees first — if degree of numerator $\\geq$ degree of denominator, do long division and apply PFD to the proper fraction remainder. (2) Factor the denominator completely. (3) Write the decomposition skeleton (one term per factor, with the right numerator form). (4) Solve for the unknown constants, then integrate each term.",
-      "core_formula": "\\frac{P(x)}{Q(x)} = \\frac{A}{x-a} + \\frac{B}{(x-a)^2} + \\frac{Cx+D}{x^2+bx+c}",
-      "description": "This briefing explains how to decompose a rational function into a sum of simpler fractions (distinct linear, repeated linear, and irreducible quadratic factors), how to find the constants efficiently using the cover-up method and coefficient comparison, and how to integrate the resulting pieces. You will learn when to use $\\ln|x-a|$, when to use the power rule, and when to get $\\arctan$."
-    },
+  "meta": {
+    "display_name": "Partial Fraction Decomposition (PFD)",
+    "course_context": "Calculus 2 (MTH240, Section 3.4). Appears on every midterm — typically 1–2 questions worth 10–15 points. One question usually involves distinct linear factors (fast if you use the cover-up method) and one involves an irreducible quadratic or repeated factor. The whole technique is mechanical once you choose the right decomposition skeleton.",
+    "professor_methodology": "Your professor enforces a strict order: (1) Degree check — if degree(numerator) ≥ degree(denominator), perform long division first. (2) Factor the denominator completely. (3) Write the decomposition skeleton (one fraction per factor, correct numerator form). (4) Solve for constants using the cover-up (plug-in) method, supplemented by coefficient comparison. (5) Integrate each piece. Skipping step 1 or getting the skeleton wrong in step 3 are the top two sources of lost marks.",
+    "core_formula": "\\frac{P(x)}{(x-a)(x-b)} = \\frac{A}{x-a} + \\frac{B}{x-b}, \\quad \\frac{P(x)}{(x-a)^2} = \\frac{A}{x-a} + \\frac{B}{(x-a)^2}, \\quad \\frac{P(x)}{(x-a)(x^2+c)} = \\frac{A}{x-a} + \\frac{Bx+C}{x^2+c}",
+    "description": "Partial Fraction Decomposition splits a rational function into simpler fractions that each integrate to a standard form: logarithms ($\\ln|x-a|$) for linear factors, power rule ($-(x-a)^{-1}$) for repeated linear factors, and arctan for irreducible quadratics. This briefing covers all three cases with their decomposition skeletons, the cover-up shortcut for finding constants, and the integration step. Students who master the skeleton rules and the cover-up method can finish PFD questions in 5–8 minutes."
+  },
   "patterns": [
     {
       "id": "case_1_distinct_linear",
       "name": "Case 1: Distinct Linear Factors",
-      "recognition_signal": "Denominator factors into unique linear terms $(x-a)(x-b)$ where all factors are different.",
+      "recognition_signal": "After factoring, the denominator is a product of different linear terms: $(x - a)(x - b)(x - c)\\ldots$ with no repeats and no quadratics. Each root is unique.",
       "canonical_forms": [
         "\\int \\frac{1}{(x-a)(x-b)} \\, dx",
         "\\int \\frac{x+5}{x^2-5x+6} \\, dx"
       ],
-      "logic": "Decomposes into simple fractions $\\frac{A}{x-a} + \\frac{B}{x-b}$. Each distinct linear factor gets its own constant numerator. Constants are found by clearing denominators and using 'smart' substitution values.",
+      "logic": "Each distinct linear factor $(x - a)$ gets its own fraction with a constant numerator: $A/(x - a)$. Why constants only: a linear denominator can absorb at most a constant in the numerator to remain a proper fraction. After clearing the common denominator, plug in each root $x = a$ to zero out all terms except the one you want — this is called the cover-up (Heaviside) method. It is faster than expanding and comparing coefficients.",
       "efficiency_trick": {
-        "name": "Smart Value Substitution (Cover-Up Method)",
+        "name": "Cover-Up (Heaviside) Method",
         "trigger": "Denominator has distinct linear factors",
         "steps": [
-          "**Clear denominators:** Multiply both sides by the full denominator to get $P(x) = A(x-b) + B(x-a)$.",
-          "**Find A:** Plug in $x=a$. The B term vanishes (becomes zero). Solve for A.",
-          "**Find B:** Plug in $x=b$. The A term vanishes. Solve for B.",
-          "**Generalize:** For more factors, plug in each root to find its corresponding constant."
+          "**Clear denominators:** Multiply both sides by the full denominator to get $P(x) = A(x-b)(x-c) + B(x-a)(x-c) + \\ldots$",
+          "**Find each constant:** Plug in the root of each factor. For $A$: set $x = a$ — every other term vanishes, leaving $P(a) = A \\cdot (\\text{product of other factors at } a)$.",
+          "**Verify (optional):** Plug in $x = 0$ (or another easy value) and check that both sides match — catches sign errors.",
+          "**Integrate:** Each fraction $\\frac{k}{x-r}$ integrates to $k\\ln|x-r|$. Combine logs at the end if desired."
         ]
       },
       "common_pitfalls": [
         {
-          "name": "The Degree Trap",
-          "description": "Failing to check if $\\text{degree(numerator)} \\geq \\text{degree(denominator)}$. If yes, you MUST perform Long Division first. PFD only works on the **proper** fraction remainder."
+          "name": "Skipping the degree check",
+          "description": "PFD only works on proper fractions (degree of numerator < degree of denominator). If the degrees are equal or the numerator is larger, you must do long division first. Fix: always compare degrees before writing the skeleton — it takes 2 seconds and prevents a complete redo."
         },
         {
-          "name": "Sign Errors",
-          "description": "When plugging in negative values (e.g., $x=-2$), arithmetic errors often ruin the constants. Track signs carefully: $-2 - 3 = -5$, not $-1$."
+          "name": "Sign errors when plugging in negative roots",
+          "description": "For roots like $x = -3$, students drop negatives: $(-3) - 2 = -5$, not $-1$. Fix: substitute the entire expression in parentheses and simplify step by step. Write $(-3) - 2 = -5$ explicitly."
+        },
+        {
+          "name": "Forgetting absolute values in the final answer",
+          "description": "The integral $\\int 1/(x-a)\\,dx = \\ln|x-a| + C$, not $\\ln(x-a)$. The absolute value matters when $x < a$. Fix: always write $\\ln|\\ldots|$."
         }
       ],
       "worked_example": {
         "title": "Distinct Linear Factors",
         "problem_latex": "\\int \\frac{x}{(x-2)(x-3)} \\, dx",
-        "context_source": "Standard PFD Example",
+        "context_source": "Standard PFD Example (2 distinct linear factors)",
         "solution_steps": [
           {
             "step": 1,
-            "action": "Degree Check",
-            "reasoning": "Top degree = 1. Bottom degree = 2. Since $1 < 2$, this is a proper fraction. Proceed to decomposition.",
-            "latex": "\\deg(x) = 1 < \\deg(x^2) = 2 \\implies \\text{Proper fraction — safe to proceed}"
+            "action": "Degree check",
+            "reasoning": "Numerator degree = 1, denominator degree = 2. Since $1 < 2$, this is a proper fraction — safe to decompose.",
+            "latex": "\\deg(\\text{num}) = 1 < \\deg(\\text{den}) = 2 \\implies \\text{Proper — proceed to PFD}"
           },
           {
             "step": 2,
-            "action": "Setup Decomposition",
+            "action": "Write the decomposition skeleton",
+            "reasoning": "Two distinct linear factors get two fractions, each with a constant numerator.",
             "latex": "\\frac{x}{(x-2)(x-3)} = \\frac{A}{x-2} + \\frac{B}{x-3}"
           },
           {
             "step": 3,
-            "action": "Clear Denominator",
-            "reasoning": "Multiply both sides by $(x-2)(x-3)$.",
+            "action": "Clear denominators",
+            "reasoning": "Multiply both sides by $(x-2)(x-3)$ to eliminate fractions.",
             "latex": "x = A(x-3) + B(x-2)"
           },
           {
             "step": 4,
-            "action": "Find A (Set $x=2$)",
-            "reasoning": "Plugging in $x=2$ makes the B term zero.",
-            "latex": "2 = A(2-3) + B(0) \\implies 2 = -A \\implies A = -2"
+            "action": "Find $A$ by plugging in $x = 2$",
+            "reasoning": "Setting $x = 2$ makes the $B$-term vanish: $B(2-2) = 0$.",
+            "latex": "2 = A(2-3) + 0 = -A \\implies A = -2"
           },
           {
             "step": 5,
-            "action": "Find B (Set $x=3$)",
-            "reasoning": "Plugging in $x=3$ makes the A term zero.",
-            "latex": "3 = A(0) + B(3-2) \\implies 3 = B \\implies B = 3"
+            "action": "Find $B$ by plugging in $x = 3$",
+            "reasoning": "Setting $x = 3$ makes the $A$-term vanish: $A(3-3) = 0$.",
+            "latex": "3 = 0 + B(3-2) = B \\implies B = 3"
           },
           {
             "step": 6,
-            "action": "Integrate",
-            "reasoning": "$\\int \\frac{1}{x-k} \\, dx = \\ln|x-k|$",
+            "action": "Integrate each fraction",
+            "reasoning": "Each term $k/(x-r)$ integrates to $k\\ln|x-r|$.",
             "latex": "\\int \\left( \\frac{-2}{x-2} + \\frac{3}{x-3} \\right) dx = -2\\ln|x-2| + 3\\ln|x-3| + C"
           }
         ]
@@ -83,65 +88,70 @@
     {
       "id": "case_2_repeated_linear",
       "name": "Case 2: Repeated Linear Factors",
-      "recognition_signal": "Denominator contains a repeated linear factor $(x-a)^n$ with power $n \\geq 2$.",
+      "recognition_signal": "The denominator contains a linear factor raised to a power $\\ge 2$: $(x - a)^n$. You will see squared or cubed terms in the factored denominator.",
       "canonical_forms": [
         "\\int \\frac{1}{(x-1)^2(x+2)} \\, dx",
         "\\int \\frac{x}{(x+1)^2} \\, dx"
       ],
-      "logic": "You must include a separate fraction for EVERY power from 1 up to n. For $(x-1)^2$, you need: $\\frac{A}{x-1} + \\frac{B}{(x-1)^2}$.",
+      "logic": "For a repeated factor $(x-a)^n$, you must include one fraction for every power from 1 up to $n$: $A_1/(x-a) + A_2/(x-a)^2 + \\ldots + A_n/(x-a)^n$. Why all powers: each power contributes independently to the partial fraction identity, and omitting any one makes the system unsolvable. The cover-up method finds the highest-power constant directly; remaining constants require coefficient comparison or plugging in convenient values.",
       "efficiency_trick": {
         "name": "Hybrid Method for Repeated Factors",
-        "trigger": "Denominator has $(x-a)^n$",
+        "trigger": "Denominator has $(x-a)^n$ with $n \\ge 2$",
         "steps": [
-          "**Setup:** Write terms for all powers: $\\frac{A}{x-a} + \\frac{B}{(x-a)^2} + ...$",
-          "**Find highest power constant:** Use the cover-up method (plug in $x=a$) — only the highest power term survives.",
-          "**Find remaining constants:** Plug in easy values like $x=0$ or compare coefficients.",
-          "**Integration:** Linear term $\\to$ log. Higher power terms $\\to$ power rule (negative exponent)."
+          "**Skeleton:** Write one fraction for each power from 1 to $n$: $\\frac{A}{x-a} + \\frac{B}{(x-a)^2} + \\ldots$",
+          "**Find highest-power constant (cover-up):** Plug in $x = a$ — only the $n$-th power term survives.",
+          "**Find remaining constants:** Plug in convenient values ($x = 0$, $x = 1$, etc.) or compare coefficients of $x^k$ on both sides.",
+          "**Integrate:** First-power terms → $\\ln|x-a|$. Higher-power terms → power rule: $\\int (x-a)^{-k}\\,dx = \\frac{(x-a)^{1-k}}{1-k}$."
         ]
       },
       "common_pitfalls": [
         {
-          "name": "Missing Power Terms",
-          "description": "For $(x-1)^2$, students often write only $\\frac{A}{(x-1)^2}$ but forget $\\frac{B}{x-1}$. You need **both** terms — one for each power from 1 to n."
+          "name": "Missing intermediate power terms",
+          "description": "For $(x-1)^3$, you need three fractions: $A/(x-1) + B/(x-1)^2 + C/(x-1)^3$. Students often write only the highest power. Fix: count the power — if it is $n$, you need exactly $n$ fractions for that factor."
         },
         {
-          "name": "Integration Confusion",
-          "description": "Integrating $\\frac{1}{(x-1)^2}$ as $\\ln((x-1)^2)$ is WRONG. This is a **power rule** integral: $\\int (x-1)^{-2} \\, dx = -(x-1)^{-1} = -\\frac{1}{x-1}$."
+          "name": "Using $\\ln$ instead of power rule for $(x-a)^{-k}$",
+          "description": "The integral $\\int 1/(x-1)^2\\,dx$ is NOT $\\ln(x-1)^2$. It is $-(x-1)^{-1}$. Fix: rewrite $1/(x-a)^k$ as $(x-a)^{-k}$ and apply the power rule: $\\int u^n\\,du = u^{n+1}/(n+1)$. The $\\ln$ form only applies when the exponent is $-1$."
+        },
+        {
+          "name": "Forgetting to use coefficient comparison after cover-up",
+          "description": "Cover-up gives you one constant directly. For the remaining constants, you need another method. Fix: after finding the highest-power constant, set $x = 0$ (or another easy value) to create a simple equation for the remaining unknowns."
         }
       ],
       "worked_example": {
-        "title": "Repeated Linear Factor",
+        "title": "Repeated Linear Factor: $(x-1)^2$",
         "problem_latex": "\\int \\frac{3x+1}{(x-1)^2} \\, dx",
-        "context_source": "Repeated Linear Case",
+        "context_source": "Standard Repeated Linear Example",
         "solution_steps": [
           {
             "step": 1,
-            "action": "Setup",
-            "reasoning": "Factor $(x-1)^2$ is repeated. Need terms for power 1 AND power 2.",
+            "action": "Write the decomposition skeleton",
+            "reasoning": "$(x-1)^2$ is a repeated factor with $n = 2$. We need fractions for power 1 and power 2.",
             "latex": "\\frac{3x+1}{(x-1)^2} = \\frac{A}{x-1} + \\frac{B}{(x-1)^2}"
           },
           {
             "step": 2,
-            "action": "Clear Denominator",
+            "action": "Clear denominators",
+            "reasoning": "Multiply both sides by $(x-1)^2$.",
             "latex": "3x+1 = A(x-1) + B"
           },
           {
             "step": 3,
-            "action": "Find B (Set $x=1$)",
-            "reasoning": "Plugging in the root $x=1$ eliminates the A term.",
+            "action": "Find $B$ by plugging in $x = 1$",
+            "reasoning": "Setting $x = 1$ zeroes the $A$-term: $A(1-1) = 0$. The highest-power constant is found directly.",
             "latex": "3(1)+1 = A(0) + B \\implies B = 4"
           },
           {
             "step": 4,
-            "action": "Find A (Compare Coefficients)",
-            "reasoning": "Look at $x$-terms: Left side is $3x$. Right side is $Ax$.",
-            "latex": "3x = Ax \\implies A=3"
+            "action": "Find $A$ by comparing $x$-coefficients",
+            "reasoning": "Expand the right side: $A(x-1) + 4 = Ax - A + 4$. Match the coefficient of $x$: left side has $3x$, right side has $Ax$.",
+            "latex": "\\text{Coefficient of } x: 3 = A \\implies A = 3"
           },
           {
             "step": 5,
-            "action": "Integrate",
-            "reasoning": "First term: logarithm. Second term: power rule.",
-            "latex": "\\int \\frac{3}{x-1} dx + \\int \\frac{4}{(x-1)^2} dx = 3\\ln|x-1| - \\frac{4}{x-1} + C"
+            "action": "Integrate each piece",
+            "reasoning": "First term: $\\int 3/(x-1)\\,dx = 3\\ln|x-1|$ (log form). Second term: $\\int 4/(x-1)^2\\,dx = -4/(x-1)$ (power rule with $n = -2$).",
+            "latex": "3\\ln|x-1| - \\frac{4}{x-1} + C"
           }
         ]
       }
@@ -149,69 +159,69 @@
     {
       "id": "case_3_irreducible_quadratic",
       "name": "Case 3: Irreducible Quadratic Factors",
-      "recognition_signal": "Denominator contains $x^2 + bx + c$ that CANNOT be factored over the reals (Discriminant $b^2 - 4ac < 0$).",
+      "recognition_signal": "The denominator contains a quadratic $x^2 + bx + c$ that does not factor over the reals. Check: discriminant $b^2 - 4ac < 0$. Common examples: $x^2 + 1$, $x^2 + 4$, $x^2 + x + 1$.",
       "canonical_forms": [
         "\\int \\frac{1}{(x-1)(x^2+1)} \\, dx",
         "\\int \\frac{x}{x^2+4} \\, dx"
       ],
-      "logic": "For an irreducible quadratic factor, the numerator must be **linear**: $\\frac{Ax+B}{x^2+...}$, not just a constant. After decomposition, split into two integrals: one for log (derivative pattern), one for arctan.",
+      "logic": "An irreducible quadratic factor gets a linear numerator $Bx + C$ (not just a constant $B$). Why linear: a quadratic denominator can absorb a first-degree numerator and still be a proper fraction. After solving for the constants, the resulting integral typically splits into two standard pieces: one that matches $\\int u'/u\\,du = \\ln|u|$ (derivative of the denominator in the numerator), and one that matches $\\int 1/(x^2 + a^2)\\,dx = (1/a)\\arctan(x/a)$.",
       "efficiency_trick": {
         "name": "Derivative Split for Quadratics",
-        "trigger": "Irreducible quadratic in denominator",
+        "trigger": "Irreducible quadratic $x^2 + bx + c$ in the denominator ($b^2 - 4c < 0$)",
         "steps": [
-          "**Check derivative:** Is the numerator proportional to the derivative of the denominator? If yes $\\to$ straightforward $\\ln|u|$.",
-          "**Decompose:** If numerator is $Ax + B$, split into two separate integrals.",
-          "**First integral:** $\\int \\frac{(\\text{derivative of quad})}{\\text{quad}} \\to \\ln|\\text{quad}|$.",
-          "**Second integral:** $\\int \\frac{\\text{constant}}{x^2+a^2} \\to \\frac{1}{a}\\arctan(\\frac{x}{a})$."
+          "**Skeleton:** Write $\\frac{Bx + C}{x^2 + bx + c}$ for the quadratic factor (linear numerator, not a constant).",
+          "**Solve constants:** Use cover-up to find the linear factor constants, then coefficient comparison for $B$ and $C$.",
+          "**Split the integral:** Separate $\\frac{Bx + C}{x^2 + bx + c}$ into: (a) a log piece: $\\frac{B}{2} \\cdot \\frac{2x + b}{x^2+bx+c}$ → $\\frac{B}{2}\\ln|x^2+bx+c|$, and (b) an arctan piece: remaining constant over completed-square form → $\\frac{k}{a}\\arctan\\frac{x-h}{a}$.",
+          "**If needed, complete the square:** When $b \\ne 0$, rewrite $x^2 + bx + c = (x + b/2)^2 + (c - b^2/4)$ to match the arctan template."
         ]
       },
       "common_pitfalls": [
         {
-          "name": "Fake Irreducible Quadratics",
-          "description": "Assuming $x^2-4$ is irreducible. It factors into $(x-2)(x+2)$! Always check the discriminant: $b^2 - 4ac$. If it's negative or a perfect square, it's NOT irreducible."
+          "name": "Writing a constant numerator instead of linear",
+          "description": "For an irreducible quadratic factor, the numerator must be $Bx + C$, not just $B$. A constant numerator leaves you with too few unknowns — the system won't solve. Fix: always pair a quadratic denominator with a linear numerator in the skeleton."
         },
         {
-          "name": "Arctan Coefficient",
-          "description": "Forgetting the $\\frac{1}{a}$ coefficient. The integral $\\int \\frac{1}{x^2+a^2} \\, dx = \\frac{1}{a}\\arctan(\\frac{x}{a})$, not just $\\arctan(x)$."
+          "name": "Thinking a factorable quadratic is irreducible",
+          "description": "$x^2 - 4 = (x-2)(x+2)$ factors over the reals — it is NOT irreducible. Fix: compute $b^2 - 4ac$. If it is $\\ge 0$, the quadratic factors (use Case 1 with linear factors). Only if $b^2 - 4ac < 0$ is it irreducible."
+        },
+        {
+          "name": "Forgetting the $1/a$ in the arctan formula",
+          "description": "The formula is $\\int \\frac{1}{x^2 + a^2}\\,dx = \\frac{1}{a}\\arctan(x/a) + C$. The $1/a$ coefficient is critical. Fix: write the formula on your exam sheet before starting — it appears in almost every PFD problem with quadratics."
         }
       ],
       "worked_example": {
-        "title": "Irreducible Quadratic Factor",
+        "title": "Irreducible Quadratic: $(x+1)(x^2+1)$",
         "problem_latex": "\\int \\frac{1}{(x+1)(x^2+1)} \\, dx",
-        "context_source": "Irreducible Case Example",
+        "context_source": "Standard Irreducible Quadratic PFD Example",
         "solution_steps": [
           {
             "step": 1,
-            "action": "Setup",
-            "reasoning": "$x^2+1$ has discriminant $0 - 4 = -4 < 0$, so it's irreducible. Numerator must be linear: $Bx+C$.",
+            "action": "Verify irreducibility and write the skeleton",
+            "reasoning": "Check $x^2 + 1$: discriminant $= 0^2 - 4(1)(1) = -4 < 0$ → irreducible. The linear factor gets a constant $A$; the quadratic factor gets a linear numerator $Bx + C$.",
             "latex": "\\frac{1}{(x+1)(x^2+1)} = \\frac{A}{x+1} + \\frac{Bx+C}{x^2+1}"
           },
           {
             "step": 2,
-            "action": "Find A (Cover-Up)",
-            "latex": "1 = A(x^2+1) + (Bx+C)(x+1). \\quad \\text{Set } x=-1: 1 = A(2) \\implies A=\\frac{1}{2}"
+            "action": "Find $A$ using cover-up",
+            "reasoning": "Clear denominators: $1 = A(x^2+1) + (Bx+C)(x+1)$. Set $x = -1$ to zero out the second term.",
+            "latex": "x = -1: \\quad 1 = A(1+1) = 2A \\implies A = \\frac{1}{2}"
           },
           {
             "step": 3,
-            "action": "Find B and C (Compare Coefficients)",
-            "reasoning": "Expand and match coefficients of like powers.",
-            "latex": "x^2 \\text{ terms: } 0 = A + B \\implies B = -\\frac{1}{2}. \\quad \\text{Constant: } 1 = A + C \\implies C = \\frac{1}{2}"
+            "action": "Find $B$ and $C$ by comparing coefficients",
+            "reasoning": "Expand $\\frac{1}{2}(x^2+1) + (Bx+C)(x+1)$ and match with 1 (the numerator). Compare $x^2$ and constant terms.",
+            "latex": "x^2:\\; \\frac{1}{2} + B = 0 \\implies B = -\\frac{1}{2}. \\quad \\text{Constant: } \\frac{1}{2} + C = 1 \\implies C = \\frac{1}{2}"
           },
           {
             "step": 4,
-            "action": "Setup Integrals",
-            "latex": "\\frac{1}{2}\\int\\frac{1}{x+1}dx + \\int\\frac{-\\frac{1}{2}x + \\frac{1}{2}}{x^2+1}dx"
+            "action": "Write the decomposed integral",
+            "reasoning": "Substitute the constants and separate into three pieces.",
+            "latex": "\\frac{1}{2}\\int \\frac{1}{x+1}\\,dx - \\frac{1}{2}\\int \\frac{x}{x^2+1}\\,dx + \\frac{1}{2}\\int \\frac{1}{x^2+1}\\,dx"
           },
           {
             "step": 5,
-            "action": "Split Quadratic Integral",
-            "reasoning": "Split into derivative-of-denominator part and constant part.",
-            "latex": "-\\frac{1}{2}\\int\\frac{x}{x^2+1}dx + \\frac{1}{2}\\int\\frac{1}{x^2+1}dx"
-          },
-          {
-            "step": 6,
-            "action": "Final Answer",
-            "reasoning": "First: log. Second: $-\\frac{1}{4}\\ln(x^2+1)$. Third: $\\frac{1}{2}\\arctan(x)$.",
+            "action": "Integrate each piece",
+            "reasoning": "First: $\\ln|x+1|$ (standard log). Second: $\\frac{1}{2}\\ln(x^2+1)$ (derivative-over-function pattern: $\\frac{d}{dx}(x^2+1) = 2x$, so $\\int x/(x^2+1)\\,dx = \\frac{1}{2}\\ln(x^2+1)$). Third: $\\arctan(x)$ (standard inverse trig, $a = 1$).",
             "latex": "\\frac{1}{2}\\ln|x+1| - \\frac{1}{4}\\ln(x^2+1) + \\frac{1}{2}\\arctan(x) + C"
           }
         ]
@@ -222,39 +232,41 @@
     "decision_tree": [
       {
         "step": 1,
-        "question": "Is degree(numerator) $\\geq$ degree(denominator)?",
-        "yes": "**STOP.** Perform Long Division first. Then apply PFD to the remainder.",
+        "question": "Is degree(numerator) $\\ge$ degree(denominator)?",
+        "yes": "STOP. Perform polynomial long division first. Apply PFD only to the proper-fraction remainder.",
         "no": "Proceed to Step 2."
       },
       {
         "step": 2,
-        "question": "Factor the denominator completely.",
-        "yes": "Identify: Distinct Linear? Repeated Linear? Irreducible Quadratic? Mixed?",
-        "no": "If quadratic doesn't factor ($b^2-4ac < 0$), treat as irreducible."
+        "question": "Can you factor the denominator completely?",
+        "yes": "Factor it. Identify the types: distinct linear, repeated linear, irreducible quadratic, or a mix.",
+        "no": "If a quadratic doesn't factor (discriminant $b^2 - 4ac < 0$), treat it as irreducible and give it a linear numerator $Bx + C$."
       },
       {
         "step": 3,
-        "question": "Setup the decomposition skeleton.",
-        "yes": "Linear factors get constants. Irreducible quadratics get linear numerators ($Ax+B$).",
-        "no": null
+        "question": "Have you written the correct decomposition skeleton?",
+        "yes": "Clear denominators, use cover-up (plug roots) to find constants, then compare coefficients for any remaining unknowns.",
+        "no": "Check: each linear factor gets a constant numerator; each quadratic factor gets a linear numerator; repeated factors need one fraction per power."
       },
       {
         "step": 4,
-        "question": "Solve for the unknown constants.",
-        "yes": "Use 'Smart Values' (plug in roots) first. Only compare coefficients as backup.",
-        "no": null
+        "question": "Are all constants found?",
+        "yes": "Integrate: linear denominators → $\\ln$, repeated linear → power rule, irreducible quadratics → split into $\\ln$ + $\\arctan$.",
+        "no": "Set $x = 0$ or other easy values to create more equations, or expand and match coefficients of each power of $x$."
       }
     ],
     "professor_tips": [
-      "Always write the empty skeleton $\\frac{A}{(...)} + \\frac{B}{(...)}$ before doing any algebra.",
-      "For a quadratic term $x^2+a^2$, the numerator **MUST** be $Bx+C$, never just a constant.",
-      "After integrating, you can combine logarithm terms using log rules: $a\\ln|u| + b\\ln|v| = \\ln|u^a \\cdot v^b|$."
+      "Write the full decomposition skeleton before doing any algebra. This prevents missing terms and wasting time.",
+      "The cover-up method works perfectly for distinct linear factors: plug in each root, and the corresponding constant drops out immediately. Only resort to coefficient comparison for irreducible quadratics or when roots are messy.",
+      "After integrating, combine log terms using $a\\ln|u| + b\\ln|v| = \\ln|u^a v^b|$ for a cleaner final answer.",
+      "Time strategy: distinct linear factor problems should take 4–6 minutes. Irreducible quadratic problems take 7–10 minutes (the arctan split adds steps). If you are over 10 minutes, check your skeleton — a wrong setup wastes all downstream work."
     ]
   },
   "confidence_checklist": [
-    "I check degrees (numerator vs denominator) every single time before starting.",
-    "I remember to use $Ax+B$ (not just $A$) for irreducible quadratic denominators.",
-    "I can split a quadratic fraction into Log and Arctan components.",
-    "I know when to use logs (linear denominator) vs power rule (repeated linear)."
+    "I check degree(numerator) vs degree(denominator) every time before writing the skeleton — if not proper, I do long division first.",
+    "I can write the correct decomposition skeleton for any combination of distinct linear, repeated linear, and irreducible quadratic factors without hesitation.",
+    "I know that irreducible quadratic factors require a linear numerator ($Bx + C$), not just a constant, and I verify irreducibility with the discriminant.",
+    "I can find constants using the cover-up method (plug in roots) in under 1 minute for distinct linear factors.",
+    "I can split a quadratic fraction into its log piece and arctan piece, including completing the square when $b \\ne 0$."
   ]
 }

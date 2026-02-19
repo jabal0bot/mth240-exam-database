@@ -1,130 +1,254 @@
 {
-    "topic_id": "integration_by_parts",
-    "meta": {
-      "display_name": "Integration by Parts (The 3 Types)",
-      "course_context": "Calculus 2 (MTH240)",
-      "professor_methodology": "Strict classification into 3 Types. Type 2 usually leads to 'Manipulation' (Section II of notes). Type 3 requires algebraic solving.",
-      "core_formula": "\\int u \\, dv = uv - \\int v \\, du",
-      "description": "Strategies for integrating products. Identify if it is a 'Reduction' (Type 1), 'Algebraic Swap' (Type 2), or 'Cyclic' (Type 3) problem."
+  "topic_id": "integration_by_parts",
+  "meta": {
+    "display_name": "Integration by Parts (IBP)",
+    "course_context": "Calculus 2 (MTH240, Section 3.1). Appears on every midterm — typically 1–2 questions worth 10–15 points. IBP is the most versatile integration technique: it handles products of polynomials with exponentials/trig, integrals involving logarithms and inverse trig, and cyclic integrals. Your professor classifies IBP into 3 Types, each with a distinct strategy. Recognizing the type in under 5 seconds is the key exam skill.",
+    "professor_methodology": "Your professor organizes IBP into three cases: Type 1 (Power Reduction) — polynomial × exponential/trig, use tabular method. Type 2 (Algebraic Creation) — logarithm or inverse trig present, they must be $u$. Type 3 (Cyclic) — exponential × trig, the integral reappears after two IBPs, solve algebraically for $I$. Each type has a fixed strategy, so identifying the type determines everything.",
+    "core_formula": "\\int u \\, dv = uv - \\int v \\, du",
+    "description": "Integration by Parts reverses the product rule: $\\int u\\,dv = uv - \\int v\\,du$. Choosing $u$ and $dv$ correctly is the entire challenge. This briefing teaches the 3-type classification (Power Reduction, Algebraic Creation, Cyclic), the Tabular/D.I. shortcut for Type 1, the 'hidden 1' trick for Type 2, and the 'let $I = \\ldots$' method for Type 3. Mastering IBP also unlocks techniques needed for trig integrals ($\\sec^3 x$) and linear DEs."
+  },
+  "patterns": [
+    {
+      "id": "type_1_reduction",
+      "name": "Type 1: Power Reduction (Tabular/D.I. Method)",
+      "recognition_signal": "The integrand is a product of a polynomial $x^n$ (with $n \\ge 1$) and an easily-integrable function ($e^{ax}$, $\\sin(ax)$, $\\cos(ax)$). The polynomial will 'die' (differentiate to 0) after $n$ steps, so the integral terminates.",
+      "canonical_forms": [
+        "\\int x^n e^{ax} \\, dx",
+        "\\int x^n \\sin(ax) \\, dx",
+        "\\int x^n \\cos(ax) \\, dx"
+      ],
+      "logic": "Set $u = x^n$ (the polynomial dies when differentiated) and $dv = e^{ax}\\,dx$ (or trig). After $n$ rounds of IBP, the polynomial reaches 0 and the integral terminates. Why this works: each differentiation of $x^n$ reduces the degree by 1, and after $n$ steps the derivative is a constant, then 0 — no infinite loop. For $n \\ge 2$, the Tabular (D.I.) Method organizes the repeated IBPs into a table to avoid sign and coefficient errors.",
+      "efficiency_trick": {
+        "name": "The Tabular (D.I.) Method",
+        "trigger": "Polynomial $x^n$ with $n \\ge 2$ multiplied by $e^{ax}$, $\\sin(ax)$, or $\\cos(ax)$",
+        "steps": [
+          "1. Create three columns: Signs (alternating $+, -, +, -, \\ldots$), D (derivatives of $x^n$), I (repeated integrals of the other factor).",
+          "2. D column: differentiate $x^n$ repeatedly until you reach 0: $x^n \\to nx^{n-1} \\to n(n-1)x^{n-2} \\to \\ldots \\to n! \\to 0$.",
+          "3. I column: integrate $e^{ax}$ or $\\sin(ax)$ repeatedly. Each integration of $e^{ax}$ introduces a factor of $1/a$.",
+          "4. Multiply diagonally: sign × D entry × next I entry. Sum all products. The last row (D = 0) contributes nothing.",
+          "5. Add $+C$."
+        ]
+      },
+      "common_pitfalls": [
+        {
+          "name": "Coefficient drift in the I column",
+          "description": "Each integration of $e^{ax}$ introduces a factor of $1/a$: $e^{ax}/a$, then $e^{ax}/a^2$, then $e^{ax}/a^3$. Students often forget these accumulating coefficients. Fix: write each I-column entry explicitly as $e^{ax}/a^k$ for the $k$-th integration."
+        },
+        {
+          "name": "Sign errors in the tabular method",
+          "description": "The signs alternate starting with $+$: $(+, -, +, -, \\ldots)$. Getting the signs wrong flips entire terms. Fix: write the sign column first, separately from the D and I columns."
+        },
+        {
+          "name": "Using tabular when the polynomial doesn't die",
+          "description": "If the 'polynomial' is actually something like $1/x$ or $\\ln x$, differentiation doesn't reach 0 — the tabular method doesn't terminate. Fix: check that $u$ is a true polynomial with finite degree before using the table. If not, use Type 2 or regular IBP."
+        }
+      ],
+      "worked_example": {
+        "title": "Tabular Method: $x^2 e^{ax}$",
+        "problem_latex": "\\int x^2 e^{ax} \\, dx",
+        "context_source": "Standard Type 1 IBP (degree 2 polynomial, terminates in 2 differentiations)",
+        "solution_steps": [
+          {
+            "step": 1,
+            "action": "Set up the tabular method",
+            "reasoning": "D column: differentiate $x^2$ until 0. I column: integrate $e^{ax}$ repeatedly, introducing $1/a$ each time. Signs alternate starting with $+$.",
+            "latex": "\\begin{array}{c|c|c} (+) & x^2 & e^{ax} \\\\ (-) & 2x & \\frac{1}{a}e^{ax} \\\\ (+) & 2 & \\frac{1}{a^2}e^{ax} \\\\ (-) & 0 & \\frac{1}{a^3}e^{ax} \\end{array}"
+          },
+          {
+            "step": 2,
+            "action": "Multiply diagonally and sum",
+            "reasoning": "Each D entry is multiplied by the I entry one row below, with the corresponding sign. The row with D = 0 contributes nothing.",
+            "latex": "(+)(x^2)(\\frac{e^{ax}}{a}) + (-)(2x)(\\frac{e^{ax}}{a^2}) + (+)(2)(\\frac{e^{ax}}{a^3})"
+          },
+          {
+            "step": 3,
+            "action": "Simplify to final answer",
+            "reasoning": "Factor out $e^{ax}$ for a clean result.",
+            "latex": "= e^{ax}\\left( \\frac{x^2}{a} - \\frac{2x}{a^2} + \\frac{2}{a^3} \\right) + C"
+          }
+        ]
+      }
     },
-    "patterns": [
-      {
-        "id": "type_1_reduction",
-        "name": "Type 1: Power Reduction",
-        "recognition_signal": "Polynomial (x^n) × Exponential/Trig",
-        "canonical_forms": [
-          "\\int x^n e^{ax} \\, dx",
-          "\\int x^n \\sin(ax) \\, dx"
+    {
+      "id": "type_2_creation",
+      "name": "Type 2: Algebraic Creation (Log/Inverse Trig Must Be $u$)",
+      "recognition_signal": "The integrand contains $\\ln(x)$, $\\log(x)$, $\\arctan(x)$, $\\arcsin(x)$, or other inverse trig functions. These functions must be set as $u$ because differentiating them produces algebraic expressions (fractions), while integrating them is not directly possible.",
+      "canonical_forms": [
+        "\\int x^n \\ln(ax) \\, dx",
+        "\\int \\arctan(ax) \\, dx",
+        "\\int \\ln(x) \\, dx"
+      ],
+      "logic": "Logarithms and inverse trig functions cannot be integrated directly, but their derivatives are algebraic: $d/dx\\,\\ln x = 1/x$, $d/dx\\,\\arctan x = 1/(1+x^2)$. By choosing them as $u$, differentiation creates a rational function in the new integral $\\int v\\,du$, which can often be solved by $u$-substitution, long division, or the $+1/-1$ trick. When the integrand is just $\\ln x$ or $\\arctan x$ alone (no polynomial factor), use the 'hidden 1' trick: set $dv = 1\\,dx$, $v = x$.",
+      "efficiency_trick": {
+        "name": "The Hidden 1 & Manipulation Toolbox",
+        "trigger": "Inverse trig or logarithm appears alone (no polynomial factor) or with a polynomial",
+        "steps": [
+          "1. Set $u = \\ln(x)$ or $u = \\arctan(x)$ (they must be $u$).",
+          "2. If there is no other factor, use the 'hidden 1': $dv = 1\\,dx$, so $v = x$.",
+          "3. Apply IBP: $uv - \\int v\\,du$. The new integral $\\int v\\,du$ should be algebraic.",
+          "4. Solve the resulting integral using the **Manipulation Toolbox**: long division (if degree ≥ degree), $+1/-1$ trick ($x^2/(1+x^2) \\to (1+x^2-1)/(1+x^2) = 1 - 1/(1+x^2)$), or $u$-substitution."
         ],
-        "logic": "Differentiate x^n until it dies. Integrate the other term.",
-        "efficiency_trick": {
-          "name": "The Tabular (D.I.) Method",
-          "trigger": "Power n ≥ 2",
-          "steps": [
-            "Col 1 (Signs): Alternating (+, -, +, -).",
-            "Col 2 (D): Diff x^n to 0.",
-            "Col 3 (I): Integrate v repeatedly.",
-            "Multiply diagonals. Stop at 0."
-          ]
+        "manipulation_toolbox": [
+          "Separating Numerator: (A+B)/C → A/C + B/C",
+          "Long Division: if degree(top) ≥ degree(bottom), divide first",
+          "+1/−1 Trick: x²/(1+x²) → (x²+1−1)/(1+x²) = 1 − 1/(1+x²)",
+          "Completing the Square: for roots like √(x²−4x+5)"
+        ]
+      },
+      "common_pitfalls": [
+        {
+          "name": "Setting $u = x$ instead of $u = \\ln x$",
+          "description": "If $\\ln x$ or $\\arctan x$ is set as $dv$, you need to integrate it — which loops back to IBP. This creates an infinite loop. Fix: follow the LIATE mnemonic (Logs/Inverse trig → Algebraic → Trig → Exponential). Logs and inverse trig always go first as $u$."
         },
-        "pitfalls": [
-          {
-            "name": "Coefficient Drift",
-            "description": "Forgetting to divide by 'a' each time you integrate e^{ax}. (e.g. 1/2, then 1/4, then 1/8)."
-          }
-        ],
-        "worked_example": {
-          "title": "Tabular Method (Generalized)",
-          "problem_latex": "\\int x^2 e^{ax} \\, dx",
-          "solution_steps": [
-            { "step": 1, "action": "Setup Table", "reasoning": "D column: differentiate x^2 until 0. I column: integrate e^{ax} repeatedly. Signs alternate (+, -, +, -).", "latex": "\\begin{array}{c|c|c} (+) & x^2 & e^{ax} \\\\ (-) & 2x & \\frac{1}{a}e^{ax} \\\\ (+) & 2 & \\frac{1}{a^2}e^{ax} \\\\ (-) & 0 & \\frac{1}{a^3}e^{ax} \\end{array}" },
-            { "step": 2, "action": "Multiply Diagonals", "reasoning": "Multiply each D-I pair along the diagonal, apply the sign, and sum. Stop when D column hits 0.", "latex": "(+)(x^2)(\\frac{1}{a}e^{ax}) + (-)(2x)(\\frac{1}{a^2}e^{ax}) + (+)(2)(\\frac{1}{a^3}e^{ax})" },
-            { "step": 3, "action": "Final Answer", "reasoning": "Simplify each term. Do not integrate the last row.", "latex": "= \\frac{x^2}{a}e^{ax} - \\frac{2x}{a^2}e^{ax} + \\frac{2}{a^3}e^{ax} + C" }
-          ]
+        {
+          "name": "Forgetting the hidden 1",
+          "description": "For $\\int \\ln x\\,dx$ or $\\int \\arctan x\\,dx$, students don't see what to set as $dv$. Fix: write the integrand as $\\ln x \\cdot 1$ and set $dv = 1\\,dx$, $v = x$."
+        },
+        {
+          "name": "Getting stuck on the resulting rational integral",
+          "description": "After IBP, you often get $\\int x/(1+x^2)\\,dx$ (which is a $u$-sub: $w = 1+x^2$) or $\\int x^2/(1+x^2)\\,dx$ (which needs the $+1/-1$ trick). Fix: recognize these standard forms — they appear repeatedly in Type 2 problems."
         }
+      ],
+      "worked_example": {
+        "title": "Type 2: $\\arctan(ax)$ with Hidden 1",
+        "problem_latex": "\\int \\arctan(ax) \\, dx",
+        "context_source": "Standard Type 2 IBP — hidden 1 trick + u-substitution",
+        "solution_steps": [
+          {
+            "step": 1,
+            "action": "Set up IBP with hidden 1",
+            "reasoning": "Inverse trig must be $u$. No other factor, so $dv = 1\\,dx$ (the 'hidden 1'). Then $du = a/(1+a^2x^2)\\,dx$ and $v = x$.",
+            "latex": "u = \\arctan(ax), \\; dv = 1\\,dx \\implies du = \\frac{a}{1+a^2x^2}\\,dx, \\; v = x"
+          },
+          {
+            "step": 2,
+            "action": "Apply the IBP formula $uv - \\int v\\,du$",
+            "reasoning": "The new integral has the form $\\int x \\cdot a/(1+a^2x^2)\\,dx$ — the numerator looks like the derivative of the denominator.",
+            "latex": "x\\arctan(ax) - \\int \\frac{ax}{1+a^2x^2}\\,dx"
+          },
+          {
+            "step": 3,
+            "action": "Evaluate the remaining integral via $u$-substitution",
+            "reasoning": "Let $w = 1 + a^2x^2$, $dw = 2a^2x\\,dx$. Then $ax\\,dx = dw/(2a)$, so $\\int ax/(1+a^2x^2)\\,dx = \\frac{1}{2a}\\int 1/w\\,dw = \\frac{1}{2a}\\ln|w|$.",
+            "latex": "w = 1+a^2x^2, \\; dw = 2a^2x\\,dx \\implies \\int \\frac{ax}{1+a^2x^2}\\,dx = \\frac{1}{2a}\\ln(1+a^2x^2)"
+          },
+          {
+            "step": 4,
+            "action": "Combine for the final answer",
+            "reasoning": "Subtract the result of Step 3 from Step 2.",
+            "latex": "x\\arctan(ax) - \\frac{1}{2a}\\ln(1+a^2x^2) + C"
+          }
+        ]
+      }
+    },
+    {
+      "id": "type_3_cyclic",
+      "name": "Type 3: Cyclic IBP (The Phoenix / '$I$' Method)",
+      "recognition_signal": "The integrand is $e^{ax} \\cdot \\sin(bx)$ or $e^{ax} \\cdot \\cos(bx)$. Neither factor 'dies' when differentiated or integrated — the integral cycles back to itself after two rounds of IBP.",
+      "canonical_forms": [
+        "\\int e^{ax} \\cos(bx) \\, dx",
+        "\\int e^{ax} \\sin(bx) \\, dx"
+      ],
+      "logic": "When you apply IBP to $e^{ax}\\cos(bx)$, differentiation of $\\cos$ gives $-\\sin$ and integration of $e^{ax}$ gives $e^{ax}/a$ — the integrand transforms but doesn't simplify. After two IBPs, the original integral reappears on the right side. The trick: name the original integral $I$, perform IBP twice, recognize $I$ when it reappears, and solve the resulting linear equation $I + kI = \\text{terms}$ algebraically ($I(1+k) = \\text{terms}$, then $I = \\text{terms}/(1+k)$).",
+      "efficiency_trick": {
+        "name": "The '$I$' Method (Solve-for-I)",
+        "trigger": "Integrand is $e^{ax}\\cos(bx)$ or $e^{ax}\\sin(bx)$",
+        "steps": [
+          "1. Define $I = \\int e^{ax}\\cos(bx)\\,dx$ (name the integral).",
+          "2. IBP once: choose $u = \\cos(bx)$ or $u = \\sin(bx)$ (either works, be consistent).",
+          "3. IBP again on the new integral. The original integral $I$ reappears.",
+          "4. Substitute $I$ for the recurring integral and solve: $I = \\text{terms} - kI \\implies (1+k)I = \\text{terms} \\implies I = \\text{terms}/(1+k)$.",
+          "5. Add $+C$."
+        ]
+      },
+      "common_pitfalls": [
+        {
+          "name": "Switching $u$ and $dv$ choice between the two IBPs",
+          "description": "If you set $u = \\cos(bx)$ in the first IBP, you must set $u = \\sin(bx)$ (the same type of function) in the second IBP. Switching (e.g. setting $u = e^{ax}$ the second time) creates new integrals instead of a cycle. Fix: be consistent — differentiate the trig both times, or differentiate the exponential both times.",
+          "fix": "Be consistent: differentiate the trig function both times (or the exponential both times). Either choice creates the cycle."
+        },
+        {
+          "name": "Forgetting to divide by $(1 + k)$ at the end",
+          "description": "After combining terms, you have $(1+k)I = \\text{expression}$. Students write the expression as the final answer without dividing. For $e^{ax}\\cos(bx)$, $k = b^2/a^2$, so $1 + k = (a^2+b^2)/a^2$. Fix: always isolate $I$ by dividing both sides by $(1+k)$.",
+          "fix": "Explicitly write I = Terms/(1+k) as a separate step."
+        },
+        {
+          "name": "Chain rule constant errors",
+          "description": "Differentiating $\\cos(bx)$ gives $-b\\sin(bx)$ (not $-\\sin(bx)$). The factor $b$ must be tracked through both IBPs. Fix: write $du$ explicitly each time: $d(\\cos(bx)) = -b\\sin(bx)\\,dx$."
+        }
+      ],
+      "worked_example": {
+        "title": "Cyclic IBP: $e^{ax}\\cos(bx)$",
+        "problem_latex": "\\int e^{ax} \\cos(bx) \\, dx",
+        "context_source": "Standard Type 3 IBP — the integral cycles after 2 rounds",
+        "solution_steps": [
+          {
+            "step": 1,
+            "action": "Name the integral $I$",
+            "reasoning": "Naming the integral allows us to recognize it and solve algebraically when it reappears.",
+            "latex": "I = \\int e^{ax} \\cos(bx) \\, dx"
+          },
+          {
+            "step": 2,
+            "action": "First IBP: $u = \\cos(bx)$, $dv = e^{ax}\\,dx$",
+            "reasoning": "Then $du = -b\\sin(bx)\\,dx$ (chain rule gives factor $b$) and $v = e^{ax}/a$.",
+            "latex": "I = \\frac{e^{ax}}{a}\\cos(bx) + \\frac{b}{a}\\int e^{ax}\\sin(bx)\\,dx"
+          },
+          {
+            "step": 3,
+            "action": "Second IBP on $\\int e^{ax}\\sin(bx)\\,dx$",
+            "reasoning": "Set $u = \\sin(bx)$, $dv = e^{ax}\\,dx$. Then $du = b\\cos(bx)\\,dx$, $v = e^{ax}/a$. The integral of $e^{ax}\\cos(bx)$ reappears — that is $I$.",
+            "latex": "\\frac{b}{a}\\int e^{ax}\\sin(bx)\\,dx = \\frac{b}{a}\\left[ \\frac{e^{ax}}{a}\\sin(bx) - \\frac{b}{a}I \\right] = \\frac{be^{ax}}{a^2}\\sin(bx) - \\frac{b^2}{a^2}I"
+          },
+          {
+            "step": 4,
+            "action": "Substitute back and solve for $I$",
+            "reasoning": "Replace the second IBP result into the expression from Step 2. Collect $I$ terms on the left: $I + (b^2/a^2)I = I(1 + b^2/a^2) = I \\cdot (a^2+b^2)/a^2$.",
+            "latex": "I + \\frac{b^2}{a^2}I = \\frac{e^{ax}}{a}\\cos(bx) + \\frac{be^{ax}}{a^2}\\sin(bx) \\implies I \\cdot \\frac{a^2+b^2}{a^2} = \\frac{e^{ax}}{a^2}(a\\cos(bx) + b\\sin(bx))"
+          },
+          {
+            "step": 5,
+            "action": "Divide by $(a^2+b^2)/a^2$ to isolate $I$",
+            "reasoning": "Multiply both sides by $a^2/(a^2+b^2)$ to get $I$ alone.",
+            "latex": "I = \\frac{e^{ax}(a\\cos(bx) + b\\sin(bx))}{a^2+b^2} + C"
+          }
+        ]
+      }
+    }
+  ],
+  "study_strategy": {
+    "decision_tree": [
+      {
+        "step": 1,
+        "question": "Does the integrand contain $\\ln(x)$, $\\arctan(x)$, $\\arcsin(x)$, or another inverse trig function?",
+        "yes": "Type 2 (Algebraic Creation). Set that function as $u$. Use the 'hidden 1' trick if there is no other factor ($dv = 1\\,dx$).",
+        "no": "Go to Step 2."
       },
       {
-        "id": "type_2_creation",
-        "name": "Type 2: Algebraic Creation (The 'Swap')",
-        "recognition_signal": "Logarithms (ln) or Inverse Trig (arctan, arcsin)",
-        "canonical_forms": [
-          "\\int x^n \\ln(ax) \\, dx",
-          "\\int \\arctan(ax) \\, dx"
-        ],
-        "logic": "These MUST be 'u'. Differentiating them creates algebraic fractions.",
-        "efficiency_trick": {
-          "name": "The Hidden 1 & Manipulation",
-          "trigger": "Inverse Trig alone (e.g. ∫ arctan x dx)",
-          "description": "Set dv = 1 dx. After IBP, use the 'Manipulation Toolbox' on the result.",
-          "manipulation_toolbox": [
-            "Separating Numerator: (A+B)/C -> A/C + B/C",
-            "Long Division: If degree top ≥ degree bottom",
-            "+1/-1 Trick: x^2/(1+x^2) -> (x^2+1-1)/(1+x^2)",
-            "Completing the Square: For roots like √(x^2-4x+5)"
-          ]
-        },
-        "pitfalls": [
-          {
-            "name": "The Dead End",
-            "description": "Choosing u=x makes the problem harder. Always prioritize Logs/InvTrig for 'u'."
-          }
-        ],
-        "worked_example": {
-          "title": "Hidden 1 + U-Sub",
-          "problem_latex": "\\int \\arctan(ax) \\, dx",
-          "solution_steps": [
-            { "step": 1, "action": "Setup IBP", "reasoning": "Inverse trig MUST be u. Set dv = 1 dx (the 'hidden 1').", "latex": "u = \\arctan(ax), \\; dv = 1 dx \\implies du = \\frac{a}{1+a^2x^2}dx, \\; v=x" },
-            { "step": 2, "action": "Apply IBP Formula", "reasoning": "uv - int v du. The new integral has derivative pattern in numerator.", "latex": "x \\arctan(ax) - \\int \\frac{ax}{1+a^2x^2} dx" },
-            { "step": 3, "action": "U-Substitution", "reasoning": "w = 1+a^2x^2, dw = 2a^2x dx. So ax dx = dw/(2a).", "latex": "w = 1+a^2x^2 \\implies dw = 2a^2x dx \\implies \\frac{dw}{2a} = ax dx" },
-            { "step": 4, "action": "Integrate and Back-Substitute", "reasoning": "int (1/w)(dw/(2a)) = (1/(2a)) ln|w|. Replace w with 1+a^2x^2.", "latex": "x \\arctan(ax) - \\frac{1}{2a}\\ln(1+a^2x^2) + C" }
-          ]
-        }
+        "step": 2,
+        "question": "Is the integrand a polynomial $x^n$ multiplied by $e^{ax}$, $\\sin(ax)$, or $\\cos(ax)$?",
+        "yes": "Type 1 (Power Reduction). Set $u = x^n$ (it will differentiate to 0). For $n \\ge 2$, use the Tabular (D.I.) Method.",
+        "no": "Go to Step 3."
       },
       {
-        "id": "type_3_cyclic",
-        "name": "Type 3: The Phoenix (Cyclic)",
-        "recognition_signal": "Exponential (e^x) × Sine/Cosine",
-        "canonical_forms": [
-          "\\int e^{ax} \\cos(bx) \\, dx"
-        ],
-        "logic": "The integral never dies. It cycles. Solve algebraically.",
-        "efficiency_trick": {
-          "name": "The 'I' Method",
-          "trigger": "Exp * Trig",
-          "steps": [
-            "1. Let I = original integral.",
-            "2. IBP twice.",
-            "3. Solve linear equation: I = Terms - kI  ->  (1+k)I = Terms."
-          ]
-        },
-        "pitfalls": [
-          {
-            "name": "The Missing Divisor",
-            "description": "Forgetting to divide by (1+k) at the very end."
-          }
-        ],
-        "worked_example": {
-          "title": "Cyclic Solving",
-          "problem_latex": "\\int e^{ax} \\cos(bx) \\, dx",
-          "solution_steps": [
-            { "step": 1, "action": "Let I = Integral", "reasoning": "Define I so we can solve for it algebraically after IBP twice.", "latex": "I = \\int e^{ax} \\cos(bx) dx" },
-            { "step": 2, "action": "IBP First Time", "reasoning": "u = cos(bx), dv = e^{ax} dx. du = -b sin(bx) dx, v = e^{ax}/a.", "latex": "I = \\frac{e^{ax}}{a}\\cos(bx) + \\frac{b}{a}\\int e^{ax}\\sin(bx) dx" },
-            { "step": 3, "action": "IBP Second Time", "reasoning": "On new integral: u = sin(bx), dv = e^{ax} dx. Integral of e^{ax}cos(bx) reappears — that is I.", "latex": "\\frac{b}{a}\\int e^{ax}\\sin(bx) dx = \\frac{b}{a^2}e^{ax}\\sin(bx) - \\frac{b^2}{a^2}I" },
-            { "step": 4, "action": "Combine and Solve for I", "reasoning": "I = Terms - (b^2/a^2)I. Add (b^2/a^2)I: I(1 + b^2/a^2) = Terms.", "latex": "I = \\frac{e^{ax}}{a}\\cos(bx) + \\frac{b}{a^2}e^{ax}\\sin(bx) - \\frac{b^2}{a^2}I \\implies I(\\frac{a^2+b^2}{a^2}) = \\frac{e^{ax}}{a^2}(a\\cos(bx)+b\\sin(bx))" },
-            { "step": 5, "action": "Divide and Simplify", "reasoning": "Multiply both sides by a^2/(a^2+b^2).", "latex": "I = \\frac{e^{ax}(a\\cos(bx) + b\\sin(bx))}{a^2+b^2} + C" }
-          ]
-        }
+        "step": 3,
+        "question": "Is the integrand $e^{ax} \\cdot \\cos(bx)$ or $e^{ax} \\cdot \\sin(bx)$ (exponential × trig, no polynomial)?",
+        "yes": "Type 3 (Cyclic). Name the integral $I$, do IBP twice, solve for $I$ algebraically.",
+        "no": "This may not be a standard IBP problem. Consider trig identities, $u$-substitution, or other techniques first."
       }
     ],
-    "study_strategy": [
-      "1. CHECK: Is there a Log/InvTrig? -> Type 2 (Swap).",
-      "2. CHECK: Is there a Poly x^n (n≥2)? -> Type 1 (Tabular).",
-      "3. CHECK: Is it Exp*Trig? -> Type 3 (Cyclic 'I').",
-      "4. ALERT: If Type 2, prepare to use Long Division or +1/-1 on the next step."
-    ],
-    "confidence_checklist": [
-      "I can identify the 'Type' in <5 seconds.",
-      "I can use Tabular IBP without sign errors.",
-      "I remember the '+1 -1' trick for Type 2 integrals."
+    "professor_tips": [
+      "Use the LIATE priority to choose $u$: Logs → Inverse trig → Algebraic (polynomials) → Trig → Exponential. The first function in this list that appears in the integrand should be $u$.",
+      "For Type 3 (Cyclic): write $I = \\ldots$ on the very first line. This prevents forgetting to solve for $I$ at the end.",
+      "For Type 1: the sign column in the tabular method alternates starting with $+$. Write it as a separate column to avoid errors.",
+      "Time strategy: Type 1 with the tabular method takes 3–5 minutes. Type 2 takes 5–8 minutes (the manipulation step adds time). Type 3 takes 7–10 minutes (two IBPs + algebra). If you are over 10 minutes on any IBP problem, you likely chose the wrong type."
     ]
-  }
+  },
+  "confidence_checklist": [
+    "I can classify an IBP problem as Type 1, 2, or 3 within 5 seconds based on the integrand's components.",
+    "I can execute the Tabular (D.I.) Method without sign or coefficient errors: alternating signs, successive derivatives in the D column, successive integrals (with $1/a$ factors) in the I column.",
+    "I know that $\\ln x$, $\\arctan x$, and $\\arcsin x$ must always be $u$ (Type 2), and I can use the 'hidden 1' trick when no other factor is present.",
+    "For Type 3 (Cyclic), I can name the integral $I$, perform IBP twice consistently, recognize when $I$ reappears, and solve the linear equation $(1+k)I = \\text{expression}$.",
+    "I know the Manipulation Toolbox for Type 2 aftermath: $+1/-1$ trick, long division, and $u$-substitution for standard rational forms."
+  ]
+}

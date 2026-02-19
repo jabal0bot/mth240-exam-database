@@ -395,11 +395,10 @@ export default function PastExams() {
                 {[...Array(5)].map((_, i) => (
                   <div
                     key={i}
-                    className={`w-2 h-2 rounded-full ${
-                      i < currentQuestion.difficulty
+                    className={`w-2 h-2 rounded-full ${i < currentQuestion.difficulty
                         ? 'bg-blueprint-navy'
                         : 'bg-pencil-gray/20'
-                    }`}
+                      }`}
                   />
                 ))}
               </div>
@@ -418,7 +417,7 @@ export default function PastExams() {
               <textarea
                 value={activeSession.answers[currentQuestion.id] || ''}
                 onChange={(e) => submitAnswer(currentQuestion.id, e.target.value)}
-                placeholder="Enter your solution..."
+                placeholder="Write your solution here. Show all work — just like on the real exam..."
                 className="w-full h-40 p-4 bg-paper-cream border border-pencil-gray/30 rounded-sm font-mono text-sm resize-none focus:outline-none focus:border-blueprint-navy transition-colors"
               />
             </div>
@@ -440,13 +439,12 @@ export default function PastExams() {
                 <button
                   key={q.id}
                   onClick={() => goToQuestion(idx)}
-                  className={`w-8 h-8 text-xs font-mono transition-colors ${
-                    idx === activeSession.currentIndex
+                  className={`w-8 h-8 text-xs font-mono transition-colors ${idx === activeSession.currentIndex
                       ? 'bg-blueprint-navy text-white'
                       : activeSession.answers[q.id]
-                      ? 'bg-paper-aged text-blueprint-navy border border-blueprint-navy/30'
-                      : 'bg-paper-cream text-pencil-gray border border-pencil-gray/20 hover:border-pencil-gray/40'
-                  }`}
+                        ? 'bg-paper-aged text-blueprint-navy border border-blueprint-navy/30'
+                        : 'bg-paper-cream text-pencil-gray border border-pencil-gray/20 hover:border-pencil-gray/40'
+                    }`}
                 >
                   {idx + 1}
                 </button>
@@ -508,7 +506,7 @@ export default function PastExams() {
           </div>
           <h1 className="font-serif text-3xl sm:text-4xl text-ink-black mb-2">Past Exams</h1>
           <p className="font-sans text-pencil-gray">
-            Practice with real exam questions from previous years
+            The best way to prepare is to practice with the exact questions your professor has used. Select a full exam or pick specific questions to target your weak areas.
           </p>
         </div>
 
@@ -516,7 +514,7 @@ export default function PastExams() {
         {selectorExamId && (
           <div className="mb-8 index-card p-5 sm:p-6 border-blueprint-navy/25">
             <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-              <h2 className="font-serif text-xl text-ink-black">Select questions from this exam</h2>
+              <h2 className="font-serif text-xl text-ink-black">Pick your practice questions</h2>
               <button
                 onClick={() => {
                   setSelectorExamId(null);
@@ -564,9 +562,8 @@ export default function PastExams() {
                       <button
                         key={question.id}
                         onClick={() => toggleSelectedQuestion(question.id)}
-                        className={`w-full text-left p-3 transition-colors ${
-                          isSelected ? 'bg-blueprint-navy/5' : 'bg-paper-cream hover:bg-paper-aged/45'
-                        }`}
+                        className={`w-full text-left p-3 transition-colors ${isSelected ? 'bg-blueprint-navy/5' : 'bg-paper-cream hover:bg-paper-aged/45'
+                          }`}
                       >
                         <div className="flex items-start gap-3">
                           {isSelected ? (

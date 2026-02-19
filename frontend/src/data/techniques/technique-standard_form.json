@@ -3,129 +3,294 @@
   "displayName": "Linear DE Standard Form",
   "recognition": {
     "visualSignals": [
-      "Linear DE not yet in y' + Py = Q form",
-      "Coefficient of y' is not 1 (e.g. x y' + ...)",
-      "Terms are scattered (y' = Q - Py)"
+      "First-order linear differential equation where the coefficient of $y'$ is not 1",
+      "Equation appears as $a(x)y' + b(x)y = c(x)$ with $a(x) \\neq 1$",
+      "Terms are scattered: $y'$ is on one side but multiplied by a function of $x$",
+      "Preparation needed before applying the integrating factor method"
     ],
     "verbalTriggers": [
       "Put in standard form",
-      "Divide by coefficient",
+      "Divide by the coefficient",
+      "Make the coefficient of $y'$ equal to 1",
       "Prepare for integrating factor"
     ],
     "nonExamples": [
-      "y' + y = x (Already standard)",
-      "y' = y^2 (Non-linear)"
+      "$y' + y = x$ — This is already in standard form. The coefficient of $y'$ is 1, so $P(x) = 1$ and $Q(x) = x$ are immediately identifiable.",
+      "$y' = y^2$ — This is nonlinear (quadratic in $y$), not a linear DE. Standard form only applies to linear equations $y' + P(x)y = Q(x)$.",
+      "$y'' + y = 0$ — This is second-order, not first-order. Standard form as discussed here applies only to first-order linear ODEs."
     ]
   },
   "algorithm": {
     "decisionTree": [
       {
-        "question": "Is the coefficient of y' equal to 1?",
-        "ifYes": "Already Standard",
-        "ifNo": "Divide entire equation by that coefficient"
+        "question": "Is the coefficient of $y'$ exactly equal to 1?",
+        "ifYes": "Already in standard form — identify $P(x)$ and $Q(x)$ directly",
+        "ifNo": "Divide every term by the coefficient of $y'$"
+      },
+      {
+        "question": "After dividing, is the equation in the form $y' + P(x)y = Q(x)$?",
+        "ifYes": "Proceed to find integrating factor $\\mu = e^{\\int P(x)\\,dx}$",
+        "ifNo": "Check your algebra — you may have made a sign error or missed a term"
       }
     ],
     "steps": [
       {
         "stepNumber": 1,
-        "instruction": "Identify the term multiplying y' (call it a(x)).",
-        "pitfall": "Ignoring it and taking P(x) from the next term immediately.",
-        "check": "Look at the far left."
+        "instruction": "Identify the coefficient of $y'$ — call it $a(x)$. This is the expression multiplying $\\frac{dy}{dx}$ or $y'$.",
+        "pitfall": "Mistaking the coefficient of $y$ for the coefficient of $y'$, or ignoring a leading coefficient entirely. Fix: Look at the far left of the equation for what's directly in front of $y'$ or $\\frac{dy}{dx}$. If the equation starts with $xy' + ...$, then $a(x) = x$.",
+        "check": "Confirm you've identified the correct coefficient by verifying it multiplies $y'$ (the derivative), not $y$ (the function itself)."
       },
       {
         "stepNumber": 2,
-        "instruction": "Divide every term by a(x).",
-        "pitfall": "Forgetting to divide the RHS (Q(x)).",
-        "check": "y' should now be naked."
+        "instruction": "Divide every term in the entire equation by $a(x)$: the $y'$ term, the $y$ term, and the right-hand side.",
+        "pitfall": "Forgetting to divide the right-hand side $Q(x)$ or missing a term on the left. Fix: Write out the division explicitly for all three components: $y' + \\frac{b(x)}{a(x)}y = \\frac{c(x)}{a(x)}$. Check that each term now has $a(x)$ in the denominator.",
+        "check": "After division, the coefficient of $y'$ should be exactly 1 (just $y'$ with no multiplier)."
       },
       {
         "stepNumber": 3,
-        "instruction": "Identify new P(x) and Q(x).",
-        "pitfall": "Sign errors if dividing by negative.",
-        "check": "P(x) is whatever is attached to y."
+        "instruction": "Identify the new $P(x)$ as the coefficient of $y$ after division, and $Q(x)$ as the new right-hand side.",
+        "pitfall": "Sign errors when dividing by negative coefficients, or forgetting that $P(x)$ includes the sign. Fix: Be explicit with negatives. If you divide $-xy = ...$ by $x$, you get $-y$, so $P(x) = -1$. Write $P(x) = \\frac{b(x)}{a(x)}$ explicitly.",
+        "check": "Verify: $P(x)$ is whatever is attached to $y$ (including its sign), and $Q(x)$ is the entire right-hand side after division."
+      },
+      {
+        "stepNumber": 4,
+        "instruction": "Proceed with the integrating factor method using the standardized $P(x)$ and $Q(x)$.",
+        "pitfall": "Using the original $b(x)$ instead of the new $P(x) = \\frac{b(x)}{a(x)}$ when computing the integrating factor. Fix: Always use the standardized form. Write $\\mu = e^{\\int P(x)\\,dx}$ where $P(x)$ comes from Step 3, not from the original equation.",
+        "check": "Compute $\\mu = e^{\\int P(x)\\,dx}$ and verify by differentiation that $\\mu' = P(x)\\mu$."
       }
     ],
-    "timeEstimate": "1-2 min"
+    "timeEstimate": "1-3 min"
   },
   "commonErrors": [
     {
-      "symptom": "Wrong Integrating Factor",
-      "diagnosis": "Used P(x) from the original equation without dividing",
-      "fix": "Always standardizing is Step 0.",
-      "example": "xy' + 2y = 0. Using P=2 (Wrong) vs P=2/x (Right)."
+      "symptom": "Wrong integrating factor leads to incorrect solution",
+      "diagnosis": "Used $P(x)$ from the original equation without first dividing by the coefficient of $y'$",
+      "fix": "Always standardize first. If the equation is $a(x)y' + b(x)y = c(x)$, you MUST divide by $a(x)$ to get $P(x) = \\frac{b(x)}{a(x)}$, not $P(x) = b(x)$.",
+      "example": "For $xy' + 2y = 0$: Wrong approach uses $P = 2$, giving $\\mu = e^{2x}$. Correct approach divides by $x$ to get $y' + \\frac{2}{x}y = 0$, so $P = \\frac{2}{x}$ and $\\mu = e^{2\\ln|x|} = x^2$."
+    },
+    {
+      "symptom": "Missing terms or incorrect $Q(x)$ after standardization",
+      "diagnosis": "Forgot to divide the right-hand side by $a(x)$, or made an algebra error in the division",
+      "fix": "Systematically divide all three parts: coefficient of $y'$ becomes 1, coefficient of $y$ becomes $P(x)$, right-hand side becomes $Q(x)$. Write it out explicitly.",
+      "example": "For $(x+1)y' - y = x$: divide by $(x+1)$ to get $y' - \\frac{1}{x+1}y = \\frac{x}{x+1}$. The RHS is $\\frac{x}{x+1}$, not just $x$."
+    },
+    {
+      "symptom": "Sign errors in $P(x)$ after dividing by negative coefficients",
+      "diagnosis": "Lost track of negative signs when dividing terms like $-xy$ by $x$",
+      "fix": "Track signs explicitly. $\\frac{-xy}{x} = -y$, so $P(x) = -1$. If the original has $+xy$ and you divide by $-x$, you get $-y$, so $P(x) = -1$.",
+      "example": "For $-xy' + 3y = 1$: divide by $-x$ to get $y' - \\frac{3}{x}y = -\\frac{1}{x}$. Here $P(x) = -\\frac{3}{x}$ (negative!) and $Q(x) = -\\frac{1}{x}$."
+    },
+    {
+      "symptom": "Confusion about whether standardization is needed",
+      "diagnosis": "Didn't recognize that the equation was already in standard form or incorrectly thought standardization was needed",
+      "fix": "Check: is the coefficient of $y'$ exactly 1? If yes, you're done — identify $P(x)$ and $Q(x)$ directly. If no, you must divide.",
+      "example": "$y' + 2xy = e^x$ is already standard. $P(x) = 2x$, $Q(x) = e^x$. No division needed."
     }
   ],
   "workedExamples": [
     {
       "difficulty": "Easy",
-      "problem": "x^2 y' + x y = 1",
+      "problem": "$x^2 y' + x y = 1$",
       "solution": [
         {
           "step": 1,
-          "math": "y' + \\frac{x}{x^2}y = \\frac{1}{x^2}",
-          "explanation": "Divide by x^2."
+          "math": "a(x) = x^2",
+          "explanation": "Identify the coefficient of $y'$. The term is $x^2 y'$, so $a(x) = x^2$. This is not 1, so we need to standardize."
         },
         {
           "step": 2,
-          "math": "y' + \\frac{1}{x}y = \\frac{1}{x^2}",
-          "explanation": "Simplify."
+          "math": "y' + \\frac{x}{x^2}y = \\frac{1}{x^2}",
+          "explanation": "Divide every term by $x^2$: the $y'$ term becomes just $y'$, the $y$ term becomes $\\frac{x}{x^2}y$, and the RHS becomes $\\frac{1}{x^2}$."
         },
         {
           "step": 3,
-          "math": "P(x) = 1/x, Q(x) = 1/x^2",
-          "explanation": "Identify components."
+          "math": "y' + \\frac{1}{x}y = \\frac{1}{x^2}",
+          "explanation": "Simplify the fraction: $\\frac{x}{x^2} = \\frac{1}{x}$. Now the equation is in standard form $y' + P(x)y = Q(x)$."
+        },
+        {
+          "step": 4,
+          "math": "P(x) = \\frac{1}{x}, \\quad Q(x) = \\frac{1}{x^2}",
+          "explanation": "Identify the standardized coefficients. $P(x)$ is the coefficient of $y$ (including the sign — here positive), and $Q(x)$ is the right-hand side."
+        },
+        {
+          "step": 5,
+          "math": "\\mu = e^{\\int \\frac{1}{x}\\,dx} = e^{\\ln|x|} = |x|$",
+          "explanation": "Compute the integrating factor. For $x > 0$ (common assumption), $\\mu = x$. For $x < 0$, $\\mu = -x$, but we typically work on an interval where $x > 0$."
         }
       ],
-      "keyInsight": "The solution fails completely if you skip this division.",
-      "timeEstimate": "1-2 min"
+      "keyInsight": "The solution fails completely if you skip the division step. Using $P = 1$ (from the original $xy$ term) instead of $P = \\frac{1}{x}$ gives the wrong integrating factor and thus the wrong solution.",
+      "timeEstimate": "2-3 min"
+    },
+    {
+      "difficulty": "Medium",
+      "problem": "$(x+1)y' - y = x$",
+      "solution": [
+        {
+          "step": 1,
+          "math": "a(x) = x+1",
+          "explanation": "The coefficient of $y'$ is $(x+1)$, not 1. We must divide the entire equation by $(x+1)$."
+        },
+        {
+          "step": 2,
+          "math": "y' - \\frac{1}{x+1}y = \\frac{x}{x+1}",
+          "explanation": "Divide every term by $(x+1)$: $y'$ term becomes $y'$, $-y$ term becomes $-\\frac{1}{x+1}y$, and $x$ becomes $\\frac{x}{x+1}$."
+        },
+        {
+          "step": 3,
+          "math": "P(x) = -\\frac{1}{x+1}, \\quad Q(x) = \\frac{x}{x+1}",
+          "explanation": "Identify standardized coefficients. Note the negative sign on $P(x)$ — it came from the $-y$ term in the original equation."
+        },
+        {
+          "step": 4,
+          "math": "\\int P(x)\\,dx = -\\ln|x+1| = \\ln\\frac{1}{|x+1|}$",
+          "explanation": "Integrate $P(x)$ to find the exponent for the integrating factor. The negative becomes a reciprocal in the logarithm."
+        },
+        {
+          "step": 5,
+          "math": "\\mu = e^{-\\ln|x+1|} = \\frac{1}{|x+1|}$",
+          "explanation": "The integrating factor is $\\mu = \\frac{1}{x+1}$ (for $x > -1$). This is dramatically different from what you'd get using the unstandardized $P = -1$."
+        }
+      ],
+      "keyInsight": "Watch for negative signs in the original equation — they carry through to $P(x)$. Also note that $Q(x)$ after standardization is $\\frac{x}{x+1}$, not just $x$. Both $P$ and $Q$ must be correctly identified from the standardized form.",
+      "timeEstimate": "2-3 min"
+    },
+    {
+      "difficulty": "Hard",
+      "problem": "$t^2 \\frac{dx}{dt} + tx = t^3 \\sin t$ (where $x$ is the function, $t$ is the variable)",
+      "solution": [
+        {
+          "step": 1,
+          "math": "a(t) = t^2",
+          "explanation": "Identify the coefficient of the derivative $\\frac{dx}{dt}$. Here it's $t^2$. The variable is $t$ and the unknown function is $x(t)$."
+        },
+        {
+          "step": 2,
+          "math": "\\frac{dx}{dt} + \\frac{t}{t^2}x = \\frac{t^3 \\sin t}{t^2}$",
+          "explanation": "Divide every term by $t^2$. This includes the derivative term, the $x$ term, and the right-hand side."
+        },
+        {
+          "step": 3,
+          "math": "\\frac{dx}{dt} + \\frac{1}{t}x = t \\sin t$",
+          "explanation": "Simplify all fractions: $\\frac{t}{t^2} = \\frac{1}{t}$ and $\\frac{t^3}{t^2} = t$. The equation is now in standard form."
+        },
+        {
+          "step": 4,
+          "math": "P(t) = \\frac{1}{t}, \\quad Q(t) = t \\sin t$",
+          "explanation": "Identify the standardized coefficients. $P(t) = \\frac{1}{t}$ and $Q(t) = t\\sin t$. Note how much simpler $Q$ became after division."
+        },
+        {
+          "step": 5,
+          "math": "\\mu = e^{\\int \\frac{1}{t}\\,dt} = e^{\\ln|t|} = |t|$",
+          "explanation": "Compute the integrating factor. For $t > 0$, $\\mu = t$. This will simplify the integration of $Q(t)$ significantly."
+        },
+        {
+          "step": 6,
+          "math": "x = \\frac{1}{t}\\int t \\cdot t\\sin t\\,dt = \\frac{1}{t}\\int t^2 \\sin t\\,dt$",
+          "explanation": "Apply the integrating factor formula. The product $\\mu \\cdot Q = t \\cdot t\\sin t = t^2\\sin t$ requires integration by parts (twice) or tabular integration."
+        }
+      ],
+      "keyInsight": "Standard form simplification often makes $Q(x)$ much more manageable. Here, $t^3\\sin t$ became $t\\sin t$ after multiplying by $\\mu = t$, giving $t^2\\sin t$ to integrate — still requiring IBP, but much cleaner than the original form would have been.",
+      "timeEstimate": "3-4 min (for standardization; full solution requires IBP)"
     }
   ],
   "drillSets": {
     "recognitionDrill": {
-      "title": "Is it Standard?",
+      "title": "Is it Already Standard?",
       "questions": [
         {
-          "integral": "2y' + y = x",
-          "options": ["Yes", "No"],
+          "integral": "$2y' + y = x$",
+          "options": [
+            "Yes, already standard",
+            "No, needs standardization"
+          ],
           "correctAnswer": 1,
-          "explanation": "Coefficient is 2, must be 1."
+          "explanation": "The coefficient of $y'$ is 2, not 1. Must divide by 2: $y' + \\frac{1}{2}y = \\frac{x}{2}$."
+        },
+        {
+          "integral": "$y' - 3xy = e^x$",
+          "options": [
+            "Yes, already standard",
+            "No, needs standardization"
+          ],
+          "correctAnswer": 0,
+          "explanation": "The coefficient of $y'$ is already 1. This is standard form with $P(x) = -3x$ and $Q(x) = e^x$."
+        },
+        {
+          "integral": "$x^3 y' = x^2 y + 1$",
+          "options": [
+            "Yes, already standard",
+            "No, needs standardization"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Rearrange: $x^3 y' - x^2 y = 1$. The coefficient of $y'$ is $x^3$, not 1. Must divide by $x^3$."
         }
       ]
     },
     "executionDrill": {
-      "title": "Standardize",
+      "title": "Standardize the Equation",
       "problems": [
         {
-          "problem": "(x+1)y' - y = x",
-          "answer": "y' - \\frac{1}{x+1}y = \\frac{x}{x+1}",
-          "hint": "Divide by x+1",
+          "problem": "$(x+1)y' - y = x$",
+          "answer": "$y' - \\frac{1}{x+1}y = \\frac{x}{x+1}$",
+          "hint": "Divide every term by $(x+1)$",
           "difficulty": "Easy"
+        },
+        {
+          "problem": "$2ty' + 4y = t^2$",
+          "answer": "$y' + \\frac{2}{t}y = \\frac{t}{2}$",
+          "hint": "Divide by $2t$, then simplify fractions",
+          "difficulty": "Medium"
+        },
+        {
+          "problem": "$\\sin(x) y' + \\cos(x) y = \\tan(x)$",
+          "answer": "$y' + \\cot(x) y = \\sec(x)$ (for $\\sin x \\neq 0$)",
+          "hint": "Divide by $\\sin x$: $\\frac{\\cos x}{\\sin x} = \\cot x$ and $\\frac{\\tan x}{\\sin x} = \\frac{1}{\\cos x} = \\sec x$",
+          "difficulty": "Hard"
         }
       ]
     },
     "examStyleDrill": {
-      "title": "Linear Setup",
+      "title": "Linear DE Setup",
       "problems": [
         {
-          "problem": "Solve x y' + 3y = \\frac{\\sin x}{x^2}",
-          "context": "Step 1 of Linear ODE",
+          "problem": "Solve $x y' + 3y = \\frac{\\sin x}{x^2}$",
+          "context": "Step 1 of Linear ODE — standardize first",
           "primaryTechnique": "standard_form",
-          "secondaryTechnique": "first_order_linear_odes"
+          "secondaryTechnique": "integrating_factor"
+        },
+        {
+          "problem": "Solve $(t^2+1) \\frac{dy}{dt} + 2ty = t$",
+          "context": "Recognize that standardization reveals a pattern",
+          "primaryTechnique": "standard_form",
+          "secondaryTechnique": "integrating_factor"
         }
       ]
     }
   },
   "cheatSheet": {
-    "oneLiner": "Make y' naked. Divide by whatever is in front of it.",
-    "whenToUse": ["Before finding Integrating Factor"],
-    "formula": "a(x)y' -> y' + (b/a)y = c/a",
-    "quickCheck": "Is the coeff of y' exactly 1?"
+    "oneLiner": "Make the coefficient of $y'$ equal to 1. Divide every term by whatever is in front of $y'$.",
+    "whenToUse": [
+      "Before finding the integrating factor for linear first-order ODEs",
+      "When the coefficient of $y'$ is a function of $x$ (not 1)"
+    ],
+    "formula": "$a(x)y' + b(x)y = c(x) \\implies y' + \\frac{b(x)}{a(x)}y = \\frac{c(x)}{a(x)}$",
+    "quickCheck": "Is the coefficient of $y'$ exactly 1? If yes, identify $P(x)$ and $Q(x)$. If no, divide first."
   },
-  "patternConnections": ["First-Order Linear Setup"],
+  "patternConnections": [
+    "Integrating Factor Method",
+    "First-Order Linear ODEs",
+    "Separable Equations (alternative when applicable)"
+  ],
   "masteryCriteria": {
-    "recognitionSpeed": "2 seconds",
-    "executionSpeed": "2 minutes",
-    "accuracyTarget": "100%",
-    "selfCheckQuestions": ["Did I divide the RHS too?"]
+    "recognitionSpeed": "Recognize non-standard form within 2 seconds by checking if the coefficient of $y'$ is not exactly 1",
+    "executionSpeed": "Complete standardization in under 2 minutes",
+    "accuracyTarget": "100% accuracy — this step must be perfect or the entire solution fails",
+    "selfCheckQuestions": [
+      "Did I divide every term — including the RHS and the $y$ term — by the coefficient of $y'$?",
+      "Is the coefficient of $y'$ now exactly 1?",
+      "Did I correctly identify $P(x)$ as the new coefficient of $y$ (including its sign)?",
+      "Did I correctly identify $Q(x)$ as the new RHS after division?",
+      "Did I verify that my integrating factor $\\mu = e^{\\int P(x)\\,dx}$ uses the standardized $P(x)$?"
+    ]
   }
 }

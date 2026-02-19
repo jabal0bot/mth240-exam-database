@@ -1309,18 +1309,25 @@
   },
   "examStrategy": {
     "timeManagement": [
-      "Start with quick method-selection checks: continuity (improper), factorability (partial fractions vs complete square), separable vs linear.",
-      "For long IBP cycles, commit to the I/J method immediately; don’t expand into messy algebra mid-way."
+      "Spend the first 60 seconds on method selection ONLY — read every question, tag each with its technique (IBP, PFD, improper, DE), then rank by difficulty.",
+      "Budget 8–10 min per question on a 7-question, 75-minute midterm. If a question stalls past 12 min, mark it and move on.",
+      "For cyclic IBP (Activity 2 type), commit to the I/J naming convention immediately — expanding algebra without named integrals costs 3–5 extra minutes.",
+      "Save 5 minutes at the end exclusively for sign checks and +C verification. These are the cheapest marks on the exam.",
+      "If a question asks 'set up the form only' (Activity 5 type), do NOT solve for constants — this is a free 2–3 minute savings."
     ],
     "questionPrioritization": [
-      "Fast wins: Activity 5 (plug roots), Activity 6 (complete square), Activity 8 (spot (t^3 y)' form).",
-      "Medium: Activity 2 (cyclic IBP) once you control signs.",
-      "Concept trap: Activity 1 (FTC misuse) — do the continuity check first."
+      "Tier 1 — Fast wins (do first): Activity 5 (plug roots into PFD), Activity 6 (complete square → arctan template), Activity 8 (spot the product-rule derivative structure in the linear DE).",
+      "Tier 2 — Reliable but longer: Activity 2 (cyclic IBP — 6–8 lines if signs are controlled), Activity 3 (odd trig power — mechanical once you save one cos θ).",
+      "Tier 3 — Concept traps (attempt last): Activity 1 (FTC misuse — worth full marks but requires the continuity check insight), Activity 4 (Weierstrass — three identity substitutions to manage).",
+      "Modeling problems (Activities 9–10) test interpretation, not just integration. Read the physical context carefully before writing equations.",
+      "If you can't classify a problem in 30 seconds, skip it and return after completing all classified problems."
     ],
     "checkingWork": [
-      "For Activity 2, differentiate your final answer quickly: product rule should reproduce e^x cos(3x+1).",
-      "For Activity 9, check behavior: v(0)=0 and v(t) increases toward mg/c.",
-      "For Activity 10, check long-term behavior: P(t) should approach M (not blow up)."
+      "For IBP answers: differentiate your final expression using the product rule. It should reproduce the original integrand exactly.",
+      "For improper integrals: verify your conclusion matches the limit behavior. If you found 'converges', the limit must be a finite number — not ±∞.",
+      "For DEs with initial conditions: plug your solution back into the original equation AND the initial condition y(t₀) = y₀. Both must be satisfied.",
+      "For partial fractions: multiply your decomposition back together. The numerator should reconstruct the original polynomial.",
+      "For modeling problems (Activities 9–10): check physical behavior — v(0)=0 and v→mg/c as t→∞; P(0)=P₀ and P→M as t→∞. If your formula violates these, track the sign error."
     ]
   }
 }

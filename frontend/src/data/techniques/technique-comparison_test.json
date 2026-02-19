@@ -3,108 +3,157 @@
   "displayName": "Direct Comparison Test (DCT)",
   "recognition": {
     "visualSignals": [
-      "Messy integrand that looks like a standard p-integral",
-      "Terms like +1, +sin(x), +e^-x added to a polynomial",
-      "Integrals you cannot solve explicitly (e.g. sin(x)/x^2)"
+      "Integrand containing bounded functions (trig functions, inverse trig functions) in numerator: $\\frac{\\sin(x)}{x^2}$, $\\frac{\\arctan(x)}{x^3}$",
+      "Messy denominators with lower-order terms that don't change asymptotic behavior: $\\frac{1}{x^2 + \\sin(x)}$, $\\frac{1}{x^3 + 1}$",
+      "Integrals that cannot be evaluated explicitly but resemble p-integrals: $\\int_1^\\infty \\frac{x}{x^3 + 2} \\, dx$",
+      "Problems asking for convergence/divergence without evaluation: 'Determine whether the integral converges or diverges'"
     ],
     "verbalTriggers": [
-      "Determine convergence",
-      "Do not evaluate",
-      "Compare to a known integral"
+      "Determine convergence without evaluating",
+      "Compare to a known integral",
+      "Show that f(x) is less than g(x)",
+      "Use the comparison test",
+      "Does it converge or diverge?"
     ],
     "nonExamples": [
-      "\\int_1^\\infty \\frac{1}{x} \\, dx (Standard p-test)",
-      "\\int \\frac{x}{x^2+1} \\, dx (Solve using u-sub)"
+      "$\\int_1^\\infty \\frac{1}{x^2} \\, dx$ — This IS a p-integral; use the p-test directly, not comparison",
+      "$\\int \\frac{x}{x^2+1} \\, dx$ — Can be solved explicitly with u-substitution ($u = x^2+1$); no need for comparison",
+      "$\\int_1^\\infty \\frac{x^2+1}{x^3} \\, dx$ — Use Limit Comparison Test instead; the ratio of leading terms is the cleanest approach"
     ]
   },
   "algorithm": {
     "decisionTree": [
       {
-        "question": "Can I integrate it directly?",
-        "ifYes": "Integrate and limit",
-        "ifNo": "Use Comparison"
+        "question": "Can I integrate the function directly using standard techniques?",
+        "ifYes": "Integrate and take the limit — no comparison needed",
+        "ifNo": "Proceed to comparison test analysis"
       },
       {
-        "question": "Does it look like 1/x^p?",
-        "ifYes": "Find p. If p>1 (Converges), show f < g. If p<=1 (Diverges), show f > g.",
-        "ifNo": "Try LCT"
+        "question": "Does the integrand resemble $1/x^p$ for large $x$?",
+        "ifYes": "Identify p. If p > 1 (converges), try to show f(x) ≤ g(x) where g converges. If p ≤ 1 (diverges), try to show f(x) ≥ g(x) where g diverges.",
+        "ifNo": "Consider Limit Comparison Test or other convergence tests"
       }
     ],
     "steps": [
       {
         "stepNumber": 1,
-        "instruction": "Guess convergence based on dominant terms (e.g. 1/x^3 converges).",
-        "pitfall": "Guessing wrong direction makes the inequality useless.",
-        "check": "Ignore small terms. What is the power p?"
+        "instruction": "Identify the dominant behavior by ignoring lower-order terms and bounded oscillations. Determine if the 'stripped-down' version resembles a convergent p-integral (p > 1) or divergent p-integral (p ≤ 1).",
+        "pitfall": "Guessing the wrong convergence behavior leads to setting up an impossible inequality. Fix: Focus only on the highest power of x in numerator and denominator.",
+        "check": "After stripping: what is the effective power p? Is p > 1 or p ≤ 1?"
       },
       {
         "stepNumber": 2,
-        "instruction": "Set up inequality. If Conv: show Small < Big (Known Conv). If Div: show Big > Small (Known Div).",
-        "pitfall": "Showing Small < Divergent (inconclusive).",
-        "check": "Does the inequality hold for large x?"
+        "instruction": "Set up the comparison inequality. For suspected convergence: find a larger function g(x) where $\\int g$ converges. For suspected divergence: find a smaller function g(x) where $\\int g$ diverges.",
+        "pitfall": "Showing f(x) < divergent function or f(x) > convergent function — these are inconclusive. Fix: Match the inequality direction to your suspected behavior.",
+        "check": "Convergence path: 0 ≤ f(x) ≤ g(x) and ∫g converges? Divergence path: 0 ≤ g(x) ≤ f(x) and ∫g diverges?"
       },
       {
         "stepNumber": 3,
-        "instruction": "State the conclusion clearly.",
-        "pitfall": "Forgetting to mention the range (x >= 1).",
-        "check": "Conclude 'by DCT'."
+        "instruction": "Verify the inequality holds for all x in the integration range (or for all x ≥ some N). Use algebraic manipulation or known bounds (e.g., $-1 \\leq \\sin(x) \\leq 1$).",
+        "pitfall": "Assuming the inequality holds without checking, especially when oscillating functions are involved. Fix: Test a specific value, like x = 1 or x → ∞, to verify.",
+        "check": "Does the inequality hold for the entire range? Can I find a counterexample?"
+      },
+      {
+        "stepNumber": 4,
+        "instruction": "State the conclusion clearly with proper justification: 'Since $0 \\leq f(x) \\leq g(x)$ and $\\int g$ converges, $\\int f$ converges by the Direct Comparison Test.'",
+        "pitfall": "Forgetting to specify the range where the inequality holds (e.g., 'for all x ≥ 1'). Fix: Always include the domain in your conclusion.",
+        "check": "Did I cite DCT explicitly? Did I state the range of validity?"
       }
     ],
-    "timeEstimate": "4-6 min"
+    "timeEstimate": "4–6 min"
   },
   "commonErrors": [
     {
-      "symptom": "Inconclusive result",
-      "diagnosis": "Proved 'Function < Divergent Series' or 'Function > Convergent Series'",
-      "fix": "You picked the wrong direction. Try LCT instead if the inequality is hard.",
-      "example": "1/(x-1) < 1/x (False) or 1/x < 1/(x-1) (True, but 1/x diverges, so 1/(x-1) > Div implies Div)."
+      "symptom": "Inconclusive comparison result",
+      "diagnosis": "Proved 'f(x) < divergent function' or 'f(x) > convergent function' — the inequality direction doesn't match the convergence behavior",
+      "fix": "Reverse the inequality direction. If showing f < something that diverges, try showing f > something that diverges instead. If stuck, switch to Limit Comparison Test.",
+      "example": "For $\\int_1^\\infty \\frac{1}{x-1} \\, dx$: saying $\\frac{1}{x-1} < \\frac{1}{x}$ is useless since $\\int_1^\\infty \\frac{1}{x}$ diverges. Instead, for x > 2: $\\frac{1}{x-1} > \\frac{1}{x}$, and since $\\int \\frac{1}{x}$ diverges, so does the original."
     },
     {
-      "symptom": "Bad bounds for Trig",
-      "diagnosis": "Forgetting sin(x) is bounded",
-      "fix": "Use -1 <= sin(x) <= 1.",
-      "example": "sin(x)/x^2 <= 1/x^2 (Valid)"
+      "symptom": "Incorrect bounds for trigonometric functions",
+      "diagnosis": "Forgetting that sin(x) and cos(x) are bounded between -1 and 1, or mishandling the inequality direction when using these bounds",
+      "fix": "Always use $-1 \\leq \\sin(x) \\leq 1$ and $-1 \\leq \\cos(x) \\leq 1$. For convergence, use the upper bound. For divergence with positive integrand, ensure the lower bound is positive.",
+      "example": "$\\frac{\\sin^2(x)}{x^2} \\leq \\frac{1}{x^2}$ is valid since $\\sin^2(x) \\leq 1$. Since $\\int_1^\\infty \\frac{1}{x^2}$ converges (p=2>1), the original converges."
+    },
+    {
+      "symptom": "Comparison function is not valid on the entire interval",
+      "diagnosis": "The inequality fails near the lower limit or has a discontinuity that wasn't accounted for",
+      "fix": "Split the integral or verify the inequality on the specific range. Check for singularities at the lower bound.",
+      "example": "For $\\int_0^1 \\frac{1}{x + \\sin(x)} \\, dx$, comparing to $\\frac{1}{x}$ is problematic at x=0. Instead, use that $\\sin(x) \\approx x$ near 0, so $x + \\sin(x) \\approx 2x$, suggesting comparison to $\\frac{1}{2x}$."
     }
   ],
   "workedExamples": [
     {
       "difficulty": "Easy",
-      "problem": "\\int_1^\\infty \\frac{\\sin^2(x)}{x^2} \\, dx",
+      "problem": "$\\int_1^\\infty \\frac{\\sin^2(x)}{x^2} \\, dx$",
       "solution": [
         {
           "step": 1,
-          "math": "0 \\le \\sin^2(x) \\le 1",
-          "explanation": "Bound the numerator."
+          "math": "0 \\leq \\sin^2(x) \\leq 1 \\quad \\text{for all } x",
+          "explanation": "The sine function is always bounded between -1 and 1, so its square is bounded between 0 and 1. This is the key property that makes comparison possible."
         },
         {
           "step": 2,
-          "math": "\\frac{\\sin^2(x)}{x^2} \\le \\frac{1}{x^2}",
-          "explanation": "Set up inequality."
+          "math": "0 \\leq \\frac{\\sin^2(x)}{x^2} \\leq \\frac{1}{x^2} \\quad \\text{for } x \\geq 1",
+          "explanation": "Since the denominator x² is positive for x ≥ 1, the inequality direction is preserved when dividing. The integrand is non-negative and bounded above by 1/x²."
         },
         {
           "step": 3,
-          "math": "\\int_1^\\infty \\frac{1}{x^2} \\, dx \\text{ converges (p=2>1)}",
-          "explanation": "Evaluate comparator."
+          "math": "\\int_1^\\infty \\frac{1}{x^2} \\, dx = \\lim_{b \\to \\infty} \\left[ -\\frac{1}{x} \\right]_1^b = 0 - (-1) = 1 < \\infty",
+          "explanation": "The comparison integral is a convergent p-integral with p = 2 > 1. We explicitly verify convergence by evaluating the improper integral."
         },
         {
           "step": 4,
-          "math": "\\text{Therefore, original converges by DCT.}",
-          "explanation": "Conclusion."
+          "math": "\\text{Therefore, } \\int_1^\\infty \\frac{\\sin^2(x)}{x^2} \\, dx \\text{ converges by the Direct Comparison Test.}",
+          "explanation": "Since 0 ≤ f(x) ≤ g(x) and ∫g converges, the original integral converges. We never needed to find the exact value."
         }
       ],
-      "keyInsight": "Trig functions are bounded by 1.",
-      "timeEstimate": "3-4 min"
+      "keyInsight": "Trigonometric functions in the numerator are a hallmark of comparison test problems — they're bounded, so they don't affect the asymptotic behavior dominated by the algebraic terms.",
+      "timeEstimate": "3–4 min"
+    },
+    {
+      "difficulty": "Medium",
+      "problem": "$\\int_2^\\infty \\frac{1}{\\ln(x)} \\, dx$",
+      "solution": [
+        {
+          "step": 1,
+          "math": "\\text{For } x \\geq 2: \\quad \\ln(x) < x",
+          "explanation": "The natural logarithm grows slower than any positive power of x. This means 1/ln(x) is LARGER than 1/x, not smaller."
+        },
+        {
+          "step": 2,
+          "math": "\\frac{1}{\\ln(x)} > \\frac{1}{x} > 0 \\quad \\text{for } x \\geq 2",
+          "explanation": "Taking reciprocals reverses the inequality. Since ln(x) < x, we have 1/ln(x) > 1/x. The integrand is bounded below by 1/x."
+        },
+        {
+          "step": 3,
+          "math": "\\int_2^\\infty \\frac{1}{x} \\, dx = \\lim_{b \\to \\infty} [\\ln(x)]_2^b = \\infty",
+          "explanation": "The comparison integral is the harmonic series (p=1), which diverges. This is the classic borderline divergent case."
+        },
+        {
+          "step": 4,
+          "math": "\\text{Therefore, } \\int_2^\\infty \\frac{1}{\\ln(x)} \\, dx \\text{ diverges by the Direct Comparison Test.}",
+          "explanation": "Since f(x) ≥ g(x) > 0 and ∫g diverges, the original integral must diverge as well. The function 1/ln(x) is even larger than the already-divergent 1/x."
+        }
+      ],
+      "keyInsight": "Logarithms grow slower than any power of x, so 1/ln(x) decays slower than any p-integral. This means integrals involving 1/ln(x) typically diverge.",
+      "timeEstimate": "4–5 min"
     }
   ],
   "drillSets": {
     "recognitionDrill": {
-      "title": "Pick the comparator",
+      "title": "Pick the Comparator",
       "questions": [
         {
           "integral": "\\frac{1}{x^3 + 1}",
-          "options": ["1/x", "1/x^2", "1/x^3", "1"],
+          "options": [
+            "1/x",
+            "1/x^2",
+            "1/x^3",
+            "1"
+          ],
           "correctAnswer": 2,
-          "explanation": "Dominated by x^3 for large x."
+          "explanation": "For large x, the +1 is negligible. The integrand behaves like 1/x³, which is a convergent p-integral (p=3>1)."
         }
       ]
     },
@@ -112,9 +161,9 @@
       "title": "Inequality Logic",
       "problems": [
         {
-          "problem": "If 0 < f(x) < 1/x^2, does f(x) converge?",
+          "problem": "If 0 < f(x) < 1/x², does f(x) converge?",
           "answer": "Yes",
-          "hint": "Smaller than convergent is convergent.",
+          "hint": "Smaller than a convergent p-integral (p=2>1) implies convergence.",
           "difficulty": "Easy"
         }
       ]
@@ -124,7 +173,7 @@
       "problems": [
         {
           "problem": "\\int_2^\\infty \\frac{1}{\\ln(x)} \\, dx",
-          "context": "Logarithmic growth",
+          "context": "Logarithmic growth — compare to harmonic series",
           "primaryTechnique": "comparison_test",
           "secondaryTechnique": "improper_integral_limit"
         }
@@ -132,16 +181,29 @@
     }
   },
   "cheatSheet": {
-    "oneLiner": "Bound the function above by a Convergent or below by a Divergent.",
-    "whenToUse": ["Trig in numerator", "Messy denominators"],
-    "formula": "0 <= f <= g (Conv) OR f >= g (Div)",
-    "quickCheck": "Did I prove the correct direction?"
+    "oneLiner": "Bound the function: above by a convergent integral to prove convergence, or below by a divergent integral to prove divergence.",
+    "whenToUse": [
+      "Trig functions in numerator (bounded)",
+      "Messy denominators with lower-order terms",
+      "When explicit integration is impossible"
+    ],
+    "formula": "0 ≤ f ≤ g (Conv) OR 0 ≤ g ≤ f (Div)",
+    "quickCheck": "Did I prove the inequality in the correct direction for my suspected behavior?"
   },
-  "patternConnections": ["Stealth Improper Integral", "Limit Comparison Test"],
+  "patternConnections": [
+    "Stealth Improper Integral",
+    "Limit Comparison Test",
+    "p-Integrals"
+  ],
   "masteryCriteria": {
-    "recognitionSpeed": "5 seconds",
-    "executionSpeed": "5 minutes",
-    "accuracyTarget": "100% logic direction",
-    "selfCheckQuestions": ["Did I check if p > 1?", "Is my inequality true?"]
+    "recognitionSpeed": "Identify DCT applicability within 5 seconds by spotting bounded functions or non-integrable forms that resemble p-integrals",
+    "executionSpeed": "Complete a standard comparison proof in under 5 minutes",
+    "accuracyTarget": "100% correct inequality direction — convergence requires f ≤ convergent, divergence requires f ≥ divergent",
+    "selfCheckQuestions": [
+      "Did I choose an appropriate comparison function g(x) that I know converges or diverges (typically a p-integral)?",
+      "Did I verify the inequality f(x) ≤ g(x) (for convergence) or f(x) ≥ g(x) (for divergence) holds for all x in the range?",
+      "Did I state whether p > 1 (converges) or p ≤ 1 (diverges) when using p-integral comparisons?",
+      "Did I conclude with the proper justification citing the Direct Comparison Test explicitly?"
+    ]
   }
 }

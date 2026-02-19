@@ -3,115 +3,243 @@
   "displayName": "Partial Fractions (Repeated Roots)",
   "recognition": {
     "visualSignals": [
-      "Denominator has factors like (x-1)^2, (x+2)^3",
-      "Partial fraction decomposition required"
+      "Denominator contains factors raised to powers: $(x-c)^n$ where $n \\geq 2$",
+      "Factorization reveals multiplicity: $(x-1)^2$, $(x+3)^3$, or $(2x-5)^2$",
+      "The rational function $\\frac{P(x)}{Q(x)}$ requires decomposition with repeated linear factors",
+      "Integration setup shows denominators that would create multiple terms from a single factor"
     ],
     "verbalTriggers": [
       "Repeated linear factors",
-      "Multiplicity",
-      "Pyramid decomposition"
+      "Multiplicity greater than one",
+      "Partial fraction decomposition with powers",
+      "Cascading terms"
     ],
     "nonExamples": [
-      "\\frac{1}{(x-1)(x-2)} (Distinct linear)",
-      "\\frac{1}{x^2+1} (Irreducible quadratic)"
+      "$\\frac{1}{(x-1)(x-2)}$ — This has distinct linear factors, not repeated. Each factor appears only once, so each gets a single term: $\\frac{A}{x-1} + \\frac{B}{x-2}$.",
+      "$\\frac{1}{x^2+1}$ — This is an irreducible quadratic, not a repeated linear factor. It requires the form $\\frac{Ax+B}{x^2+1}$ instead.",
+      "$\\frac{1}{(x^2-1)^2}$ — While this has a squared factor, $x^2-1 = (x-1)(x+1)$ factors further into distinct linears. Factor completely first before determining the decomposition form."
     ]
   },
   "algorithm": {
     "decisionTree": [
       {
-        "question": "Is the factor linear or quadratic?",
-        "ifYes": "Linear: A/(x-c)^k. Quadratic: (Ax+B)/(x^2+c)^k",
-        "ifNo": "Check factorization"
+        "question": "Is the factor linear $(x-c)$ or quadratic $(x^2+bx+c)$?",
+        "ifYes": "Linear with multiplicity $n$: create $n$ terms $\\frac{A_1}{x-c} + \\frac{A_2}{(x-c)^2} + ... + \\frac{A_n}{(x-c)^n}$",
+        "ifNo": "Check if the factorization is complete — quadratics may factor further"
+      },
+      {
+        "question": "How many unknown constants should I have?",
+        "ifYes": "Count equals the degree of the original denominator",
+        "ifNo": "Re-examine your factorization for missed repeated roots"
       }
     ],
     "steps": [
       {
         "stepNumber": 1,
-        "instruction": "For factor (x-c)^n, write sum of n terms with increasing powers.",
-        "pitfall": "Writing only the highest power term.",
-        "check": "Did you go from power 1 up to n?"
+        "instruction": "For each repeated linear factor $(x-c)^n$, write a sum of $n$ fractions with increasing powers from 1 to $n$: $\\frac{A_1}{x-c} + \\frac{A_2}{(x-c)^2} + ... + \\frac{A_n}{(x-c)^n}$.",
+        "pitfall": "Writing only the highest power term $\\frac{A}{(x-c)^n}$ and missing all lower powers. Fix: Always cascade down — if the power is 3, you need three separate terms with denominators $(x-c)$, $(x-c)^2$, and $(x-c)^3$.",
+        "check": "Count your unknown constants — it must equal the degree of the original denominator polynomial."
       },
       {
         "stepNumber": 2,
-        "instruction": "Clear denominators and solve.",
-        "pitfall": "Heaviside method only finds the highest power constant.",
-        "check": "Use differentiation or coefficient comparison for lower powers."
+        "instruction": "Multiply both sides by the original denominator to clear all fractions, obtaining a polynomial equation.",
+        "pitfall": "Algebra errors when distributing or missing terms. Fix: Write out the multiplication explicitly and collect like terms on one side before comparing coefficients.",
+        "check": "The resulting equation should have no denominators remaining — verify by checking that every term on the right side contains the appropriate factors."
+      },
+      {
+        "stepNumber": 3,
+        "instruction": "Find constants using a combination of substitution (Heaviside cover-up) for the highest power and coefficient comparison for the rest.",
+        "pitfall": "Trying to use Heaviside for all constants — it only works directly for the highest power term. Fix: Use $x = c$ to find the constant on the highest power denominator, then expand and compare coefficients for the remaining constants.",
+        "check": "Verify each constant by substituting back into the original equation or by recombining the partial fractions."
+      },
+      {
+        "stepNumber": 4,
+        "instruction": "Integrate each term separately. For $\\int \\frac{A}{(x-c)^k}\\,dx$: if $k=1$, get $A\\ln|x-c|$; if $k>1$, use power rule to get $\\frac{A}{(1-k)(x-c)^{k-1}}$.",
+        "pitfall": "Sign errors when integrating negative powers or forgetting the absolute value on logarithms. Fix: Remember $\\int (x-c)^{-k}\\,dx = \\frac{(x-c)^{-k+1}}{-k+1}$ for $k \\neq 1$, and always use $\\ln|x-c|$ for the $k=1$ case.",
+        "check": "Differentiate your final answer — you should recover the original integrand."
       }
     ],
-    "timeEstimate": "6-8 min"
+    "timeEstimate": "6-10 min"
   },
   "commonErrors": [
     {
-      "symptom": "Missing terms",
-      "diagnosis": "Wrote A/(x-1)^2 but forgot B/(x-1)",
-      "fix": "Always cascade down to power 1.",
-      "example": "1/(x-1)^3 needs 3 terms."
+      "symptom": "Missing terms in the decomposition setup",
+      "diagnosis": "Wrote only $\\frac{A}{(x-1)^3}$ for a factor $(x-1)^3$ instead of three separate terms",
+      "fix": "Always cascade from power 1 up to power $n$. For $(x-c)^n$, you need exactly $n$ terms with denominators $(x-c)^1, (x-c)^2, ..., (x-c)^n$.",
+      "example": "For $\\frac{1}{(x-1)^3}$, the correct form is $\\frac{A}{x-1} + \\frac{B}{(x-1)^2} + \\frac{C}{(x-1)^3}$, NOT just $\\frac{A}{(x-1)^3}$."
+    },
+    {
+      "symptom": "Cannot solve for all constants using only substitution",
+      "diagnosis": "Heaviside cover-up method only finds the constant on the highest power denominator directly",
+      "fix": "Use substitution ($x = c$) to find the constant on $(x-c)^n$, then expand and compare coefficients of like powers of $x$ to find the remaining constants.",
+      "example": "For $\\frac{1}{x(x-1)^2} = \\frac{A}{x} + \\frac{B}{x-1} + \\frac{C}{(x-1)^2}$: use $x=0$ to find $A$, use $x=1$ to find $C$, then compare $x^2$ coefficients to find $B$."
+    },
+    {
+      "symptom": "Integration errors on decomposed terms",
+      "diagnosis": "Confusing the power rule for $\\int (x-c)^{-k}\\,dx$ or forgetting the logarithm for $k=1$",
+      "fix": "For $k=1$: $\\int \\frac{A}{x-c}\\,dx = A\\ln|x-c|$. For $k>1$: $\\int \\frac{A}{(x-c)^k}\\,dx = \\frac{A}{(1-k)(x-c)^{k-1}}$. Watch the sign when $k>1$.",
+      "example": "$\\int \\frac{1}{(x-1)^2}\\,dx = -\\frac{1}{x-1} + C$, not $\\frac{1}{x-1}$. The negative comes from the power rule with $k=2$."
+    },
+    {
+      "symptom": "Wrong number of constants leading to unsolvable system",
+      "diagnosis": "Incomplete factorization or miscounting the degree of the denominator",
+      "fix": "Factor the denominator completely first. The total number of unknown constants ($A, B, C, ...$) must equal the degree of the denominator polynomial.",
+      "example": "For $\\frac{1}{(x^2-1)^2}$, first factor: $(x^2-1)^2 = (x-1)^2(x+1)^2$. Degree is 4, so you need 4 constants total: two for each repeated factor."
     }
   ],
   "workedExamples": [
     {
       "difficulty": "Medium",
-      "problem": "\\frac{1}{x(x-1)^2}",
+      "problem": "\\int \\frac{1}{x(x-1)^2} \\, dx",
       "solution": [
         {
           "step": 1,
-          "math": "\\frac{A}{x} + \\frac{B}{x-1} + \\frac{C}{(x-1)^2}",
-          "explanation": "Setup."
+          "math": "\\frac{1}{x(x-1)^2} = \\frac{A}{x} + \\frac{B}{x-1} + \\frac{C}{(x-1)^2}",
+          "explanation": "The factor $(x-1)^2$ has multiplicity 2, so it generates two terms with denominators $(x-1)^1$ and $(x-1)^2$. The factor $x$ generates one term. Total: 3 unknowns for degree-3 denominator."
         },
         {
           "step": 2,
           "math": "1 = A(x-1)^2 + Bx(x-1) + Cx",
-          "explanation": "Clear denom."
+          "explanation": "Multiply both sides by $x(x-1)^2$ to clear denominators. This polynomial equation must hold for all $x$."
         },
         {
           "step": 3,
-          "math": "x=0: 1=A(1) \\implies A=1",
-          "explanation": "Find A."
+          "math": "x = 0: \\quad 1 = A(0-1)^2 + 0 + 0 \\implies A = 1",
+          "explanation": "Heaviside substitution: set $x=0$ to isolate $A$. All other terms vanish because they contain factor $x$."
         },
         {
           "step": 4,
-          "math": "x=1: 1=C(1) \\implies C=1",
-          "explanation": "Find C."
+          "math": "x = 1: \\quad 1 = 0 + 0 + C(1) \\implies C = 1",
+          "explanation": "Heaviside for the highest power: set $x=1$ to isolate $C$. The $(x-1)^2$ factor in the first term and the $(x-1)$ factor in the second term make them vanish."
         },
         {
           "step": 5,
-          "math": "Coeff x^2: A+B=0 \\implies B=-1",
-          "explanation": "Compare coefficients."
+          "math": "x^2 \\text{ coefficient:} \\quad 0 = A + B \\implies B = -1",
+          "explanation": "Expand the right side: $A(x^2-2x+1) + B(x^2-x) + Cx = (A+B)x^2 + ...$ The left side has no $x^2$ term (coefficient 0), so $A+B=0$. With $A=1$, we get $B=-1$."
+        },
+        {
+          "step": 6,
+          "math": "\\int \\left( \\frac{1}{x} - \\frac{1}{x-1} + \\frac{1}{(x-1)^2} \\right) dx",
+          "explanation": "Substitute the constants back. Now we have three simpler integrals to evaluate separately."
+        },
+        {
+          "step": 7,
+          "math": "= \\ln|x| - \\ln|x-1| - \\frac{1}{x-1} + C",
+          "explanation": "Integrate term by term: $\\int \\frac{1}{x}\\,dx = \\ln|x|$, $\\int \\frac{1}{x-1}\\,dx = \\ln|x-1|$, and $\\int \\frac{1}{(x-1)^2}\\,dx = -\\frac{1}{x-1}$ (power rule with negative exponent)."
+        },
+        {
+          "step": 8,
+          "math": "= \\ln\\left|\\frac{x}{x-1}\\right| - \\frac{1}{x-1} + C",
+          "explanation": "Combine the logarithms using $\\ln a - \\ln b = \\ln(a/b)$. This is the cleanest form of the final answer."
         }
       ],
-      "keyInsight": "Mix substitution and coefficient comparison.",
-      "timeEstimate": "5 min"
+      "keyInsight": "Mix substitution (for $A$ and $C$) with coefficient comparison (for $B$). Heaviside works best for the highest power of each repeated factor; coefficient comparison handles the rest efficiently.",
+      "timeEstimate": "6-8 min"
+    },
+    {
+      "difficulty": "Hard",
+      "problem": "\\int \\frac{x^2+1}{(x+1)^3} \\, dx",
+      "solution": [
+        {
+          "step": 1,
+          "math": "\\frac{x^2+1}{(x+1)^3} = \\frac{A}{x+1} + \\frac{B}{(x+1)^2} + \\frac{C}{(x+1)^3}",
+          "explanation": "The denominator is already a perfect cube $(x+1)^3$. This creates three cascading terms with powers 1, 2, and 3."
+        },
+        {
+          "step": 2,
+          "math": "x^2 + 1 = A(x+1)^2 + B(x+1) + C",
+          "explanation": "Clear denominators by multiplying by $(x+1)^3$. The left side is degree 2, right side expands to degree 2 in $x$."
+        },
+        {
+          "step": 3,
+          "math": "x = -1: \\quad (-1)^2 + 1 = 0 + 0 + C \\implies C = 2",
+          "explanation": "Substitution isolates $C$ immediately. When $x=-1$, the $(x+1)$ factors eliminate the $A$ and $B$ terms."
+        },
+        {
+          "step": 4,
+          "math": "x = 0: \\quad 1 = A(1) + B(1) + 2 \\implies A + B = -1",
+          "explanation": "Choose a convenient value ($x=0$) to create an equation relating $A$ and $B$."
+        },
+        {
+          "step": 5,
+          "math": "x = 1: \\quad 2 = A(4) + B(2) + 2 \\implies 4A + 2B = 0 \\implies 2A + B = 0",
+          "explanation": "Another substitution ($x=1$) gives a second equation. Now solve the system: $A+B=-1$ and $2A+B=0$."
+        },
+        {
+          "step": 6,
+          "math": "A = 1, \\quad B = -2",
+          "explanation": "Subtract the first equation from the second: $(2A+B) - (A+B) = 0 - (-1) \\implies A = 1$. Then $B = -1 - A = -2$."
+        },
+        {
+          "step": 7,
+          "math": "\\int \\left( \\frac{1}{x+1} - \\frac{2}{(x+1)^2} + \\frac{2}{(x+1)^3} \\right) dx",
+          "explanation": "Substitute $A=1$, $B=-2$, $C=2$ back into the decomposition."
+        },
+        {
+          "step": 8,
+          "math": "= \\ln|x+1| + \\frac{2}{x+1} - \\frac{1}{(x+1)^2} + C",
+          "explanation": "Integrate: $\\int \\frac{1}{x+1}\\,dx = \\ln|x+1|$; $\\int \\frac{-2}{(x+1)^2}\\,dx = \\frac{2}{x+1}$; $\\int \\frac{2}{(x+1)^3}\\,dx = -\\frac{1}{(x+1)^2}$. Watch signs carefully on the power rule applications."
+        }
+      ],
+      "keyInsight": "When the denominator is a single repeated factor, you need multiple equations to solve for all constants. Use strategic substitutions ($x=-1$ for $C$, then $x=0$ and $x=1$) rather than full coefficient comparison.",
+      "timeEstimate": "8-10 min"
     }
   ],
   "drillSets": {
     "recognitionDrill": {
-      "title": "Count terms",
+      "title": "Count the Terms",
       "questions": [
         {
           "integral": "\\frac{1}{(x-1)^3}",
-          "options": ["1 term", "2 terms", "3 terms"],
+          "options": [
+            "1 term",
+            "2 terms",
+            "3 terms"
+          ],
           "correctAnswer": 2,
-          "explanation": "Powers 1, 2, 3."
+          "explanation": "A factor $(x-c)^n$ generates exactly $n$ terms with denominators $(x-c)^1, (x-c)^2, ..., (x-c)^n$. For $(x-1)^3$, that's 3 terms."
+        },
+        {
+          "integral": "\\frac{1}{x^2(x+2)^2}",
+          "options": [
+            "2 terms",
+            "3 terms",
+            "4 terms"
+          ],
+          "correctAnswer": 2,
+          "explanation": "$x^2$ generates 2 terms ($\\frac{A}{x} + \\frac{B}{x^2}$), and $(x+2)^2$ generates 2 terms ($\\frac{C}{x+2} + \\frac{D}{(x+2)^2}$). Total: 4 terms for degree-4 denominator."
         }
       ]
     },
     "executionDrill": {
-      "title": "Setup",
+      "title": "Setup the Decomposition",
       "problems": [
         {
-          "problem": "Decompose 1/(x+1)^2",
-          "answer": "A/(x+1) + B/(x+1)^2",
-          "hint": "Two terms",
+          "problem": "Decompose $\\frac{1}{(x+1)^2}$",
+          "answer": "$\\frac{A}{x+1} + \\frac{B}{(x+1)^2}$",
+          "hint": "Two terms cascading from power 1 to power 2",
           "difficulty": "Easy"
+        },
+        {
+          "problem": "Decompose $\\frac{x+3}{x(x-2)^3}$",
+          "answer": "$\\frac{A}{x} + \\frac{B}{x-2} + \\frac{C}{(x-2)^2} + \\frac{D}{(x-2)^3}$",
+          "hint": "One term for $x$, three cascading terms for $(x-2)^3$",
+          "difficulty": "Medium"
         }
       ]
     },
     "examStyleDrill": {
-      "title": "Integration",
+      "title": "Integration with Repeated Roots",
       "problems": [
         {
           "problem": "\\int \\frac{x}{(x-1)^2} \\, dx",
-          "context": "Standard repeated root",
+          "context": "Standard repeated root requiring decomposition",
+          "primaryTechnique": "repeated_roots",
+          "secondaryTechnique": "partial_fractions_linear"
+        },
+        {
+          "problem": "\\int \\frac{1}{x^2(x+1)} \\, dx",
+          "context": "Mixed distinct and repeated linear factors",
           "primaryTechnique": "repeated_roots",
           "secondaryTechnique": "partial_fractions_linear"
         }
@@ -119,16 +247,28 @@
     }
   },
   "cheatSheet": {
-    "oneLiner": "Repeated factor (x-c)^n gets n terms: 1, 2... n.",
-    "whenToUse": ["PFD with powers"],
-    "formula": "Sum A_k / (x-c)^k",
-    "quickCheck": "Number of constants = degree of denom."
+    "oneLiner": "Repeated factor $(x-c)^n$ gets $n$ cascading terms: powers 1 through $n$.",
+    "whenToUse": [
+      "Partial fraction decomposition with powers of linear factors",
+      "Integration of rational functions with repeated roots"
+    ],
+    "formula": "$\\frac{P(x)}{(x-c)^n} = \\frac{A_1}{x-c} + \\frac{A_2}{(x-c)^2} + ... + \\frac{A_n}{(x-c)^n}$",
+    "quickCheck": "Number of constants equals degree of denominator. Recombine to verify."
   },
-  "patternConnections": ["Partial Fractions"],
+  "patternConnections": [
+    "Partial Fractions (Linear Factors)",
+    "Irreducible Quadratics",
+    "Polynomial Long Division"
+  ],
   "masteryCriteria": {
-    "recognitionSpeed": "5 seconds",
-    "executionSpeed": "6 minutes",
-    "accuracyTarget": "100% term count",
-    "selfCheckQuestions": ["Did I include all powers?"]
+    "recognitionSpeed": "Identify repeated roots within 5 seconds by scanning for powers $(x-c)^n$ with $n \\geq 2$",
+    "executionSpeed": "Complete decomposition and integration in 6-8 minutes",
+    "accuracyTarget": "100% accuracy on term count and constant values",
+    "selfCheckQuestions": [
+      "Did I cascade all terms from power 1 up to power $n$ for each repeated factor $(x-c)^n$?",
+      "Did I use Heaviside (cover-up) for the highest power constant, then coefficient comparison or substitution for the rest?",
+      "Did I integrate each term correctly: $\\int \\frac{A}{x-c}\\,dx = A\\ln|x-c|$ and $\\int \\frac{A}{(x-c)^k}\\,dx = \\frac{A}{(1-k)(x-c)^{k-1}}$ for $k>1$?",
+      "Did I verify my answer by recombining the partial fractions or differentiating the result?"
+    ]
   }
 }

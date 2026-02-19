@@ -1,80 +1,81 @@
 {
   "topic_id": "trig_substitution",
-"meta": {
-      "display_name": "Trigonometric Substitution",
-      "course_context": "Calculus 2 (MTH240, Section 3.3). When an integral contains a square root of a quadratic in $x$ (e.g. $\\sqrt{a^2-x^2}$, $\\sqrt{x^2+a^2}$), ordinary $u$-substitution often fails. Trig substitution uses a change of variable that turns the radical into a single trig function so the integrand simplifies.",
-      "professor_methodology": "Your professor teaches a clear three-step process: (1) Substitute — replace $x$ with a trig function of $\\theta$ so the radical simplifies using a Pythagorean identity. (2) Integrate — work entirely in $\\theta$. (3) Return to $x$ — use a reference triangle and SOH-CAH-TOA to rewrite the answer in terms of $x$.",
-      "core_formula": "\\sqrt{a^2-x^2} \\to \\sin, \\quad \\sqrt{a^2+x^2} \\to \\tan, \\quad \\sqrt{x^2-a^2} \\to \\sec",
-      "description": "This briefing explains how to recognise which radical form you have, which substitution to use (sine, tangent, or secant), and how to convert your final answer back to $x$ using a reference triangle. The key is matching the radical to the right Pythagorean identity so the square root disappears."
-    },
+  "meta": {
+    "display_name": "Trigonometric Substitution",
+    "course_context": "Calculus 2 (MTH240, Section 3.3). Appears on most midterms — typically 1 question worth 8–12 points. These problems take 8–15 minutes because they involve multiple stages (substitute, integrate, triangle return). Partial credit is generous if your setup is correct, so showing the substitution and $dx$ explicitly is crucial even if you make an algebra mistake later.",
+    "professor_methodology": "Your professor teaches a rigid three-step process: (1) Substitute — replace $x$ with $a\\sin\\theta$, $a\\tan\\theta$, or $a\\sec\\theta$ depending on the radical form. (2) Integrate — work entirely in $\\theta$, using the simplified radical plus the $dx$ factor. (3) Return to $x$ — draw a reference triangle from your substitution, read off the trig functions, and convert your $\\theta$-answer back to $x$. Every step must be shown.",
+    "core_formula": "\\sqrt{a^2-x^2} \\to x = a\\sin\\theta, \\quad \\sqrt{a^2+x^2} \\to x = a\\tan\\theta, \\quad \\sqrt{x^2-a^2} \\to x = a\\sec\\theta",
+    "description": "Trigonometric substitution eliminates radicals of the form $\\sqrt{a^2 - x^2}$, $\\sqrt{a^2 + x^2}$, or $\\sqrt{x^2 - a^2}$ by converting the integrand to a trig expression via a Pythagorean identity. The square root disappears, leaving a trig integral you can solve with techniques from Section 3.2. The final step — building a reference triangle to convert back to $x$ — is where most points are lost. Students who practice drawing the triangle for all three cases consistently earn full marks."
+  },
   "patterns": [
     {
       "id": "case_1_sine",
       "name": "Case 1: Sine Substitution ($\\sqrt{a^2 - x^2}$)",
-      "recognition_signal": "Radical of form $\\sqrt{a^2 - x^2}$ (Constant minus Variable squared). Identified by the minus sign between terms.",
+      "recognition_signal": "Look for $\\sqrt{a^2 - x^2}$ or $(a^2 - x^2)^{n/2}$ — a constant squared minus the variable squared, inside a radical or fractional power. The minus sign with the constant first is the key identifier.",
       "canonical_forms": [
         "\\int \\frac{x^2}{\\sqrt{a^2-x^2}} \\, dx",
         "\\int \\sqrt{1-x^2} \\, dx"
       ],
-      "logic": "Relies on the Pythagorean identity $1 - \\sin^2(\\theta) = \\cos^2(\\theta)$ to eliminate the radical. Substituting $x = a\\sin(\\theta)$ transforms $\\sqrt{a^2 - x^2}$ into $a\\cos(\\theta)$.",
+      "logic": "The identity $1 - \\sin^2\\theta = \\cos^2\\theta$ eliminates the radical. Substituting $x = a\\sin\\theta$ transforms $\\sqrt{a^2 - x^2}$ into $\\sqrt{a^2(1 - \\sin^2\\theta)} = a\\cos\\theta$. Why $\\sin$ and not $\\cos$: either works mathematically, but the convention is $\\sin$ so that $x = 0$ corresponds to $\\theta = 0$ (simpler bounds for definite integrals).",
       "efficiency_trick": {
-        "name": "The Sine Substitution Protocol",
-        "trigger": "$\\sqrt{a^2-x^2}$ detected",
+        "name": "Sine Substitution Protocol",
+        "trigger": "$\\sqrt{a^2-x^2}$ or $(a^2-x^2)^{n/2}$ in the integrand",
         "steps": [
-          "**Substitute:** Let $x = a \\sin(\\theta)$.",
-          "**Differentiate:** Calculate $dx = a \\cos(\\theta) \\, d\\theta$ immediately — don't forget this factor!",
-          "**Simplify:** The radical $\\sqrt{a^2-x^2}$ becomes $a \\cos(\\theta)$ (take the positive root).",
-          "**Integrate:** Work entirely in $\\theta$ until you have an answer.",
-          "**Return:** Use the reference triangle to convert back to $x$."
+          "**Substitute:** Let $x = a\\sin\\theta$, so $\\sqrt{a^2-x^2} = a\\cos\\theta$.",
+          "**Differentiate immediately:** $dx = a\\cos\\theta\\,d\\theta$. Write this on the same line as the substitution — forgetting $dx$ is the #1 error.",
+          "**Simplify:** Replace all $x$'s and $dx$ in the integrand. Factor and cancel until you have a pure trig integral.",
+          "**Integrate:** Solve the trig integral (may require techniques from Section 3.2 — half-angle, sec/tan, etc.).",
+          "**Return to $x$:** Draw the triangle: $\\sin\\theta = x/a$, so opposite = $x$, hypotenuse = $a$, adjacent = $\\sqrt{a^2-x^2}$. Read off whatever trig functions appear in your answer."
         ]
       },
       "common_pitfalls": [
         {
-          "name": "The $dx$ Trap",
-          "description": "Replacing $dx$ with just $d\\theta$ instead of $a \\cos(\\theta) \\, d\\theta$. This missing factor destroys the integral."
+          "name": "Forgetting to replace $dx$",
+          "description": "You write $x = a\\sin\\theta$ but leave $dx$ unchanged, so the entire integral is wrong. Fix: always write the substitution and its derivative as a pair — $x = a\\sin\\theta, \\; dx = a\\cos\\theta\\,d\\theta$ — on the same line before touching the integral."
         },
         {
-          "name": "Bounds Amnesia",
-          "description": "For definite integrals, forgetting to change bounds: $x=0 \\to \\theta=0$ and $x=a \\to \\theta=\\pi/2$."
+          "name": "Not converting definite integral bounds",
+          "description": "For $\\int_0^a \\ldots dx$, you must convert: $x = 0 \\Rightarrow \\theta = 0$, $x = a \\Rightarrow \\theta = \\pi/2$. Fix: write the new bounds immediately after the substitution, or convert back to $x$ before evaluating (pick one method and stick with it)."
+        },
+        {
+          "name": "Wrong sign when taking $\\sqrt{\\cos^2\\theta}$",
+          "description": "You should write $\\sqrt{\\cos^2\\theta} = |\\cos\\theta| = \\cos\\theta$ (positive, because $\\theta \\in [-\\pi/2, \\pi/2]$ for sine sub). Fix: note the range restriction and justify dropping the absolute value."
         }
       ],
       "worked_example": {
-        "title": "Sine Substitution Example",
+        "title": "Sine Substitution: $(a^2-x^2)^{3/2}$ in the Denominator",
         "problem_latex": "\\int \\frac{1}{(a^2-x^2)^{3/2}} \\, dx",
-        "context_source": "Standard Sine case",
+        "context_source": "Standard Sine Case — higher-power radical",
         "solution_steps": [
           {
             "step": 1,
-            "action": "Setup Substitution",
-            "reasoning": "Form is $a^2 - x^2$ under radical. Use sine substitution.",
-            "latex": "x = a\\sin\\theta \\implies dx = a\\cos\\theta \\, d\\theta"
+            "action": "Set up the substitution",
+            "reasoning": "The form is $a^2 - x^2$ under a fractional power. Use sine substitution: $x = a\\sin\\theta$.",
+            "latex": "x = a\\sin\\theta, \\quad dx = a\\cos\\theta \\, d\\theta"
           },
           {
             "step": 2,
-            "action": "Simplify Radical",
-            "reasoning": "Plug in $x$ and apply the identity $1 - \\sin^2\\theta = \\cos^2\\theta$.",
+            "action": "Simplify the radical expression",
+            "reasoning": "Replace $x^2 = a^2\\sin^2\\theta$ and use $1 - \\sin^2\\theta = \\cos^2\\theta$. The $3/2$ power means cube.",
             "latex": "(a^2 - a^2\\sin^2\\theta)^{3/2} = (a^2\\cos^2\\theta)^{3/2} = a^3\\cos^3\\theta"
           },
           {
             "step": 3,
-            "action": "Substitute into Integral",
-            "latex": "\\int \\frac{1}{a^3\\cos^3\\theta} \\cdot (a\\cos\\theta \\, d\\theta) = \\frac{1}{a^2} \\int \\frac{1}{\\cos^2\\theta} \\, d\\theta"
+            "action": "Substitute into the integral and simplify",
+            "reasoning": "Replace the denominator and $dx$. The $a\\cos\\theta$ from $dx$ cancels one $\\cos\\theta$ from the denominator.",
+            "latex": "\\int \\frac{a\\cos\\theta}{a^3\\cos^3\\theta} \\, d\\theta = \\frac{1}{a^2} \\int \\sec^2\\theta \\, d\\theta"
           },
           {
             "step": 4,
             "action": "Integrate",
-            "latex": "\\frac{1}{a^2} \\int \\sec^2\\theta \\, d\\theta = \\frac{1}{a^2} \\tan\\theta"
+            "reasoning": "Direct integral: $\\int \\sec^2\\theta\\,d\\theta = \\tan\\theta + C$.",
+            "latex": "\\frac{1}{a^2} \\tan\\theta + C"
           },
           {
             "step": 5,
-            "action": "Reference Triangle",
-            "reasoning": "From $\\sin\\theta = \\frac{x}{a}$, draw triangle: opposite = $x$, hypotenuse = $a$, adjacent = $\\sqrt{a^2-x^2}$.",
-            "latex": "\\sin\\theta = \\frac{x}{a} \\implies \\tan\\theta = \\frac{\\text{opposite}}{\\text{adjacent}} = \\frac{x}{\\sqrt{a^2-x^2}}"
-          },
-          {
-            "step": 6,
-            "action": "Final Answer",
-            "latex": "= \\frac{x}{a^2\\sqrt{a^2-x^2}} + C"
+            "action": "Draw the reference triangle and convert back to $x$",
+            "reasoning": "From $\\sin\\theta = x/a$: opposite = $x$, hypotenuse = $a$, adjacent = $\\sqrt{a^2-x^2}$. Therefore $\\tan\\theta = x / \\sqrt{a^2-x^2}$.",
+            "latex": "\\tan\\theta = \\frac{x}{\\sqrt{a^2-x^2}} \\implies \\text{Answer} = \\frac{x}{a^2\\sqrt{a^2-x^2}} + C"
           }
         ]
       }
@@ -82,59 +83,65 @@
     {
       "id": "case_2_tangent",
       "name": "Case 2: Tangent Substitution ($\\sqrt{a^2 + x^2}$)",
-      "recognition_signal": "Radical of form $\\sqrt{a^2 + x^2}$ (Sum of Squares). Identified by the plus sign between terms.",
+      "recognition_signal": "Look for $\\sqrt{a^2 + x^2}$ or $(a^2 + x^2)^{n/2}$ — a sum of squares under a radical. The plus sign between a constant squared and the variable squared is the identifier. Also check for expressions like $\\sqrt{x^2 + 4}$ (rewrite as $\\sqrt{2^2 + x^2}$).",
       "canonical_forms": [
         "\\int \\frac{1}{\\sqrt{a^2+x^2}} \\, dx",
         "\\int \\frac{1}{(x^2+4)^2} \\, dx"
       ],
-      "logic": "Relies on the identity $1 + \\tan^2(\\theta) = \\sec^2(\\theta)$. Substituting $x = a\\tan(\\theta)$ transforms $\\sqrt{a^2 + x^2}$ into $a\\sec(\\theta)$.",
+      "logic": "The identity $1 + \\tan^2\\theta = \\sec^2\\theta$ eliminates the radical. Substituting $x = a\\tan\\theta$ transforms $\\sqrt{a^2 + x^2}$ into $\\sqrt{a^2\\sec^2\\theta} = a\\sec\\theta$. Note: the radical becomes $a\\sec\\theta$ (not $a\\tan\\theta$). The $dx = a\\sec^2\\theta\\,d\\theta$ factor often partially cancels with denominators, simplifying the integral significantly.",
       "efficiency_trick": {
-        "name": "The Tangent Substitution Protocol",
-        "trigger": "$\\sqrt{a^2+x^2}$ detected",
+        "name": "Tangent Substitution Protocol",
+        "trigger": "$\\sqrt{a^2+x^2}$ or $(a^2+x^2)^{n/2}$ in the integrand",
         "steps": [
-          "**Substitute:** Let $x = a \\tan(\\theta)$.",
-          "**Differentiate:** Calculate $dx = a \\sec^2(\\theta) \\, d\\theta$.",
-          "**Simplify:** The radical $\\sqrt{a^2+x^2}$ becomes $a \\sec(\\theta)$.",
-          "**Integrate:** The $\\sec^2(\\theta)$ from $dx$ often cancels with the integral.",
-          "**Return:** Use the reference triangle with $\\tan(\\theta) = \\frac{x}{a}$."
+          "**Substitute:** Let $x = a\\tan\\theta$, so $\\sqrt{a^2+x^2} = a\\sec\\theta$.",
+          "**Differentiate:** $dx = a\\sec^2\\theta\\,d\\theta$. The $\\sec^2\\theta$ often cancels helpfully.",
+          "**Simplify:** Replace all $x$'s, the radical, and $dx$. Look for cancellations before expanding.",
+          "**Integrate:** Solve the resulting trig integral (often involves $\\int \\sec\\theta\\,d\\theta$ or $\\int \\sec^3\\theta\\,d\\theta$).",
+          "**Return to $x$:** Triangle: $\\tan\\theta = x/a$, so opposite = $x$, adjacent = $a$, hypotenuse = $\\sqrt{x^2+a^2}$."
         ]
       },
       "common_pitfalls": [
         {
-          "name": "Confusing with Case 1",
-          "description": "$\\sqrt{a^2+x^2}$ becomes $a\\sec(\\theta)$, NOT $a\\tan(\\theta)$. Remember: sum $\\to$ secant."
+          "name": "Saying the radical becomes $a\\tan\\theta$ instead of $a\\sec\\theta$",
+          "description": "A frequent confusion: you substituted $x = a\\tan\\theta$, so students think the radical becomes $a\\tan\\theta$. But $\\sqrt{a^2 + a^2\\tan^2\\theta} = a\\sqrt{1+\\tan^2\\theta} = a\\sec\\theta$, not $a\\tan\\theta$. Fix: write out the identity step explicitly — never skip it."
         },
         {
-          "name": "Forgetting $\\sec^2$ in $dx$",
-          "description": "$dx = a\\sec^2(\\theta) \\, d\\theta$ has an extra $\\sec(\\theta)$ factor that often helps simplify the integral."
+          "name": "Forgetting $\\sec^2\\theta$ in $dx$",
+          "description": "The derivative of $\\tan\\theta$ is $\\sec^2\\theta$, not $\\sec\\theta$. Dropping one factor of $\\sec$ corrupts the entire integral. Fix: write $dx = a\\sec^2\\theta\\,d\\theta$ immediately after the substitution."
+        },
+        {
+          "name": "Getting stuck on $\\int \\sec^3\\theta\\,d\\theta$",
+          "description": "This integral requires cyclic IBP (from Section 3.1). If it appears, don't panic — it is a standard result: $\\int \\sec^3\\theta\\,d\\theta = \\frac{1}{2}(\\sec\\theta\\tan\\theta + \\ln|\\sec\\theta + \\tan\\theta|) + C$. Fix: memorize this formula or know how to derive it quickly via IBP."
         }
       ],
       "worked_example": {
-        "title": "Tangent Substitution Example",
+        "title": "Tangent Substitution: $1/\\sqrt{x^2 + a^2}$",
         "problem_latex": "\\int \\frac{1}{\\sqrt{x^2+a^2}} \\, dx",
-        "context_source": "Standard Tangent case",
+        "context_source": "Standard Tangent Case — yields $\\int \\sec\\theta\\,d\\theta$",
         "solution_steps": [
           {
             "step": 1,
-            "action": "Setup",
-            "latex": "x = a\\tan\\theta \\implies dx = a\\sec^2\\theta \\, d\\theta. \\quad \\text{Radical} = a\\sec\\theta"
+            "action": "Set up the substitution",
+            "reasoning": "The form is $\\sqrt{x^2 + a^2}$ (sum of squares). Use tangent substitution.",
+            "latex": "x = a\\tan\\theta, \\quad dx = a\\sec^2\\theta \\, d\\theta, \\quad \\sqrt{x^2+a^2} = a\\sec\\theta"
           },
           {
             "step": 2,
-            "action": "Substitute",
-            "latex": "\\int \\frac{1}{a\\sec\\theta} \\cdot (a\\sec^2\\theta \\, d\\theta) = \\int \\sec\\theta \\, d\\theta"
+            "action": "Substitute into the integral and simplify",
+            "reasoning": "The $a$ and one $\\sec\\theta$ cancel between the numerator's $dx$ and the denominator's radical.",
+            "latex": "\\int \\frac{a\\sec^2\\theta}{a\\sec\\theta} \\, d\\theta = \\int \\sec\\theta \\, d\\theta"
           },
           {
             "step": 3,
-            "action": "Integrate",
-            "reasoning": "Standard integral of secant.",
+            "action": "Integrate using the standard $\\sec$ formula",
+            "reasoning": "This is a formula to memorize: $\\int \\sec\\theta\\,d\\theta = \\ln|\\sec\\theta + \\tan\\theta| + C$.",
             "latex": "\\ln|\\sec\\theta + \\tan\\theta| + C"
           },
           {
             "step": 4,
-            "action": "Triangle Return",
-            "reasoning": "$\\tan\\theta = \\frac{x}{a}$. Hypotenuse = $\\sqrt{x^2+a^2}$, so $\\sec\\theta = \\frac{\\sqrt{x^2+a^2}}{a}$.",
-            "latex": "\\ln\\left| \\frac{\\sqrt{x^2+a^2}}{a} + \\frac{x}{a} \\right| + C = \\ln|\\sqrt{x^2+a^2} + x| - \\ln|a| + C"
+            "action": "Draw the triangle and convert back to $x$",
+            "reasoning": "From $\\tan\\theta = x/a$: opposite = $x$, adjacent = $a$, hypotenuse = $\\sqrt{x^2+a^2}$. So $\\sec\\theta = \\sqrt{x^2+a^2}/a$ and $\\tan\\theta = x/a$.",
+            "latex": "\\ln\\left| \\frac{\\sqrt{x^2+a^2}}{a} + \\frac{x}{a} \\right| + C = \\ln\\left| \\sqrt{x^2+a^2} + x \\right| + C_1"
           }
         ]
       }
@@ -142,57 +149,64 @@
     {
       "id": "case_3_secant",
       "name": "Case 3: Secant Substitution ($\\sqrt{x^2 - a^2}$)",
-      "recognition_signal": "Radical of form $\\sqrt{x^2 - a^2}$ (Variable squared minus Constant). Note: $x^2$ comes FIRST — this is different from Case 1!",
+      "recognition_signal": "Look for $\\sqrt{x^2 - a^2}$ — the variable squared minus a constant squared. The critical distinction from Case 1: here $x^2$ comes first. If you see $\\sqrt{x^2 - 9}$, that is $\\sqrt{x^2 - 3^2}$ → secant, not sine.",
       "canonical_forms": [
-        "\\int \\frac{\\sqrt{x^2-a^2}}{x} \\, dx"
+        "\\int \\frac{\\sqrt{x^2-a^2}}{x} \\, dx",
+        "\\int \\frac{1}{x\\sqrt{x^2-4}} \\, dx"
       ],
-      "logic": "Relies on the identity $\\sec^2(\\theta) - 1 = \\tan^2(\\theta)$. Substituting $x = a\\sec(\\theta)$ transforms $\\sqrt{x^2 - a^2}$ into $a\\tan(\\theta)$. ORDER MATTERS: this is $x^2 - a^2$, not $a^2 - x^2$.",
+      "logic": "The identity $\\sec^2\\theta - 1 = \\tan^2\\theta$ eliminates the radical. Substituting $x = a\\sec\\theta$ gives $\\sqrt{x^2 - a^2} = \\sqrt{a^2\\sec^2\\theta - a^2} = a\\sqrt{\\sec^2\\theta - 1} = a\\tan\\theta$. This is the least common of the three cases on midterms but reliably appears on at least one exam per term.",
       "efficiency_trick": {
-        "name": "The Secant Substitution Protocol",
-        "trigger": "$\\sqrt{x^2-a^2}$ detected (variable first!)",
+        "name": "Secant Substitution Protocol",
+        "trigger": "$\\sqrt{x^2-a^2}$ in the integrand (variable first!)",
         "steps": [
-          "**Substitute:** Let $x = a \\sec(\\theta)$.",
-          "**Differentiate:** Calculate $dx = a \\sec(\\theta)\\tan(\\theta) \\, d\\theta$.",
-          "**Simplify:** The radical $\\sqrt{x^2-a^2}$ becomes $a \\tan(\\theta)$.",
-          "**Integrate:** Often simplifies using $\\tan^2(\\theta) = \\sec^2(\\theta) - 1$.",
-          "**Return:** Use the reference triangle with $\\sec(\\theta) = \\frac{x}{a}$."
+          "**Substitute:** Let $x = a\\sec\\theta$, so $\\sqrt{x^2-a^2} = a\\tan\\theta$.",
+          "**Differentiate:** $dx = a\\sec\\theta\\tan\\theta\\,d\\theta$.",
+          "**Simplify:** Replace all $x$'s, the radical, and $dx$. Look for $\\tan\\theta$ and $\\sec\\theta$ cancellations.",
+          "**Integrate:** Often reduces to a $\\tan^2\\theta$ integral, which uses $\\tan^2 = \\sec^2 - 1$.",
+          "**Return to $x$:** Triangle: $\\sec\\theta = x/a$, so hypotenuse = $x$, adjacent = $a$, opposite = $\\sqrt{x^2-a^2}$."
         ]
       },
       "common_pitfalls": [
         {
-          "name": "Case 1 vs Case 3 Confusion",
-          "description": "$\\sqrt{a^2-x^2}$ uses SINE (constant first). $\\sqrt{x^2-a^2}$ uses SECANT (variable first). Check which term comes first!"
+          "name": "Confusing Case 1 ($a^2-x^2$) with Case 3 ($x^2-a^2$)",
+          "description": "The order matters: $\\sqrt{a^2-x^2}$ uses sine, $\\sqrt{x^2-a^2}$ uses secant. Fix: look at which term has the minus sign. If the constant is first ($a^2 - x^2$), it is sine. If the variable is first ($x^2 - a^2$), it is secant."
         },
         {
-          "name": "Range Restrictions",
-          "description": "For $x > a$, we use $0 < \\theta < \\pi/2$. For $x < -a$, adjustments may be needed. Usually we assume $x > a$."
+          "name": "Forgetting range restrictions on $\\theta$",
+          "description": "For $x > a$, use $\\theta \\in [0, \\pi/2)$. For $x < -a$, use $\\theta \\in (\\pi/2, \\pi]$. Fix: state the range explicitly and note that $\\tan\\theta > 0$ (so the radical is positive) in the standard case."
+        },
+        {
+          "name": "Not recognizing $\\text{arcsec}$ in the final answer",
+          "description": "If $\\theta$ appears (not just trig functions of $\\theta$) in your integrated result, you need $\\theta = \\text{arcsec}(x/a)$. Fix: from the triangle, $\\sec\\theta = x/a$ directly gives $\\theta = \\text{arcsec}(x/a)$."
         }
       ],
       "worked_example": {
-        "title": "Secant Substitution Example",
+        "title": "Secant Substitution: $\\sqrt{x^2-a^2}/x$",
         "problem_latex": "\\int \\frac{\\sqrt{x^2-a^2}}{x} \\, dx",
-        "context_source": "Standard Secant case",
+        "context_source": "Standard Secant Case — yields $\\int \\tan^2\\theta\\,d\\theta$",
         "solution_steps": [
           {
             "step": 1,
-            "action": "Setup",
-            "latex": "x = a\\sec\\theta \\implies dx = a\\sec\\theta\\tan\\theta \\, d\\theta. \\quad \\text{Radical} = a\\tan\\theta"
+            "action": "Set up the substitution",
+            "reasoning": "The form is $\\sqrt{x^2 - a^2}$ (variable first). Use secant substitution.",
+            "latex": "x = a\\sec\\theta, \\quad dx = a\\sec\\theta\\tan\\theta \\, d\\theta, \\quad \\sqrt{x^2-a^2} = a\\tan\\theta"
           },
           {
             "step": 2,
-            "action": "Substitute",
-            "latex": "\\int \\frac{a\\tan\\theta}{a\\sec\\theta} \\cdot (a\\sec\\theta\\tan\\theta \\, d\\theta) = a \\int \\tan^2\\theta \\, d\\theta"
+            "action": "Substitute into the integral and simplify",
+            "reasoning": "The numerator gives $a\\tan\\theta$ and the denominator gives $a\\sec\\theta$. Multiply by $dx = a\\sec\\theta\\tan\\theta\\,d\\theta$. The $\\sec\\theta$'s cancel, leaving $a\\tan^2\\theta$.",
+            "latex": "\\int \\frac{a\\tan\\theta}{a\\sec\\theta} \\cdot a\\sec\\theta\\tan\\theta \\, d\\theta = a \\int \\tan^2\\theta \\, d\\theta"
           },
           {
             "step": 3,
-            "action": "Integrate",
-            "reasoning": "Use $\\tan^2\\theta = \\sec^2\\theta - 1$.",
+            "action": "Integrate using $\\tan^2\\theta = \\sec^2\\theta - 1$",
+            "reasoning": "This splits into two direct integrals: $\\int \\sec^2\\theta\\,d\\theta = \\tan\\theta$ and $\\int 1\\,d\\theta = \\theta$.",
             "latex": "a \\int (\\sec^2\\theta - 1) \\, d\\theta = a(\\tan\\theta - \\theta) + C"
           },
           {
             "step": 4,
-            "action": "Triangle Return",
-            "reasoning": "$\\sec\\theta = \\frac{x}{a} \\implies \\theta = \\text{arcsec}(\\frac{x}{a})$. From triangle: $\\tan\\theta = \\frac{\\sqrt{x^2-a^2}}{a}$.",
+            "action": "Draw the triangle and convert back to $x$",
+            "reasoning": "From $\\sec\\theta = x/a$: hypotenuse = $x$, adjacent = $a$, opposite = $\\sqrt{x^2-a^2}$. So $\\tan\\theta = \\sqrt{x^2-a^2}/a$ and $\\theta = \\text{arcsec}(x/a)$.",
             "latex": "= a\\left( \\frac{\\sqrt{x^2-a^2}}{a} - \\text{arcsec}\\left(\\frac{x}{a}\\right) \\right) + C = \\sqrt{x^2-a^2} - a\\,\\text{arcsec}\\left(\\frac{x}{a}\\right) + C"
           }
         ]
@@ -203,33 +217,35 @@
     "decision_tree": [
       {
         "step": 1,
-        "question": "Can you use ordinary $u$-substitution? (e.g. is there a factor of $x$ outside the radical that looks like the derivative of the inside?)",
-        "yes": "Use $u$-sub first. Trig substitution is for when that does not work.",
-        "no": "Continue to Step 2."
+        "question": "Does the integrand have a radical $\\sqrt{\\text{quadratic in } x}$ or a fractional power of a quadratic?",
+        "yes": "Go to Step 2.",
+        "no": "This is probably not a trig sub problem. Try $u$-sub, partial fractions, or IBP."
       },
       {
         "step": 2,
-        "question": "Is the expression under the radical a general quadratic $ax^2 + bx + c$ (not already a sum or difference of squares)?",
-        "yes": "Complete the square first to rewrite it in the form $\\sqrt{(x-h)^2 \\pm k^2}$, then identify which of the three cases you have.",
-        "no": "Continue to Step 3."
+        "question": "Can you use ordinary $u$-substitution? (e.g. is there a factor outside the radical that looks like the derivative of the inside?)",
+        "yes": "Use $u$-sub first — it is simpler. Trig sub is a last resort.",
+        "no": "Go to Step 3."
       },
       {
         "step": 3,
-        "question": "Which of the three radical forms do you have?",
-        "yes": "$\\sqrt{a^2-x^2}$ (constant minus $x^2$) $\\to$ sine. $\\sqrt{a^2+x^2}$ (sum of squares) $\\to$ tangent. $\\sqrt{x^2-a^2}$ (variable squared minus constant) $\\to$ secant. Match the form and substitute.",
-        "no": "Consider other techniques (e.g. partial fractions, integration by parts)."
+        "question": "Is the expression under the radical a completed square ($a^2 \\pm x^2$ or $x^2 - a^2$)?",
+        "yes": "Match the form: $\\sqrt{a^2-x^2}$ → sine. $\\sqrt{a^2+x^2}$ → tangent. $\\sqrt{x^2-a^2}$ → secant.",
+        "no": "Complete the square first: rewrite $ax^2 + bx + c$ as $(x-h)^2 \\pm k^2$, then match one of the three cases."
       }
     ],
     "professor_tips": [
-      "As soon as you write $x = a\\sin\\theta$ (or tangent/secant), write $dx = a\\cos\\theta\\,d\\theta$ (or the correct derivative). Forgetting the $dx$ replacement is the most common mistake.",
-      "For definite integrals you have two options: (a) convert the bounds to $\\theta$ and evaluate in $\\theta$, or (b) find the antiderivative in $\\theta$, convert it back to $x$, then plug in the original bounds. Either way is fine; pick one and be consistent.",
-      "Practise drawing the reference triangle for each case. The triangle is how you express $\\sin\\theta$, $\\cos\\theta$, $\\tan\\theta$, or $\\sec\\theta$ in terms of $x$ and $a$ so your final answer is in $x$."
+      "As soon as you write the substitution ($x = a\\sin\\theta$, etc.), write $dx = \\ldots$ on the same line. Forgetting $dx$ is the most common error and it corrupts the entire solution.",
+      "For definite integrals: either convert bounds to $\\theta$ and evaluate in $\\theta$, or convert everything back to $x$ and use the original bounds. Pick one approach and stick with it — mixing them causes bound errors.",
+      "Practice drawing the reference triangle for all three cases. The triangle is your translation tool: it converts $\\sin\\theta$, $\\cos\\theta$, $\\tan\\theta$, $\\sec\\theta$ back to expressions in $x$ and $a$.",
+      "Time strategy: if the trig integral after substitution is taking more than 5 minutes, check whether you simplified correctly — a messy trig integral usually means a substitution error earlier."
     ]
   },
   "confidence_checklist": [
-    "I can tell at a glance which of the three forms I have: $\\sqrt{a^2-x^2}$, $\\sqrt{a^2+x^2}$, or $\\sqrt{x^2-a^2}$ (and I know $x^2-a^2$ means variable first).",
-    "I know the substitution and the resulting simplification for each case (e.g. $x=a\\sin\\theta$ $\\Rightarrow$ $\\sqrt{a^2-x^2}=a\\cos\\theta$), and I always write $dx$ correctly.",
-    "I can draw the reference triangle from the substitution (e.g. $\\sin\\theta=x/a$ $\\Rightarrow$ opposite $=x$, hypotenuse $=a$, adjacent $=\\sqrt{a^2-x^2}$) and use it to convert my $\\theta$-answer back to $x$.",
-    "I know when to skip trig sub: when a simpler $u$-sub (or completing the square plus $u$-sub) already works."
+    "I can identify which of the three cases ($\\sqrt{a^2-x^2}$, $\\sqrt{a^2+x^2}$, $\\sqrt{x^2-a^2}$) I have within 5 seconds by checking the sign and which term comes first.",
+    "I know the substitution, the resulting simplification, and the $dx$ expression for all three cases, and I always write $dx$ immediately after the substitution.",
+    "I can draw the reference triangle from any of the three substitutions (e.g. $\\sin\\theta = x/a$ → opposite = $x$, hypotenuse = $a$, adjacent = $\\sqrt{a^2-x^2}$) and use it to convert my $\\theta$-answer back to $x$.",
+    "When the expression under the radical is not in standard form (e.g. $\\sqrt{x^2 + 6x + 13}$), I know to complete the square first: $(x+3)^2 + 4$ → tangent sub with $a = 2$.",
+    "I know when to skip trig sub entirely: when a simpler $u$-sub or completing-the-square-plus-arctan handles the integral."
   ]
 }
