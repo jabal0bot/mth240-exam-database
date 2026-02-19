@@ -25,9 +25,9 @@ jobs:
         working-directory: ./frontend
         run: npm install
 
-      - name: Install Rollup Linux Native Package
+      - name: Install Linux Native Optional Packages
         working-directory: ./frontend
-        run: npm install --no-save @rollup/rollup-linux-x64-gnu
+        run: npm install --no-save @rollup/rollup-linux-x64-gnu lightningcss-linux-x64-gnu @tailwindcss/oxide-linux-x64-gnu
 
       - name: Build frontend
         working-directory: ./frontend
