@@ -122,18 +122,6 @@ export default function CourseHome() {
       features: ['Easy / Sample / Hard modes', 'Timed simulation', 'Real question mix', 'Performance analysis'],
       requiredPlan: 'free',
       lockNote: '',
-    },
-    {
-      id: 'past-exams',
-      title: 'Past Exams',
-      description: 'Take actual past exams from previous years. Questions appear in original order.',
-      path: `/course/${slug}/past-exams`,
-      icon: Calendar,
-      badge: 'Free',
-      color: 'navy',
-      features: ['2015-2025 exams', 'Original question order', 'Progress tracking', 'Save and resume'],
-      requiredPlan: 'free',
-      lockNote: '',
     }
   ];
 
@@ -289,7 +277,7 @@ export default function CourseHome() {
               exams.map((exam) => (
                 <Link
                   key={exam.id}
-                  to={`/course/${slug}/past-exams?exam=${exam.id}`}
+                  to={`/course/${slug}/archive?mode=library&exam=${encodeURIComponent(exam.id)}`}
                   className="index-card p-5 hover:shadow-md transition-all hover:-translate-y-0.5 group"
                 >
                   <div className="flex items-start justify-between mb-3">

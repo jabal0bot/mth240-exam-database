@@ -274,8 +274,7 @@ function ExamSimulationSection({
           userCredits={userCredits}
           isUnlimited={isUnlimited}
           onStartExam={(exam) => {
-            // Navigate to the Past Exams page with the selected exam ID
-            navigate(`/course/${slug}/past-exams?exam=${exam.id}`);
+            navigate(`/course/${slug}/archive?mode=library&exam=${encodeURIComponent(exam.id)}`);
           }}
         />
       </motion.div>
@@ -308,6 +307,7 @@ export default function CourseArchive() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const modeParam = searchParams.get('mode');
+  const examIdParam = searchParams.get('exam')?.trim() || null;
 
   // State
   const [activeMode, setActiveMode] = useState<ModeId>('technique');
@@ -343,7 +343,7 @@ export default function CourseArchive() {
 
       const queryMode = parseArchiveMode(modeParam);
       const savedMode = parseArchiveMode(localStorage.getItem(MODE_STORAGE_KEY));
-      const initialMode = queryMode ?? savedMode ?? DEFAULT_MODE;
+      const initialMode = examIdParam ? 'library' : queryMode ?? savedMode ?? DEFAULT_MODE;
       setActiveMode(initialMode);
       localStorage.setItem(MODE_STORAGE_KEY, initialMode);
 
@@ -374,14 +374,21 @@ export default function CourseArchive() {
     };
 
     loadInitialData();
-  }, [loadSavedMidterms, modeParam]);
+  }, [examIdParam, loadSavedMidterms, modeParam]);
 
   useEffect(() => {
+    if (examIdParam) {
+      if (activeMode !== 'library') {
+        setActiveMode('library');
+        localStorage.setItem(MODE_STORAGE_KEY, 'library');
+      }
+      return;
+    }
     const queryMode = parseArchiveMode(modeParam);
     if (!queryMode || queryMode === activeMode) return;
     setActiveMode(queryMode);
     localStorage.setItem(MODE_STORAGE_KEY, queryMode);
-  }, [activeMode, modeParam]);
+  }, [activeMode, examIdParam, modeParam]);
 
   // Persist mode changes
   const handleModeChange = useCallback((mode: ModeId) => {
@@ -389,6 +396,9 @@ export default function CourseArchive() {
     localStorage.setItem(MODE_STORAGE_KEY, mode);
     const nextParams = new URLSearchParams(searchParams);
     nextParams.set('mode', mode);
+    if (mode !== 'library') {
+      nextParams.delete('exam');
+    }
     setSearchParams(nextParams, { replace: true });
   }, [searchParams, setSearchParams]);
 
@@ -583,6 +593,7 @@ export default function CourseArchive() {
               >
                 <QuestionLibrary
                   courseId={slug}
+                  examId={examIdParam}
                   onQuestionClick={handleSelectQuestion}
                 />
               </LockedFeatureGate>

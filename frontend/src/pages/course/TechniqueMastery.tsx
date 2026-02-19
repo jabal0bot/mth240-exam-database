@@ -105,28 +105,20 @@ function formatTechniqueSnippet(raw: string): string {
   return text;
 }
 
-function toIntegralExpression(raw: string): string | null {
-  const text = raw.trim().replace(/\$/g, '');
+function toRecognitionExpression(raw: string): string | null {
+  const text = normalizeWhitespace(stripWrappingQuotes(raw)).replace(/\$/g, '');
   if (!text) return null;
 
-  const latexIntegralMatch = text.match(
-    /\\int[\s\S]*?(?:d(?:x|y|z|u|v|w|t|r|s|\\theta|\\phi|\\alpha|\\beta)\b)/
-  );
-  if (latexIntegralMatch?.[0]) {
-    return wrapMathExpression(latexIntegralMatch[0].trim());
-  }
+  // Many non-examples append short hints in parentheses; keep just the math stem.
+  const withoutHint = text.replace(/\s*\([^()]*\)\s*$/, '').trim();
+  if (!withoutHint) return null;
 
-  const unicodeIntegralMatch = text.match(/∫[\s\S]*?(?:d(?:x|y|z|u|v|w|t|r|s|θ|φ|α|β)\b)/);
-  if (unicodeIntegralMatch?.[0]) {
-    return wrapMathExpression(unicodeIntegralMatch[0].trim());
-  }
-
-  if (text.startsWith('\\int') || text.startsWith('∫')) {
-    const withoutHint = text.replace(/\s*\([^)]*\)\s*$/, '').trim();
+  const hasMathStructure = /\\int|∫|\\frac|=|\\prime|\bdy\/dx\b|[a-zA-Z]'\b|[\\^_{}]/.test(withoutHint);
+  if (hasMathStructure) {
     return wrapMathExpression(withoutHint);
   }
 
-  return null;
+  return withoutHint;
 }
 
 function normalizeWhitespace(text: string): string {
@@ -268,15 +260,15 @@ export function transformContentToNewFormat(content: TechniqueContent) {
   }));
 
   const positiveSpotIntegrals = [
-    ...content.workedExamples.map((example) => toIntegralExpression(example.problem)),
-    ...content.drillSets.recognitionDrill.questions.map((question) => toIntegralExpression(question.integral)),
+    ...content.workedExamples.map((example) => toRecognitionExpression(example.problem)),
+    ...content.drillSets.recognitionDrill.questions.map((question) => toRecognitionExpression(question.integral)),
   ]
     .filter((item): item is string => Boolean(item))
     .filter((item, index, array) => array.indexOf(item) === index)
     .slice(0, 3);
 
   const negativeSpotIntegrals = content.recognition.nonExamples
-    .map((example) => toIntegralExpression(example))
+    .map((example) => toRecognitionExpression(example))
     .filter((item): item is string => Boolean(item))
     .slice(0, 3);
 

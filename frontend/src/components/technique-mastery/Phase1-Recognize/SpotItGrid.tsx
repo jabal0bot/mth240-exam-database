@@ -19,6 +19,7 @@ export default function SpotItGrid({ items, techniqueName, onComplete }: SpotItG
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [hasChecked, setHasChecked] = useState(false);
   const [score, setScore] = useState(0);
+  const [evaluationScore, setEvaluationScore] = useState(0);
 
   const handleSelect = (id: string) => {
     if (hasChecked) return;
@@ -37,23 +38,29 @@ export default function SpotItGrid({ items, techniqueName, onComplete }: SpotItG
   const handleCheck = () => {
     if (selectedIds.size === 0) return;
 
-    let correct = 0;
+    let selectedCorrect = 0;
+    let overallCorrect = 0;
     items.forEach(item => {
       const isSelected = selectedIds.has(item.id);
       if (isSelected === item.isMatch) {
-        correct++;
+        overallCorrect++;
+      }
+      if (isSelected && item.isMatch) {
+        selectedCorrect++;
       }
     });
 
-    setScore(correct);
+    setScore(selectedCorrect);
+    setEvaluationScore(overallCorrect);
     setHasChecked(true);
-    onComplete(correct, items.length);
+    onComplete(overallCorrect, items.length);
   };
 
   const handleReset = () => {
     setSelectedIds(new Set());
     setHasChecked(false);
     setScore(0);
+    setEvaluationScore(0);
   };
 
   const isSelected = (id: string) => selectedIds.has(id);
@@ -149,14 +156,14 @@ export default function SpotItGrid({ items, techniqueName, onComplete }: SpotItG
           className="tm-surface-soft tm-frame text-center mb-6 p-4"
         >
           <p className="font-serif text-lg mb-1">
-            {score === items.length
+            {evaluationScore === items.length
               ? 'Perfect pass.'
-              : score >= items.length / 2
+              : evaluationScore >= items.length / 2
                 ? 'Strong recognition.'
                 : 'Keep training this pattern.'}
           </p>
           <p className="text-sm text-pencil-gray">
-            You got {score} out of {items.length} correct
+            You identified {score} matching card{score === 1 ? '' : 's'} out of {items.length} cards
           </p>
         </motion.div>
       )}

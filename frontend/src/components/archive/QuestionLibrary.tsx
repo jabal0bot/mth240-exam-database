@@ -53,6 +53,7 @@ type SortOption = 'newest' | 'difficulty' | 'topic';
 
 export interface QuestionLibraryProps {
   readonly courseId: string;
+  readonly examId?: string | null;
   readonly onQuestionClick: (questionId: string) => void;
 }
 
@@ -111,7 +112,7 @@ const itemVariants = {
  * - Loading state using ArchiveSkeleton
  * - Staggered entrance animations
  */
-export function QuestionLibrary({ courseId, onQuestionClick }: QuestionLibraryProps) {
+export function QuestionLibrary({ courseId, examId = null, onQuestionClick }: QuestionLibraryProps) {
   // State
   const [questions, setQuestions] = useState<Question[]>([]);
   const [topics, setTopics] = useState<TopicOption[]>([]);
@@ -148,16 +149,24 @@ export function QuestionLibrary({ courseId, onQuestionClick }: QuestionLibraryPr
 
       try {
         let questionRows: QuestionApiRecord[] = [];
+        const params = new URLSearchParams({
+          course_id: courseId,
+          limit: '50',
+        });
+        if (examId) {
+          params.set('exam_id', examId);
+        }
+
         try {
           const questionsResp = await apiGet<{ questions: QuestionApiRecord[] }>(
-            `/api/questions?course_id=${courseId}&limit=50`
+            `/api/questions?${params.toString()}`
           );
           questionRows = questionsResp.questions ?? [];
         } catch (err) {
           const entitlement = getEntitlementError(err);
           if (isFeatureLocked(entitlement)) {
             const previewResp = await apiGet<{ questions: QuestionApiRecord[] }>(
-              `/api/questions/public?course_id=${courseId}&limit=50`
+              `/api/questions/public?${params.toString()}`
             );
             questionRows = previewResp.questions ?? [];
           } else if (isInsufficientCredits(entitlement)) {
@@ -196,7 +205,7 @@ export function QuestionLibrary({ courseId, onQuestionClick }: QuestionLibraryPr
     return () => {
       canceled = true;
     };
-  }, [courseId]);
+  }, [courseId, examId]);
 
   // Filter options
   const topicOptions = useMemo(
