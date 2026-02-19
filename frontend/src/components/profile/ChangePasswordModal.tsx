@@ -137,14 +137,14 @@ export function ChangePasswordModal({
               <div className="flex gap-3 pt-2">
                 <button
                   onClick={handleClose}
-                  className="flex-1 px-4 py-2 bg-paper-aged text-ink-black font-condensed uppercase tracking-wider rounded hover:bg-blueprint-navy/10 transition-colors"
+                  className="flex-1 px-4 py-2 border-2 border-pencil-gray/40 bg-white text-ink-black font-condensed uppercase tracking-wider rounded hover:border-blueprint-navy/40 hover:bg-paper-aged/70 transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={handleRequestCode}
                   disabled={isLoading}
-                  className="flex-1 px-4 py-2 bg-blueprint-navy text-white font-condensed uppercase tracking-wider rounded hover:bg-blueprint-navy/90 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+                  className="flex-1 px-4 py-2 border-2 border-blueprint-navy bg-blueprint-navy text-paper-cream font-condensed uppercase tracking-wider rounded hover:bg-ink-black hover:border-ink-black transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
                 >
                   {isLoading ? (
                     <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
@@ -207,12 +207,12 @@ export function ChangePasswordModal({
                   {countdown > 0 ? (
                     <>Resend code in {countdown}s</>
                   ) : (
-                    <button
-                      onClick={handleRequestCode}
-                      className="text-blueprint-navy hover:underline"
-                    >
-                      Resend code
-                    </button>
+                  <button
+                    onClick={handleRequestCode}
+                    className="text-blueprint-navy font-semibold hover:underline"
+                  >
+                    Resend code
+                  </button>
                   )}
                 </p>
               </div>
@@ -221,14 +221,14 @@ export function ChangePasswordModal({
                 <button
                   onClick={() => setStep('request')}
                   disabled={isLoading}
-                  className="flex-1 px-4 py-2 bg-paper-aged text-ink-black font-condensed uppercase tracking-wider rounded hover:bg-blueprint-navy/10 transition-colors disabled:opacity-50"
+                  className="flex-1 px-4 py-2 border-2 border-pencil-gray/40 bg-white text-ink-black font-condensed uppercase tracking-wider rounded hover:border-blueprint-navy/40 hover:bg-paper-aged/70 transition-colors disabled:opacity-50"
                 >
                   Back
                 </button>
                 <button
                   onClick={handleChangePassword}
                   disabled={isLoading || verificationCode.length !== 6}
-                  className="flex-1 px-4 py-2 bg-blueprint-navy text-white font-condensed uppercase tracking-wider rounded hover:bg-blueprint-navy/90 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+                  className="flex-1 px-4 py-2 border-2 border-blueprint-navy bg-blueprint-navy text-paper-cream font-condensed uppercase tracking-wider rounded hover:bg-ink-black hover:border-ink-black transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
                 >
                   {isLoading ? (
                     <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
@@ -259,7 +259,7 @@ export function ChangePasswordModal({
 
               <button
                 onClick={handleClose}
-                className="w-full px-4 py-2 bg-blueprint-navy text-white font-condensed uppercase tracking-wider rounded hover:bg-blueprint-navy/90 transition-colors"
+                className="w-full px-4 py-2 border-2 border-blueprint-navy bg-blueprint-navy text-paper-cream font-condensed uppercase tracking-wider rounded hover:bg-ink-black hover:border-ink-black transition-colors"
               >
                 Done
               </button>

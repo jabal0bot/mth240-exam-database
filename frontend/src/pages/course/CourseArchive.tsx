@@ -53,7 +53,6 @@ const parseArchiveMode = (value: string | null): ModeId | null => {
 // Readonly interfaces (react:components)
 interface ExamSimulationSectionProps {
   readonly slug: string;
-  readonly navigate: (path: string) => void;
   readonly userCredits: number;
   readonly isUnlimited: boolean;
   readonly userPlan: UserPlan;
@@ -135,7 +134,6 @@ const tipsVariants = {
 
 function ExamSimulationSection({
   slug,
-  navigate,
   userCredits,
   isUnlimited,
   userPlan,
@@ -274,7 +272,29 @@ function ExamSimulationSection({
           userCredits={userCredits}
           isUnlimited={isUnlimited}
           onStartExam={(exam) => {
-            navigate(`/course/${slug}/archive?mode=library&exam=${encodeURIComponent(exam.id)}`);
+            onStartPreset({
+              id: 'past_exam',
+              name: `${exam.semester} ${exam.year} Exam Simulation`,
+              description: 'Timed simulation using all questions from the selected archived exam.',
+              weights: { recency: 0, repetition: 0, coverage: 100, difficulty: 0 },
+              difficultyDistribution: { easy: 34, medium: 33, hard: 33 },
+              filters: {
+                includeSections: [],
+                focusTechniques: [],
+                excludeTechniques: [],
+                minExamFrequency: 0,
+              },
+              questionCount: Math.max(1, Number(exam.question_count) || 1),
+              targetDuration: Math.max(45, Math.round(Math.max(1, Number(exam.question_count) || 1) * 12)),
+              creditCost: 0,
+              icon: 'Calendar',
+              color: 'bg-blueprint-navy',
+              accentColor: 'navy',
+              shortDescription: 'Simulate one archived exam in timed mode.',
+              bestFor: 'Real exam rehearsal',
+              examId: exam.id,
+              examIds: exam.exam_ids,
+            });
           }}
         />
       </motion.div>
@@ -308,6 +328,7 @@ export default function CourseArchive() {
   const [searchParams, setSearchParams] = useSearchParams();
   const modeParam = searchParams.get('mode');
   const examIdParam = searchParams.get('exam')?.trim() || null;
+  const pastExamIdParam = searchParams.get('pastExam')?.trim() || null;
 
   // State
   const [activeMode, setActiveMode] = useState<ModeId>('technique');
@@ -319,6 +340,7 @@ export default function CourseArchive() {
   const [isStartingMidterm, setIsStartingMidterm] = useState(false);
   const [savedMidterms, setSavedMidterms] = useState<SavedMidtermItem[]>([]);
   const [savedMidtermsLoading, setSavedMidtermsLoading] = useState(true);
+  const [pastExamAutoStarted, setPastExamAutoStarted] = useState(false);
 
   const loadSavedMidterms = useCallback(async () => {
     if (!slug) return;
@@ -343,7 +365,7 @@ export default function CourseArchive() {
 
       const queryMode = parseArchiveMode(modeParam);
       const savedMode = parseArchiveMode(localStorage.getItem(MODE_STORAGE_KEY));
-      const initialMode = examIdParam ? 'library' : queryMode ?? savedMode ?? DEFAULT_MODE;
+      const initialMode = examIdParam ? 'library' : (pastExamIdParam ? 'exam' : (queryMode ?? savedMode ?? DEFAULT_MODE));
       setActiveMode(initialMode);
       localStorage.setItem(MODE_STORAGE_KEY, initialMode);
 
@@ -374,7 +396,7 @@ export default function CourseArchive() {
     };
 
     loadInitialData();
-  }, [examIdParam, loadSavedMidterms, modeParam]);
+  }, [examIdParam, loadSavedMidterms, modeParam, pastExamIdParam]);
 
   useEffect(() => {
     if (examIdParam) {
@@ -384,11 +406,18 @@ export default function CourseArchive() {
       }
       return;
     }
+    if (pastExamIdParam) {
+      if (activeMode !== 'exam') {
+        setActiveMode('exam');
+        localStorage.setItem(MODE_STORAGE_KEY, 'exam');
+      }
+      return;
+    }
     const queryMode = parseArchiveMode(modeParam);
     if (!queryMode || queryMode === activeMode) return;
     setActiveMode(queryMode);
     localStorage.setItem(MODE_STORAGE_KEY, queryMode);
-  }, [activeMode, examIdParam, modeParam]);
+  }, [activeMode, examIdParam, modeParam, pastExamIdParam]);
 
   // Persist mode changes
   const handleModeChange = useCallback((mode: ModeId) => {
@@ -405,7 +434,7 @@ export default function CourseArchive() {
   const upgradePath = '/upgrade';
 
   // Handle starting a midterm (preset or custom)
-  const startMidterm = async (config: PresetConfig | MidtermWeightingConfig) => {
+  const startMidterm = useCallback(async (config: PresetConfig | MidtermWeightingConfig) => {
     if (isStartingMidterm) {
       return;
     }
@@ -451,7 +480,47 @@ export default function CourseArchive() {
     } finally {
       setIsStartingMidterm(false);
     }
-  };
+  }, [isStartingMidterm, navigate, slug]);
+
+  useEffect(() => {
+    if (!slug || !pastExamIdParam || isLoading || isStartingMidterm || pastExamAutoStarted) {
+      return;
+    }
+
+    setPastExamAutoStarted(true);
+    void startMidterm({
+      id: 'past_exam',
+      name: 'Past Exam Simulation',
+      description: 'Timed simulation using all questions from the selected archived exam.',
+      weights: { recency: 0, repetition: 0, coverage: 100, difficulty: 0 },
+      difficultyDistribution: { easy: 34, medium: 33, hard: 33 },
+      filters: {
+        includeSections: [],
+        focusTechniques: [],
+        excludeTechniques: [],
+        minExamFrequency: 0,
+      },
+      questionCount: 7,
+      targetDuration: 84,
+      creditCost: 0,
+      examId: pastExamIdParam,
+      examIds: [pastExamIdParam],
+    });
+
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.delete('pastExam');
+    nextParams.set('mode', 'exam');
+    setSearchParams(nextParams, { replace: true });
+  }, [
+    isLoading,
+    isStartingMidterm,
+    pastExamAutoStarted,
+    pastExamIdParam,
+    searchParams,
+    setSearchParams,
+    slug,
+    startMidterm,
+  ]);
 
   const resumeMidterm = async (midtermId: string) => {
     try {
@@ -605,7 +674,6 @@ export default function CourseArchive() {
             {activeMode === 'exam' && (
               <ExamSimulationSection
                 slug={slug || ''}
-                navigate={navigate}
                 userCredits={userCredits}
                 isUnlimited={isUnlimited}
                 userPlan={userPlan}

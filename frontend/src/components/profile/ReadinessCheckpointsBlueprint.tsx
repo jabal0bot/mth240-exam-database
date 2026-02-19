@@ -123,6 +123,8 @@ export function ReadinessCheckpointsBlueprint({ progress }: ReadinessCheckpoints
         setShowPasswordModal(false);
         setPasswordStep('request');
         setPasswordError('');
+        setPasswordSuccess(false);
+        setIsLoading(false);
         setVerificationCode('');
         setNewPassword('');
         setConfirmPassword('');
@@ -306,7 +308,7 @@ export function ReadinessCheckpointsBlueprint({ progress }: ReadinessCheckpoints
                                     <button
                                         type="submit"
                                         disabled={isLoading}
-                                        className="w-full py-3 bg-blueprint-navy text-white font-mono text-sm uppercase tracking-wider hover:bg-blueprint-navy/90 transition-colors disabled:opacity-50"
+                                        className="w-full py-3 border-2 border-blueprint-navy bg-blueprint-navy text-paper-cream font-mono text-sm uppercase tracking-wider hover:bg-ink-black hover:border-ink-black transition-colors disabled:opacity-50"
                                     >
                                         {isLoading ? 'Sending...' : 'Send Verification Code'}
                                     </button>
@@ -358,7 +360,7 @@ export function ReadinessCheckpointsBlueprint({ progress }: ReadinessCheckpoints
                                     <button
                                         type="submit"
                                         disabled={isLoading}
-                                        className="w-full py-3 bg-blueprint-navy text-white font-mono text-sm uppercase tracking-wider hover:bg-blueprint-navy/90 transition-colors disabled:opacity-50"
+                                        className="w-full py-3 border-2 border-blueprint-navy bg-blueprint-navy text-paper-cream font-mono text-sm uppercase tracking-wider hover:bg-ink-black hover:border-ink-black transition-colors disabled:opacity-50"
                                     >
                                         {isLoading ? 'Updating...' : 'Update Password'}
                                     </button>

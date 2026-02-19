@@ -265,7 +265,7 @@ export default function CourseHome() {
             <h2 className="font-serif font-semibold text-ink-black text-xl group-hover:text-blueprint-navy transition-colors">
               Available Exams
             </h2>
-            <p className="font-sans text-pencil-gray text-xs">Click to browse questions by exam</p>
+            <p className="font-sans text-pencil-gray text-xs">Click to run a timed simulation by exam</p>
           </div>
           <ChevronRight className={`w-5 h-5 text-pencil-gray transition-transform ml-auto ${showExams ? 'rotate-90' : ''}`} />
         </button>
@@ -280,7 +280,7 @@ export default function CourseHome() {
               exams.map((exam) => (
                 <Link
                   key={exam.id}
-                  to={`/course/${slug}/archive?mode=library&exam=${encodeURIComponent(exam.id)}`}
+                  to={`/course/${slug}/archive?mode=exam&pastExam=${encodeURIComponent(exam.id)}`}
                   className="index-card p-5 hover:shadow-md transition-all hover:-translate-y-0.5 group"
                 >
                   <div className="flex items-start justify-between mb-3">

@@ -32,7 +32,6 @@ import QuestionPage from './pages/course/QuestionPage';
 import PatternWorkbench from './pages/course/PatternWorkbench';
 import TechniqueMastery from './pages/course/TechniqueMastery';
 import CourseMidtermReview from './pages/course/CourseMidtermReview';
-import PastExams from './pages/course/PastExams';
 import UpgradePage from './pages/UpgradePage';
 import SuccessPage from './pages/SuccessPage';
 import ProfilePage from './pages/ProfilePage';
@@ -130,7 +129,6 @@ function App() {
           <Route path="technique/:techniqueId" element={<TechniqueMastery />} />
           <Route path="question/:id" element={<QuestionPage />} />
           <Route path="midterm-review" element={<CourseMidtermReview />} />
-          <Route path="past-exams" element={<PastExams />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/" replace />} />

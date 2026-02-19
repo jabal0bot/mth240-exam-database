@@ -123,6 +123,35 @@ async function ensurePasswordResetTokensTable(db: D1Database): Promise<void> {
   await db.prepare(`CREATE INDEX IF NOT EXISTS idx_password_reset_user ON password_reset_tokens(user_id, created_at)`).run();
 }
 
+async function ensurePasswordChangeCodesTable(db: D1Database): Promise<void> {
+  await db.prepare(`
+    CREATE TABLE IF NOT EXISTS password_change_codes (
+      user_id TEXT PRIMARY KEY,
+      code TEXT NOT NULL,
+      expires_at INTEGER NOT NULL,
+      created_at INTEGER NOT NULL,
+      used INTEGER DEFAULT 0,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    )
+  `).run();
+  await db.prepare(`CREATE INDEX IF NOT EXISTS idx_password_change_codes_created_at ON password_change_codes(created_at)`).run();
+}
+
+async function ensureSignupVerificationTable(db: D1Database): Promise<void> {
+  await db.prepare(`
+    CREATE TABLE IF NOT EXISTS signup_verification_codes (
+      email TEXT PRIMARY KEY,
+      code TEXT NOT NULL,
+      password_hash TEXT NOT NULL,
+      name TEXT,
+      expires_at INTEGER NOT NULL,
+      created_at INTEGER NOT NULL,
+      used INTEGER DEFAULT 0
+    )
+  `).run();
+  await db.prepare(`CREATE INDEX IF NOT EXISTS idx_signup_verification_created_at ON signup_verification_codes(created_at)`).run();
+}
+
 async function ensureLoginRateLimitTable(db: D1Database): Promise<void> {
   await db.prepare(`
     CREATE TABLE IF NOT EXISTS login_rate_limits (
@@ -793,6 +822,10 @@ const sendEmailViaResend = async (input: SendEmailInput) => {
   }
 };
 
+const getResendFromAddress = (env: Bindings): string => {
+  return env.RESEND_FROM_EMAIL || 'onboarding@resend.dev';
+};
+
 type StripeFormValue = string | number | boolean | string[] | undefined;
 
 const encodeStripeFormBody = (values: Record<string, StripeFormValue>) => {
@@ -1071,6 +1104,7 @@ type FeatureKey =
   | 'question_library'
   | 'question_practice'
   | 'question_bundle'
+  | 'midterm_archive'
   | 'midterm_extended_presets'
   | 'midterm_custom_weighting';
 
@@ -1099,6 +1133,10 @@ const FEATURE_REQUIREMENTS: Record<FeatureKey, { requiredPlan: EffectivePlan; me
   question_bundle: {
     requiredPlan: 'starter',
     message: 'Question bundles are available on Starter and Unlimited plans.',
+  },
+  midterm_archive: {
+    requiredPlan: 'starter',
+    message: 'Past exam simulations are available on Starter and Unlimited plans.',
   },
   midterm_extended_presets: {
     requiredPlan: 'starter',
@@ -1239,10 +1277,13 @@ const getMidtermFeatureRequirement = (config: any, fallbackPresetId?: string): F
     presetId === 'quick' ||
     presetId === 'easy' ||
     presetId === 'medium' ||
-    presetId === 'hard' ||
-    presetId === 'past_exam'
+    presetId === 'hard'
   ) {
     return null;
+  }
+
+  if (presetId === 'past_exam') {
+    return 'midterm_archive';
   }
 
   if (
@@ -1797,7 +1838,7 @@ app.post('/api/admin/create-test-users', requireAdmin, async (c) => {
 });
 
 // Auth routes
-app.post('/api/auth/register', requireTrustedOrigin, async (c) => {
+app.post('/api/auth/register/request-code', requireTrustedOrigin, async (c) => {
   const body = await json<{ name?: string; email?: string; password?: string }>(c);
   if (!body.email || !body.password) return c.json({ error: 'Missing fields' }, 400);
   const email = body.email.trim().toLowerCase();
@@ -1805,10 +1846,86 @@ app.post('/api/auth/register', requireTrustedOrigin, async (c) => {
   const passwordValidationError = validatePassword(body.password);
   if (passwordValidationError) return c.json({ error: passwordValidationError }, 400);
 
+  await ensureSignupVerificationTable(c.env.DB);
+
   const existing = await c.env.DB.prepare('SELECT id FROM users WHERE email = ?').bind(email).first();
   if (existing) return c.json({ error: 'Email already registered' }, 409);
 
+  if (!c.env.RESEND_API_KEY) {
+    return c.json({ error: 'Email verification is temporarily unavailable. Please try again later.' }, 503);
+  }
+
   const { saltHex, hashHex } = await hashPassword(body.password);
+  const passwordHash = `${saltHex}:${hashHex}`;
+  const verificationCode = Math.floor(100000 + Math.random() * 900000).toString();
+  const now = nowTs();
+  const expiresAt = now + 10 * 60;
+
+  await c.env.DB.prepare(`
+    INSERT INTO signup_verification_codes (email, code, password_hash, name, expires_at, created_at, used)
+    VALUES (?, ?, ?, ?, ?, ?, 0)
+    ON CONFLICT(email) DO UPDATE SET
+      code = excluded.code,
+      password_hash = excluded.password_hash,
+      name = excluded.name,
+      expires_at = excluded.expires_at,
+      created_at = excluded.created_at,
+      used = 0
+  `).bind(email, verificationCode, passwordHash, (body.name || '').trim() || null, expiresAt, now).run();
+
+  try {
+    await sendEmailViaResend({
+      apiKey: c.env.RESEND_API_KEY,
+      from: getResendFromAddress(c.env),
+      to: email,
+      subject: 'Your Arkived signup verification code',
+      html: `
+        <p>Use this code to complete your Arkived signup:</p>
+        <p><strong style="font-size:20px;letter-spacing:2px;">${verificationCode}</strong></p>
+        <p>This code expires in 10 minutes.</p>
+      `,
+      text: `Your Arkived signup code is ${verificationCode}. It expires in 10 minutes.`,
+    });
+  } catch (error) {
+    console.error('Signup verification email failed:', error);
+    return c.json({ error: 'Failed to send verification code. Please try again.' }, 500);
+  }
+
+  return c.json({
+    success: true,
+    message: 'Verification code sent to your email.',
+  });
+});
+
+app.post('/api/auth/register', requireTrustedOrigin, async (c) => {
+  const body = await json<{ name?: string; email?: string; password?: string; code?: string }>(c);
+  if (!body.email || !body.password || !body.code) return c.json({ error: 'Missing fields' }, 400);
+  const email = body.email.trim().toLowerCase();
+  if (!email) return c.json({ error: 'Missing fields' }, 400);
+  const passwordValidationError = validatePassword(body.password);
+  if (passwordValidationError) return c.json({ error: passwordValidationError }, 400);
+
+  await ensureSignupVerificationTable(c.env.DB);
+
+  const existing = await c.env.DB.prepare('SELECT id FROM users WHERE email = ?').bind(email).first();
+  if (existing) return c.json({ error: 'Email already registered' }, 409);
+
+  const pending = await c.env.DB.prepare(`
+    SELECT code, password_hash, name, expires_at, used
+    FROM signup_verification_codes
+    WHERE email = ?
+    LIMIT 1
+  `).bind(email).first<{ code: string; password_hash: string; name?: string; expires_at: number; used: number }>();
+
+  if (!pending) return c.json({ error: 'No verification code found. Request a new code.' }, 400);
+  if (pending.used) return c.json({ error: 'Verification code already used. Request a new code.' }, 400);
+  if (nowTs() > Number(pending.expires_at || 0)) return c.json({ error: 'Verification code expired. Request a new code.' }, 400);
+  if (String(body.code).trim() !== String(pending.code)) return c.json({ error: 'Invalid verification code.' }, 400);
+
+  const passwordMatchesRequest = await verifyPassword(body.password, pending.password_hash);
+  if (!passwordMatchesRequest) {
+    return c.json({ error: 'Password does not match the verified signup request.' }, 400);
+  }
 
   const userId = crypto.randomUUID();
   const createdAt = nowTs();
@@ -1817,14 +1934,18 @@ app.post('/api/auth/register', requireTrustedOrigin, async (c) => {
   await c.env.DB.prepare(
     'INSERT INTO users (id, email, password_hash, credits, plan, monthly_credits, has_unlimited, unlimited_until, credits_reset_at, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
   )
-    .bind(userId, email, `${saltHex}:${hashHex}`, 5, 'free', 5, 0, null, creditsResetAt, createdAt, createdAt)
+    .bind(userId, email, pending.password_hash, 5, 'free', 5, 0, null, creditsResetAt, createdAt, createdAt)
+    .run();
+
+  await c.env.DB.prepare('UPDATE signup_verification_codes SET used = 1 WHERE email = ?')
+    .bind(email)
     .run();
 
   if (c.env.RESEND_API_KEY) {
     try {
       await sendEmailViaResend({
         apiKey: c.env.RESEND_API_KEY,
-        from: c.env.RESEND_FROM_EMAIL || 'noreply@arkived.org',
+        from: getResendFromAddress(c.env),
         to: email,
         subject: 'Welcome to Arkived',
         html: `
@@ -1928,7 +2049,7 @@ app.post('/api/auth/forgot-password', requireTrustedOrigin, async (c) => {
     const resetUrl = `${getRequestOrigin(c)}/reset-password?token=${encodeURIComponent(rawToken)}`;
 
     if (c.env.RESEND_API_KEY) {
-      const fromEmail = c.env.RESEND_FROM_EMAIL || 'noreply@arkived.org';
+      const fromEmail = getResendFromAddress(c.env);
       try {
         await sendEmailViaResend({
           apiKey: c.env.RESEND_API_KEY,
@@ -2286,6 +2407,8 @@ app.post('/api/user/request-password-change', requireTrustedOrigin, requireAuth,
   const db = c.env.DB;
 
   try {
+    await ensurePasswordChangeCodesTable(db);
+
     // Get user email
     const user = await db.prepare('SELECT email, name FROM users WHERE id = ?')
       .bind(userId)
@@ -2320,7 +2443,7 @@ app.post('/api/user/request-password-change', requireTrustedOrigin, requireAuth,
 
     await sendEmailViaResend({
       apiKey: c.env.RESEND_API_KEY,
-      from: c.env.RESEND_FROM_EMAIL || 'noreply@arkived.org',
+      from: getResendFromAddress(c.env),
       to: user.email,
       subject: 'Your Arkived verification code',
       html: `
@@ -2348,6 +2471,8 @@ app.post('/api/user/change-password', requireTrustedOrigin, requireAuth, async (
   const db = c.env.DB;
 
   try {
+    await ensurePasswordChangeCodesTable(db);
+
     const body = await c.req.json<{ code: string; newPassword: string }>();
 
     if (!body.code || !body.newPassword) {
@@ -4514,7 +4639,15 @@ app.post('/api/midterm/generate', requireAuth, async (c) => {
   const focusTechniques = filters.focusTechniques || [];
   const excludeTechniques = filters.excludeTechniques || [];
   const minExamFrequency = filters.minExamFrequency ?? 0;
-  const examId = config?.examId;
+  const examId = typeof config?.examId === 'string' && config.examId.length > 0
+    ? config.examId
+    : null;
+  const examIds = Array.from(
+    new Set(
+      (Array.isArray(config?.examIds) ? config.examIds : [])
+        .filter((id: unknown) => typeof id === 'string' && id.length > 0)
+    )
+  ) as string[];
 
   const persistMidtermSession = async (
     midtermId: string,
@@ -4544,15 +4677,17 @@ app.post('/api/midterm/generate', requireAuth, async (c) => {
     ).run();
   };
 
-  // If examId is provided, fetch questions from that specific exam
-  if (examId) {
+  // If examId(s) are provided, fetch questions from those specific exams.
+  const requestedExamIds = examId ? Array.from(new Set([...examIds, examId])) : examIds;
+  if (requestedExamIds.length > 0) {
+    const examPlaceholders = requestedExamIds.map(() => '?').join(',');
     const examQuestions = await c.env.DB.prepare(
       `SELECT q.*, t.name as topic_name
        FROM exam_questions q
        LEFT JOIN topics t ON q.topic_id = t.id
-       WHERE q.course_id = ? AND q.exam_id = ?
-       ORDER BY q.question_number`
-    ).bind(courseId, examId).all();
+       WHERE q.course_id = ? AND q.exam_id IN (${examPlaceholders})
+       ORDER BY q.source_exam_year DESC, q.source_exam_type ASC, q.question_number ASC`
+    ).bind(courseId, ...requestedExamIds).all();
 
     let candidates = (examQuestions.results || []) as any[];
     if (candidates.length === 0) {
@@ -4586,6 +4721,7 @@ app.post('/api/midterm/generate', requireAuth, async (c) => {
     const resolvedConfig = {
       ...(config || {}),
       examId,
+      examIds: requestedExamIds,
       selected_question_ids: selectedQuestionIds,
       questionCount: questions.length,
     };
@@ -4604,7 +4740,7 @@ app.post('/api/midterm/generate', requireAuth, async (c) => {
         userId,
         creditCost,
         'midterm',
-        config?.name || `Full exam: ${examId}`
+        config?.name || `Full exam: ${requestedExamIds.join(', ')}`
       );
 
       if (!chargeResult.ok) {

@@ -53,6 +53,12 @@ export interface MidtermWeightingConfig {
   targetDuration: number;
   /** Credit cost to generate */
   creditCost: number;
+  /** Optional single exam source for past-exam simulations */
+  examId?: string;
+  /** Optional grouped exam sources for consolidated past-exam simulations */
+  examIds?: string[];
+  /** Optional explicit question selection to include */
+  selected_question_ids?: string[];
 }
 
 /** Preset configuration with UI metadata */

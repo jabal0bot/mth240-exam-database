@@ -12,6 +12,7 @@ interface Exam {
   total_points: number;
   question_count: number;
   difficulty_label?: string;
+  exam_ids?: string[];
 }
 
 interface PastExamsSectionProps {
@@ -54,6 +55,43 @@ function getCreditCost(questionCount: number): number {
   return 0;
 }
 
+function consolidateExams(items: Exam[]): Exam[] {
+  const semesterOrder: Record<string, number> = { Winter: 3, Summer: 2, Spring: 1, Fall: 0 };
+  const normalizeSemester = (value: string) => {
+    const raw = (value || '').trim();
+    if (!raw) return 'Unknown';
+    return raw.charAt(0).toUpperCase() + raw.slice(1).toLowerCase();
+  };
+
+  const grouped = new Map<string, Exam>();
+  for (const exam of items) {
+    const semester = normalizeSemester(exam.semester);
+    const key = `${exam.year}::${semester}`;
+    const existing = grouped.get(key);
+    if (!existing) {
+      grouped.set(key, {
+        ...exam,
+        semester,
+        exam_ids: [exam.id],
+      });
+      continue;
+    }
+
+    const mergedIds = Array.from(new Set([...(existing.exam_ids || [existing.id]), exam.id]));
+    grouped.set(key, {
+      ...existing,
+      total_points: Number(existing.total_points || 0) + Number(exam.total_points || 0),
+      question_count: Number(existing.question_count || 0) + Number(exam.question_count || 0),
+      exam_ids: mergedIds,
+    });
+  }
+
+  return Array.from(grouped.values()).sort((a, b) => {
+    if (b.year !== a.year) return b.year - a.year;
+    return (semesterOrder[b.semester] || -1) - (semesterOrder[a.semester] || -1);
+  });
+}
+
 export function PastExamsSection({
   courseId,
   userCredits,
@@ -72,13 +110,7 @@ export function PastExamsSection({
       try {
         setLoading(true);
         const response = await apiGet<{ exams: Exam[] }>(`/api/courses/${courseId}/exams`);
-        // Sort by year descending, then by semester (Winter > Summer > Spring)
-        const sorted = (response.exams || []).sort((a, b) => {
-          if (b.year !== a.year) return b.year - a.year;
-          const semesterOrder: Record<string, number> = { Winter: 3, Summer: 2, Spring: 1 };
-          return (semesterOrder[b.semester] || 0) - (semesterOrder[a.semester] || 0);
-        });
-        setExams(sorted);
+        setExams(consolidateExams(response.exams || []));
       } catch (err) {
         console.error('Failed to load exams:', err);
         if (err instanceof ApiError && err.status === 401) {

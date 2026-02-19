@@ -8,7 +8,7 @@ import {
 } from '@stripe/react-stripe-js';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, CreditCard, AlertCircle, FileText, Calendar, CheckCircle, Ban } from 'lucide-react';
-import { apiGet, apiPost } from '../lib/api';
+import { apiGet, apiPost, ApiError } from '../lib/api';
 import { EASING, DURATION } from '../lib/animations';
 
 const STRIPE_PUBLISHABLE_KEY = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY || '';
@@ -152,11 +152,13 @@ function OverviewView({
   onUpdatePayment,
   onViewInvoices,
   onCancel,
+  canUpdatePayment,
 }: {
   subscription: Subscription;
   onUpdatePayment: () => void;
   onViewInvoices: () => void;
   onCancel: () => void;
+  canUpdatePayment: boolean;
 }) {
   const renewalDate = new Date(subscription.current_period_end * 1000).toLocaleDateString('en-US', {
     month: 'long',
@@ -214,13 +216,13 @@ function OverviewView({
       <div className="space-y-3">
         <motion.button
           onClick={onUpdatePayment}
-          disabled={!isActive}
+          disabled={!isActive || !canUpdatePayment}
           className="w-full py-3 bg-white border border-blueprint-navy text-blueprint-navy font-condensed text-xs uppercase tracking-widest hover:bg-blueprint-navy/5 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-          whileHover={isActive ? { scale: 1.02 } : {}}
-          whileTap={isActive ? { scale: 0.98 } : {}}
+          whileHover={isActive && canUpdatePayment ? { scale: 1.02 } : {}}
+          whileTap={isActive && canUpdatePayment ? { scale: 0.98 } : {}}
         >
           <CreditCard className="w-4 h-4" />
-          Update Payment Method
+          {canUpdatePayment ? 'Update Payment Method' : 'Payment Update Unavailable'}
         </motion.button>
 
         <motion.button
@@ -389,11 +391,13 @@ export default function CustomerPortal({ isOpen, onClose }: CustomerPortalProps)
   const [error, setError] = useState<string | null>(null);
   const [clientSecret, setClientSecret] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [hasLoadedSubscription, setHasLoadedSubscription] = useState(false);
 
   // Load subscription data
   useEffect(() => {
-    if (isOpen && !subscription && !isLoading) {
+    if (isOpen && !hasLoadedSubscription && !isLoading) {
       setIsLoading(true);
+      setHasLoadedSubscription(true);
 
       apiGet<{ subscription: Subscription }>('/api/stripe/subscription')
         .then((data) => {
@@ -401,11 +405,15 @@ export default function CustomerPortal({ isOpen, onClose }: CustomerPortalProps)
           setIsLoading(false);
         })
         .catch((err) => {
-          setError(err instanceof Error ? err.message : 'Failed to load subscription');
+          if (err instanceof ApiError && err.status === 404) {
+            setError('No active subscription found');
+          } else {
+            setError(err instanceof Error ? err.message : 'Failed to load subscription');
+          }
           setIsLoading(false);
         });
     }
-  }, [isOpen, subscription, isLoading]);
+  }, [hasLoadedSubscription, isLoading, isOpen]);
 
   // Reset state when closed
   useEffect(() => {
@@ -416,6 +424,7 @@ export default function CustomerPortal({ isOpen, onClose }: CustomerPortalProps)
       setError(null);
       setClientSecret(null);
       setSuccessMessage(null);
+      setHasLoadedSubscription(false);
     }
   }, [isOpen]);
 
@@ -462,24 +471,7 @@ export default function CustomerPortal({ isOpen, onClose }: CustomerPortalProps)
   };
 
   const stripe = getStripe();
-
-  if (!STRIPE_PUBLISHABLE_KEY) {
-    return (
-      <AnimatePresence>
-        {isOpen && (
-          <PortalModal onClose={onClose}>
-            <div className="text-center py-8">
-              <div className="w-16 h-16 border-2 border-stamp-red mx-auto mb-4 flex items-center justify-center">
-                <AlertCircle className="w-8 h-8 text-stamp-red" />
-              </div>
-              <p className="font-serif text-lg text-ink-black mb-2">Payment Not Configured</p>
-              <p className="font-sans text-sm text-pencil-gray">Stripe is not configured.</p>
-            </div>
-          </PortalModal>
-        )}
-      </AnimatePresence>
-    );
-  }
+  const canUseEmbeddedPaymentForm = Boolean(STRIPE_PUBLISHABLE_KEY);
 
   return (
     <AnimatePresence>
@@ -554,8 +546,9 @@ export default function CustomerPortal({ isOpen, onClose }: CustomerPortalProps)
                 onUpdatePayment={handleUpdatePayment}
                 onViewInvoices={handleViewInvoices}
                 onCancel={() => setView('cancel-confirm')}
+                canUpdatePayment={canUseEmbeddedPaymentForm}
               />
-            ) : view === 'payment-method' && clientSecret ? (
+            ) : view === 'payment-method' && clientSecret && canUseEmbeddedPaymentForm ? (
               <Elements
                 stripe={stripe}
                 options={{
@@ -613,6 +606,22 @@ export default function CustomerPortal({ isOpen, onClose }: CustomerPortalProps)
                   }}
                 />
               </Elements>
+            ) : view === 'payment-method' && !canUseEmbeddedPaymentForm ? (
+              <div className="text-center py-8 space-y-3">
+                <div className="w-14 h-14 border-2 border-highlighter-yellow mx-auto flex items-center justify-center">
+                  <AlertCircle className="w-7 h-7 text-highlighter-yellow" />
+                </div>
+                <p className="font-serif text-lg text-ink-black">Payment Update Unavailable</p>
+                <p className="font-sans text-sm text-pencil-gray">
+                  Embedded payment updates are not configured in this environment.
+                </p>
+                <button
+                  onClick={() => setView('overview')}
+                  className="px-5 py-2 bg-blueprint-navy text-paper-cream font-condensed text-xs uppercase tracking-widest hover:bg-ink-black transition-colors"
+                >
+                  Back to Subscription
+                </button>
+              </div>
             ) : view === 'invoices' ? (
               <InvoicesView invoices={invoices} onBack={() => setView('overview')} />
             ) : view === 'cancel-confirm' && subscription ? (

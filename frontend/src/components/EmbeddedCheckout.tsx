@@ -226,6 +226,9 @@ export default function EmbeddedCheckout({ plan, isOpen, onClose, onSuccess }: E
   const [isHostedCheckoutLoading, setIsHostedCheckoutLoading] = useState(false);
 
   useEffect(() => {
+    if (!STRIPE_PUBLISHABLE_KEY) {
+      return;
+    }
     if (isOpen && !clientSecret) {
       setIsLoading(true);
       apiPost<{ client_secret: string; customer_id: string }>('/api/stripe/setup-intent', {})

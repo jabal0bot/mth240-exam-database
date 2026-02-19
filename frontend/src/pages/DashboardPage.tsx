@@ -705,6 +705,28 @@ export default function DashboardPage() {
       />
 
       <main className="flex-grow max-w-7xl mx-auto w-full px-6 py-8">
+        {state.user?.plan !== 'unlimited' && (
+          <section className="mb-6">
+            <Link
+              to="/upgrade"
+              className="group flex items-center justify-between gap-3 bg-white border border-blueprint-navy/20 hover:border-blueprint-navy/40 px-4 py-3 transition-colors"
+            >
+              <div>
+                <p className="font-condensed text-[10px] uppercase tracking-[0.16em] text-blueprint-navy/80">
+                  Upgrade Available
+                </p>
+                <p className="font-serif text-base text-ink-black">
+                  Unlock full archive access, starter presets, and Unlimited analysis tools.
+                </p>
+              </div>
+              <span className="inline-flex items-center gap-2 text-blueprint-navy font-mono text-xs uppercase tracking-wider">
+                Upgrade
+                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+              </span>
+            </Link>
+          </section>
+        )}
+
         {/* Folder Tabs */}
         <div className="flex items-end gap-1 px-4 relative z-20 overflow-x-auto no-scrollbar">
           {state.courses.map((course) => (

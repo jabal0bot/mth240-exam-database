@@ -15,6 +15,8 @@ export default function SignupPage() {
   const [error, setError] = useState<string | null>(null);
   const [shake, setShake] = useState(false);
   const [focusedField, setFocusedField] = useState<string | null>(null);
+  const [signupStep, setSignupStep] = useState<'details' | 'verify'>('details');
+  const [verificationCode, setVerificationCode] = useState('');
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -44,7 +46,18 @@ export default function SignupPage() {
     setIsSubmitting(true);
 
     try {
-      const response = await apiPost<{ token: string }>('/api/auth/register', formData);
+      if (signupStep === 'details') {
+        await apiPost<{ success: boolean; message?: string }>('/api/auth/register/request-code', formData);
+        setSignupStep('verify');
+        setVerificationCode('');
+        setIsSubmitting(false);
+        return;
+      }
+
+      const response = await apiPost<{ token: string }>('/api/auth/register', {
+        ...formData,
+        code: verificationCode,
+      });
       login(response.token);
       navigate('/dashboard');
     } catch (err) {
@@ -56,6 +69,22 @@ export default function SignupPage() {
       }
       setShake(true);
       setTimeout(() => setShake(false), 500);
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleResendCode = async () => {
+    setError(null);
+    setIsSubmitting(true);
+    try {
+      await apiPost<{ success: boolean; message?: string }>('/api/auth/register/request-code', formData);
+    } catch (err) {
+      if (err instanceof ApiError) {
+        setError(err.message);
+      } else {
+        setError('System error — retry');
+      }
+    } finally {
       setIsSubmitting(false);
     }
   };
@@ -239,46 +268,78 @@ export default function SignupPage() {
           </motion.div>
 
           {/* Password Requirements */}
-          <motion.div
-            custom={3}
-            variants={formItemVariants}
-            initial="hidden"
-            animate="visible"
-          >
-            <div className="bg-paper-aged/50 border border-ink-black/10 px-3 py-1.5">
-              <p className="font-mono text-[9px] uppercase tracking-widest text-ink-muted mb-2">
-                Code Requirements
-              </p>
-              <ul className="space-y-1.5">
-                {[
-                  { check: passwordChecks.minLength, label: '8+ characters' },
-                  { check: passwordChecks.hasLetter, label: 'Contains letter' },
-                  { check: passwordChecks.hasNumber, label: 'Contains number' },
-                ].map((req, i) => (
-                  <li
-                    key={i}
-                    className={`flex items-center gap-2 font-mono text-[10px] transition-colors duration-200 ${
-                      req.check ? 'text-green-700' : 'text-ink-muted'
-                    }`}
-                  >
-                    <motion.div
-                      variants={checkVariants}
-                      initial="unchecked"
-                      animate={req.check ? 'checked' : 'unchecked'}
-                      className="w-4 h-4 flex items-center justify-center"
+          {signupStep === 'details' ? (
+            <motion.div
+              custom={3}
+              variants={formItemVariants}
+              initial="hidden"
+              animate="visible"
+            >
+              <div className="bg-paper-aged/50 border border-ink-black/10 px-3 py-1.5">
+                <p className="font-mono text-[9px] uppercase tracking-widest text-ink-muted mb-2">
+                  Code Requirements
+                </p>
+                <ul className="space-y-1.5">
+                  {[
+                    { check: passwordChecks.minLength, label: '8+ characters' },
+                    { check: passwordChecks.hasLetter, label: 'Contains letter' },
+                    { check: passwordChecks.hasNumber, label: 'Contains number' },
+                  ].map((req, i) => (
+                    <li
+                      key={i}
+                      className={`flex items-center gap-2 font-mono text-[10px] transition-colors duration-200 ${
+                        req.check ? 'text-green-700' : 'text-ink-muted'
+                      }`}
                     >
-                      {req.check ? (
-                        <Check className="w-3 h-3" strokeWidth={3} />
-                      ) : (
-                        <div className="w-2.5 h-2.5 border border-ink-muted/30" />
-                      )}
-                    </motion.div>
-                    {req.label}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </motion.div>
+                      <motion.div
+                        variants={checkVariants}
+                        initial="unchecked"
+                        animate={req.check ? 'checked' : 'unchecked'}
+                        className="w-4 h-4 flex items-center justify-center"
+                      >
+                        {req.check ? (
+                          <Check className="w-3 h-3" strokeWidth={3} />
+                        ) : (
+                          <div className="w-2.5 h-2.5 border border-ink-muted/30" />
+                        )}
+                      </motion.div>
+                      {req.label}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </motion.div>
+          ) : (
+            <motion.div
+              custom={3}
+              variants={formItemVariants}
+              initial="hidden"
+              animate="visible"
+              className="space-y-2 group"
+            >
+              <label htmlFor="signup-verification-code" className="flex items-center justify-between">
+                <span className="text-[10px] font-mono font-bold text-ink-muted uppercase tracking-[0.2em]">
+                  Verification Code
+                </span>
+              </label>
+              <input
+                id="signup-verification-code"
+                type="text"
+                required
+                value={verificationCode}
+                onChange={(e) => {
+                  setVerificationCode(e.target.value.replace(/\D/g, '').slice(0, 6));
+                  setError(null);
+                }}
+                className="w-full bg-transparent border-b border-ink-black/20 py-2.5 text-ink-black font-mono text-sm placeholder:text-ink-muted/50 focus:outline-none focus:border-b-gold transition-all duration-200 tracking-[0.25em]"
+                placeholder="000000"
+                maxLength={6}
+              />
+              <p className="text-[10px] font-mono text-ink-muted">
+                Enter the 6-digit code we sent to {formData.email}.
+              </p>
+            </motion.div>
+          )}
 
           {/* Error Message */}
           <AnimatePresence mode="wait">
@@ -327,7 +388,9 @@ export default function SignupPage() {
               {/* Main button */}
               <div className="relative bg-ink-black text-paper-surface py-3.5 px-4 rounded-sm shadow-[0_4px_0_#0f1623,0_5px_10px_rgba(0,0,0,0.3)] active:shadow-[0_0_0_#0f1623,inset_0_2px_5px_rgba(0,0,0,0.2)] active:translate-y-[2px] transition-all flex items-center justify-center gap-2 overflow-hidden">
                 <span className="relative z-10 tracking-wider uppercase text-xs font-bold">
-                  {isSubmitting ? 'Processing...' : 'Request Clearance'}
+                  {isSubmitting
+                    ? 'Processing...'
+                    : (signupStep === 'details' ? 'Send Verification Code' : 'Create Account')}
                 </span>
                 {isSubmitting ? (
                   <Loader2 className="w-4 h-4 animate-spin relative z-10" />
@@ -361,6 +424,16 @@ export default function SignupPage() {
             New<br />Enrollment
           </div>
           <div className="text-right">
+            {signupStep === 'verify' && (
+              <button
+                type="button"
+                onClick={handleResendCode}
+                disabled={isSubmitting}
+                className="block text-[10px] font-mono uppercase tracking-wider text-blueprint-navy hover:underline mb-2 disabled:opacity-50"
+              >
+                Resend Code
+              </button>
+            )}
             <span className="block text-[10px] font-mono text-ink-muted uppercase">Have Clearance?</span>
             <Link
               to="/login"

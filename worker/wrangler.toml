@@ -3,7 +3,7 @@ main = "src/index.ts"
 compatibility_date = "2025-02-05"
 
 [vars]
-ENVIRONMENT = "development"
+ENVIRONMENT = "production"
 
 # Admin endpoints: Set ADMIN_API_KEY for production via: wrangler secret put ADMIN_API_KEY
 # Admin routes (/init, /api/admin/*) require x-admin-key header matching ADMIN_API_KEY (or JWT_SECRET fallback)
