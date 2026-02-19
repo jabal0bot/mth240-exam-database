@@ -37,8 +37,9 @@
           "title": "Tabular Method (Generalized)",
           "problem_latex": "\\int x^2 e^{ax} \\, dx",
           "solution_steps": [
-            { "action": "Setup Table", "latex": "\\begin{array}{c|c|c} (+) & x^2 & e^{ax} \\\\ (-) & 2x & \\frac{1}{a}e^{ax} \\\\ (+) & 2 & \\frac{1}{a^2}e^{ax} \\\\ (-) & 0 & \\frac{1}{a^3}e^{ax} \\end{array}" },
-            { "action": "Answer", "latex": "= \\frac{x^2}{a}e^{ax} - \\frac{2x}{a^2}e^{ax} + \\frac{2}{a^3}e^{ax} + C" }
+            { "step": 1, "action": "Setup Table", "reasoning": "D column: differentiate x^2 until 0. I column: integrate e^{ax} repeatedly. Signs alternate (+, -, +, -).", "latex": "\\begin{array}{c|c|c} (+) & x^2 & e^{ax} \\\\ (-) & 2x & \\frac{1}{a}e^{ax} \\\\ (+) & 2 & \\frac{1}{a^2}e^{ax} \\\\ (-) & 0 & \\frac{1}{a^3}e^{ax} \\end{array}" },
+            { "step": 2, "action": "Multiply Diagonals", "reasoning": "Multiply each D-I pair along the diagonal, apply the sign, and sum. Stop when D column hits 0.", "latex": "(+)(x^2)(\\frac{1}{a}e^{ax}) + (-)(2x)(\\frac{1}{a^2}e^{ax}) + (+)(2)(\\frac{1}{a^3}e^{ax})" },
+            { "step": 3, "action": "Final Answer", "reasoning": "Simplify each term. Do not integrate the last row.", "latex": "= \\frac{x^2}{a}e^{ax} - \\frac{2x}{a^2}e^{ax} + \\frac{2}{a^3}e^{ax} + C" }
           ]
         }
       },
@@ -72,10 +73,10 @@
           "title": "Hidden 1 + U-Sub",
           "problem_latex": "\\int \\arctan(ax) \\, dx",
           "solution_steps": [
-            { "action": "Setup", "latex": "u = \\arctan(ax), \\; dv = 1 dx \\implies du = \\frac{a}{1+a^2x^2}dx, \\; v=x" },
-            { "action": "Formula", "latex": "x \\arctan(ax) - \\int \\frac{ax}{1+a^2x^2} dx" },
-            { "action": "Manipulation", "latex": "\\text{U-Sub: } w = 1+a^2x^2 \\implies dw = 2a^2x dx" },
-            { "action": "Answer", "latex": "x \\arctan(ax) - \\frac{1}{2a}\\ln(1+a^2x^2) + C" }
+            { "step": 1, "action": "Setup IBP", "reasoning": "Inverse trig MUST be u. Set dv = 1 dx (the 'hidden 1').", "latex": "u = \\arctan(ax), \\; dv = 1 dx \\implies du = \\frac{a}{1+a^2x^2}dx, \\; v=x" },
+            { "step": 2, "action": "Apply IBP Formula", "reasoning": "uv - int v du. The new integral has derivative pattern in numerator.", "latex": "x \\arctan(ax) - \\int \\frac{ax}{1+a^2x^2} dx" },
+            { "step": 3, "action": "U-Substitution", "reasoning": "w = 1+a^2x^2, dw = 2a^2x dx. So ax dx = dw/(2a).", "latex": "w = 1+a^2x^2 \\implies dw = 2a^2x dx \\implies \\frac{dw}{2a} = ax dx" },
+            { "step": 4, "action": "Integrate and Back-Substitute", "reasoning": "int (1/w)(dw/(2a)) = (1/(2a)) ln|w|. Replace w with 1+a^2x^2.", "latex": "x \\arctan(ax) - \\frac{1}{2a}\\ln(1+a^2x^2) + C" }
           ]
         }
       },
@@ -106,9 +107,11 @@
           "title": "Cyclic Solving",
           "problem_latex": "\\int e^{ax} \\cos(bx) \\, dx",
           "solution_steps": [
-            { "action": "IBP x2", "latex": "I = \\frac{e^{ax}}{a}\\cos(bx) + \\frac{b}{a^2}e^{ax}\\sin(bx) - \\frac{b^2}{a^2}I" },
-            { "action": "Solve for I", "latex": "I(1 + \\frac{b^2}{a^2}) = \\text{Terms} \\implies I(\\frac{a^2+b^2}{a^2}) = \\text{Terms}" },
-            { "action": "Answer", "latex": "I = \\frac{e^{ax}(a\\cos(bx) + b\\sin(bx))}{a^2+b^2} + C" }
+            { "step": 1, "action": "Let I = Integral", "reasoning": "Define I so we can solve for it algebraically after IBP twice.", "latex": "I = \\int e^{ax} \\cos(bx) dx" },
+            { "step": 2, "action": "IBP First Time", "reasoning": "u = cos(bx), dv = e^{ax} dx. du = -b sin(bx) dx, v = e^{ax}/a.", "latex": "I = \\frac{e^{ax}}{a}\\cos(bx) + \\frac{b}{a}\\int e^{ax}\\sin(bx) dx" },
+            { "step": 3, "action": "IBP Second Time", "reasoning": "On new integral: u = sin(bx), dv = e^{ax} dx. Integral of e^{ax}cos(bx) reappears — that is I.", "latex": "\\frac{b}{a}\\int e^{ax}\\sin(bx) dx = \\frac{b}{a^2}e^{ax}\\sin(bx) - \\frac{b^2}{a^2}I" },
+            { "step": 4, "action": "Combine and Solve for I", "reasoning": "I = Terms - (b^2/a^2)I. Add (b^2/a^2)I: I(1 + b^2/a^2) = Terms.", "latex": "I = \\frac{e^{ax}}{a}\\cos(bx) + \\frac{b}{a^2}e^{ax}\\sin(bx) - \\frac{b^2}{a^2}I \\implies I(\\frac{a^2+b^2}{a^2}) = \\frac{e^{ax}}{a^2}(a\\cos(bx)+b\\sin(bx))" },
+            { "step": 5, "action": "Divide and Simplify", "reasoning": "Multiply both sides by a^2/(a^2+b^2).", "latex": "I = \\frac{e^{ax}(a\\cos(bx) + b\\sin(bx))}{a^2+b^2} + C" }
           ]
         }
       }
