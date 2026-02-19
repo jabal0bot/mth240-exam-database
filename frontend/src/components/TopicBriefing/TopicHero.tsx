@@ -2,7 +2,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowLeft, BookOpen } from 'lucide-react';
 import type { TopicMeta } from './types';
-import { LatexDisplay } from '../LatexRenderer';
+import { LatexDisplay, default as LatexRenderer } from '../LatexRenderer';
 import Stamp from '../IBP/components/Stamp';
 
 interface TopicHeroProps {
@@ -60,9 +60,9 @@ export default function TopicHero({ meta, courseId, topicId }: TopicHeroProps) {
           <h1 className="font-serif font-bold text-3xl md:text-4xl text-ink-black mb-3 leading-tight">
             {meta.display_name}
           </h1>
-          <p className="font-sans text-pencil-gray max-w-2xl leading-relaxed">
-            {meta.description}
-          </p>
+          <div className="font-sans text-pencil-gray max-w-2xl leading-relaxed">
+            <LatexRenderer tex={meta.description} />
+          </div>
         </div>
 
         {/* Formula + Context Row */}
@@ -98,9 +98,9 @@ export default function TopicHero({ meta, courseId, topicId }: TopicHeroProps) {
               <span className="font-condensed text-xs uppercase tracking-wide text-blueprint-navy/70 block mb-2">
                 Professor's Methodology
               </span>
-              <p className="font-sans text-sm text-ink-black leading-relaxed">
-                {meta.professor_methodology}
-              </p>
+              <div className="font-sans text-sm text-ink-black leading-relaxed">
+                <LatexRenderer tex={meta.professor_methodology} />
+              </div>
             </div>
 
             {/* Course Context */}
@@ -108,9 +108,9 @@ export default function TopicHero({ meta, courseId, topicId }: TopicHeroProps) {
               <span className="font-condensed text-xs uppercase tracking-wide text-blueprint-navy/70 block mb-2">
                 Course Context
               </span>
-              <p className="font-sans text-sm text-ink-black leading-relaxed">
-                {meta.course_context}
-              </p>
+              <div className="font-sans text-sm text-ink-black leading-relaxed">
+                <LatexRenderer tex={meta.course_context} />
+              </div>
             </div>
           </div>
         </div>

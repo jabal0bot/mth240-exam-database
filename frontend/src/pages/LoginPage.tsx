@@ -102,13 +102,14 @@ export default function LoginPage() {
             animate="visible"
             className="space-y-2 group"
           >
-            <label className="flex items-center justify-between">
+            <label htmlFor="login-email" className="flex items-center justify-between">
               <span className="text-[10px] font-mono font-bold text-ink-muted uppercase tracking-[0.2em]">
                 Student ID / Email
               </span>
             </label>
             <div className="relative">
               <input
+                id="login-email"
                 type="email"
                 required
                 value={formData.email}
@@ -134,7 +135,7 @@ export default function LoginPage() {
             animate="visible"
             className="space-y-2 group"
           >
-            <label className="flex items-center justify-between">
+            <label htmlFor="login-password" className="flex items-center justify-between">
               <span className="text-[10px] font-mono font-bold text-ink-muted uppercase tracking-[0.2em]">
                 Passcode
               </span>
@@ -147,6 +148,7 @@ export default function LoginPage() {
             </label>
             <div className="relative">
               <input
+                id="login-password"
                 type={showPassword ? 'text' : 'password'}
                 required
                 value={formData.password}
@@ -163,6 +165,7 @@ export default function LoginPage() {
               <motion.button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
                 className="absolute right-0 top-3 text-ink-muted opacity-50 hover:text-ink-muted hover:opacity-100 focus-within:text-gold focus-within:opacity-100 transition-all duration-150"
                 whileHover={{ scale: 1.1 }}
                 whileTap={{ scale: 0.95 }}

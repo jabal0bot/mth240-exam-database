@@ -2,40 +2,40 @@
     "topic_id": "first_order_linear_de",
     "meta": {
       "display_name": "First-Order Linear Differential Equations",
-      "course_context": "Calculus 2 (MTH240 - Section 4.5)",
-      "professor_methodology": "Strict adherence to the '5-Step Algorithm'. You must explicitly calculate the Integrating Factor I(x) and use the 'Collapse' trick.",
+      "course_context": "Calculus 2 (MTH240, Section 4.5). A first-order linear ODE has the form $y' + P(x)y = Q(x)$ (after dividing so the coefficient of $y'$ is 1). These cannot be solved by simply separating variables; instead you multiply by an integrating factor $I(x)$ so that the left side becomes the derivative of $I(x)y$, then you integrate both sides.",
+      "professor_methodology": "Your professor teaches a fixed 5-step algorithm: put the DE in standard form, compute the integrating factor $I(x) = e^{\\int P(x)\\,dx}$, multiply the whole equation by $I(x)$, recognise that the left side is $[I(x)y]'$, integrate, then divide by $I(x)$. Simplifying $I(x)$ (e.g. $e^{\\ln x} = x$) before multiplying is essential.",
       "core_formula": "y(x) = \\frac{1}{I(x)} \\left[ \\int I(x)Q(x) \\, dx + C \\right]",
-      "description": "Solving DEs of the form y' + P(x)y = Q(x). Unlike Separable equations, these require an 'Integrating Factor' to force the Product Rule."
+      "description": "This briefing explains how to recognise a first-order linear DE, why the integrating factor works (it makes the LHS a product rule), and how to carry out the five steps reliably — including the common mistake of identifying $P(x)$ before putting the equation in standard form and the correct placement of the constant $C$."
     },
     "patterns": [
       {
         "id": "linear_standard_5step",
         "name": "Case 1: Standard Linear DE (The 5-Step Algorithm)",
-        "recognition_signal": "Equation has terms y' and y to the first power. form: a(x)y' + b(x)y = c(x).",
+        "recognition_signal": "The equation is linear in $y$ and $y'$: it can be written as $a(x)y' + b(x)y = c(x)$. After dividing by $a(x)$, it takes the standard form $y' + P(x)y = Q(x)$. (If you can separate variables instead, use the separable method; if not, use the integrating factor.)",
         "canonical_forms": [
           "xy' + y = x",
           "y' + \\frac{1}{x}y = 3"
         ],
-        "logic": "We multiply by a magic factor I(x) that turns the Left Hand Side into the derivative of a product: (I*y)'.",
+        "logic": "The idea is to multiply the entire equation by a function $I(x)$ (the integrating factor) so that the left side becomes the derivative of $I(x)y$. That works when $I(x) = e^{\\int P(x)\\,dx}$, because then $I'(x) = P(x)I(x)$, and $y' + P(x)y$ times $I(x)$ equals $\\frac{d}{dx}[I(x)y]$. So after multiplying by $I(x)$ you get $[I(x)y]' = I(x)Q(x)$; integrate both sides and then divide by $I(x)$ to get $y$.",
         "efficiency_trick": {
-          "name": "The 5-Step Protocol",
-          "trigger": "Linear DE Identified",
+          "name": "5-step protocol",
+          "trigger": "DE is first-order linear (or can be put in form $y' + P(x)y = Q(x)$)",
           "steps": [
-            "1. STANDARD FORM: Divide by the coefficient of y' to get y' + P(x)y = Q(x).",
-            "2. FACTOR: Calculate I(x) = e^int(P(x)dx). Simplify logs immediately.",
-            "3. MULTIPLY: Multiply the ENTIRE equation by I(x).",
-            "4. COLLAPSE: Recognize the LHS is always [I(x)y]'.",
-            "5. INTEGRATE: Integrate RHS and divide by I(x)."
+            "1. **Standard form:** Divide the whole equation by the coefficient of $y'$ so you have $y' + P(x)y = Q(x)$. Only then read off $P(x)$ and $Q(x)$.",
+            "2. **Integrating factor:** Compute $I(x) = e^{\\int P(x)\\,dx}$. Simplify any $e^{\\ln(\\ldots)}$ or $e^{k\\ln x}$ immediately (e.g. $e^{2\\ln x} = x^2$).",
+            "3. **Multiply:** Multiply every term of the equation by $I(x)$.",
+            "4. **Collapse:** The left side should now be $\\frac{d}{dx}[I(x)y]$. Check by differentiating $I(x)y$ in your head.",
+            "5. **Integrate:** Integrate both sides. Add $+C$ on the right. Then divide by $I(x)$ to get $y$; the $C$ must be inside the bracket: $y = \\frac{1}{I(x)}\\bigl[\\int I(x)Q(x)\\,dx + C\\bigr]$."
           ]
         },
         "common_pitfalls": [
           {
-            "name": "The 'P(x)' Trap",
-            "description": "Identifying P(x) BEFORE dividing by the leading coefficient. If you have xy', P(x) is NOT the y-coefficient yet."
+            "name": "Reading $P(x)$ too early",
+            "description": "$P(x)$ is the coefficient of $y$ *after* you have divided so that the coefficient of $y'$ is 1. For example, $xy' + y = x$ must first become $y' + \\frac{1}{x}y = 1$, so $P(x) = \\frac{1}{x}$, not the raw coefficient of $y$ in the original equation."
           },
           {
-            "name": "Constant Isolation",
-            "description": "Writing y = Integral + C. WRONG. The C is inside the division: y = (Integral + C) / I(x)."
+            "name": "Where $C$ goes",
+            "description": "The general solution is $y = \\frac{1}{I(x)}\\bigl[\\int I(x)Q(x)\\,dx + C\\bigr]$. The $+C$ is inside the bracket, so when you divide by $I(x)$, $C$ becomes $C/I(x)$. Writing $y = \\int \\ldots + C$ and then dividing only the integral by $I(x)$ is wrong."
           }
         ],
         "worked_example": {
@@ -78,23 +78,23 @@
       {
         "id": "linear_trig_complex",
         "name": "Case 2: Complex Integrals (Trig/Chain Rule)",
-        "recognition_signal": "Linear DE where P(x) or Q(x) involves Trig functions.",
+        "recognition_signal": "The DE is first-order linear but $P(x)$ or $Q(x)$ (often $Q(x)$ after putting in standard form) involves trigonometric functions, powers of trig functions, or other expressions that need extra integration techniques.",
         "canonical_forms": [
           "x^2y' + 2xy = \\cos^2(x)"
         ],
-        "logic": "The process is identical, but the integration step (Step 5) requires Trig Identities.",
+        "logic": "The 5-step algorithm is unchanged: standard form, integrating factor, multiply, collapse, integrate. The only difference is that in Step 5 the integral $\\int I(x)Q(x)\\,dx$ may require trig identities (e.g. half-angle for $\\cos^2 x$) or other Calc 1 techniques. Apply those to the integrand before integrating.",
         "efficiency_trick": {
-          "name": "Identity Pre-Check",
-          "trigger": "Trig in Q(x)",
+          "name": "Pre-check the integral",
+          "trigger": "$Q(x)$ or $I(x)Q(x)$ involves trig or other non-polynomial terms",
           "steps": [
-            "1. Before integrating Q(x)*I(x), check if you need Half-Angle formulas.",
-            "2. cos^2(x) usually becomes (1+cos(2x))/2."
+            "1. Before integrating $I(x)Q(x)$, see if you need to rewrite the integrand (e.g. $\\cos^2 x = \\frac{1+\\cos(2x)}{2}$).",
+            "2. Integrate term by term; use standard antiderivatives for $\\cos(kx)$, $\\sin(kx)$, etc. Then add $+C$ and divide by $I(x)$ as usual."
           ]
         },
         "common_pitfalls": [
           {
-            "name": "Integration Panic",
-            "description": "Getting to Step 5 and forgetting basic Calc 1 integrals (like integral of cos^2)."
+            "name": "Stumbling at Step 5",
+            "description": "The linear DE method always reduces to computing $\\int I(x)Q(x)\\,dx$. If that integrand has $\\cos^2 x$, $\\sin^2 x$, or similar, recall from Calc 1: use the half-angle identity to reduce the power, then integrate. Do not stop at Step 5; the rest of the solution is the same (add $C$, divide by $I(x)$)."
           }
         ],
         "worked_example": {
@@ -144,25 +144,25 @@
       "decision_tree": [
         {
           "step": 1,
-          "question": "Is the coefficient of y' equal to 1?",
-          "yes": "Proceed to Step 2 (Calculate I(x)).",
-          "no": "DIVIDE entire equation by that coefficient first."
+          "question": "Is the equation already in the form $y' + P(x)y = Q(x)$ (coefficient of $y'$ equal to 1)?",
+          "yes": "Identify $P(x)$ and $Q(x)$, then compute $I(x) = e^{\\int P(x)\\,dx}$.",
+          "no": "Divide the entire equation by the coefficient of $y'$ first. Then read off $P(x)$ and $Q(x)$ and compute $I(x)$."
         },
         {
           "step": 2,
-          "question": "Does I(x) have a Log?",
-          "yes": "Simplify e^(ln...) immediately. Do not integrate with 'e' still in the term.",
-          "no": "Calculate I(x) normally."
+          "question": "When you compute $I(x)$, do you get an expression like $e^{\\ln x}$ or $e^{k\\ln x}$?",
+          "yes": "Simplify before multiplying: $e^{\\ln x} = x$, $e^{2\\ln x} = x^2$, etc. Do not leave $e^{\\ln(\\ldots)}$ in the equation.",
+          "no": "Use $I(x)$ as computed (or simplify if possible), then multiply the whole equation by $I(x)$ and continue."
         }
       ],
       "professor_tips": [
-        "Step 4 (Collapse) is your checkpoint. Differentiate [I(x)y] in your head. If it doesn't match the line above, your I(x) is wrong.",
-        "Always simplify I(x) before multiplying. e^(2lnx) MUST become x^2."
+        "Step 4 is a good checkpoint: after multiplying by $I(x)$, the left side must equal $\\frac{d}{dx}[I(x)y]$. If you differentiate $I(x)y$ in your head and it does not match the LHS, double-check your $I(x)$ or your algebra.",
+        "Always simplify $I(x)$ before you multiply. For example $e^{2\\ln x}$ must become $x^2$; leaving it as $e^{2\\ln x}$ makes the rest of the problem much harder."
       ]
     },
     "confidence_checklist": [
-      "I verify P(x) only after dividing by the leading term.",
-      "I simplify my log expressions before finding I(x).",
-      "I remember to divide the Constant C by I(x) at the end."
+      "I put the DE in standard form $y' + P(x)y = Q(x)$ first and only then read off $P(x)$ and $Q(x)$.",
+      "I simplify $I(x)$ (e.g. $e^{\\int P} = e^{\\ln(\\ldots)} = \\ldots$) before multiplying the equation.",
+      "I write the general solution as $y = \\frac{1}{I(x)}\\bigl[\\int I(x)Q(x)\\,dx + C\\bigr]$ so that $C$ is correctly divided by $I(x)$."
     ]
   }

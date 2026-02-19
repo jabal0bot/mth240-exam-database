@@ -196,6 +196,7 @@ test.describe('Past exams question selection', () => {
     await page.getByRole('button', { name: /Exit Exam/i }).click();
 
     await page.getByRole('button', { name: 'Select questions' }).nth(1).click();
+    await expect(page.getByRole('button', { name: /Start selected \(0\)/i })).toBeVisible({ timeout: 5000 });
     await page.getByRole('button', { name: /Question 1/i }).first().click();
     await page.getByRole('button', { name: /Start selected \(1\)/i }).click();
 

@@ -115,13 +115,14 @@ export default function SignupPage() {
             animate="visible"
             className="space-y-2 group"
           >
-            <label className="flex items-center justify-between">
+            <label htmlFor="signup-name" className="flex items-center justify-between">
               <span className="text-[10px] font-mono font-bold text-ink-muted uppercase tracking-[0.2em]">
                 Full Name
               </span>
             </label>
             <div className="relative">
               <input
+                id="signup-name"
                 type="text"
                 required
                 value={formData.name}
@@ -147,13 +148,14 @@ export default function SignupPage() {
             animate="visible"
             className="space-y-2 group"
           >
-            <label className="flex items-center justify-between">
+            <label htmlFor="signup-email" className="flex items-center justify-between">
               <span className="text-[10px] font-mono font-bold text-ink-muted uppercase tracking-[0.2em]">
                 Student ID / Email
               </span>
             </label>
             <div className="relative">
               <input
+                id="signup-email"
                 type="email"
                 required
                 value={formData.email}
@@ -179,13 +181,14 @@ export default function SignupPage() {
             animate="visible"
             className="space-y-2 group"
           >
-            <label className="flex items-center justify-between">
+            <label htmlFor="signup-password" className="flex items-center justify-between">
               <span className="text-[10px] font-mono font-bold text-ink-muted uppercase tracking-[0.2em]">
                 Passcode
               </span>
             </label>
             <div className="relative">
               <input
+                id="signup-password"
                 type={showPassword ? 'text' : 'password'}
                 required
                 minLength={8}
@@ -203,6 +206,7 @@ export default function SignupPage() {
               <motion.button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
                 className="absolute right-0 top-3 text-ink-muted opacity-50 hover:text-ink-muted hover:opacity-100 focus-within:text-gold focus-within:opacity-100 transition-all duration-150"
                 whileHover={{ scale: 1.1 }}
                 whileTap={{ scale: 0.95 }}

@@ -1,12 +1,12 @@
 {
   "topic_id": "trig_substitution",
-  "meta": {
-    "display_name": "Trigonometric Substitution",
-    "course_context": "Calculus 2 (MTH240 - Section 3.3)",
-    "professor_methodology": "Systematic elimination of radicals. Process: 1. Substitute (Theta-World), 2. Integrate, 3. Triangle Method (Return to X-World).",
-    "core_formula": "\\sqrt{a^2-x^2} \\to \\sin, \\quad \\sqrt{a^2+x^2} \\to \\tan, \\quad \\sqrt{x^2-a^2} \\to \\sec",
-    "description": "The 'Nuclear Option' for integrals involving quadratic roots that standard U-Sub cannot fix. You must map the radical form to the correct Trig Identity."
-  },
+"meta": {
+      "display_name": "Trigonometric Substitution",
+      "course_context": "Calculus 2 (MTH240, Section 3.3). When an integral contains a square root of a quadratic in $x$ (e.g. $\\sqrt{a^2-x^2}$, $\\sqrt{x^2+a^2}$), ordinary $u$-substitution often fails. Trig substitution uses a change of variable that turns the radical into a single trig function so the integrand simplifies.",
+      "professor_methodology": "Your professor teaches a clear three-step process: (1) Substitute — replace $x$ with a trig function of $\\theta$ so the radical simplifies using a Pythagorean identity. (2) Integrate — work entirely in $\\theta$. (3) Return to $x$ — use a reference triangle and SOH-CAH-TOA to rewrite the answer in terms of $x$.",
+      "core_formula": "\\sqrt{a^2-x^2} \\to \\sin, \\quad \\sqrt{a^2+x^2} \\to \\tan, \\quad \\sqrt{x^2-a^2} \\to \\sec",
+      "description": "This briefing explains how to recognise which radical form you have, which substitution to use (sine, tangent, or secant), and how to convert your final answer back to $x$ using a reference triangle. The key is matching the radical to the right Pythagorean identity so the square root disappears."
+    },
   "patterns": [
     {
       "id": "case_1_sine",
@@ -203,33 +203,33 @@
     "decision_tree": [
       {
         "step": 1,
-        "question": "Can you use U-Substitution? (Is there an $x$ outside the radical?)",
-        "yes": "Use U-Sub. Trig substitution is unnecessary.",
+        "question": "Can you use ordinary $u$-substitution? (e.g. is there a factor of $x$ outside the radical that looks like the derivative of the inside?)",
+        "yes": "Use $u$-sub first. Trig substitution is for when that does not work.",
         "no": "Continue to Step 2."
       },
       {
         "step": 2,
-        "question": "Complete the square if needed: Is the form $\\sqrt{ax^2 + bx + c}$?",
-        "yes": "Complete the square first to get $\\sqrt{(x-h)^2 + k}$ form.",
+        "question": "Is the expression under the radical a general quadratic $ax^2 + bx + c$ (not already a sum or difference of squares)?",
+        "yes": "Complete the square first to rewrite it in the form $\\sqrt{(x-h)^2 \\pm k^2}$, then identify which of the three cases you have.",
         "no": "Continue to Step 3."
       },
       {
         "step": 3,
-        "question": "Identify the radical form:",
-        "yes": "$\\sqrt{a^2-x^2}$ $\\to$ SINE. $\\sqrt{a^2+x^2}$ $\\to$ TANGENT. $\\sqrt{x^2-a^2}$ $\\to$ SECANT.",
-        "no": "Consider other integration techniques."
+        "question": "Which of the three radical forms do you have?",
+        "yes": "$\\sqrt{a^2-x^2}$ (constant minus $x^2$) $\\to$ sine. $\\sqrt{a^2+x^2}$ (sum of squares) $\\to$ tangent. $\\sqrt{x^2-a^2}$ (variable squared minus constant) $\\to$ secant. Match the form and substitute.",
+        "no": "Consider other techniques (e.g. partial fractions, integration by parts)."
       }
     ],
     "professor_tips": [
-      "Always calculate $dx$ immediately after setting the substitution — don't wait.",
-      "For definite integrals, you can either: (a) change bounds to $\\theta$ and evaluate, OR (b) convert back to $x$ and use original bounds.",
-      "Practice drawing all three reference triangles quickly. The triangle is your key back from $\\theta$-world to $x$-world."
+      "As soon as you write $x = a\\sin\\theta$ (or tangent/secant), write $dx = a\\cos\\theta\\,d\\theta$ (or the correct derivative). Forgetting the $dx$ replacement is the most common mistake.",
+      "For definite integrals you have two options: (a) convert the bounds to $\\theta$ and evaluate in $\\theta$, or (b) find the antiderivative in $\\theta$, convert it back to $x$, then plug in the original bounds. Either way is fine; pick one and be consistent.",
+      "Practise drawing the reference triangle for each case. The triangle is how you express $\\sin\\theta$, $\\cos\\theta$, $\\tan\\theta$, or $\\sec\\theta$ in terms of $x$ and $a$ so your final answer is in $x$."
     ]
   },
   "confidence_checklist": [
-    "I can instantly distinguish between $\\sqrt{a^2-x^2}$, $\\sqrt{a^2+x^2}$, and $\\sqrt{x^2-a^2}$.",
-    "I have memorized the $dx$ formula and the resulting radical simplification for all 3 cases.",
-    "I can draw the Reference Triangle and use SOH-CAH-TOA to convert $\\theta$ back to $x$.",
-    "I know when NOT to use trig sub (i.e., when regular U-substitution works)."
+    "I can tell at a glance which of the three forms I have: $\\sqrt{a^2-x^2}$, $\\sqrt{a^2+x^2}$, or $\\sqrt{x^2-a^2}$ (and I know $x^2-a^2$ means variable first).",
+    "I know the substitution and the resulting simplification for each case (e.g. $x=a\\sin\\theta$ $\\Rightarrow$ $\\sqrt{a^2-x^2}=a\\cos\\theta$), and I always write $dx$ correctly.",
+    "I can draw the reference triangle from the substitution (e.g. $\\sin\\theta=x/a$ $\\Rightarrow$ opposite $=x$, hypotenuse $=a$, adjacent $=\\sqrt{a^2-x^2}$) and use it to convert my $\\theta$-answer back to $x$.",
+    "I know when to skip trig sub: when a simpler $u$-sub (or completing the square plus $u$-sub) already works."
   ]
 }

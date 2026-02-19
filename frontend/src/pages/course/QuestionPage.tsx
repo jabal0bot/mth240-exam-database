@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from 'react';
-import { useNavigate, useParams, useSearchParams, Link } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams, useLocation, Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Lock, Compass, Ruler, Eye, EyeOff, Bookmark, Check } from 'lucide-react';
 import { apiGet, ApiError } from '../../lib/api';
 import { toTeachingSentence, toTeachingStep } from '../../lib/teachingCopy';
@@ -10,13 +10,19 @@ const unescapeNewlines = (text: string): string => {
   return text.replace(/\\n/g, '\n');
 };
 
+type BrowseContext = { questionIds: string[]; index: number; examId?: string | null; courseId?: string };
+
 export default function QuestionPage() {
   const { id, slug } = useParams<{ id: string; slug: string }>();
   const navigate = useNavigate();
+  const location = useLocation();
   const [searchParams] = useSearchParams();
+  const browseContext = (location.state as { browseContext?: BrowseContext })?.browseContext;
   const [showSolution, setShowSolution] = useState(false);
   const [questions, setQuestions] = useState<any[]>([]);
-  const [currentIndex, setCurrentIndex] = useState(Number(searchParams.get('i') ?? 0));
+  const [currentIndex, setCurrentIndex] = useState(
+    browseContext ? browseContext.index : Number(searchParams.get('i') ?? 0)
+  );
   const [isLoggedIn] = useState(() => !!localStorage.getItem('session'));
   const solutionRef = useRef<HTMLDivElement>(null);
 
@@ -46,9 +52,18 @@ export default function QuestionPage() {
     loadSingle();
   }, [id, slug]);
 
+  // Sync currentIndex from URL when browsing from library
+  useEffect(() => {
+    const i = Number(searchParams.get('i') ?? 0);
+    if (browseContext && i !== currentIndex && i >= 0 && i < browseContext.questionIds.length) {
+      setCurrentIndex(i);
+    }
+  }, [searchParams, browseContext, currentIndex]);
 
-  const question = questions[currentIndex] ?? {};
-  const totalQuestions = questions.length;
+
+  const question = questions[0] ?? {};
+  const questionIds = browseContext?.questionIds ?? questions.map((q: any) => q.id);
+  const totalQuestions = questionIds.length;
   const currentQuestionNum = currentIndex + 1;
 
   const handleToggleSolution = () => {
@@ -56,17 +71,21 @@ export default function QuestionPage() {
   };
 
   const handlePrevious = () => {
-    const nextIndex = Math.max(0, currentIndex - 1);
-    setCurrentIndex(nextIndex);
+    const prevIndex = Math.max(0, currentIndex - 1);
+    const prevId = questionIds[prevIndex];
+    setCurrentIndex(prevIndex);
     setShowSolution(false);
-    navigate(`/course/${slug}/question/${id}?i=${nextIndex}`);
+    const opts = browseContext ? { state: { browseContext: { ...browseContext, index: prevIndex } } } : undefined;
+    navigate(`/course/${slug}/question/${prevId}?i=${prevIndex}`, opts);
   };
 
   const handleNext = () => {
-    const nextIndex = Math.min(questions.length - 1, currentIndex + 1);
+    const nextIndex = Math.min(questionIds.length - 1, currentIndex + 1);
+    const nextId = questionIds[nextIndex];
     setCurrentIndex(nextIndex);
     setShowSolution(false);
-    navigate(`/course/${slug}/question/${id}?i=${nextIndex}`);
+    const opts = browseContext ? { state: { browseContext: { ...browseContext, index: nextIndex } } } : undefined;
+    navigate(`/course/${slug}/question/${nextId}?i=${nextIndex}`, opts);
   };
 
   // Parse solution steps
@@ -161,7 +180,9 @@ export default function QuestionPage() {
               <div className="p-3 border-b border-r border-blueprint-navy/20">
                 <span className="font-mono text-pencil-gray/60 uppercase block mb-1">Source</span>
                 <span className="font-sans text-ink-black">
-                  {question.source_exam_type ?? 'Exam'} {question.source_exam_year ?? ''}
+                  {question.source_exam_type?.match(/^Midterm [12]$/)
+                    ? String(question.source_exam_year ?? '')
+                    : `${question.source_exam_type ?? 'Exam'} ${question.source_exam_year ?? ''}`}
                 </span>
               </div>
               <div className="p-3 border-b border-blueprint-navy/20">
@@ -390,13 +411,14 @@ export default function QuestionPage() {
           {/* Progress Indicator */}
           {totalQuestions > 1 && (
             <div className="flex items-center gap-2">
-              {questions.map((_, idx) => (
+              {questionIds.map((qId, idx) => (
                 <button
-                  key={idx}
+                  key={qId}
                   onClick={() => {
                     setCurrentIndex(idx);
                     setShowSolution(false);
-                    navigate(`/course/${slug}/question/${id}?i=${idx}`);
+                    const opts = browseContext ? { state: { browseContext: { ...browseContext, index: idx } } } : undefined;
+                    navigate(`/course/${slug}/question/${qId}?i=${idx}`, opts);
                   }}
                   className={`
                     w-2 h-2 rounded-full transition-all duration-300
@@ -412,17 +434,24 @@ export default function QuestionPage() {
             </div>
           )}
 
-          {currentIndex >= questions.length - 1 ? (
+          {currentIndex >= questionIds.length - 1 ? (
             <button
               onClick={() => {
                 sessionStorage.removeItem('question_set');
-                navigate(`/course/${slug}/practice`);
+                if (browseContext?.courseId) {
+                  const examQ = browseContext.examId ? `&exam=${encodeURIComponent(browseContext.examId)}` : '';
+                  navigate(`/course/${slug}/archive?mode=library${examQ}`);
+                } else {
+                  navigate(`/course/${slug}/practice`);
+                }
               }}
               className="group flex items-center gap-3 font-sans text-blueprint-navy hover:text-stamp-red transition-colors"
             >
               <div className="text-right hidden sm:block">
-                <span className="font-mono text-[10px] uppercase tracking-widest block">Finish</span>
-                <span className="text-sm">Practice</span>
+                <span className="font-mono text-[10px] uppercase tracking-widest block">
+                  {browseContext ? 'Back to Library' : 'Finish'}
+                </span>
+                <span className="text-sm">{browseContext ? 'Library' : 'Practice'}</span>
               </div>
               <div className="w-10 h-10 border border-blueprint-navy flex items-center justify-center group-hover:border-stamp-red group-hover:bg-stamp-red/5 transition-all">
                 <Check className="w-5 h-5" />
