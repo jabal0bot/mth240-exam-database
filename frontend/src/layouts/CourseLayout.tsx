@@ -99,7 +99,7 @@ export default function CourseLayout() {
 
   return (
     <div className="min-h-screen flex bg-paper-cream">
-      <aside className="hidden h-screen w-64 shrink-0 sticky top-0 bg-paper-aged border-r border-pencil-gray/10 md:flex md:flex-col">
+      <aside className="hidden h-screen w-64 shrink-0 sticky top-0 bg-paper-aged border-r border-pencil-gray/10 lg:flex lg:flex-col">
         <div className="p-6 border-b border-pencil-gray/10">
           <Link to="/dashboard" className="flex items-center gap-2 text-pencil-gray hover:text-ink-black mb-4">
             <ChevronLeft className="w-4 h-4" />

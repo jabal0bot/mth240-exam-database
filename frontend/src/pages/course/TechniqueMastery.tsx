@@ -428,6 +428,8 @@ export default function TechniqueMastery() {
         await apiPost('/api/usage/track', {
           feature_type: 'technique',
           feature_id: techniqueId,
+        }).catch(() => {
+          // Ignore usage tracking errors to allow content to load
         });
 
         // Load technique content

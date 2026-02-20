@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronLeft, ChevronRight, Timer, Lightbulb, EyeOff, CheckCircle } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Timer, Lightbulb, EyeOff, CheckCircle, Loader2 } from 'lucide-react';
 import { apiPost, publishCreditBalance } from '../../lib/api';
 import LatexRenderer, { LatexDisplay } from '../../components/LatexRenderer';
 import { PRESETS } from '../../data/midtermPresets';
@@ -411,10 +411,10 @@ export default function CourseMidterm() {
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: DURATION.slow, ease: EASING.entrance, delay: 0.2 }}
         >
-          <div className="flex items-center gap-2 text-pencil-gray bg-paper-aged px-3 py-1.5 rounded">
-            <Timer className="w-4 h-4" />
+          <div className="flex items-center gap-2 text-ink-black bg-gold/20 border border-gold/40 px-3 py-1.5 rounded shadow-sm">
+            <Timer className="w-4 h-4 text-blueprint-navy" />
             <motion.span
-              className="font-mono text-sm"
+              className="font-mono text-sm font-semibold text-blueprint-navy"
               key={timeElapsed}
               initial={{ opacity: 0.5, y: -5 }}
               animate={{ opacity: 1, y: 0 }}
@@ -428,7 +428,7 @@ export default function CourseMidterm() {
 
       {/* Progress Bar */}
       <motion.div
-        className="flex items-center gap-1 mb-6"
+        className="flex items-center gap-1 mb-6 overflow-x-auto py-1"
         variants={progressVariants}
         style={{ originX: 0 }}
       >
@@ -527,7 +527,15 @@ export default function CourseMidterm() {
             exit="exit"
             variants={questionVariants}
           >
-            <LatexRenderer tex={current?.question_text || 'Question loading...'} />
+            {current?.question_text ? (
+              <LatexRenderer tex={current.question_text} />
+            ) : (
+              <div className="space-y-4 animate-pulse">
+                <div className="h-6 bg-pencil-gray/20 rounded w-3/4" />
+                <div className="h-6 bg-pencil-gray/20 rounded w-1/2" />
+                <div className="h-8 bg-pencil-gray/30 rounded w-2/3" />
+              </div>
+            )}
           </motion.div>
         </AnimatePresence>
 

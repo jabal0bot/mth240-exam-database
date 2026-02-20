@@ -65,6 +65,16 @@ function generateId(): string {
   return crypto.randomUUID();
 }
 
+// Helper to generate referral code
+function generateReferralCode(): string {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let code = '';
+  for (let i = 0; i < 8; i++) {
+    code += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return code;
+}
+
 // Helper to log credit transactions
 async function logCreditTransaction(
   db: D1Database,
@@ -766,6 +776,8 @@ const TRUSTED_ORIGIN_HOSTS = new Set([
   '127.0.0.1:5175',
   'localhost:5176',
   '127.0.0.1:5176',
+  'localhost:5180',
+  '127.0.0.1:5180',
   'localhost:4173',
   '127.0.0.1:4173',
   'localhost:4174',
@@ -1147,10 +1159,6 @@ const FEATURE_REQUIREMENTS: Record<FeatureKey, { requiredPlan: EffectivePlan; me
     requiredPlan: 'unlimited',
     message: 'Custom midterm weighting is available on the Unlimited plan.',
   },
-  midterm_archive: {
-    requiredPlan: 'starter',
-    message: 'Past exam archive access is available on Starter and Unlimited plans.',
-  },
 };
 
 const MIDTERM_PRESET_DEFAULTS: Record<string, { creditCost: number; questionCount: number }> = {
@@ -1404,10 +1412,23 @@ app.post('/init', requireAdmin, async (c) => {
         credits_reset_at INTEGER,
         stripe_customer_id TEXT,
         stripe_subscription_id TEXT,
+        referral_code TEXT UNIQUE,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       )
     `);
+    // Add referral_code column if it doesn't exist (migration for existing databases)
+    try {
+      await runSql(`ALTER TABLE users ADD COLUMN referral_code TEXT UNIQUE`);
+    } catch {
+      // Column likely already exists
+    }
+    // Create index on referral_code for faster lookups
+    try {
+      await runSql(`CREATE INDEX IF NOT EXISTS idx_users_referral_code ON users(referral_code)`);
+    } catch {
+      // Index likely already exists
+    }
 
     // Create sessions table
     await runSql(`
@@ -1909,7 +1930,7 @@ app.post('/api/auth/register/request-code', requireTrustedOrigin, async (c) => {
 });
 
 app.post('/api/auth/register', requireTrustedOrigin, async (c) => {
-  const body = await json<{ name?: string; email?: string; password?: string; code?: string }>(c);
+  const body = await json<{ name?: string; email?: string; password?: string; code?: string; referral_code?: string }>(c);
   if (!body.email || !body.password || !body.code) return c.json({ error: 'Missing fields' }, 400);
   const email = body.email.trim().toLowerCase();
   if (!email) return c.json({ error: 'Missing fields' }, 400);
@@ -1941,12 +1962,53 @@ app.post('/api/auth/register', requireTrustedOrigin, async (c) => {
   const userId = crypto.randomUUID();
   const createdAt = nowTs();
   const creditsResetAt = nowTs() + 30 * 24 * 3600;
+  const referralCode = body.referral_code?.trim().toUpperCase();
+
+  // Check if referred by someone
+  let referrerId: string | null = null;
+  if (referralCode) {
+    const referrer = await c.env.DB.prepare('SELECT id FROM users WHERE referral_code = ?').bind(referralCode).first<{ id: string }>();
+    if (referrer) {
+      referrerId = referrer.id;
+    }
+  }
 
   await c.env.DB.prepare(
     'INSERT INTO users (id, email, password_hash, credits, plan, monthly_credits, has_unlimited, unlimited_until, credits_reset_at, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
   )
     .bind(userId, email, pending.password_hash, 5, 'free', 5, 0, null, creditsResetAt, createdAt, createdAt)
     .run();
+
+  // Handle referral: create record and award credits to referrer
+  if (referrerId) {
+    try {
+      // Ensure referrals table exists
+      await c.env.DB.prepare(`
+        CREATE TABLE IF NOT EXISTS referrals (
+          id TEXT PRIMARY KEY,
+          referrer_id TEXT NOT NULL,
+          referred_user_id TEXT NOT NULL,
+          credits_awarded INTEGER DEFAULT 0,
+          created_at INTEGER NOT NULL,
+          FOREIGN KEY (referrer_id) REFERENCES users(id) ON DELETE CASCADE,
+          FOREIGN KEY (referred_user_id) REFERENCES users(id) ON DELETE CASCADE
+        )
+      `).run();
+      await c.env.DB.prepare(`CREATE INDEX IF NOT EXISTS idx_referrals_referrer ON referrals(referrer_id)`).run();
+
+      // Create referral record
+      await c.env.DB.prepare(
+        'INSERT INTO referrals (id, referrer_id, referred_user_id, credits_awarded, created_at) VALUES (?, ?, ?, ?, ?)'
+      ).bind(generateId(), referrerId, userId, 5, createdAt).run();
+
+      // Award 5 credits to referrer
+      await c.env.DB.prepare('UPDATE users SET credits = credits + 5 WHERE id = ?').bind(referrerId).run();
+      await logCreditTransaction(c.env.DB, referrerId, 5, 'referral_bonus', `Referral bonus for ${email}`);
+    } catch (err) {
+      console.error('Referral processing error:', err);
+      // Don't fail registration if referral processing fails
+    }
+  }
 
   await c.env.DB.prepare('UPDATE signup_verification_codes SET used = 1 WHERE email = ?')
     .bind(email)
@@ -2183,7 +2245,7 @@ app.get('/api/usage/limits', requireAuth, async (c) => {
   const user = await ensureMonthlyCredits(db, userId);
   if (!user) return c.json({ error: 'Not found' }, 404);
 
-  const effectivePlan = getEffectivePlan(user);
+  const effectivePlan = isUnlimitedPlan(user) ? 'unlimited' : user.plan;
   const sinceTs = nowTs() - FREE_FEATURE_WINDOW_SECONDS;
 
   const [techniquesUsed, patternsUsed] = await Promise.all([
@@ -2248,7 +2310,7 @@ app.post('/api/usage/track', requireTrustedOrigin, requireAuth, async (c) => {
 
   const user = await ensureMonthlyCredits(db, userId);
   if (!user) return c.json({ error: 'Not found' }, 404);
-  const effectivePlan = getEffectivePlan(user);
+  const effectivePlan = isUnlimitedPlan(user) ? 'unlimited' : user.plan;
 
   const now = nowTs();
   const sinceTs = now - FREE_FEATURE_WINDOW_SECONDS;
@@ -2364,6 +2426,49 @@ app.get('/api/user/stats', requireAuth, async (c) => {
     total_credits_used: creditsResult?.total ?? 0,
     // Keep both fields during transition while frontend moves to study-time naming.
     total_study_minutes: creditsResult?.total ?? 0,
+  });
+});
+
+// Get user referral code and stats
+app.get('/api/user/referral-code', requireAuth, async (c) => {
+  const userId = c.get('userId') as string;
+  const db = c.env.DB;
+
+  // Ensure referrals table exists
+  await db.prepare(`
+    CREATE TABLE IF NOT EXISTS referrals (
+      id TEXT PRIMARY KEY,
+      referrer_id TEXT NOT NULL,
+      referred_user_id TEXT NOT NULL,
+      credits_awarded INTEGER DEFAULT 0,
+      created_at INTEGER NOT NULL,
+      FOREIGN KEY (referrer_id) REFERENCES users(id) ON DELETE CASCADE,
+      FOREIGN KEY (referred_user_id) REFERENCES users(id) ON DELETE CASCADE
+    )
+  `).run();
+  await db.prepare(`CREATE INDEX IF NOT EXISTS idx_referrals_referrer ON referrals(referrer_id)`).run();
+
+  let user = await db.prepare('SELECT referral_code FROM users WHERE id = ?').bind(userId).first<{ referral_code?: string }>();
+
+  if (!user) return c.json({ error: 'User not found' }, 404);
+
+  // Generate referral code if doesn't exist
+  if (!user.referral_code) {
+    const referralCode = generateReferralCode();
+    await db.prepare('UPDATE users SET referral_code = ? WHERE id = ?').bind(referralCode, userId).run();
+    user = { referral_code: referralCode };
+  }
+
+  // Get referral stats
+  const referrals = await db.prepare(`
+    SELECT COUNT(*) as count, SUM(credits_awarded) as totalCredits
+    FROM referrals WHERE referrer_id = ?
+  `).bind(userId).first<{ count: number; totalCredits: number }>();
+
+  return c.json({
+    referral_code: user.referral_code,
+    referrals_count: referrals?.count ?? 0,
+    total_credits_earned: referrals?.totalCredits ?? 0,
   });
 });
 

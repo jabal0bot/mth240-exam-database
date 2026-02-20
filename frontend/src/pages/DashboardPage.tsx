@@ -14,6 +14,9 @@ import {
   FileText,
   Target,
   Flame,
+  Copy,
+  Gift,
+  Users,
 } from 'lucide-react';
 import { apiGet } from '../lib/api';
 import { Logo } from '../components/Logo';
@@ -448,6 +451,9 @@ export default function DashboardPage() {
   const [streak, setStreak] = useState<StreakData>(getStudyStreak());
   const [activities, setActivities] = useState<ActivityItem[]>([]);
   const [lastTopic, setLastTopic] = useState<{ id: string; name: string; sectionNum: string } | null>(null);
+  const [referralCode, setReferralCode] = useState<string | null>(null);
+  const [referralStats, setReferralStats] = useState<{ count: number; totalCredits: number }>({ count: 0, totalCredits: 0 });
+  const [copiedCode, setCopiedCode] = useState(false);
 
   // Load todos from localStorage on mount
   useEffect(() => {
@@ -498,6 +504,14 @@ export default function DashboardPage() {
     setIsAddingTodo(false);
   };
 
+  const copyReferralCode = () => {
+    if (referralCode) {
+      navigator.clipboard.writeText(referralCode);
+      setCopiedCode(true);
+      setTimeout(() => setCopiedCode(false), 2000);
+    }
+  };
+
   const deleteTodo = (id: string) => {
     setTodos((prev) => prev.filter((todo) => todo.id !== id));
   };
@@ -524,10 +538,11 @@ export default function DashboardPage() {
         setActivities(generateActivityLog(primaryCourse.slug));
       }
 
-      const [meResult, statsResult, techniquesResult] = await Promise.allSettled([
+      const [meResult, statsResult, techniquesResult, referralResult] = await Promise.allSettled([
         apiGet<{ user: UserResponse }>('/api/auth/me'),
         apiGet<UserStats>('/api/user/stats'),
         apiGet<{ techniques: TechniqueRecord[] }>('/api/user/technique-mastery'),
+        apiGet<{ referral_code: string; referrals_count: number; total_credits_earned: number }>('/api/user/referral-code').catch(() => ({ referral_code: '', referrals_count: 0, total_credits_earned: 0 })),
       ]);
 
       let topicCount = 0;
@@ -573,6 +588,15 @@ export default function DashboardPage() {
         courses: allCourses,
         progress,
       });
+
+      // Set referral info
+      if (referralResult.status === 'fulfilled' && referralResult.value.referral_code) {
+        setReferralCode(referralResult.value.referral_code);
+        setReferralStats({
+          count: referralResult.value.referrals_count,
+          totalCredits: referralResult.value.total_credits_earned,
+        });
+      }
     };
 
     void load();
@@ -724,6 +748,53 @@ export default function DashboardPage() {
                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
               </span>
             </Link>
+          </section>
+        )}
+
+        {/* First Week Promo & Referral Section */}
+        {referralCode && (
+          <section className="mb-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+            {/* First Week Promo */}
+            <div className="bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200 px-4 py-3">
+              <div className="flex items-center gap-2 mb-1">
+                <Gift className="w-4 h-4 text-green-600" />
+                <p className="font-condensed text-[10px] uppercase tracking-[0.16em] text-green-700">
+                  First Week Special
+                </p>
+              </div>
+              <p className="font-serif text-sm text-green-800">
+                Get 10 free credits & free analysis this week!
+              </p>
+            </div>
+
+            {/* Referral Section */}
+            <div className="bg-white border border-blueprint-navy/20 px-4 py-3">
+              <div className="flex items-center gap-2 mb-1">
+                <Users className="w-4 h-4 text-blueprint-navy" />
+                <p className="font-condensed text-[10px] uppercase tracking-[0.16em] text-blueprint-navy/80">
+                  Invite Friends
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <code className="font-mono text-sm bg-paper-aged px-2 py-1">{referralCode}</code>
+                <button
+                  onClick={copyReferralCode}
+                  className="p-1 hover:bg-paper-aged transition-colors"
+                  title="Copy code"
+                >
+                  {copiedCode ? (
+                    <CircleCheck className="w-4 h-4 text-green-600" />
+                  ) : (
+                    <Copy className="w-4 h-4 text-pencil-gray" />
+                  )}
+                </button>
+              </div>
+              {referralStats.count > 0 && (
+                <p className="font-sans text-xs text-pencil-gray mt-1">
+                  {referralStats.count} friends joined • {referralStats.totalCredits} credits earned
+                </p>
+              )}
+            </div>
           </section>
         )}
 
@@ -905,8 +976,9 @@ export default function DashboardPage() {
                                   e.preventDefault();
                                   deleteTodo(task.id);
                                 }}
-                                className="opacity-0 group-hover:opacity-100 transition-opacity ml-2 text-pencil-gray hover:text-stamp-red"
+                                className="opacity-0 group-hover:opacity-100 transition-opacity ml-2 text-pencil-gray hover:text-stamp-red min-w-[44px] min-h-[44px] flex items-center justify-center"
                                 title="Delete"
+                                type="button"
                               >
                                 ×
                               </button>

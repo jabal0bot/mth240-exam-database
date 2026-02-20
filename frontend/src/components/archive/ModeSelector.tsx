@@ -113,7 +113,7 @@ export default function ModeSelector({ activeMode, onModeChange }: ModeSelectorP
       animate="visible"
       variants={containerVariants}
     >
-      <div className="flex flex-col sm:flex-row gap-2 sm:gap-0">
+      <div className="flex flex-col sm:flex-row gap-1.5 sm:gap-0">
         {modes.map((mode, index) => {
           const isActive = activeMode === mode.id;
 
@@ -122,10 +122,10 @@ export default function ModeSelector({ activeMode, onModeChange }: ModeSelectorP
               key={mode.id}
               onClick={() => onModeChange(mode.id)}
               className={`
-                relative flex-1 flex items-center justify-center gap-3 px-4 py-4
-                font-condensed text-sm uppercase tracking-wide
+                relative flex-1 flex items-center justify-center gap-2 sm:gap-3 px-3 sm:px-4 py-3 sm:py-4
+                font-condensed text-xs sm:text-sm uppercase tracking-wide
                 transition-colors duration-300 ease-out
-                border-2
+                border-2 rounded-lg sm:rounded-none
                 ${isActive
                   ? 'bg-amber-500 text-ink-black border-transparent shadow-md'
                   : 'bg-transparent text-pencil-gray border-pencil-gray/30 hover:border-pencil-gray/60 hover:bg-paper-aged/30'
@@ -149,8 +149,11 @@ export default function ModeSelector({ activeMode, onModeChange }: ModeSelectorP
               </motion.span>
 
               {/* Label */}
-              <span className={`whitespace-nowrap ${isActive ? 'opacity-100' : 'opacity-50'}`}>
+              <span className={`whitespace-nowrap hidden sm:inline ${isActive ? 'opacity-100' : 'opacity-50'}`}>
                 {mode.label}
+              </span>
+              <span className={`whitespace-nowrap sm:hidden ${isActive ? 'opacity-100' : 'opacity-50'}`}>
+                {mode.label.split(' ')[0]}
               </span>
 
               {/* Active indicator dot */}

@@ -119,7 +119,7 @@ export default function LoginPage() {
                 }}
                 onFocus={() => setFocusedField('email')}
                 onBlur={() => setFocusedField(null)}
-                className="w-full bg-transparent border-b border-ink-black/20 py-2.5 pr-8 text-ink-black font-mono text-sm placeholder:text-ink-muted/50 focus:outline-none focus:border-b-gold transition-all duration-200"
+                className="w-full bg-transparent border-b-2 border-ink-black/20 py-2.5 pr-8 text-ink-black font-mono text-sm placeholder:text-ink-muted/50 focus:outline-none focus:border-b-gold focus:ring-1 focus:ring-gold/30 transition-all duration-200"
                 placeholder="name@institution.edu"
                 autoComplete="email"
               />
@@ -158,7 +158,7 @@ export default function LoginPage() {
                 }}
                 onFocus={() => setFocusedField('password')}
                 onBlur={() => setFocusedField(null)}
-                className="w-full bg-transparent border-b border-ink-black/20 py-2.5 pr-8 text-ink-black font-mono text-sm placeholder:text-ink-muted/50 focus:outline-none focus:border-b-gold transition-all duration-200"
+                className="w-full bg-transparent border-b-2 border-ink-black/20 py-2.5 pr-8 text-ink-black font-mono text-sm placeholder:text-ink-muted/50 focus:outline-none focus:border-b-gold focus:ring-1 focus:ring-gold/30 transition-all duration-200"
                 placeholder="••••••••••••"
                 autoComplete="current-password"
               />

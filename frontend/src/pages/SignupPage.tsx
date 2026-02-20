@@ -161,7 +161,7 @@ export default function SignupPage() {
                 }}
                 onFocus={() => setFocusedField('name')}
                 onBlur={() => setFocusedField(null)}
-                className="w-full bg-transparent border-b border-ink-black/20 py-2.5 pr-8 text-ink-black font-mono text-sm placeholder:text-ink-muted/50 focus:outline-none focus:border-b-gold transition-all duration-200"
+                className="w-full bg-transparent border-b-2 border-ink-black/20 py-2.5 pr-8 text-ink-black font-mono text-sm placeholder:text-ink-muted/50 focus:outline-none focus:border-b-gold focus:ring-1 focus:ring-gold/30 transition-all duration-200"
                 placeholder="Dr. Eleanor Ainsworth"
                 autoComplete="name"
               />
@@ -194,7 +194,7 @@ export default function SignupPage() {
                 }}
                 onFocus={() => setFocusedField('email')}
                 onBlur={() => setFocusedField(null)}
-                className="w-full bg-transparent border-b border-ink-black/20 py-2.5 pr-8 text-ink-black font-mono text-sm placeholder:text-ink-muted/50 focus:outline-none focus:border-b-gold transition-all duration-200"
+                className="w-full bg-transparent border-b-2 border-ink-black/20 py-2.5 pr-8 text-ink-black font-mono text-sm placeholder:text-ink-muted/50 focus:outline-none focus:border-b-gold focus:ring-1 focus:ring-gold/30 transition-all duration-200"
                 placeholder="name@institution.edu"
                 autoComplete="email"
               />
@@ -228,7 +228,7 @@ export default function SignupPage() {
                 }}
                 onFocus={() => setFocusedField('password')}
                 onBlur={() => setFocusedField(null)}
-                className="w-full bg-transparent border-b border-ink-black/20 py-2.5 pr-8 text-ink-black font-mono text-sm placeholder:text-ink-muted/50 focus:outline-none focus:border-b-gold transition-all duration-200"
+                className="w-full bg-transparent border-b-2 border-ink-black/20 py-2.5 pr-8 text-ink-black font-mono text-sm placeholder:text-ink-muted/50 focus:outline-none focus:border-b-gold focus:ring-1 focus:ring-gold/30 transition-all duration-200"
                 placeholder="••••••••••••"
                 autoComplete="new-password"
               />
@@ -331,7 +331,7 @@ export default function SignupPage() {
                   setVerificationCode(e.target.value.replace(/\D/g, '').slice(0, 6));
                   setError(null);
                 }}
-                className="w-full bg-transparent border-b border-ink-black/20 py-2.5 text-ink-black font-mono text-sm placeholder:text-ink-muted/50 focus:outline-none focus:border-b-gold transition-all duration-200 tracking-[0.25em]"
+                className="w-full bg-transparent border-b-2 border-ink-black/20 py-2.5 text-ink-black font-mono text-sm placeholder:text-ink-muted/50 focus:outline-none focus:border-b-gold focus:ring-1 focus:ring-gold/30 transition-all duration-200 tracking-[0.25em]"
                 placeholder="000000"
                 maxLength={6}
               />

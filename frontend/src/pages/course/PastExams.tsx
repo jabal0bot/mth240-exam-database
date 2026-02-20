@@ -434,7 +434,7 @@ export default function PastExams() {
             </button>
 
             {/* Question Navigator */}
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1 overflow-x-auto max-w-[50vw] sm:max-w-none px-1 py-1">
               {activeSession.questions.map((q, idx) => (
                 <button
                   key={q.id}

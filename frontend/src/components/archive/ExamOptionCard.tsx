@@ -136,8 +136,11 @@ export default function ExamOptionCard({
               </h3>
               <motion.span
                 className={`
-                  font-mono text-xs px-2 py-1 rounded flex-shrink-0
-                  ${hasEnoughCredits ? 'bg-stamp-red/10 text-stamp-red' : 'bg-pencil-gray/20 text-pencil-gray'}
+                  font-mono text-xs px-2 py-1 rounded flex-shrink-0 font-semibold
+                  ${hasEnoughCredits
+                    ? 'bg-stamp-red text-paper-cream shadow-sm'
+                    : 'bg-pencil-gray/30 text-ink-black border border-pencil-gray/40'
+                }
                 `}
                 whileHover={{ scale: 1.05 }}
                 transition={{ type: 'spring', stiffness: 400 }}
