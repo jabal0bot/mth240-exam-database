@@ -1,12 +1,23 @@
 import { useEffect, useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { Menu, X } from 'lucide-react';
+import { Menu, X, Gift } from 'lucide-react';
 import { Logo } from '../components/Logo';
 
 export default function Navigation() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const rafId = useRef<number | undefined>(undefined);
+
+  // Promo banner for signup bonus
+  const PromoBanner = () => (
+    <div className="bg-gradient-to-r from-green-600 to-green-700 text-white py-2 px-4 text-center">
+      <p className="font-sans text-sm">
+        <Gift className="w-4 h-4 inline mr-2" />
+        <span className="font-medium">First week special:</span> Get 10 free credits & free analysis! 
+        <Link to="/signup" className="underline ml-2 font-bold hover:text-green-100">Sign up now</Link>
+      </p>
+    </div>
+  );
 
   useEffect(() => {
     const handleScroll = () => {

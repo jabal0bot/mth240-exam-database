@@ -1973,11 +1973,17 @@ app.post('/api/auth/register', requireTrustedOrigin, async (c) => {
     }
   }
 
+  // First week signup bonus: 10 credits instead of 5
+  const SIGNUP_CREDITS = 10;
+
   await c.env.DB.prepare(
     'INSERT INTO users (id, email, password_hash, credits, plan, monthly_credits, has_unlimited, unlimited_until, credits_reset_at, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
   )
-    .bind(userId, email, pending.password_hash, 5, 'free', 5, 0, null, creditsResetAt, createdAt, createdAt)
+    .bind(userId, email, pending.password_hash, SIGNUP_CREDITS, 'free', SIGNUP_CREDITS, 0, null, creditsResetAt, createdAt, createdAt)
     .run();
+
+  // Log the signup credit grant
+  await logCreditTransaction(c.env.DB, userId, SIGNUP_CREDITS, 'initial_signup', `Welcome bonus - ${SIGNUP_CREDITS} free credits`);
 
   // Handle referral: create record and award credits to referrer
   if (referrerId) {
@@ -3526,7 +3532,15 @@ app.get('/api/courses', async (c) => {
   return c.json({ courses: courses.results ?? [] });
 });
 
-// Analysis (costs 2 credits) - Uses real DB-derived data
+// Analysis (costs 2 credits, free for first week) - Uses real DB-derived data
+const isFirstWeekUser = (createdAt: number | string | null): boolean => {
+  if (!createdAt) return false;
+  const createdTs = typeof createdAt === 'string' ? new Date(createdAt).getTime() / 1000 : createdAt;
+  const now = nowTs();
+  const weekInSeconds = 7 * 24 * 3600;
+  return (now - createdTs) < weekInSeconds;
+};
+
 app.get('/api/courses/:id/analysis', requireAuth, async (c) => {
   const userId = c.get('userId') as string;
   const courseId = c.req.param('id');
@@ -3534,13 +3548,20 @@ app.get('/api/courses/:id/analysis', requireAuth, async (c) => {
   const user = await ensureMonthlyCredits(db, userId);
   if (!user) return c.json({ error: 'Not found' }, 404);
 
-  const entitlementGate = assertEntitled(c, user, {
-    creditsNeeded: 2,
-    action: 'analysis',
-  });
-  if (entitlementGate) return entitlementGate;
+  // Check if user is in first week (free analysis)
+  const userCreatedAt = user.created_at;
+  const isFirstWeek = isFirstWeekUser(userCreatedAt);
 
-  const shouldCharge = !isUnlimitedPlan(user);
+  // Skip credit check for first week users
+  if (!isFirstWeek) {
+    const entitlementGate = assertEntitled(c, user, {
+      creditsNeeded: 2,
+      action: 'analysis',
+    });
+    if (entitlementGate) return entitlementGate;
+  }
+
+  const shouldCharge = !isUnlimitedPlan(user) && !isFirstWeek;
   let chargeResult: CreditChargeResult | null = null;
   if (shouldCharge) {
     chargeResult = await chargeCredits(db, userId, 2, 'analysis_view', 'Exam analysis');
@@ -3622,6 +3643,7 @@ app.get('/api/courses/:id/analysis', requireAuth, async (c) => {
     return c.json({
       credits_deducted: shouldCharge ? 2 : 0,
       credits_remaining: shouldCharge ? chargeResult?.creditsRemaining ?? null : null,
+      first_week_promo: isFirstWeek,
       analysis: {
         topic_distribution: topicDistributionWithPct.slice(0, 6),
         difficulty_distribution: difficultyDistribution,
