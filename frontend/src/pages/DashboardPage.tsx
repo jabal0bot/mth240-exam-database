@@ -29,6 +29,8 @@ interface UserResponse {
   readonly email: string;
   readonly name?: string;
   readonly plan: 'free' | 'starter' | 'unlimited';
+  readonly credits: number;
+  readonly created_at: string;
 }
 
 interface UserStats {
@@ -726,6 +728,7 @@ export default function DashboardPage() {
         userName={state.user?.name}
         userEmail={state.user?.email}
         plan={state.user?.plan}
+        credits={state.user?.credits}
       />
 
       <main className="flex-grow max-w-7xl mx-auto w-full px-6 py-8">
