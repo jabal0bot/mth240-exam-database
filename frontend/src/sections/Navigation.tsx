@@ -45,7 +45,9 @@ export default function Navigation() {
   };
 
   return (
-    <nav
+    <>
+      <PromoBanner />
+      <nav
       className={`fixed top-0 left-0 right-0 z-[100] transition-all duration-300 ${
         scrolled
           ? 'bg-paper-cream/95 border-b border-pencil-gray/20 shadow-sm'
@@ -154,5 +156,6 @@ export default function Navigation() {
         </div>
       )}
     </nav>
+    </>
   );
 }
