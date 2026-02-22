@@ -1025,6 +1025,12 @@ const chargeCredits = async (
   type: string,
   description: string
 ): Promise<CreditChargeResult> => {
+  // Skip charging for unlimited users
+  const userCheck = await db.prepare('SELECT has_unlimited FROM users WHERE id = ?').bind(userId).first<{ has_unlimited: number }>();
+  if (userCheck?.has_unlimited) {
+    return { ok: true, transactionId: crypto.randomUUID(), creditsRemaining: 999999 };
+  }
+
   if (amount <= 0) {
     const current = await db.prepare('SELECT credits FROM users WHERE id = ?').bind(userId).first<{ credits: number }>();
     return { ok: true, transactionId: crypto.randomUUID(), creditsRemaining: current?.credits ?? 0 };
