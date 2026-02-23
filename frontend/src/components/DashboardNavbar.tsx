@@ -118,7 +118,7 @@ export default function DashboardNavbar({
 
           {isAdmin && (
             <Link
-              to="/arkived-slfg"
+              to="/admin"
               className="inline-flex items-center gap-1.5 px-2.5 py-1.5 border border-blueprint-navy/25 bg-paper-aged text-blueprint-navy hover:bg-blueprint-navy/5 transition-colors font-mono text-[10px] uppercase tracking-widest"
             >
               Admin

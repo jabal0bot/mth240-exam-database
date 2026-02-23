@@ -762,7 +762,7 @@ export default function DashboardPage() {
         {state.user?.is_admin && (
           <section className="mb-6">
             <Link
-              to="/arkived-slfg"
+              to="/admin"
               className="group flex items-center justify-between gap-3 bg-paper-aged border border-blueprint-navy/25 hover:border-blueprint-navy/45 px-4 py-3 transition-colors"
             >
               <div>

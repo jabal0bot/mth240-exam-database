@@ -1,7 +1,7 @@
 # Codex Improvements
 
 ## Scope
-- Admin dashboard implementation (`/arkived-slfg`) and supporting API contracts.
+- Admin dashboard implementation (`/admin`) and supporting API contracts.
 - Mastery-phase content integrity across techniques and patterns.
 - Midterm quiz integrity and question-library content validation coverage.
 

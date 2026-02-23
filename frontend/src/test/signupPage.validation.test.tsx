@@ -38,7 +38,7 @@ describe('SignupPage password validation', () => {
       target: { value: 'password' },
     });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Request Clearance' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Send Verification Code' }));
 
     expect(apiPostSpy).not.toHaveBeenCalled();
     expect(

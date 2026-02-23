@@ -28,16 +28,16 @@ export default function AdminLayout() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   const navItems: NavItem[] = [
-    { path: '/arkived-slfg', label: 'Overview', icon: LayoutDashboard },
-    { path: '/arkived-slfg/users', label: 'Users', icon: Users },
-    { path: '/arkived-slfg/contact-forms', label: 'Contact Forms', icon: Mail },
-    { path: '/arkived-slfg/analytics', label: 'Analytics', icon: BarChart3 },
-    { path: '/arkived-slfg/content', label: 'Content', icon: FileText },
-    { path: '/arkived-slfg/system', label: 'System', icon: Settings },
+    { path: '/admin', label: 'Overview', icon: LayoutDashboard },
+    { path: '/admin/users', label: 'Users', icon: Users },
+    { path: '/admin/contact-forms', label: 'Contact Forms', icon: Mail },
+    { path: '/admin/analytics', label: 'Analytics', icon: BarChart3 },
+    { path: '/admin/content', label: 'Content', icon: FileText },
+    { path: '/admin/system', label: 'System', icon: Settings },
   ];
 
   const isActive = (path: string) => {
-    if (path === '/arkived-slfg') {
+    if (path === '/admin') {
       return location.pathname === path;
     }
     return location.pathname.startsWith(path);
@@ -49,27 +49,27 @@ export default function AdminLayout() {
   };
 
   return (
-    <div className="min-h-screen flex bg-paper-cream">
+    <div className="min-h-screen flex bg-paper-cream graph-paper-bg">
       {/* Desktop Sidebar */}
-      <aside className="hidden h-screen w-64 shrink-0 sticky top-0 bg-paper-aged border-r border-ink-black/10 lg:flex lg:flex-col">
-        <div className="p-6 border-b border-ink-black/10">
-          <div className="flex items-center gap-2 mb-4">
-            <Shield className="w-5 h-5 text-stamp-red" />
-            <span className="font-mono text-xs font-bold text-stamp-red uppercase tracking-wider">
+      <aside className="hidden h-screen w-72 shrink-0 sticky top-0 bg-paper-aged/95 backdrop-blur border-r border-blueprint-navy/15 lg:flex lg:flex-col shadow-[4px_0_24px_rgba(30,58,95,0.08)]">
+        <div className="p-6 border-b border-blueprint-navy/10">
+          <div className="inline-flex items-center gap-2 mb-4 px-3 py-1.5 border border-stamp-red/25 bg-stamp-red/5">
+            <Shield className="w-4 h-4 text-stamp-red" />
+            <span className="font-mono text-[10px] font-bold text-stamp-red uppercase tracking-[0.16em]">
               Admin
             </span>
           </div>
           <Link
             to="/dashboard"
-            className="flex items-center gap-2 text-ink-muted hover:text-ink-black transition-colors"
+            className="inline-flex items-center gap-2 text-ink-muted hover:text-blueprint-navy transition-colors"
           >
             <ChevronLeft className="w-4 h-4" />
             <span className="font-sans text-sm">Back to Dashboard</span>
           </Link>
-          <h2 className="font-serif font-semibold text-ink-black text-xl mt-4">
+          <h2 className="font-serif font-semibold text-ink-black text-2xl mt-4">
             Arkived Admin
           </h2>
-          <p className="font-mono text-[10px] text-ink-muted uppercase tracking-wider mt-1">
+          <p className="font-mono text-[10px] text-ink-muted uppercase tracking-[0.16em] mt-1">
             Platform Management
           </p>
         </div>
@@ -83,10 +83,10 @@ export default function AdminLayout() {
                 <li key={item.path}>
                   <Link
                     to={item.path}
-                    className={`flex items-center gap-3 px-3 py-2.5 text-sm font-medium transition-all ${
+                    className={`flex items-center gap-3 rounded-sm px-3 py-2.5 text-sm font-medium transition-all ${
                       active
-                        ? 'bg-blueprint-navy text-paper-cream shadow-sm'
-                        : 'text-ink-muted hover:bg-ink-black/5 hover:text-ink-black'
+                        ? 'bg-blueprint-navy text-paper-cream shadow-[0_6px_18px_rgba(30,58,95,0.25)]'
+                        : 'text-ink-muted hover:bg-blueprint-navy/5 hover:text-ink-black'
                     }`}
                   >
                     <Icon className="w-4 h-4" />
@@ -98,9 +98,9 @@ export default function AdminLayout() {
           </ul>
         </nav>
 
-        <div className="p-4 border-t border-ink-black/10">
-          <div className="flex items-center gap-3 mb-4 px-3 py-2 bg-paper-cream/50">
-            <div className="w-8 h-8 rounded-full bg-blueprint-navy/10 flex items-center justify-center">
+        <div className="p-4 border-t border-blueprint-navy/10">
+          <div className="flex items-center gap-3 mb-4 rounded-sm border border-blueprint-navy/15 px-3 py-2 bg-paper-cream/80">
+            <div className="w-8 h-8 rounded-full bg-blueprint-navy/10 border border-blueprint-navy/20 flex items-center justify-center">
               <span className="font-mono text-xs font-bold text-blueprint-navy">
                 {user?.email?.charAt(0).toUpperCase() || 'A'}
               </span>
@@ -117,7 +117,7 @@ export default function AdminLayout() {
 
           <button
             onClick={handleLogout}
-            className="w-full flex items-center gap-3 px-3 py-2 text-sm text-ink-muted hover:text-stamp-red hover:bg-stamp-red/5 transition-colors"
+            className="w-full flex items-center gap-3 rounded-sm px-3 py-2 text-sm text-ink-muted hover:text-stamp-red hover:bg-stamp-red/5 transition-colors"
           >
             <LogOut className="w-4 h-4" />
             Sign out
@@ -128,11 +128,11 @@ export default function AdminLayout() {
       {/* Main Content Area */}
       <div className="flex-1 min-w-0">
         {/* Mobile Header */}
-        <header className="lg:hidden sticky top-0 z-40 border-b border-ink-black/10 bg-paper-aged/95 backdrop-blur">
+        <header className="lg:hidden sticky top-0 z-40 border-b border-blueprint-navy/10 bg-paper-aged/95 backdrop-blur">
           <div className="flex items-center justify-between gap-2 px-4 py-3">
             <button
               onClick={() => setMobileNavOpen((prev) => !prev)}
-              className="shrink-0 rounded border border-ink-black/20 bg-paper-cream p-2 text-ink-muted"
+              className="shrink-0 rounded-sm border border-blueprint-navy/25 bg-paper-cream p-2 text-ink-muted"
               aria-label={mobileNavOpen ? 'Close navigation' : 'Open navigation'}
             >
               {mobileNavOpen ? (
@@ -151,7 +151,7 @@ export default function AdminLayout() {
 
             <Link
               to="/dashboard"
-              className="shrink-0 rounded border border-ink-black/20 bg-paper-cream px-3 py-1.5 font-mono text-xs text-ink-muted"
+              className="shrink-0 rounded-sm border border-blueprint-navy/25 bg-paper-cream px-3 py-1.5 font-mono text-xs text-ink-muted"
             >
               Exit
             </Link>
@@ -159,8 +159,10 @@ export default function AdminLayout() {
         </header>
 
         {/* Page Content */}
-        <main className="min-h-screen bg-paper-cream">
-          <Outlet />
+        <main className="min-h-screen bg-transparent">
+          <div className="mx-auto max-w-[1400px] px-4 py-4 md:px-6 md:py-6 lg:px-8 lg:py-8">
+            <Outlet />
+          </div>
         </main>
       </div>
 
@@ -172,8 +174,8 @@ export default function AdminLayout() {
             className="absolute inset-0 bg-ink-black/35"
             aria-label="Close navigation overlay"
           />
-          <aside className="relative h-full w-[78vw] max-w-[320px] bg-paper-aged border-r border-ink-black/10 flex flex-col">
-            <div className="p-5 border-b border-ink-black/10">
+          <aside className="relative h-full w-[78vw] max-w-[320px] bg-paper-aged border-r border-blueprint-navy/10 flex flex-col shadow-[8px_0_28px_rgba(30,58,95,0.2)]">
+            <div className="p-5 border-b border-blueprint-navy/10">
               <div className="flex items-center justify-between gap-3 mb-3">
                 <div className="flex items-center gap-2">
                   <Shield className="w-5 h-5 text-stamp-red" />
@@ -184,7 +186,7 @@ export default function AdminLayout() {
                 <button
                   type="button"
                   onClick={() => setMobileNavOpen(false)}
-                  className="shrink-0 rounded border border-ink-black/20 bg-paper-cream p-2 text-ink-muted"
+                  className="shrink-0 rounded-sm border border-blueprint-navy/25 bg-paper-cream p-2 text-ink-muted"
                 >
                   <X className="h-5 w-5" />
                 </button>
@@ -204,10 +206,10 @@ export default function AdminLayout() {
                       <Link
                         to={item.path}
                         onClick={() => setMobileNavOpen(false)}
-                        className={`flex items-center gap-3 px-3 py-2.5 text-sm font-medium transition-all ${
+                        className={`flex items-center gap-3 rounded-sm px-3 py-2.5 text-sm font-medium transition-all ${
                           active
                             ? 'bg-blueprint-navy text-paper-cream'
-                            : 'text-ink-muted hover:bg-ink-black/5 hover:text-ink-black'
+                            : 'text-ink-muted hover:bg-blueprint-navy/5 hover:text-ink-black'
                         }`}
                       >
                         <Icon className="w-4 h-4" />

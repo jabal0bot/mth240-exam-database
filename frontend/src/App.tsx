@@ -143,7 +143,7 @@ function App() {
 
         {/* Admin routes */}
         <Route
-          path="/arkived-slfg"
+          path="/admin"
           element={
             <ProtectedAdminRoute>
               <AdminLayout />

@@ -29,6 +29,21 @@ Includes:
 - Normalizes `exam_questions.exam_id` to canonical IDs derived from question IDs
 - Inserts any missing canonical `exams` rows and cleans unused legacy exam rows
 
+### 003_runtime_schema_tables.sql
+**Date**: 2026-02-23
+**Description**: Moves runtime-created schema to migrations for production consistency.
+
+Includes:
+- `pattern_workbench_patterns`
+- `user_technique_mastery`
+- `user_midterms`
+- `feature_usage`
+- `password_reset_tokens`
+- `password_change_codes`
+- `signup_verification_codes`
+- `login_rate_limits`
+- `referrals`
+
 ## Running Migrations
 
 ### Local Development
@@ -48,27 +63,10 @@ sqlite3 local.db < ./worker/migrations/001_admin_dashboard_schema.sql
 wrangler d1 migrations apply arkived-db
 ```
 
-## Automatic Migration
+## Runtime Safety Net
 
-The worker automatically runs migrations on startup via the `initializeDatabase()` function in `src/index.ts`. This ensures:
-
-1. New databases get all columns in CREATE TABLE statements
-2. Existing databases get ALTER TABLE statements to add missing columns
-3. No downtime or manual intervention required
-
-## Migration Pattern
-
-Following the existing codebase pattern, migrations are handled via try/catch blocks:
-
-```typescript
-try {
-  await runSql(`ALTER TABLE table_name ADD COLUMN column_name TYPE`);
-} catch {
-  // Column likely already exists
-}
-```
-
-This approach is idempotent - it can be run multiple times safely.
+Schema bootstrap logic is centralized in `/Users/muadhsambul/exam-prep-platform/worker/src/db/runtimeSchema.ts`.
+The `/init` endpoint calls `initializeDatabase()` from that module for emergency/manual bootstrap, while standard deployments should use D1 migrations.
 
 ## Schema Validation
 

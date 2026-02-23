@@ -1,27 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { loadStripe, type Stripe } from '@stripe/stripe-js';
-import {
-  Elements,
-  PaymentElement,
-  useStripe,
-  useElements,
-} from '@stripe/react-stripe-js';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, CreditCard, AlertCircle, FileText, Calendar, CheckCircle, Ban } from 'lucide-react';
+import { X, AlertCircle, FileText, Calendar, CheckCircle, Ban, ExternalLink } from 'lucide-react';
 import { apiGet, apiPost, ApiError } from '../lib/api';
 import { EASING, DURATION } from '../lib/animations';
-
-const STRIPE_PUBLISHABLE_KEY = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY || '';
-
-let stripePromise: Promise<Stripe | null> | null = null;
-
-const getStripe = () => {
-  if (!stripePromise && STRIPE_PUBLISHABLE_KEY) {
-    stripePromise = loadStripe(STRIPE_PUBLISHABLE_KEY);
-  }
-  return stripePromise;
-};
 
 interface Subscription {
   id: string;
@@ -47,119 +29,22 @@ interface Invoice {
   hosted_url?: string;
 }
 
-type PortalView = 'overview' | 'payment-method' | 'invoices' | 'cancel-confirm';
+type PortalView = 'overview' | 'invoices' | 'cancel-confirm';
 
-// Payment Method Update Form
-function PaymentMethodForm({ onSuccess, onCancel }: { onSuccess: () => void; onCancel: () => void }) {
-  const stripe = useStripe();
-  const elements = useElements();
-  const [isProcessing, setIsProcessing] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [isReady, setIsReady] = useState(false);
+type ApiErrorPayload = {
+  error_code?: string;
+};
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!stripe || !elements) return;
-
-    setIsProcessing(true);
-    setError(null);
-
-    try {
-      const { error: submitError } = await stripe.confirmSetup({
-        elements,
-        confirmParams: { return_url: window.location.href },
-        redirect: 'if_required',
-      });
-
-      if (submitError) {
-        throw new Error(submitError.message);
-      }
-
-      onSuccess();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to update payment method');
-      setIsProcessing(false);
-    }
-  };
-
-  return (
-    <form onSubmit={handleSubmit} className="space-y-5">
-      <div className="space-y-3">
-        <label className="font-condensed text-[11px] uppercase tracking-[0.16em] text-blueprint-navy flex items-center gap-2">
-          <CreditCard className="w-4 h-4" />
-          New Payment Method
-        </label>
-        <div className="bg-white p-1">
-          <PaymentElement
-            onReady={() => setIsReady(true)}
-            options={{ layout: 'tabs' }}
-          />
-        </div>
-      </div>
-
-      <AnimatePresence>
-        {error && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            className="flex items-start gap-2 border-l-4 border-stamp-red bg-stamp-red/5 px-3 py-2 text-stamp-red text-sm"
-          >
-            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-            <span>{error}</span>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      <div className="flex gap-3 pt-2">
-        <motion.button
-          type="button"
-          onClick={onCancel}
-          disabled={isProcessing}
-          className="flex-1 py-3 border border-pencil-gray/30 bg-white font-condensed text-xs uppercase tracking-widest text-pencil-gray hover:border-pencil-gray/50 hover:bg-paper-cream transition-colors disabled:opacity-50"
-          whileHover={{ scale: 1.02 }}
-          whileTap={{ scale: 0.98 }}
-        >
-          Back
-        </motion.button>
-        <motion.button
-          type="submit"
-          disabled={!stripe || !isReady || isProcessing}
-          className="flex-1 py-3 bg-blueprint-navy text-paper-cream font-condensed text-xs uppercase tracking-widest hover:bg-ink-black transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-          whileHover={!isProcessing ? { scale: 1.02 } : {}}
-          whileTap={!isProcessing ? { scale: 0.98 } : {}}
-        >
-          {isProcessing ? (
-            <>
-              <motion.span
-                animate={{ rotate: 360 }}
-                transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
-                className="inline-block w-4 h-4 border-2 border-current border-t-transparent rounded-full"
-              />
-              Updating...
-            </>
-          ) : (
-            'Update Payment Method'
-          )}
-        </motion.button>
-      </div>
-    </form>
-  );
-}
-
-// Overview View
 function OverviewView({
   subscription,
-  onUpdatePayment,
+  onManageBilling,
   onViewInvoices,
   onCancel,
-  canUpdatePayment,
 }: {
   subscription: Subscription;
-  onUpdatePayment: () => void;
+  onManageBilling: () => void;
   onViewInvoices: () => void;
   onCancel: () => void;
-  canUpdatePayment: boolean;
 }) {
   const renewalDate = new Date(subscription.current_period_end * 1000).toLocaleDateString('en-US', {
     month: 'long',
@@ -172,7 +57,6 @@ function OverviewView({
 
   return (
     <div className="space-y-6">
-      {/* Status Card */}
       <div className={`border-l-4 p-4 ${isActive ? 'border-archive-green bg-archive-green/5' : isCanceling ? 'border-highlighter-yellow bg-highlighter-yellow/10' : 'border-stamp-red bg-stamp-red/5'}`}>
         <div className="flex items-center gap-2 mb-1">
           {isActive ? (
@@ -190,12 +74,11 @@ function OverviewView({
           {isActive
             ? `Your ${subscription.plan_name} plan renews on ${renewalDate}`
             : isCanceling
-            ? `Your access ends on ${renewalDate}. You won't be charged again.`
-            : 'Your subscription has ended.'}
+              ? `Your access ends on ${renewalDate}. You won't be charged again.`
+              : 'Your subscription has ended.'}
         </p>
       </div>
 
-      {/* Plan Details */}
       <div className="bg-white p-4 border border-pencil-gray/15">
         <div className="flex items-center justify-between mb-3">
           <span className="font-condensed text-[11px] uppercase tracking-[0.14em] text-pencil-gray">Plan</span>
@@ -213,17 +96,15 @@ function OverviewView({
         </div>
       </div>
 
-      {/* Actions */}
       <div className="space-y-3">
         <motion.button
-          onClick={onUpdatePayment}
-          disabled={!isActive || !canUpdatePayment}
-          className="w-full py-3 bg-white border border-blueprint-navy text-blueprint-navy font-condensed text-xs uppercase tracking-widest hover:bg-blueprint-navy/5 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-          whileHover={isActive && canUpdatePayment ? { scale: 1.02 } : {}}
-          whileTap={isActive && canUpdatePayment ? { scale: 0.98 } : {}}
+          onClick={onManageBilling}
+          className="w-full py-3 bg-blueprint-navy text-paper-cream font-condensed text-xs uppercase tracking-widest hover:bg-ink-black transition-colors flex items-center justify-center gap-2"
+          whileHover={{ scale: 1.02 }}
+          whileTap={{ scale: 0.98 }}
         >
-          <CreditCard className="w-4 h-4" />
-          {canUpdatePayment ? 'Update Payment Method' : 'Payment Update Unavailable'}
+          <ExternalLink className="w-4 h-4" />
+          Manage In Stripe
         </motion.button>
 
         <motion.button
@@ -250,7 +131,7 @@ function OverviewView({
 
         {subscription.cancel_at_period_end && (
           <p className="text-center text-xs text-pencil-gray mt-4">
-            Changed your mind? Contact support to reactivate.
+            Changed your mind? Open Stripe billing to reactivate.
           </p>
         )}
       </div>
@@ -258,7 +139,6 @@ function OverviewView({
   );
 }
 
-// Invoices View
 function InvoicesView({ invoices, onBack }: { invoices: Invoice[]; onBack: () => void }) {
   return (
     <div className="space-y-4">
@@ -316,7 +196,6 @@ function InvoicesView({ invoices, onBack }: { invoices: Invoice[]; onBack: () =>
   );
 }
 
-// Cancel Confirmation View
 function CancelConfirmView({
   subscription,
   onConfirm,
@@ -419,7 +298,6 @@ interface CustomerPortalProps {
   onClose: () => void;
 }
 
-
 export default function CustomerPortal({ isOpen, onClose }: CustomerPortalProps) {
   const [view, setView] = useState<PortalView>('overview');
   const [subscription, setSubscription] = useState<Subscription | null>(null);
@@ -428,19 +306,26 @@ export default function CustomerPortal({ isOpen, onClose }: CustomerPortalProps)
   const [isLoading, setIsLoading] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [clientSecret, setClientSecret] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [hasLoadedSubscription, setHasLoadedSubscription] = useState(false);
 
+  const resetFeedback = useCallback(() => {
+    setError(null);
+    setSuccessMessage(null);
+  }, []);
+
   const loadSubscription = useCallback(async () => {
     setIsLoading(true);
-    setError(null);
+    resetFeedback();
     try {
       const data = await apiGet<Subscription>('/api/stripe/subscription');
       setSubscription(data);
       setHasNoSubscription(false);
     } catch (err) {
-      if (err instanceof ApiError && err.status === 404) {
+      const errorCode = err instanceof ApiError && err.data && typeof err.data === 'object'
+        ? (err.data as ApiErrorPayload).error_code
+        : undefined;
+      if (err instanceof ApiError && (err.status === 404 || errorCode === 'no_active_subscription')) {
         setSubscription(null);
         setHasNoSubscription(true);
         setError(null);
@@ -450,9 +335,8 @@ export default function CustomerPortal({ isOpen, onClose }: CustomerPortalProps)
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [resetFeedback]);
 
-  // Load subscription data
   useEffect(() => {
     if (isOpen && !hasLoadedSubscription && !isLoading) {
       setHasLoadedSubscription(true);
@@ -460,7 +344,6 @@ export default function CustomerPortal({ isOpen, onClose }: CustomerPortalProps)
     }
   }, [hasLoadedSubscription, isLoading, isOpen, loadSubscription]);
 
-  // Reset state when closed
   useEffect(() => {
     if (!isOpen) {
       setView('overview');
@@ -468,20 +351,29 @@ export default function CustomerPortal({ isOpen, onClose }: CustomerPortalProps)
       setHasNoSubscription(false);
       setInvoices([]);
       setError(null);
-      setClientSecret(null);
       setSuccessMessage(null);
       setHasLoadedSubscription(false);
     }
   }, [isOpen]);
 
-  const handleUpdatePayment = async () => {
+  const handleManageBilling = async () => {
     setIsLoading(true);
+    resetFeedback();
     try {
-      const data = await apiPost<{ client_secret: string }>('/api/stripe/update-payment-method', {});
-      setClientSecret(data.client_secret);
-      setView('payment-method');
+      const data = await apiPost<{ url?: string }>('/api/stripe/customer-portal', {});
+      if (!data.url) {
+        throw new Error('Unable to open Stripe billing portal right now.');
+      }
+      window.location.assign(data.url);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to initialize');
+      const errorCode = err instanceof ApiError && err.data && typeof err.data === 'object'
+        ? (err.data as ApiErrorPayload).error_code
+        : undefined;
+      if (err instanceof ApiError && (err.status === 404 || errorCode === 'no_stripe_customer')) {
+        setHasNoSubscription(true);
+        setSubscription(null);
+      }
+      setError(err instanceof Error ? err.message : 'Failed to open billing portal');
     } finally {
       setIsLoading(false);
     }
@@ -489,6 +381,7 @@ export default function CustomerPortal({ isOpen, onClose }: CustomerPortalProps)
 
   const handleViewInvoices = async () => {
     setIsLoading(true);
+    resetFeedback();
     try {
       const data = await apiGet<{ invoices: Invoice[] }>('/api/stripe/invoices');
       setInvoices(data.invoices);
@@ -502,6 +395,7 @@ export default function CustomerPortal({ isOpen, onClose }: CustomerPortalProps)
 
   const handleCancelSubscription = async () => {
     setIsProcessing(true);
+    resetFeedback();
     try {
       await apiPost('/api/stripe/cancel-subscription', {});
       setSuccessMessage('Subscription canceled successfully');
@@ -514,15 +408,11 @@ export default function CustomerPortal({ isOpen, onClose }: CustomerPortalProps)
     }
   };
 
-  const stripe = getStripe();
-  const canUseEmbeddedPaymentForm = Boolean(STRIPE_PUBLISHABLE_KEY);
-
   return (
     <AnimatePresence>
       {isOpen && (
         <PortalModal onClose={onClose}>
           <div className="space-y-4">
-            {/* Header */}
             <div className="flex items-center justify-between pb-4 border-b-2 border-blueprint-navy/20">
               <div>
                 <p className="font-condensed text-[10px] uppercase tracking-[0.18em] text-blueprint-navy/70 mb-1">
@@ -530,7 +420,6 @@ export default function CustomerPortal({ isOpen, onClose }: CustomerPortalProps)
                 </p>
                 <h2 className="font-serif text-xl text-ink-black">
                   {view === 'overview' && 'Subscription'}
-                  {view === 'payment-method' && 'Update Payment'}
                   {view === 'invoices' && 'Invoice History'}
                   {view === 'cancel-confirm' && 'Cancel Subscription'}
                 </h2>
@@ -544,7 +433,6 @@ export default function CustomerPortal({ isOpen, onClose }: CustomerPortalProps)
               </button>
             </div>
 
-            {/* Success Message */}
             <AnimatePresence>
               {successMessage && (
                 <motion.div
@@ -559,7 +447,6 @@ export default function CustomerPortal({ isOpen, onClose }: CustomerPortalProps)
               )}
             </AnimatePresence>
 
-            {/* Error Display */}
             <AnimatePresence>
               {error && (
                 <motion.div
@@ -574,7 +461,6 @@ export default function CustomerPortal({ isOpen, onClose }: CustomerPortalProps)
               )}
             </AnimatePresence>
 
-            {/* Content */}
             {isLoading ? (
               <div className="flex flex-col items-center justify-center py-12 space-y-4">
                 <motion.span
@@ -587,94 +473,31 @@ export default function CustomerPortal({ isOpen, onClose }: CustomerPortalProps)
             ) : view === 'overview' && subscription ? (
               <OverviewView
                 subscription={subscription}
-                onUpdatePayment={handleUpdatePayment}
+                onManageBilling={handleManageBilling}
                 onViewInvoices={handleViewInvoices}
-                onCancel={() => setView('cancel-confirm')}
-                canUpdatePayment={canUseEmbeddedPaymentForm}
+                onCancel={() => {
+                  resetFeedback();
+                  setView('cancel-confirm');
+                }}
               />
             ) : view === 'overview' && hasNoSubscription ? (
               <NoSubscriptionView onClose={onClose} />
-            ) : view === 'payment-method' && clientSecret && canUseEmbeddedPaymentForm ? (
-              <Elements
-                stripe={stripe}
-                options={{
-                  clientSecret,
-                  appearance: {
-                    theme: 'stripe',
-                    variables: {
-                      colorPrimary: '#1E3A5F',
-                      colorBackground: '#FAF9F6',
-                      colorText: '#1A1A1A',
-                      colorDanger: '#C53030',
-                      fontFamily: 'system-ui, sans-serif',
-                      borderRadius: '0px',
-                      spacingUnit: '4px',
-                      fontSizeBase: '14px',
-                    },
-                    rules: {
-                      '.Input': {
-                        backgroundColor: '#FFFFFF',
-                        border: '1px solid rgba(30, 58, 95, 0.2)',
-                        boxShadow: 'none',
-                        padding: '12px',
-                      },
-                      '.Input:focus': { border: '2px solid #1E3A5F', outline: 'none' },
-                      '.Label': {
-                        fontSize: '12px',
-                        fontWeight: '500',
-                        letterSpacing: '0.05em',
-                        textTransform: 'uppercase',
-                        color: '#1E3A5F',
-                      },
-                      '.Tab': {
-                        backgroundColor: '#FAF9F6',
-                        border: '1px solid rgba(30, 58, 95, 0.15)',
-                        borderRadius: '0px',
-                      },
-                      '.Tab--selected': {
-                        backgroundColor: '#1E3A5F',
-                        color: '#F5F1E8',
-                        border: '1px solid #1E3A5F',
-                      },
-                    },
-                  },
-                }}
-              >
-                <PaymentMethodForm
-                  onSuccess={() => {
-                    setSuccessMessage('Payment method updated successfully');
-                    setView('overview');
-                    setClientSecret(null);
-                  }}
-                  onCancel={() => {
-                    setView('overview');
-                    setClientSecret(null);
-                  }}
-                />
-              </Elements>
-            ) : view === 'payment-method' && !canUseEmbeddedPaymentForm ? (
-              <div className="text-center py-8 space-y-3">
-                <div className="w-14 h-14 border-2 border-highlighter-yellow mx-auto flex items-center justify-center">
-                  <AlertCircle className="w-7 h-7 text-highlighter-yellow" />
-                </div>
-                <p className="font-serif text-lg text-ink-black">Payment Update Unavailable</p>
-                <p className="font-sans text-sm text-pencil-gray">
-                  Embedded payment updates are not configured in this environment.
-                </p>
-                <button
-                  onClick={() => setView('overview')}
-                  className="px-5 py-2 bg-blueprint-navy text-paper-cream font-condensed text-xs uppercase tracking-widest hover:bg-ink-black transition-colors"
-                >
-                  Back to Subscription
-                </button>
-              </div>
             ) : view === 'invoices' ? (
-              <InvoicesView invoices={invoices} onBack={() => setView('overview')} />
+              <InvoicesView
+                invoices={invoices}
+                onBack={() => {
+                  resetFeedback();
+                  setView('overview');
+                }}
+              />
             ) : view === 'cancel-confirm' && subscription ? (
               <CancelConfirmView
                 subscription={subscription}
                 onConfirm={handleCancelSubscription}
-                onCancel={() => setView('overview')}
+                onCancel={() => {
+                  resetFeedback();
+                  setView('overview');
+                }}
                 isProcessing={isProcessing}
               />
             ) : null}

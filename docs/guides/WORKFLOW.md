@@ -273,7 +273,7 @@ Create agent team to review this PR:
 | `/arkived:deepen-plan [file]` | Enhance plan with research |
 | `/arkived:triage` | Assess issue complexity |
 | `/arkived:lfg` | Quick start (brainstorm → plan → work) |
-| `/arkived:slfg` | Super LFG (with agent teams) |
+| `/admin` | Super LFG (with agent teams) |
 
 ---
 

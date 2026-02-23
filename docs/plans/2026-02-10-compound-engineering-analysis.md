@@ -97,7 +97,7 @@ The compound-engineering plugin is an AI-powered development toolkit implementin
 | Command | Description |
 |---------|-------------|
 | `/lfg` | Full autonomous engineering workflow (sequential) |
-| `/slfg` | Full autonomous workflow with swarm mode (parallel) |
+| `/admin` | Full autonomous workflow with swarm mode (parallel) |
 
 **LFG Workflow Steps:**
 1. `/ralph-wiggum:ralph-loop` - Autonomous completion check
@@ -227,7 +227,7 @@ Parallel Agents (run simultaneously):
 - If no: hands off to `/workflows:plan`
 
 ### 3. Swarm Mode in SLFG
-**Command:** `/slfg` (Swarm LFG)
+**Command:** `/admin` (Swarm LFG)
 **Difference from LFG:** Uses swarm mode during work phase
 **Implementation:** Parallel agent execution via TeammateTool pattern
 **Benefit:** Faster execution by working on independent tasks simultaneously

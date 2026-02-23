@@ -15,9 +15,8 @@ import {
   Zap,
 } from 'lucide-react';
 import DashboardNavbar from '../components/DashboardNavbar';
-import EmbeddedCheckout from '../components/EmbeddedCheckout';
 import { EASING, DURATION } from '../lib/animations';
-import { apiGet } from '../lib/api';
+import { apiGet, apiPost } from '../lib/api';
 
 type PlanId = 'free' | 'starter' | 'unlimited';
 
@@ -192,7 +191,6 @@ export default function UpgradePage() {
   const [selectedTier, setSelectedTier] = useState<PlanId | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [openFaq, setOpenFaq] = useState<number | null>(null);
-  const [showCheckout, setShowCheckout] = useState(false);
 
   useEffect(() => {
     const load = async () => {
@@ -212,14 +210,19 @@ export default function UpgradePage() {
 
     setSelectedTier(tierId);
     setError(null);
-
-    // Show embedded checkout modal
-    setShowCheckout(true);
-  };
-
-  const handleCheckoutClose = () => {
-    setShowCheckout(false);
-    setSelectedTier(null);
+    try {
+      const response = await apiPost<{ checkout_url?: string; error?: string }>(
+        '/api/stripe/create-checkout',
+        { plan: tierId }
+      );
+      if (!response.checkout_url) {
+        throw new Error(response.error || 'No checkout URL received');
+      }
+      window.location.assign(response.checkout_url);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to start checkout.');
+      setSelectedTier(null);
+    }
   };
 
   return (
@@ -252,7 +255,7 @@ export default function UpgradePage() {
                   Study at Your Pace
                 </h1>
                 <p className="font-sans text-pencil-gray mt-2 max-w-xl">
-                  Choose your access level. All plans include unlimited access to the full content library and automatically renew.
+                  Choose your access level. Paid plans unlock the full library, and billing runs monthly through Stripe.
                 </p>
                 <p className="font-sans text-xs text-blueprint-navy/70 italic mt-2">
                   Unlimited costs less than a shawarma and saves hours of exam-prep grind.
@@ -398,7 +401,7 @@ export default function UpgradePage() {
                 {/* CTA Button - Enhanced */}
                 <motion.button
                   onClick={() => plan.id !== 'free' && handleSubscribe(plan.id)}
-                  disabled={isCurrent || showCheckout || plan.id === 'free'}
+                  disabled={isCurrent || selectedTier !== null || plan.id === 'free'}
                   className={`w-full mt-auto py-3 font-condensed text-xs uppercase tracking-widest transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 group ${
                     plan.cta.primary
                       ? 'bg-blueprint-navy text-paper-cream hover:bg-ink-black'
@@ -406,10 +409,10 @@ export default function UpgradePage() {
                         ? 'border border-blueprint-navy/30 bg-blueprint-navy/5 text-blueprint-navy'
                         : 'border border-blueprint-navy/40 text-blueprint-navy hover:bg-blueprint-navy hover:text-paper-cream'
                   }`}
-                  whileHover={!isCurrent && !showCheckout && plan.id !== 'free' ? { scale: 1.02 } : {}}
-                  whileTap={!isCurrent && !showCheckout && plan.id !== 'free' ? { scale: 0.98 } : {}}
+                  whileHover={!isCurrent && selectedTier === null && plan.id !== 'free' ? { scale: 1.02 } : {}}
+                  whileTap={!isCurrent && selectedTier === null && plan.id !== 'free' ? { scale: 0.98 } : {}}
                 >
-                  {showCheckout && selectedTier === plan.id ? (
+                  {selectedTier === plan.id ? (
                     <>
                       <motion.span
                         animate={{ rotate: 360 }}
@@ -599,13 +602,6 @@ export default function UpgradePage() {
           </Link>
         </motion.div>
       </main>
-
-      {/* Embedded Checkout Modal */}
-      <EmbeddedCheckout
-        plan={selectedTier === 'starter' || selectedTier === 'unlimited' ? selectedTier : 'unlimited'}
-        isOpen={showCheckout}
-        onClose={handleCheckoutClose}
-      />
     </div>
   );
 }

@@ -19,7 +19,7 @@ describe('Password reset pages', () => {
       </MemoryRouter>
     );
 
-    fireEvent.change(screen.getByPlaceholderText('you@university.edu'), {
+    fireEvent.change(screen.getByPlaceholderText('name@institution.edu'), {
       target: { value: 'student@example.com' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Send Reset Link' }));
