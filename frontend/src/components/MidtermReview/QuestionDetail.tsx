@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Link as RouterLink } from 'react-router-dom';
 import { CheckCircle2, Link2 } from 'lucide-react';
 import LatexRenderer from '../LatexRenderer';
+import WorkbenchTextBlock from '../pattern-workbench/WorkbenchTextBlock';
 import type { WorkedExample, SolutionStep } from '../../types/midtermReview';
 import type { ActivityProgress } from '../../lib/midtermProgress';
 import { resolveMidtermTopicRoute } from './topicRouteMap';
@@ -19,6 +20,17 @@ const normalizeSentence = (value: string): string => {
   const compact = value.trim().replace(/\s+/g, ' ');
   if (!compact) return '';
   return /[.!?]$/.test(compact) ? compact : `${compact}.`;
+};
+
+const INTERNAL_TOPIC_PREFIXES = ['tech:', 'pattern:'];
+
+const isDisplayTopic = (topic: string): boolean => {
+  const normalized = topic.trim().toLowerCase();
+  return normalized.length > 0 && !INTERNAL_TOPIC_PREFIXES.some((prefix) => normalized.startsWith(prefix));
+};
+
+const normalizeTitleText = (value: string): string => {
+  return value.replace(/\*\*/g, '').trim();
 };
 
 const toTeachingSentence = (lead: string, value: string, fallback: string): string => {
@@ -84,6 +96,9 @@ function DrawerToggle({
 }
 
 function StepCard({ step, index }: { step: SolutionStep; index: number }) {
+  const stepAction = normalizeTitleText(step.action);
+  const combinedGuidance = `Why this step works: ${step.keyConcept}\n\nWatch out for: ${step.watchOutFor}`;
+
   return (
     <motion.div
       initial={{ opacity: 0, x: -12 }}
@@ -95,14 +110,14 @@ function StepCard({ step, index }: { step: SolutionStep; index: number }) {
         {step.stepNumber}
       </div>
       <div className="bg-white border border-pencil-gray/25 rounded-sm p-4">
-        <h4 className="font-serif text-base font-semibold text-ink-black mb-2">{step.action}</h4>
+        <h4 className="font-serif text-base font-semibold text-ink-black mb-2">{stepAction}</h4>
         <div className="bg-paper-cream/60 p-3 rounded-sm mb-3 overflow-x-auto">
-          <LatexRenderer tex={step.latex} />
+          <WorkbenchTextBlock text={step.latex} className="text-ink-black" />
         </div>
-        <p className="font-sans text-sm text-pencil-gray leading-relaxed mb-2">{step.explanation}</p>
-        <p className="font-sans text-xs text-blueprint-navy/80 leading-relaxed">
-          Why: {step.keyConcept}. Watch for: {step.watchOutFor}.
-        </p>
+        <WorkbenchTextBlock text={step.explanation} className="font-sans text-sm text-pencil-gray leading-relaxed mb-2 space-y-2" />
+        <div className="rounded-sm border border-blueprint-navy/20 bg-blueprint-navy/5 p-2">
+          <WorkbenchTextBlock text={combinedGuidance} className="font-sans text-xs text-blueprint-navy/90 leading-relaxed space-y-1" />
+        </div>
       </div>
     </motion.div>
   );
@@ -124,7 +139,11 @@ export default function QuestionDetail({
   const activityNum = formatActivityNumber(activity);
   const completionStatus = progress?.completionStatus ?? 'NEW';
   const isMastered = progress?.markedMastered ?? false;
-  const firstTopic = activity.topics[0]?.toLowerCase() ?? 'this pattern';
+  const displayTopics = useMemo(() => {
+    const filtered = activity.topics.filter(isDisplayTopic);
+    return filtered.length > 0 ? filtered : activity.topics;
+  }, [activity.topics]);
+  const firstTopic = displayTopics[0]?.toLowerCase() ?? activity.topics[0]?.toLowerCase() ?? 'this pattern';
   const firstStep = activity.steps[0];
   const secondStep = activity.steps[1];
   const lastStep = activity.steps[activity.steps.length - 1];
@@ -172,7 +191,7 @@ export default function QuestionDetail({
     const finalConcept = lastStep?.keyConcept?.toLowerCase() ?? 'the final consistency check';
     return `This method works because it protects ${firstConcept} first, then applies ${secondConcept} in a controlled sequence. It finishes by checking ${finalConcept} so the final line stays consistent with the original prompt.`;
   }, [firstStep?.keyConcept, lastStep?.keyConcept, secondStep?.keyConcept]);
-  const connection = `Connection: this activity links to ${activity.topics.slice(0, 2).join(' and ')}. Reuse the same recognition pattern when those topics appear again in quiz problems.`;
+  const connection = `Connection: this activity links to ${displayTopics.slice(0, 2).join(' and ')}. Reuse the same recognition pattern when those topics appear again in quiz problems.`;
   const misconceptionTrap = useMemo(() => {
     const watchOut = firstStep?.watchOutFor?.toLowerCase() ?? 'skipping the setup condition';
     return `A frequent error is ${watchOut}. That pushes the work toward a plausible-looking but invalid final form.`;
@@ -193,6 +212,15 @@ export default function QuestionDetail({
       trap: step.watchOutFor || 'Check algebra consistency before moving on.',
     }));
   }, [activity.steps]);
+  const reasoningBlock = [
+    toTeachingSentence('Concept focus:', activity.educationalNotes.conceptDemonstrated, 'Concept focus: verify the defining condition before computation.'),
+    toTeachingSentence('In practice,', activity.educationalNotes.keyInsight, 'In practice, keep each algebra move tied to one known identity.'),
+    strategySpine,
+    whyItWorks,
+    misconceptionLine,
+    connection,
+    toTeachingSentence('Instructor emphasis:', activity.educationalNotes.professorEmphasis, 'Instructor emphasis: checkpoint the result against the original integrand before moving on.'),
+  ].join('\n\n');
 
   return (
     <div className="p-6 lg:p-8 border border-pencil-gray/20 rounded-sm bg-paper-aged/20" data-testid={`worked-activity-${activity.id}`}>
@@ -224,7 +252,7 @@ export default function QuestionDetail({
       <h2 className="font-serif text-2xl lg:text-3xl font-bold text-ink-black mb-3">{activity.title}</h2>
 
       <div className="flex flex-wrap gap-2 mb-4">
-        {activity.topics.map((topic, idx) => (
+        {displayTopics.map((topic, idx) => (
           <TopicBadgeLink key={idx} topic={topic} courseSlug={courseSlug} />
         ))}
       </div>
@@ -264,8 +292,8 @@ export default function QuestionDetail({
               <div key={`${activity.id}-condensed-${step.n}`} className="border border-pencil-gray/20 rounded-sm p-2 bg-paper-cream/40">
                 <p className="font-mono text-[10px] uppercase tracking-widest text-pencil-gray mb-1">Step {step.n}</p>
                 <LatexRenderer tex={step.latex} />
-                <p className="font-sans text-xs text-ink-black leading-relaxed mt-1">Why: {step.why}.</p>
-                <p className="font-sans text-xs text-pencil-gray leading-relaxed">Trap: {step.trap}.</p>
+                <WorkbenchTextBlock text={`Why: ${step.why}`} className="font-sans text-xs text-ink-black leading-relaxed mt-1" />
+                <WorkbenchTextBlock text={`Trap: ${step.trap}`} className="font-sans text-xs text-pencil-gray leading-relaxed mt-1" />
               </div>
             ))}
           </div>
@@ -324,21 +352,7 @@ export default function QuestionDetail({
 
       {showReasoning && (
         <div className="mb-5 p-4 bg-blueprint-navy/5 border border-blueprint-navy/20 rounded-sm" data-testid={`activity-reasoning-${activity.id}`}>
-          <p className="font-sans text-sm text-ink-black leading-relaxed mb-2">
-            {toTeachingSentence('Concept focus:', activity.educationalNotes.conceptDemonstrated, 'Concept focus: verify the defining condition before computation.')}
-          </p>
-          <p className="font-sans text-sm text-ink-black leading-relaxed mb-2">
-            {toTeachingSentence('In practice,', activity.educationalNotes.keyInsight, 'In practice, keep each algebra move tied to one known identity.')}
-          </p>
-          <p className="font-sans text-sm text-ink-black leading-relaxed mb-2">
-            {strategySpine}
-          </p>
-          <p className="font-sans text-sm text-ink-black leading-relaxed mb-2">{whyItWorks}</p>
-          <p className="font-sans text-sm text-ink-black leading-relaxed mb-2">{misconceptionLine}</p>
-          <p className="font-sans text-sm text-pencil-gray leading-relaxed mb-2">{connection}</p>
-          <p className="font-sans text-sm text-pencil-gray leading-relaxed">
-            {toTeachingSentence('Instructor emphasis:', activity.educationalNotes.professorEmphasis, 'Instructor emphasis: checkpoint the result against the original integrand before moving on.')}
-          </p>
+          <WorkbenchTextBlock text={reasoningBlock} className="font-sans text-sm text-ink-black leading-relaxed space-y-2" />
         </div>
       )}
 
@@ -349,7 +363,7 @@ export default function QuestionDetail({
           ))}
           <div className="mt-4 p-4 bg-green-50 border border-green-200 rounded-sm">
             <p className="font-mono text-[10px] uppercase tracking-widest text-green-700 mb-2">Final Answer</p>
-            <LatexRenderer tex={activity.finalAnswerLatex} />
+            <WorkbenchTextBlock text={activity.finalAnswerLatex} className="text-ink-black" />
           </div>
         </div>
       )}
@@ -357,9 +371,10 @@ export default function QuestionDetail({
       {showProfessorMethod && (
         <div className="mb-5 p-4 border border-ink-black/15 bg-white rounded-sm" data-testid={`activity-professor-${activity.id}`}>
           <p className="font-mono text-[10px] uppercase tracking-widest text-pencil-gray mb-2">Professor Method</p>
-          <p className="font-sans text-sm text-ink-black leading-relaxed">
-            {toTeachingSentence('Instructor walkthrough:', activity.professorSolution, 'Instructor walkthrough: complete setup, execute the method, then verify the final form.')}
-          </p>
+          <WorkbenchTextBlock
+            text={toTeachingSentence('Instructor walkthrough:', activity.professorSolution, 'Instructor walkthrough: complete setup, execute the method, then verify the final form.')}
+            className="font-sans text-sm text-ink-black leading-relaxed"
+          />
         </div>
       )}
 
@@ -369,7 +384,10 @@ export default function QuestionDetail({
           <ul className="space-y-2">
             {activity.tricksToMakeItFaster.map((tip, index) => (
               <li key={`${activity.id}-tip-${index}`} className="font-sans text-sm text-ink-black leading-relaxed">
-                {toTeachingSentence('Fast move:', tip, 'Fast move: simplify structure before integrating.')}
+                <WorkbenchTextBlock
+                  text={toTeachingSentence('Fast move:', tip, 'Fast move: simplify structure before integrating.')}
+                  className="space-y-1"
+                />
               </li>
             ))}
           </ul>
@@ -382,7 +400,10 @@ export default function QuestionDetail({
           <ul className="space-y-2">
             {activity.commonPitfalls.map((pitfall, index) => (
               <li key={`${activity.id}-pitfall-${index}`} className="font-sans text-sm text-ink-black leading-relaxed">
-                {toTeachingSentence('Avoid this error:', pitfall, 'Avoid this error: confirm prerequisites before applying formulas.')}
+                <WorkbenchTextBlock
+                  text={toTeachingSentence('Avoid this error:', pitfall, 'Avoid this error: confirm prerequisites before applying formulas.')}
+                  className="space-y-1"
+                />
               </li>
             ))}
           </ul>
@@ -392,7 +413,7 @@ export default function QuestionDetail({
       {showWhyNot && (
         <div className="mt-5 p-4 border border-ink-black/20 bg-paper-cream rounded-sm" data-testid={`activity-why-not-${activity.id}`}>
           <p className="font-mono text-[10px] uppercase tracking-widest text-pencil-gray mb-2">Why Not?</p>
-          <p className="font-sans text-sm text-ink-black leading-relaxed">{whyNotLine}</p>
+          <WorkbenchTextBlock text={whyNotLine} className="font-sans text-sm text-ink-black leading-relaxed" />
         </div>
       )}
     </div>

@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import type { ActivityQuizQuestion } from '../../types/midtermReview';
 import LatexRenderer from '../LatexRenderer';
+import WorkbenchTextBlock from '../pattern-workbench/WorkbenchTextBlock';
 
 interface QuizQuestionProps {
   question: ActivityQuizQuestion;
@@ -74,7 +75,7 @@ export default function QuizQuestion({
 
       <div className="p-6">
         <div className="mb-6">
-          <p className="font-serif text-lg text-ink-black mb-4">{question.prompt}</p>
+          <WorkbenchTextBlock text={question.prompt} className="font-serif text-lg text-ink-black mb-4 leading-relaxed space-y-2" />
           {question.promptLatex && (
             <div className="p-4 bg-paper-cream rounded-lg border border-pencil-gray/20">
               <LatexRenderer tex={question.promptLatex} />
@@ -132,7 +133,7 @@ export default function QuizQuestion({
                       <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} className="mt-2 text-sm text-amber-700 bg-amber-50 p-2 rounded">
                         <div className="flex items-start gap-2">
                           <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
-                          <span>{option.distractorReason}</span>
+                          <WorkbenchTextBlock text={option.distractorReason} className="leading-relaxed" />
                         </div>
                       </motion.div>
                     )}
@@ -209,7 +210,7 @@ export default function QuizQuestion({
             {!isCorrect && selectedOptionMeta?.distractorReason && (
               <div className="mb-4 p-3 border border-stamp-red/20 bg-stamp-red/5 rounded-sm">
                 <p className="font-mono text-[10px] uppercase tracking-widest text-stamp-red mb-1">Mistake Model</p>
-                <p className="font-sans text-sm text-ink-black leading-relaxed">{selectedOptionMeta.distractorReason}</p>
+                <WorkbenchTextBlock text={selectedOptionMeta.distractorReason} className="font-sans text-sm text-ink-black leading-relaxed" />
               </div>
             )}
 
@@ -258,7 +259,7 @@ export default function QuizQuestion({
                   <h3 className="font-serif text-lg text-ink-black">Solution Summary</h3>
                 </div>
                 <div className="p-4 bg-white rounded-lg border-2 border-green-200">
-                  <LatexRenderer tex={question.finalAnswerLatex} />
+                  <WorkbenchTextBlock text={question.finalAnswerLatex} className="text-ink-black" />
                 </div>
               </div>
             )}
@@ -281,21 +282,21 @@ export default function QuizQuestion({
                         <div className="flex-1">
                           {step.latex && (
                             <div className="mb-2 p-3 bg-white rounded border border-pencil-gray/10">
-                              <LatexRenderer tex={step.latex} />
+                              <WorkbenchTextBlock text={step.latex} className="text-ink-black" />
                             </div>
                           )}
-                          <p className="text-sm text-pencil-gray mb-2">{step.explanation}</p>
+                          <WorkbenchTextBlock text={step.explanation} className="text-sm text-pencil-gray mb-2 leading-relaxed space-y-1" />
                           <div className="flex flex-wrap gap-2">
                             {step.keyConcept && (
                               <span className="inline-flex items-center gap-1 text-xs text-blueprint-navy bg-blueprint-navy/10 px-2 py-1 rounded">
                                 <Lightbulb className="w-3 h-3" />
-                                {step.keyConcept}
+                                <LatexRenderer tex={step.keyConcept} />
                               </span>
                             )}
                             {step.watchOutFor && (
                               <span className="inline-flex items-center gap-1 text-xs text-amber-700 bg-amber-50 px-2 py-1 rounded">
                                 <AlertCircle className="w-3 h-3" />
-                                {step.watchOutFor}
+                                <LatexRenderer tex={step.watchOutFor} />
                               </span>
                             )}
                           </div>

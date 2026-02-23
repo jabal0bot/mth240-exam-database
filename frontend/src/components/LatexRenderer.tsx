@@ -14,6 +14,14 @@ const renderTextWithLineBreaks = (text: string): ReactNode => {
   ));
 };
 
+const normalizeLegacyMathDelimiters = (text: string): string => {
+  return text
+    .replace(/(?<!\\)\\\[/g, '$$')
+    .replace(/(?<!\\)\\\]/g, '$$')
+    .replace(/(?<!\\)\\\(/g, '$')
+    .replace(/(?<!\\)\\\)/g, '$');
+};
+
 interface LatexRendererProps {
   tex?: string;
   latex?: string;
@@ -601,7 +609,7 @@ const looksLikeStandaloneLatex = (text: string): boolean => {
 const LatexRenderer = React.memo(function LatexRenderer({ tex, latex, mode = 'inline', className = '' }: LatexRendererProps) {
   const sourceTex = latex ?? tex ?? '';
   // Normalize literal \n to actual newlines for processing
-  const preparedTex = sourceTex.replace(/\\n/g, '\n');
+  const preparedTex = normalizeLegacyMathDelimiters(sourceTex.replace(/\\n/g, '\n'));
   const normalizedTex = preparedTex.includes('$')
     ? autoWrapBareLatexCommands(preparedTex)
     : looksLikeStandaloneLatex(preparedTex)
@@ -673,7 +681,7 @@ export { hasBalancedDelimiters, parseLatexText };
 export function LatexDisplay({ tex, latex, className = '' }: LatexRendererProps) {
   const sourceTex = latex ?? tex ?? '';
   // Normalize literal \n to actual newlines
-  const preparedTex = sourceTex.replace(/\\n/g, '\n');
+  const preparedTex = normalizeLegacyMathDelimiters(sourceTex.replace(/\\n/g, '\n'));
   const normalizedTex = preparedTex.includes('$')
     ? autoWrapBareLatexCommands(preparedTex)
     : looksLikeStandaloneLatex(preparedTex)

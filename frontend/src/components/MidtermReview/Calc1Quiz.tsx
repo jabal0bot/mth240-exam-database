@@ -2,6 +2,7 @@ import { useState, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Check, X, RotateCcw, Trophy, ChevronLeft, ChevronRight, Eye, EyeOff, Compass, Ruler } from 'lucide-react';
 import LatexRenderer from '../LatexRenderer';
+import WorkbenchTextBlock from '../pattern-workbench/WorkbenchTextBlock';
 import { toTeachingLine, toTeachingSentence } from '../../lib/teachingCopy';
 import type { PreReqWarmupQuiz, PreReqQuestion, QuizOption } from '../../types/midtermReview';
 
@@ -490,15 +491,12 @@ export default function Calc1Quiz({ quiz, className = '', onRecordAttempt }: Cal
                         {/* Step Content */}
                           <div className="space-y-2">
                             <div className="font-sans text-ink-black leading-relaxed">
-                              <LatexRenderer tex={step.latex} />
+                              <WorkbenchTextBlock text={step.latex} className="text-ink-black" />
                             </div>
-                          <p className="text-sm text-pencil-gray">
-                            {toTeachingLine(
-                              'Step explanation',
-                              step.explanation,
-                              'Step explanation: justify this move before continuing.'
-                            )}
-                          </p>
+                          <WorkbenchTextBlock
+                            text={step.explanation}
+                            className="text-sm text-pencil-gray leading-relaxed space-y-1"
+                          />
                         </div>
                       </motion.div>
                     ))}
@@ -522,7 +520,7 @@ export default function Calc1Quiz({ quiz, className = '', onRecordAttempt }: Cal
                         {currentQuestion.commonPitfalls.map((pitfall, index) => (
                           <li key={index} className="flex items-start gap-2 text-sm text-ink-black">
                             <span className="text-stamp-red mt-1">&bull;</span>
-                            {toTeachingSentence(pitfall, 'Check signs and setup before moving to the next line.')}
+                            <WorkbenchTextBlock text={toTeachingSentence(pitfall, 'Check signs and setup before moving to the next line.')} />
                           </li>
                         ))}
                       </ul>

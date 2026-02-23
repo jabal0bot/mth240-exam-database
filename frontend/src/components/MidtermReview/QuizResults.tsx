@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import type { ActivityQuizQuestion, WeakPointAnalysis } from '../../types/midtermReview';
 import LatexRenderer from '../LatexRenderer';
+import WorkbenchTextBlock from '../pattern-workbench/WorkbenchTextBlock';
 import { toTeachingLine, toTeachingSentence } from '../../lib/teachingCopy';
 
 // ============================================================================
@@ -358,15 +359,12 @@ export default function QuizResults({
                                 className="pl-3 border-l-2 border-blueprint-navy/30"
                               >
                                 <div className="p-3 bg-white rounded border border-pencil-gray/10 mb-2">
-                                  <LatexRenderer tex={step.latex} />
+                                  <WorkbenchTextBlock text={step.latex} className="text-ink-black" />
                                 </div>
-                                <p className="text-sm text-pencil-gray">
-                                  {toTeachingLine(
-                                    'Step explanation',
-                                    step.explanation,
-                                    'Step explanation: connect this move to the governing pattern.'
-                                  )}
-                                </p>
+                                <WorkbenchTextBlock
+                                  text={step.explanation}
+                                  className="text-sm text-pencil-gray leading-relaxed space-y-1"
+                                />
                               </div>
                             ))}
                           </div>
@@ -374,7 +372,7 @@ export default function QuizResults({
                             <span className="font-condensed text-xs text-green-700 uppercase tracking-wider">
                               Final Answer:{' '}
                             </span>
-                            <LatexRenderer tex={question.finalAnswerLatex} />
+                            <WorkbenchTextBlock text={question.finalAnswerLatex} className="text-ink-black" />
                           </div>
                         </div>
                       </div>
