@@ -1366,25 +1366,45 @@ const requireTrustedOrigin = async (c: Context<{ Bindings: Bindings }>, next: Ne
   await next();
 };
 
-const requireAdmin = async (c: Context<{ Bindings: Bindings }>, next: Next) => {
+// Helper to check if user is admin via session
+async function isUserAdmin(db: D1Database, userId: string): Promise<boolean> {
+  const user = await db.prepare('SELECT is_admin FROM users WHERE id = ?').bind(userId).first<{ is_admin: number }>();
+  return user?.is_admin === 1;
+}
+
+const requireAdmin = async (c: Context<{ Bindings: Bindings, Variables: { userId: string } }>, next: Next) => {
   const env = c.env.ENVIRONMENT ?? 'development';
   const key = c.req.header('x-admin-key');
   const adminSecret = c.env.ADMIN_API_KEY ?? c.env.JWT_SECRET;
 
+  // First, try session-based admin auth (for dashboard users)
+  const token = getAuthToken(c);
+  if (token) {
+    const session = await c.env.DB.prepare('SELECT user_id, expires_at FROM sessions WHERE id = ?').bind(token).first<{ user_id: string; expires_at: number }>();
+    if (session && session.expires_at >= nowTs()) {
+      const isAdmin = await isUserAdmin(c.env.DB, session.user_id);
+      if (isAdmin) {
+        c.set('userId', session.user_id);
+        await next();
+        return;
+      }
+    }
+  }
+
+  // Fall back to API key auth (for scripts/external tools)
   if (env !== 'production') {
-    // Development: allow if no admin secret configured, or key matches
     if (!adminSecret || key === adminSecret) {
       await next();
       return;
     }
-    return c.json({ error: 'Unauthorized' }, 401);
+  } else {
+    if (key && adminSecret && key === adminSecret) {
+      await next();
+      return;
+    }
   }
 
-  // Production: require x-admin-key matching ADMIN_API_KEY (prefer) or JWT_SECRET
-  if (!key || !adminSecret || key !== adminSecret) {
-    return c.json({ error: 'Unauthorized' }, 401);
-  }
-  await next();
+  return c.json({ error: 'Unauthorized - Admin access required' }, 401);
 };
 
 // Initialize database endpoint (run once to create tables) - protected in production
@@ -1419,6 +1439,8 @@ app.post('/init', requireAdmin, async (c) => {
         stripe_customer_id TEXT,
         stripe_subscription_id TEXT,
         referral_code TEXT UNIQUE,
+        is_admin INTEGER DEFAULT 0,
+        admin_notes TEXT,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       )
@@ -1426,6 +1448,17 @@ app.post('/init', requireAdmin, async (c) => {
     // Add referral_code column if it doesn't exist (migration for existing databases)
     try {
       await runSql(`ALTER TABLE users ADD COLUMN referral_code TEXT UNIQUE`);
+    } catch {
+      // Column likely already exists
+    }
+    // Add admin columns if they don't exist (migration for existing databases)
+    try {
+      await runSql(`ALTER TABLE users ADD COLUMN is_admin INTEGER DEFAULT 0`);
+    } catch {
+      // Column likely already exists
+    }
+    try {
+      await runSql(`ALTER TABLE users ADD COLUMN admin_notes TEXT`);
     } catch {
       // Column likely already exists
     }
@@ -1617,9 +1650,28 @@ app.post('/init', requireAdmin, async (c) => {
         page_url TEXT,
         user_agent TEXT,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        status TEXT DEFAULT 'new'
+        status TEXT DEFAULT 'new',
+        replied_at INTEGER,
+        replied_by TEXT,
+        reply_message TEXT
       )
     `);
+    // Add reply tracking columns if they don't exist (migration for existing databases)
+    try {
+      await runSql(`ALTER TABLE contact_submissions ADD COLUMN replied_at INTEGER`);
+    } catch {
+      // Column likely already exists
+    }
+    try {
+      await runSql(`ALTER TABLE contact_submissions ADD COLUMN replied_by TEXT`);
+    } catch {
+      // Column likely already exists
+    }
+    try {
+      await runSql(`ALTER TABLE contact_submissions ADD COLUMN reply_message TEXT`);
+    } catch {
+      // Column likely already exists
+    }
 
     // Create password_change_codes table
     await runSql(`
@@ -1872,6 +1924,266 @@ app.post('/api/admin/create-test-users', requireAdmin, async (c) => {
   } catch (error) {
     console.error('Create test users error:', error);
     return c.json({ success: false, error: String(error) }, 500);
+  }
+});
+
+// Admin Analytics - Platform Overview
+app.get('/api/admin/analytics/overview', requireAdmin, async (c) => {
+  try {
+    const db = c.env.DB;
+    const now = nowTs();
+    const startOfDay = now - (now % 86400);
+    const startOfWeek = now - 7 * 24 * 3600;
+    const startOfMonth = now - 30 * 24 * 3600;
+
+    // Total users count
+    const totalUsers = await db.prepare(
+      'SELECT COUNT(*) as count FROM users'
+    ).first<{ count: number }>();
+
+    // New users today
+    const newUsersToday = await db.prepare(`
+      SELECT COUNT(*) as count FROM users
+      WHERE CAST(strftime('%s', created_at) AS INTEGER) >= ?
+    `).bind(startOfDay).first<{ count: number }>();
+
+    // New users this week
+    const newUsersWeek = await db.prepare(`
+      SELECT COUNT(*) as count FROM users
+      WHERE CAST(strftime('%s', created_at) AS INTEGER) >= ?
+    `).bind(startOfWeek).first<{ count: number }>();
+
+    // New users this month
+    const newUsersMonth = await db.prepare(`
+      SELECT COUNT(*) as count FROM users
+      WHERE CAST(strftime('%s', created_at) AS INTEGER) >= ?
+    `).bind(startOfMonth).first<{ count: number }>();
+
+    // Total questions
+    const totalQuestions = await db.prepare(
+      'SELECT COUNT(*) as count FROM exam_questions'
+    ).first<{ count: number }>();
+
+    // Unanswered contact forms
+    const unansweredContacts = await db.prepare(`
+      SELECT COUNT(*) as count FROM contact_submissions
+      WHERE status = 'new'
+    `).first<{ count: number }>();
+
+    // Revenue this month (positive amounts from credit_transactions)
+    const revenueThisMonth = await db.prepare(`
+      SELECT COALESCE(SUM(amount), 0) as total FROM credit_transactions
+      WHERE amount > 0 AND CAST(strftime('%s', created_at) AS INTEGER) >= ?
+    `).bind(startOfMonth).first<{ total: number }>();
+
+    // Active midterms in progress
+    const activeMidterms = await db.prepare(`
+      SELECT COUNT(*) as count FROM user_midterms
+      WHERE status = 'in_progress'
+    `).first<{ count: number }>();
+
+    return c.json({
+      users: {
+        total: totalUsers?.count ?? 0,
+        newToday: newUsersToday?.count ?? 0,
+        newThisWeek: newUsersWeek?.count ?? 0,
+        newThisMonth: newUsersMonth?.count ?? 0,
+      },
+      content: {
+        totalQuestions: totalQuestions?.count ?? 0,
+      },
+      support: {
+        unansweredContacts: unansweredContacts?.count ?? 0,
+      },
+      revenue: {
+        thisMonth: revenueThisMonth?.total ?? 0,
+      },
+      activity: {
+        activeMidterms: activeMidterms?.count ?? 0,
+      },
+    });
+  } catch (error) {
+    console.error('Analytics overview error:', error);
+    return c.json({ error: 'Failed to fetch analytics overview' }, 500);
+  }
+});
+
+// Admin Analytics - Recent Activity Feed
+app.get('/api/admin/analytics/activity', requireAdmin, async (c) => {
+  try {
+    const db = c.env.DB;
+
+    // New user registrations (last 10)
+    const newUsers = await db.prepare(`
+      SELECT id, name, email, created_at as timestamp, 'user_registration' as type
+      FROM users
+      ORDER BY created_at DESC
+      LIMIT 10
+    `).all<{ id: string; name: string | null; email: string; timestamp: string; type: string }>();
+
+    // Recent contact submissions (last 10)
+    const contactSubmissions = await db.prepare(`
+      SELECT id, name, email, subject, created_at as timestamp, 'contact_submission' as type
+      FROM contact_submissions
+      ORDER BY created_at DESC
+      LIMIT 10
+    `).all<{ id: string; name: string; email: string; subject: string | null; timestamp: string; type: string }>();
+
+    // Credit purchases (last 10) - positive amounts indicate credits added
+    const creditPurchases = await db.prepare(`
+      SELECT
+        ct.id,
+        ct.user_id,
+        u.email,
+        ct.amount,
+        ct.description,
+        ct.created_at as timestamp,
+        'credit_purchase' as type
+      FROM credit_transactions ct
+      JOIN users u ON ct.user_id = u.id
+      WHERE ct.amount > 0
+      ORDER BY ct.created_at DESC
+      LIMIT 10
+    `).all<{ id: string; user_id: string; email: string; amount: number; description: string | null; timestamp: string; type: string }>();
+
+    // Combine and format activities
+    const activities: Array<{
+      id: string;
+      timestamp: string;
+      type: string;
+      description: string;
+      userEmail?: string;
+    }> = [];
+
+    // Add user registrations
+    for (const user of (newUsers.results ?? [])) {
+      activities.push({
+        id: user.id,
+        timestamp: user.timestamp,
+        type: 'user_registration',
+        description: `New user registered: ${user.name || user.email}`,
+        userEmail: user.email,
+      });
+    }
+
+    // Add contact submissions
+    for (const contact of (contactSubmissions.results ?? [])) {
+      activities.push({
+        id: contact.id,
+        timestamp: contact.timestamp,
+        type: 'contact_submission',
+        description: `Contact form: ${contact.subject || 'No subject'} from ${contact.name}`,
+        userEmail: contact.email,
+      });
+    }
+
+    // Add credit purchases
+    for (const purchase of (creditPurchases.results ?? [])) {
+      activities.push({
+        id: purchase.id,
+        timestamp: purchase.timestamp,
+        type: 'credit_purchase',
+        description: `${purchase.amount} credits purchased${purchase.description ? ` (${purchase.description})` : ''}`,
+        userEmail: purchase.email,
+      });
+    }
+
+    // Sort by timestamp descending and take top 20
+    activities.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+    const recentActivity = activities.slice(0, 20);
+
+    return c.json({
+      activities: recentActivity,
+    });
+  } catch (error) {
+    console.error('Analytics activity error:', error);
+    return c.json({ error: 'Failed to fetch activity feed' }, 500);
+  }
+});
+
+// Admin Analytics - Revenue Breakdown
+app.get('/api/admin/analytics/revenue', requireAdmin, async (c) => {
+  try {
+    const db = c.env.DB;
+    const now = nowTs();
+
+    // Revenue by month (last 6 months)
+    const sixMonthsAgo = now - 180 * 24 * 3600;
+    const monthlyRevenue = await db.prepare(`
+      SELECT
+        strftime('%Y-%m', created_at) as month,
+        SUM(amount) as total,
+        COUNT(*) as transactions
+      FROM credit_transactions
+      WHERE amount > 0 AND CAST(strftime('%s', created_at) AS INTEGER) >= ?
+      GROUP BY strftime('%Y-%m', created_at)
+      ORDER BY month DESC
+    `).bind(sixMonthsAgo).all<{ month: string; total: number; transactions: number }>();
+
+    // Plan distribution (current users by plan)
+    const planDistribution = await db.prepare(`
+      SELECT
+        plan,
+        COUNT(*) as count
+      FROM users
+      GROUP BY plan
+    `).all<{ plan: string; count: number }>();
+
+    // Free to paid conversions (users who have made a credit purchase)
+    const paidUsers = await db.prepare(`
+      SELECT COUNT(DISTINCT user_id) as count
+      FROM credit_transactions
+      WHERE amount > 0
+    `).first<{ count: number }>();
+
+    const totalUsers = await db.prepare(
+      'SELECT COUNT(*) as count FROM users'
+    ).first<{ count: number }>();
+
+    // Total credits sold/purchased (all time)
+    const creditsStats = await db.prepare(`
+      SELECT
+        COALESCE(SUM(CASE WHEN amount > 0 THEN amount ELSE 0 END), 0) as total_sold,
+        COALESCE(SUM(CASE WHEN amount < 0 THEN ABS(amount) ELSE 0 END), 0) as total_used,
+        COUNT(CASE WHEN amount > 0 THEN 1 END) as purchase_transactions,
+        COUNT(CASE WHEN amount < 0 THEN 1 END) as usage_transactions
+      FROM credit_transactions
+    `).first<{ total_sold: number; total_used: number; purchase_transactions: number; usage_transactions: number }>();
+
+    // Format monthly data
+    const months: Array<{ month: string; total: number; transactions: number }> = [];
+    for (const row of (monthlyRevenue.results ?? [])) {
+      months.push({
+        month: row.month,
+        total: row.total,
+        transactions: row.transactions,
+      });
+    }
+
+    // Format plan distribution
+    const plans: Record<string, number> = {};
+    for (const row of (planDistribution.results ?? [])) {
+      plans[row.plan] = row.count;
+    }
+
+    return c.json({
+      monthlyRevenue: months,
+      planDistribution: plans,
+      conversions: {
+        totalUsers: totalUsers?.count ?? 0,
+        paidUsers: paidUsers?.count ?? 0,
+        conversionRate: totalUsers?.count ? ((paidUsers?.count ?? 0) / totalUsers.count * 100).toFixed(2) : '0.00',
+      },
+      credits: {
+        totalSold: creditsStats?.total_sold ?? 0,
+        totalUsed: creditsStats?.total_used ?? 0,
+        purchaseTransactions: creditsStats?.purchase_transactions ?? 0,
+        usageTransactions: creditsStats?.usage_transactions ?? 0,
+      },
+    });
+  } catch (error) {
+    console.error('Analytics revenue error:', error);
+    return c.json({ error: 'Failed to fetch revenue data' }, 500);
   }
 });
 
@@ -2245,6 +2557,7 @@ app.get('/api/auth/me', requireAuth, async (c) => {
       plan: effectivePlan,
       monthly_credits: user.monthly_credits,
       created_at: user.created_at,
+      is_admin: user.is_admin === 1,
     },
   });
 });
@@ -5503,6 +5816,490 @@ app.get('/api/courses/:id/questions', requireAuth, async (c) => {
   ).bind(courseId, limit).all();
 
   return c.json({ questions: results.results ?? [] });
+});
+
+// Admin Contact Form Endpoints
+
+// List contact form submissions with filters
+app.get('/api/admin/contact-forms', requireAdmin, async (c) => {
+  try {
+    const db = c.env.DB;
+    const query = c.req.query();
+
+    const page = Math.max(1, parseInt(query.page || '1', 10));
+    const limit = Math.min(100, Math.max(1, parseInt(query.limit || '20', 10)));
+    const offset = (page - 1) * limit;
+    const status = query.status;
+    const search = query.search;
+
+    // Build WHERE clause
+    const conditions: string[] = [];
+    const params: (string | number)[] = [];
+
+    if (status && ['new', 'read', 'replied'].includes(status)) {
+      conditions.push('status = ?');
+      params.push(status);
+    }
+
+    if (search) {
+      conditions.push('(name LIKE ? OR email LIKE ? OR subject LIKE ? OR message LIKE ?)');
+      const searchPattern = `%${search}%`;
+      params.push(searchPattern, searchPattern, searchPattern, searchPattern);
+    }
+
+    const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+
+    // Get total count
+    const countQuery = `SELECT COUNT(*) as total FROM contact_submissions ${whereClause}`;
+    const countResult = await db.prepare(countQuery).bind(...params).first<{ total: number }>();
+    const total = countResult?.total || 0;
+
+    // Get submissions with pagination
+    const selectParams = [...params, limit, offset];
+    const submissions = await db.prepare(`
+      SELECT
+        id,
+        name,
+        email,
+        subject,
+        message,
+        page_url,
+        status,
+        created_at,
+        replied_at,
+        replied_by,
+        reply_message
+      FROM contact_submissions
+      ${whereClause}
+      ORDER BY created_at DESC
+      LIMIT ? OFFSET ?
+    `).bind(...selectParams).all<{
+      id: string;
+      name: string;
+      email: string;
+      subject: string;
+      message: string;
+      page_url: string | null;
+      status: string;
+      created_at: string;
+      replied_at: string | null;
+      replied_by: string | null;
+      reply_message: string | null;
+    }>();
+
+    return c.json({
+      submissions: submissions.results || [],
+      pagination: {
+        page,
+        limit,
+        total,
+        pages: Math.ceil(total / limit)
+      }
+    });
+  } catch (error) {
+    console.error('List contact forms error:', error);
+    return c.json({ error: 'Failed to fetch contact form submissions' }, 500);
+  }
+});
+
+// Get single contact form submission
+app.get('/api/admin/contact-forms/:id', requireAdmin, async (c) => {
+  try {
+    const db = c.env.DB;
+    const id = c.req.param('id');
+
+    const submission = await db.prepare(`
+      SELECT
+        id,
+        name,
+        email,
+        subject,
+        message,
+        page_url,
+        user_agent,
+        status,
+        created_at,
+        replied_at,
+        replied_by,
+        reply_message
+      FROM contact_submissions
+      WHERE id = ?
+    `).bind(id).first<{
+      id: string;
+      name: string;
+      email: string;
+      subject: string;
+      message: string;
+      page_url: string | null;
+      user_agent: string | null;
+      status: string;
+      created_at: string;
+      replied_at: string | null;
+      replied_by: string | null;
+      reply_message: string | null;
+    }>();
+
+    if (!submission) {
+      return c.json({ error: 'Contact form submission not found' }, 404);
+    }
+
+    // Mark as read if status is 'new'
+    if (submission.status === 'new') {
+      await db.prepare(`
+        UPDATE contact_submissions
+        SET status = 'read'
+        WHERE id = ?
+      `).bind(id).run();
+      submission.status = 'read';
+    }
+
+    return c.json({ submission });
+  } catch (error) {
+    console.error('Get contact form error:', error);
+    return c.json({ error: 'Failed to fetch contact form submission' }, 500);
+  }
+});
+
+// Reply to contact form submission
+app.put('/api/admin/contact-forms/:id/reply', requireAdmin, async (c) => {
+  try {
+    const db = c.env.DB;
+    const id = c.req.param('id');
+    const body = await c.req.json<{ reply_message?: string }>();
+
+    if (!body.reply_message || body.reply_message.trim().length === 0) {
+      return c.json({ error: 'Reply message is required' }, 400);
+    }
+
+    const replyMessage = body.reply_message.trim();
+
+    // Check if submission exists
+    const submission = await db.prepare(`
+      SELECT id, email, subject, name FROM contact_submissions WHERE id = ?
+    `).bind(id).first<{ id: string; email: string; subject: string; name: string }>();
+
+    if (!submission) {
+      return c.json({ error: 'Contact form submission not found' }, 404);
+    }
+
+    // Update with reply info (using admin key as identifier for now)
+    const repliedAt = new Date().toISOString();
+    const repliedBy = c.req.header('x-admin-key') || 'admin';
+
+    await db.prepare(`
+      UPDATE contact_submissions
+      SET
+        status = 'replied',
+        replied_at = ?,
+        replied_by = ?,
+        reply_message = ?
+      WHERE id = ?
+    `).bind(repliedAt, repliedBy, replyMessage, id).run();
+
+    return c.json({
+      success: true,
+      message: 'Reply recorded successfully',
+      submission: {
+        id: submission.id,
+        email: submission.email,
+        subject: submission.subject,
+        status: 'replied',
+        replied_at: repliedAt,
+        replied_by: repliedBy,
+        reply_message: replyMessage
+      }
+    });
+  } catch (error) {
+    console.error('Reply to contact form error:', error);
+    return c.json({ error: 'Failed to record reply' }, 500);
+  }
+});
+
+// Delete contact form submission
+app.delete('/api/admin/contact-forms/:id', requireAdmin, async (c) => {
+  try {
+    const db = c.env.DB;
+    const id = c.req.param('id');
+
+    // Check if submission exists
+    const submission = await db.prepare(`
+      SELECT id FROM contact_submissions WHERE id = ?
+    `).bind(id).first<{ id: string }>();
+
+    if (!submission) {
+      return c.json({ error: 'Contact form submission not found' }, 404);
+    }
+
+    // Hard delete (following existing pattern in the codebase)
+    await db.prepare('DELETE FROM contact_submissions WHERE id = ?').bind(id).run();
+
+    return c.json({
+      success: true,
+      message: 'Contact form submission deleted successfully'
+    });
+  } catch (error) {
+    console.error('Delete contact form error:', error);
+    return c.json({ error: 'Failed to delete contact form submission' }, 500);
+  }
+});
+
+// ============================================================================
+// ADMIN USER MANAGEMENT ENDPOINTS
+// ============================================================================
+
+// List users with pagination, search, and filters
+app.get('/api/admin/users', requireAdmin, async (c) => {
+  try {
+    const db = c.env.DB;
+    const page = Math.max(1, Number(c.req.query('page') ?? 1));
+    const limit = Math.min(100, Math.max(1, Number(c.req.query('limit') ?? 25)));
+    const offset = (page - 1) * limit;
+    const search = c.req.query('search')?.trim();
+    const plan = c.req.query('plan')?.trim();
+
+    let whereClause = 'WHERE 1=1';
+    const params: (string | number)[] = [];
+
+    if (search) {
+      whereClause += ' AND (email LIKE ? OR name LIKE ?)';
+      params.push(`%${search}%`, `%${search}%`);
+    }
+    if (plan && ['free', 'starter', 'unlimited'].includes(plan)) {
+      whereClause += ' AND plan = ?';
+      params.push(plan);
+    }
+
+    const countQuery = `SELECT COUNT(*) as total FROM users ${whereClause}`;
+    const countResult = await db.prepare(countQuery).bind(...params).first<{ total: number }>();
+    const total = countResult?.total ?? 0;
+
+    const usersQuery = `
+      SELECT id, email, name, credits, plan, monthly_credits, has_unlimited, unlimited_until,
+             credits_reset_at, is_admin, created_at, updated_at
+      FROM users ${whereClause}
+      ORDER BY created_at DESC
+      LIMIT ? OFFSET ?
+    `;
+    params.push(limit, offset);
+
+    const users = await db.prepare(usersQuery).bind(...params).all();
+
+    return c.json({
+      users: users.results ?? [],
+      pagination: { page, limit, total, totalPages: Math.ceil(total / limit) }
+    });
+  } catch (error) {
+    console.error('List users error:', error);
+    return c.json({ error: 'Failed to fetch users' }, 500);
+  }
+});
+
+// Get single user with details
+app.get('/api/admin/users/:id', requireAdmin, async (c) => {
+  try {
+    const db = c.env.DB;
+    const userId = c.req.param('id');
+
+    const user = await db.prepare(`
+      SELECT id, email, name, credits, plan, monthly_credits, has_unlimited, unlimited_until,
+             credits_reset_at, is_admin, admin_notes, stripe_customer_id, created_at, updated_at
+      FROM users WHERE id = ?
+    `).bind(userId).first();
+
+    if (!user) return c.json({ error: 'User not found' }, 404);
+
+    const transactions = await db.prepare(`
+      SELECT id, amount, type, description, created_at
+      FROM credit_transactions WHERE user_id = ?
+      ORDER BY created_at DESC LIMIT 50
+    `).bind(userId).all();
+
+    const midterms = await db.prepare(`
+      SELECT id, name, question_ids, completed, score, time_spent, created_at
+      FROM user_midterms WHERE user_id = ?
+      ORDER BY created_at DESC LIMIT 20
+    `).bind(userId).all();
+
+    return c.json({ user, transactions: transactions.results ?? [], midterms: midterms.results ?? [] });
+  } catch (error) {
+    console.error('Get user error:', error);
+    return c.json({ error: 'Failed to fetch user' }, 500);
+  }
+});
+
+// Update user
+app.put('/api/admin/users/:id', requireAdmin, async (c) => {
+  try {
+    const db = c.env.DB;
+    const userId = c.req.param('id');
+    const body = await json<{
+      credits?: number;
+      plan?: 'free' | 'starter' | 'unlimited';
+      is_admin?: boolean;
+      admin_notes?: string;
+      monthly_credits?: number;
+      has_unlimited?: number;
+    }>(c);
+
+    const existing = await db.prepare('SELECT id FROM users WHERE id = ?').bind(userId).first();
+    if (!existing) return c.json({ error: 'User not found' }, 404);
+
+    const updates: string[] = [];
+    const params: (string | number)[] = [];
+
+    if (typeof body.credits === 'number') {
+      updates.push('credits = ?');
+      params.push(body.credits);
+    }
+    if (body.plan) {
+      updates.push('plan = ?');
+      params.push(body.plan);
+    }
+    if (typeof body.is_admin === 'boolean') {
+      updates.push('is_admin = ?');
+      params.push(body.is_admin ? 1 : 0);
+    }
+    if (typeof body.admin_notes === 'string') {
+      updates.push('admin_notes = ?');
+      params.push(body.admin_notes);
+    }
+    if (typeof body.monthly_credits === 'number') {
+      updates.push('monthly_credits = ?');
+      params.push(body.monthly_credits);
+    }
+    if (typeof body.has_unlimited === 'number') {
+      updates.push('has_unlimited = ?');
+      params.push(body.has_unlimited);
+      if (body.has_unlimited === 1) {
+        updates.push('unlimited_until = ?');
+        params.push(nowTs() + 365 * 24 * 3600);
+      }
+    }
+
+    if (updates.length === 0) return c.json({ error: 'No fields to update' }, 400);
+
+    updates.push('updated_at = ?');
+    params.push(nowTs());
+    params.push(userId);
+
+    await db.prepare(`UPDATE users SET ${updates.join(', ')} WHERE id = ?`).bind(...params).run();
+
+    const updated = await db.prepare('SELECT * FROM users WHERE id = ?').bind(userId).first();
+    return c.json({ success: true, user: updated });
+  } catch (error) {
+    console.error('Update user error:', error);
+    return c.json({ error: 'Failed to update user' }, 500);
+  }
+});
+
+// Delete user
+app.delete('/api/admin/users/:id', requireAdmin, async (c) => {
+  try {
+    const db = c.env.DB;
+    const userId = c.req.param('id');
+
+    const existing = await db.prepare('SELECT id FROM users WHERE id = ?').bind(userId).first();
+    if (!existing) return c.json({ error: 'User not found' }, 404);
+
+    await db.prepare('DELETE FROM users WHERE id = ?').bind(userId).run();
+    return c.json({ success: true, message: 'User deleted' });
+  } catch (error) {
+    console.error('Delete user error:', error);
+    return c.json({ error: 'Failed to delete user' }, 500);
+  }
+});
+
+// Adjust user credits
+app.post('/api/admin/users/:id/credits', requireAdmin, async (c) => {
+  try {
+    const db = c.env.DB;
+    const userId = c.req.param('id');
+    const body = await json<{ amount: number; reason: string }>(c);
+
+    if (typeof body.amount !== 'number' || !body.reason) {
+      return c.json({ error: 'Amount and reason required' }, 400);
+    }
+
+    const user = await db.prepare('SELECT credits FROM users WHERE id = ?').bind(userId).first<{ credits: number }>();
+    if (!user) return c.json({ error: 'User not found' }, 404);
+
+    const newCredits = Math.max(0, user.credits + body.amount);
+    await db.prepare('UPDATE users SET credits = ?, updated_at = ? WHERE id = ?')
+      .bind(newCredits, nowTs(), userId).run();
+
+    await logCreditTransaction(db, userId, body.amount, 'admin_adjustment', body.reason);
+
+    return c.json({ success: true, credits: newCredits, adjustment: body.amount });
+  } catch (error) {
+    console.error('Adjust credits error:', error);
+    return c.json({ error: 'Failed to adjust credits' }, 500);
+  }
+});
+
+// ============================================================================
+// ADMIN SYSTEM HEALTH ENDPOINTS
+// ============================================================================
+
+// System health check
+app.get('/api/admin/system/health', requireAdmin, async (c) => {
+  try {
+    const db = c.env.DB;
+    const startTime = Date.now();
+
+    let dbStatus = 'healthy';
+    try {
+      await db.prepare('SELECT 1').first();
+    } catch {
+      dbStatus = 'unhealthy';
+    }
+
+    const responseTime = Date.now() - startTime;
+
+    return c.json({
+      status: dbStatus === 'healthy' ? 'healthy' : 'degraded',
+      timestamp: nowTs(),
+      checks: {
+        database: { status: dbStatus, responseTime },
+        api: { status: 'healthy' }
+      }
+    });
+  } catch (error) {
+    console.error('System health error:', error);
+    return c.json({ error: 'Failed to check system health' }, 500);
+  }
+});
+
+// System stats
+app.get('/api/admin/system/stats', requireAdmin, async (c) => {
+  try {
+    const db = c.env.DB;
+
+    const [tableCounts, dbSize] = await Promise.all([
+      Promise.all([
+        db.prepare('SELECT COUNT(*) as count FROM users').first<{ count: number }>(),
+        db.prepare('SELECT COUNT(*) as count FROM exam_questions').first<{ count: number }>(),
+        db.prepare('SELECT COUNT(*) as count FROM contact_submissions').first<{ count: number }>(),
+        db.prepare('SELECT COUNT(*) as count FROM credit_transactions').first<{ count: number }>(),
+        db.prepare('SELECT COUNT(*) as count FROM user_midterms').first<{ count: number }>()
+      ]),
+      db.prepare("SELECT SUM(pgsize) as size FROM dbstat").first<{ size: number }>().catch(() => ({ size: 0 }))
+    ]);
+
+    return c.json({
+      environment: c.env.ENVIRONMENT ?? 'development',
+      tables: {
+        users: tableCounts[0]?.count ?? 0,
+        questions: tableCounts[1]?.count ?? 0,
+        contactSubmissions: tableCounts[2]?.count ?? 0,
+        creditTransactions: tableCounts[3]?.count ?? 0,
+        userMidterms: tableCounts[4]?.count ?? 0
+      },
+      databaseSize: dbSize?.size ?? 0
+    });
+  } catch (error) {
+    console.error('System stats error:', error);
+    return c.json({ error: 'Failed to fetch system stats' }, 500);
+  }
 });
 
 // Static file serving - serve frontend for all non-API routes

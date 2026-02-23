@@ -38,6 +38,16 @@ import ProfilePage from './pages/ProfilePage';
 import TermsPage from './pages/TermsPage';
 import PrivacyPage from './pages/PrivacyPage';
 
+// Admin imports
+import { ProtectedAdminRoute } from './components/auth/ProtectedAdminRoute';
+import AdminLayout from './layouts/AdminLayout';
+import AdminDashboard from './pages/admin/AdminDashboard';
+import UserManagement from './pages/admin/UserManagement';
+import ContactFormManagement from './pages/admin/ContactFormManagement';
+import PlatformAnalytics from './pages/admin/PlatformAnalytics';
+import ContentManagement from './pages/admin/ContentManagement';
+import SystemHealth from './pages/admin/SystemHealth';
+
 function ProtectedRoute({ children }: { children: ReactNode }) {
   const { isAuthenticated, isLoading } = useAuth();
 
@@ -129,6 +139,23 @@ function App() {
           <Route path="technique/:techniqueId" element={<TechniqueMastery />} />
           <Route path="question/:id" element={<QuestionPage />} />
           <Route path="midterm-review" element={<CourseMidtermReview />} />
+        </Route>
+
+        {/* Admin routes */}
+        <Route
+          path="/arkived-slfg"
+          element={
+            <ProtectedAdminRoute>
+              <AdminLayout />
+            </ProtectedAdminRoute>
+          }
+        >
+          <Route index element={<AdminDashboard />} />
+          <Route path="users" element={<UserManagement />} />
+          <Route path="contact-forms" element={<ContactFormManagement />} />
+          <Route path="analytics" element={<PlatformAnalytics />} />
+          <Route path="content" element={<ContentManagement />} />
+          <Route path="system" element={<SystemHealth />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/" replace />} />

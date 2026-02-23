@@ -6,11 +6,13 @@ interface User {
   id: string;
   email: string;
   name?: string;
+  is_admin?: boolean;
 }
 
 interface AuthContextType {
   isAuthenticated: boolean;
   isLoading: boolean;
+  isAdmin: boolean;
   user: User | null;
   login: (token: string) => void;
   logout: () => void;
@@ -27,6 +29,7 @@ interface AuthProviderProps {
 export function AuthProvider({ children }: AuthProviderProps): React.ReactElement {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [isAdmin, setIsAdmin] = useState<boolean>(false);
   const [user, setUser] = useState<User | null>(null);
 
   const validateToken = useCallback(async (token: string): Promise<boolean> => {
@@ -44,7 +47,8 @@ export function AuthProvider({ children }: AuthProviderProps): React.ReactElemen
         const data = await response.json();
         const u = data?.user;
         if (u) {
-          setUser({ id: u.id, email: u.email, name: u.name });
+          setUser({ id: u.id, email: u.email, name: u.name, is_admin: u.is_admin });
+          setIsAdmin(u.is_admin === true);
           return true;
         }
         return false;
@@ -79,6 +83,7 @@ export function AuthProvider({ children }: AuthProviderProps): React.ReactElemen
       } else {
         localStorage.removeItem(SESSION_STORAGE_KEY);
         setIsAuthenticated(false);
+        setIsAdmin(false);
         setUser(null);
       }
 
@@ -104,12 +109,14 @@ export function AuthProvider({ children }: AuthProviderProps): React.ReactElemen
   const logout = useCallback((): void => {
     localStorage.removeItem(SESSION_STORAGE_KEY);
     setIsAuthenticated(false);
+    setIsAdmin(false);
     setUser(null);
   }, []);
 
   const value: AuthContextType = {
     isAuthenticated,
     isLoading,
+    isAdmin,
     user,
     login,
     logout,
