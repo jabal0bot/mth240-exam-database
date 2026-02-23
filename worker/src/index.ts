@@ -1438,7 +1438,7 @@ async function isUserAdmin(db: D1Database, userId: string): Promise<boolean> {
 const requireAdmin = async (c: Context<{ Bindings: Bindings, Variables: { userId: string } }>, next: Next) => {
   const env = c.env.ENVIRONMENT ?? 'development';
   const key = c.req.header('x-admin-key');
-  const adminSecret = c.env.ADMIN_API_KEY ?? c.env.JWT_SECRET;
+  const adminSecret = c.env.ADMIN_API_KEY?.trim();
 
   // First, try session-based admin auth (for dashboard users)
   const token = getAuthToken(c);
@@ -1447,6 +1447,15 @@ const requireAdmin = async (c: Context<{ Bindings: Bindings, Variables: { userId
     if (session && session.expires_at >= nowTs()) {
       const isAdmin = await isUserAdmin(c.env.DB, session.user_id);
       if (isAdmin) {
+        // Require same-origin requests for session-authenticated admin actions.
+        if (!isTrustedOrigin(c)) {
+          return c.json({ error: 'Untrusted origin' }, 403);
+        }
+        // Optional second factor for admin routes (recommended in production):
+        // when ADMIN_API_KEY is configured, admin session requests must include x-admin-key.
+        if (adminSecret && key !== adminSecret) {
+          return c.json({ error: 'Admin access code required' }, 401);
+        }
         c.set('userId', session.user_id);
         await next();
         return;
@@ -1455,10 +1464,14 @@ const requireAdmin = async (c: Context<{ Bindings: Bindings, Variables: { userId
   }
 
   // Fall back to API key auth (for scripts/external tools)
-  if (key && adminSecret && key === adminSecret) {
+  if (adminSecret && key === adminSecret) {
     c.set('userId', 'api-key-admin');
     await next();
     return;
+  }
+
+  if (env === 'production' && !adminSecret) {
+    return c.json({ error: 'Unauthorized - Admin key is not configured' }, 401);
   }
 
   if (env !== 'production' && !adminSecret) {

@@ -3,6 +3,7 @@ import type { StatsResponse } from '../types/profile';
 // Use relative URLs when served from same domain (Worker), absolute for local dev
 export const API_URL = import.meta.env.VITE_API_URL || '';
 export const CREDITS_UPDATED_EVENT = 'credits-updated';
+const ADMIN_ACCESS_KEY_STORAGE = 'arkived-admin-access-key';
 
 interface CreditsUpdatedDetail {
   credits: number;
@@ -36,6 +37,40 @@ const authHeaders = (): Record<string, string> => {
   return token ? { Authorization: `Bearer ${token}` } : {};
 };
 
+export function getAdminAccessKey(): string | null {
+  if (typeof window === 'undefined') return null;
+  const value = sessionStorage.getItem(ADMIN_ACCESS_KEY_STORAGE)?.trim();
+  return value ? value : null;
+}
+
+export function setAdminAccessKey(value: string): void {
+  if (typeof window === 'undefined') return;
+  const trimmed = value.trim();
+  if (!trimmed) return;
+  sessionStorage.setItem(ADMIN_ACCESS_KEY_STORAGE, trimmed);
+}
+
+export function clearAdminAccessKey(): void {
+  if (typeof window === 'undefined') return;
+  sessionStorage.removeItem(ADMIN_ACCESS_KEY_STORAGE);
+}
+
+const requestHeaders = (path: string): Record<string, string> => {
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    ...authHeaders(),
+  };
+
+  if (path.startsWith('/api/admin')) {
+    const adminAccessKey = getAdminAccessKey();
+    if (adminAccessKey) {
+      headers['x-admin-key'] = adminAccessKey;
+    }
+  }
+
+  return headers;
+};
+
 const maybeLogEntitlementDiagnostics = (status: number, path: string, payload: unknown): void => {
   if (!import.meta.env.DEV || status !== 402 || !payload || typeof payload !== 'object') return;
   const data = payload as { code?: string; feature?: string; action?: string; current_plan?: string; required_plan?: string; credits_needed?: number; credits_available?: number };
@@ -55,7 +90,7 @@ const maybeLogEntitlementDiagnostics = (status: number, path: string, payload: u
 
 export async function apiGet<T>(path: string): Promise<T> {
   const res = await fetch(`${API_URL}${path}`, {
-    headers: { 'Content-Type': 'application/json', ...authHeaders() } as HeadersInit,
+    headers: requestHeaders(path) as HeadersInit,
     credentials: 'include',
   });
   if (!res.ok) {
@@ -70,7 +105,7 @@ export async function apiGet<T>(path: string): Promise<T> {
 export async function apiPost<T>(path: string, body: unknown): Promise<T> {
   const res = await fetch(`${API_URL}${path}`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...authHeaders() } as HeadersInit,
+    headers: requestHeaders(path) as HeadersInit,
     body: JSON.stringify(body),
     credentials: 'include',
   });
@@ -90,7 +125,7 @@ export async function getUserStats(): Promise<StatsResponse> {
 export async function deleteAccount(): Promise<void> {
   const res = await fetch(`${API_URL}/api/user/delete-account`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...authHeaders() } as HeadersInit,
+    headers: requestHeaders('/api/user/delete-account') as HeadersInit,
     credentials: 'include',
   });
   if (!res.ok) {
@@ -108,7 +143,7 @@ export interface PasswordChangeRequest {
 export async function changePassword(body: PasswordChangeRequest): Promise<void> {
   const res = await fetch(`${API_URL}/api/user/change-password`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...authHeaders() } as HeadersInit,
+    headers: requestHeaders('/api/user/change-password') as HeadersInit,
     body: JSON.stringify(body),
     credentials: 'include',
   });
@@ -126,7 +161,7 @@ export async function changePassword(body: PasswordChangeRequest): Promise<void>
 export async function apiPut<T>(path: string, body: unknown): Promise<T> {
   const res = await fetch(`${API_URL}${path}`, {
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...authHeaders() } as HeadersInit,
+    headers: requestHeaders(path) as HeadersInit,
     body: JSON.stringify(body),
     credentials: 'include',
   });
@@ -141,7 +176,7 @@ export async function apiPut<T>(path: string, body: unknown): Promise<T> {
 export async function apiDelete<T>(path: string): Promise<T> {
   const res = await fetch(`${API_URL}${path}`, {
     method: 'DELETE',
-    headers: { 'Content-Type': 'application/json', ...authHeaders() } as HeadersInit,
+    headers: requestHeaders(path) as HeadersInit,
     credentials: 'include',
   });
   if (!res.ok) {
