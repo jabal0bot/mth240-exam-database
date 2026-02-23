@@ -55,7 +55,7 @@ function UserModal({ user, open, onClose, onUpdate }: UserModalProps) {
     if (!user) return;
     setSaving(true);
     try {
-      await updateAdminUser(user.id, { is_admin: !Boolean(user.is_admin) });
+      await updateAdminUser(user.id, { is_admin: !user.is_admin });
       onUpdate();
     } finally {
       setSaving(false);

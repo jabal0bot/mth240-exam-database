@@ -114,7 +114,7 @@
         },
         {
           "step": 5,
-          "math": "\\mu = e^{\\int \\frac{1}{x}\\,dx} = e^{\\ln|x|} = |x|$",
+          "math": "\\mu = e^{\\int \\frac{1}{x}\\,dx} = e^{\\ln|x|} = |x|",
           "explanation": "Compute the integrating factor. For $x > 0$ (common assumption), $\\mu = x$. For $x < 0$, $\\mu = -x$, but we typically work on an interval where $x > 0$."
         }
       ],
@@ -142,12 +142,12 @@
         },
         {
           "step": 4,
-          "math": "\\int P(x)\\,dx = -\\ln|x+1| = \\ln\\frac{1}{|x+1|}$",
+          "math": "\\int P(x)\\,dx = -\\ln|x+1| = \\ln\\frac{1}{|x+1|}",
           "explanation": "Integrate $P(x)$ to find the exponent for the integrating factor. The negative becomes a reciprocal in the logarithm."
         },
         {
           "step": 5,
-          "math": "\\mu = e^{-\\ln|x+1|} = \\frac{1}{|x+1|}$",
+          "math": "\\mu = e^{-\\ln|x+1|} = \\frac{1}{|x+1|}",
           "explanation": "The integrating factor is $\\mu = \\frac{1}{x+1}$ (for $x > -1$). This is dramatically different from what you'd get using the unstandardized $P = -1$."
         }
       ],
@@ -165,27 +165,27 @@
         },
         {
           "step": 2,
-          "math": "\\frac{dx}{dt} + \\frac{t}{t^2}x = \\frac{t^3 \\sin t}{t^2}$",
+          "math": "\\frac{dx}{dt} + \\frac{t}{t^2}x = \\frac{t^3 \\sin t}{t^2}",
           "explanation": "Divide every term by $t^2$. This includes the derivative term, the $x$ term, and the right-hand side."
         },
         {
           "step": 3,
-          "math": "\\frac{dx}{dt} + \\frac{1}{t}x = t \\sin t$",
+          "math": "\\frac{dx}{dt} + \\frac{1}{t}x = t \\sin t",
           "explanation": "Simplify all fractions: $\\frac{t}{t^2} = \\frac{1}{t}$ and $\\frac{t^3}{t^2} = t$. The equation is now in standard form."
         },
         {
           "step": 4,
-          "math": "P(t) = \\frac{1}{t}, \\quad Q(t) = t \\sin t$",
+          "math": "P(t) = \\frac{1}{t}, \\quad Q(t) = t \\sin t",
           "explanation": "Identify the standardized coefficients. $P(t) = \\frac{1}{t}$ and $Q(t) = t\\sin t$. Note how much simpler $Q$ became after division."
         },
         {
           "step": 5,
-          "math": "\\mu = e^{\\int \\frac{1}{t}\\,dt} = e^{\\ln|t|} = |t|$",
+          "math": "\\mu = e^{\\int \\frac{1}{t}\\,dt} = e^{\\ln|t|} = |t|",
           "explanation": "Compute the integrating factor. For $t > 0$, $\\mu = t$. This will simplify the integration of $Q(t)$ significantly."
         },
         {
           "step": 6,
-          "math": "x = \\frac{1}{t}\\int t \\cdot t\\sin t\\,dt = \\frac{1}{t}\\int t^2 \\sin t\\,dt$",
+          "math": "x = \\frac{1}{t}\\int t \\cdot t\\sin t\\,dt = \\frac{1}{t}\\int t^2 \\sin t\\,dt",
           "explanation": "Apply the integrating factor formula. The product $\\mu \\cdot Q = t \\cdot t\\sin t = t^2\\sin t$ requires integration by parts (twice) or tabular integration."
         }
       ],

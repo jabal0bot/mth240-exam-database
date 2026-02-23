@@ -54,11 +54,14 @@ function extractLatexExpressions(text) {
 }
 
 /**
- * Check if LaTeX has balanced delimiters
+ * Check if LaTeX has balanced braces.
+ *
+ * Notes:
+ * - We intentionally do NOT enforce [] / () pairing here, because interval notation
+ *   like [1, \infty) is valid math and should not be flagged as an error.
  */
-function hasBalancedDelimiters(latex) {
+function hasBalancedBraces(latex) {
   const stack = [];
-  const pairs = { '}': '{', ']': '[', ')': '(' };
 
   for (let i = 0; i < latex.length; i++) {
     const char = latex[i];
@@ -66,18 +69,18 @@ function hasBalancedDelimiters(latex) {
 
     if (prevChar === '\\') continue;
 
-    if (['{', '[', '('].includes(char)) {
+    if (char === '{') {
       stack.push(char);
-    } else if (['}', ']', ')'].includes(char)) {
-      if (stack.length === 0 || stack[stack.length - 1] !== pairs[char]) {
-        return { valid: false, error: `Unmatched ${char} at position ${i}` };
+    } else if (char === '}') {
+      if (stack.length === 0) {
+        return { valid: false, error: `Unmatched } at position ${i}` };
       }
       stack.pop();
     }
   }
 
   if (stack.length > 0) {
-    return { valid: false, error: `Unclosed ${stack[stack.length - 1]}` };
+    return { valid: false, error: 'Unclosed {' };
   }
 
   return { valid: true };
@@ -148,7 +151,10 @@ function validateJsonFile(filePath) {
     // Recursively find all string values
     function scanObject(obj, path = '') {
       if (typeof obj === 'string') {
-        // Check for LaTeX in the string
+        const pathKey = path.split('.').pop() || '';
+        const looksLikeLatexField = /(latex|math|formula|canonical_form)/i.test(pathKey);
+
+        // Validate inline/display math content wrapped with $...$ or $$...$$
         if (obj.includes('$')) {
           const delimiterIssues = checkDelimiters(obj, path);
           if (delimiterIssues.length > 0) {
@@ -158,7 +164,7 @@ function validateJsonFile(filePath) {
           // Extract and validate each LaTeX expression
           const expressions = extractLatexExpressions(obj);
           for (const expr of expressions) {
-            const balanceCheck = hasBalancedDelimiters(expr.content);
+            const balanceCheck = hasBalancedBraces(expr.content);
             if (!balanceCheck.valid) {
               errors.push(`${path}: ${balanceCheck.error} in "${expr.full.substring(0, 50)}..."`);
             }
@@ -172,6 +178,25 @@ function validateJsonFile(filePath) {
             if (commandIssues.length > 0) {
               warnings.push(`${path}: ${commandIssues.join(', ')}`);
             }
+          }
+          return;
+        }
+
+        // Validate dedicated latex/math fields that are raw expressions (no $ delimiters).
+        if (looksLikeLatexField) {
+          const balanceCheck = hasBalancedBraces(obj);
+          if (!balanceCheck.valid) {
+            errors.push(`${path}: ${balanceCheck.error}`);
+          }
+
+          const unescapedIssues = checkUnescapedFunctions(obj);
+          if (unescapedIssues.length > 0) {
+            warnings.push(`${path}: ${unescapedIssues.join(', ')}`);
+          }
+
+          const commandIssues = checkProblematicCommands(obj);
+          if (commandIssues.length > 0) {
+            warnings.push(`${path}: ${commandIssues.join(', ')}`);
           }
         }
       } else if (Array.isArray(obj)) {
@@ -215,6 +240,7 @@ function main() {
   console.log(`========================================${RESET}\n`);
 
   const dataDir = path.join(__dirname, '..', 'src', 'data');
+  const patternTutorDir = path.join(__dirname, '..', 'src', 'features', 'pattern-tutor', 'content');
 
   // Find all JSON files
   const jsonFiles = [];
@@ -232,7 +258,11 @@ function main() {
     }
   }
 
-  findJsonFiles(dataDir);
+  [dataDir, patternTutorDir].forEach((dir) => {
+    if (fs.existsSync(dir)) {
+      findJsonFiles(dir);
+    }
+  });
 
   console.log(`Found ${jsonFiles.length} JSON files to validate\n`);
 

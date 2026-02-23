@@ -70,7 +70,7 @@
       "symptom": "Coefficient errors — answer is off by $1/2$ or $1/4$",
       "diagnosis": "Lost track of the $1/2$ factors from repeated halving",
       "fix": "Each application of the half-angle identity introduces a factor of $1/2$. After two applications: $1/4$. Write the coefficient on a separate line after each expansion.",
-      "example": "$\\sin^2 x \\cos^2 x = \\frac{1}{4}(1-\\cos^2 2x) = \\frac{1}{4} \\cdot \\frac{1-\\cos 4x}{2...$. Track each $1/2$."
+      "example": "$\\sin^2 x \\cos^2 x = \\frac{1}{4}(1-\\cos^2 2x) = \\frac{1}{4} \\cdot \\frac{1-\\cos 4x}{2}$. Track each $1/2$."
     }
   ],
   "workedExamples": [

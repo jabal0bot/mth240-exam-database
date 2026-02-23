@@ -41,6 +41,30 @@
 
 ## Execution Status
 - [x] Document created.
-- [ ] Admin fixes implemented.
-- [ ] Quiz/LaTeX integrity improvements implemented.
-- [ ] Validation rerun and summarized.
+- [x] Admin fixes implemented.
+- [x] Quiz/LaTeX integrity improvements implemented.
+- [x] Validation rerun and summarized.
+
+## Implemented Changes
+
+### Admin dashboard and API
+- Fixed admin pages to satisfy strict TS/lint expectations (default imports, type-only imports, unused bindings).
+- Fixed admin toggle payload to send boolean `is_admin`, matching backend update contract.
+- Fixed select filter values to use explicit sentinel (`all`) instead of empty-string options.
+- Updated admin contact-form pagination response to include `totalPages` (and keep `pages` for compatibility).
+- Stopped persisting admin secrets in `replied_by`; now records authenticated actor id/fallback label.
+- Tightened API-key fallback in `requireAdmin` to avoid implicit allow when admin key is missing.
+
+### Midterm and mastery integrity tooling
+- Added `frontend/scripts/validate-quiz-integrity.ts` and npm script `validate:quizzes`.
+- Extended JSON LaTeX validator coverage to include pattern tutor content.
+- Adjusted LaTeX brace validation to avoid false positives on valid interval notation.
+- Fixed `worker/scripts/validate-latex-production.py` to resolve local D1 database paths from the current repository instead of a hard-coded external workspace path.
+- Fixed concrete malformed technique content:
+  - Removed unmatched trailing `$` in standard-form and variation-of-parameters worked-example math.
+  - Fixed malformed expression in power-reduction common error example.
+
+### Validation outcomes after implementation
+- `frontend`: lint passes, build passes.
+- `frontend`: `validate:latex`, `validate:techniques`, `validate:patterns`, and `validate:quizzes` pass.
+- `worker`: `validate:solutions` passes (noting it is still placeholder-oriented and not a full mathematical verifier).

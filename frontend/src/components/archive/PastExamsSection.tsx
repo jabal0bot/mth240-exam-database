@@ -50,7 +50,8 @@ function getEstimatedDuration(questionCount: number): number {
   return Math.round(questionCount * 13);
 }
 
-function getCreditCost(_questionCount: number): number {
+function getCreditCost(questionCount: number): number {
+  void questionCount;
   return 2;
 }
 

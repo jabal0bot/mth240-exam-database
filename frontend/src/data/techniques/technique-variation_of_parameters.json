@@ -106,42 +106,42 @@
       "solution": [
         {
           "step": 1,
-          "math": "y' + y = 0 \\implies \\frac{dy}{y} = -dx \\implies \\ln|y| = -x \\implies y_h = Ce^{-x}$",
+          "math": "y' + y = 0 \\implies \\frac{dy}{y} = -dx \\implies \\ln|y| = -x \\implies y_h = Ce^{-x}",
           "explanation": "Find the homogeneous solution by setting the RHS to zero and solving. This is a separable equation giving $y_h = Ce^{-x}$."
         },
         {
           "step": 2,
-          "math": "y = u(x) \\cdot e^{-x}$",
+          "math": "y = u(x) \\cdot e^{-x}",
           "explanation": "Assume the particular solution has form $y = u(x) \\cdot y_h$ where we replace the constant $C$ with a function $u(x)$. We use $y_h = e^{-x}$ (ignoring the constant)."
         },
         {
           "step": 3,
-          "math": "y' = u' e^{-x} + u(-e^{-x}) = u'e^{-x} - ue^{-x}$",
+          "math": "y' = u' e^{-x} + u(-e^{-x}) = u'e^{-x} - ue^{-x}",
           "explanation": "Differentiate using the product rule. The derivative of $e^{-x}$ is $-e^{-x}$. This gives two terms: one with $u'$ and one with $u$."
         },
         {
           "step": 4,
-          "math": "(u'e^{-x} - ue^{-x}) + (ue^{-x}) = e^x$",
+          "math": "(u'e^{-x} - ue^{-x}) + (ue^{-x}) = e^x",
           "explanation": "Substitute into the original DE $y' + y = e^x$. The $y$ term is $ue^{-x}$, so we add $ue^{-x}$ to $y'$."
         },
         {
           "step": 5,
-          "math": "u'e^{-x} = e^x$",
+          "math": "u'e^{-x} = e^x",
           "explanation": "The $u$ terms cancel: $-ue^{-x} + ue^{-x} = 0$. This is the key simplification — it leaves us with an equation involving only $u'$, not $u$."
         },
         {
           "step": 6,
-          "math": "u' = e^x \\cdot e^x = e^{2x}$",
+          "math": "u' = e^x \\cdot e^x = e^{2x}",
           "explanation": "Solve for $u'$ by multiplying both sides by $e^x$ (which is $1/y_h$). Note: $e^x \\cdot e^x = e^{2x}$."
         },
         {
           "step": 7,
-          "math": "u = \\int e^{2x}\\,dx = \\frac{1}{2}e^{2x} + C$",
+          "math": "u = \\int e^{2x}\\,dx = \\frac{1}{2}e^{2x} + C",
           "explanation": "Integrate to find $u(x)$. Don't forget the constant of integration $C$."
         },
         {
           "step": 8,
-          "math": "y = \\left(\\frac{1}{2}e^{2x} + C\\right)e^{-x} = \\frac{1}{2}e^x + Ce^{-x}$",
+          "math": "y = \\left(\\frac{1}{2}e^{2x} + C\\right)e^{-x} = \\frac{1}{2}e^x + Ce^{-x}",
           "explanation": "Multiply $u(x)$ by $y_h = e^{-x}$ to get the final solution. Distribute: $\\frac{1}{2}e^{2x} \\cdot e^{-x} = \\frac{1}{2}e^x$ and $C \\cdot e^{-x} = Ce^{-x}$."
         }
       ],
@@ -154,42 +154,42 @@
       "solution": [
         {
           "step": 1,
-          "math": "y' - 2xy = 0 \\implies \\frac{dy}{y} = 2x\\,dx \\implies \\ln|y| = x^2 \\implies y_h = Ce^{x^2}$",
+          "math": "y' - 2xy = 0 \\implies \\frac{dy}{y} = 2x\\,dx \\implies \\ln|y| = x^2 \\implies y_h = Ce^{x^2}",
           "explanation": "Solve the homogeneous equation. It's separable: divide by $y$, multiply by $dx$, integrate both sides. The integral of $2x$ is $x^2$."
         },
         {
           "step": 2,
-          "math": "y = u(x) \\cdot e^{x^2}$",
+          "math": "y = u(x) \\cdot e^{x^2}",
           "explanation": "Set up the variation of parameters form. Replace the constant $C$ with function $u(x)$, and use $y_h = e^{x^2}$."
         },
         {
           "step": 3,
-          "math": "y' = u' e^{x^2} + u \\cdot 2xe^{x^2}$",
+          "math": "y' = u' e^{x^2} + u \\cdot 2xe^{x^2}",
           "explanation": "Product rule: derivative of $e^{x^2}$ is $2xe^{x^2}$ by chain rule. We get $u' \\cdot e^{x^2} + u \\cdot 2xe^{x^2}$."
         },
         {
           "step": 4,
-          "math": "(u'e^{x^2} + 2xue^{x^2}) - 2x(ue^{x^2}) = x$",
+          "math": "(u'e^{x^2} + 2xue^{x^2}) - 2x(ue^{x^2}) = x",
           "explanation": "Substitute into $y' - 2xy = x$. Note the $-2xy$ term: $y = ue^{x^2}$, so $-2xy = -2xue^{x^2}$."
         },
         {
           "step": 5,
-          "math": "u'e^{x^2} + 2xue^{x^2} - 2xue^{x^2} = x \\implies u'e^{x^2} = x$",
+          "math": "u'e^{x^2} + 2xue^{x^2} - 2xue^{x^2} = x \\implies u'e^{x^2} = x",
           "explanation": "The $u$ terms cancel: $+2xue^{x^2} - 2xue^{x^2} = 0$. This leaves $u'e^{x^2} = x$."
         },
         {
           "step": 6,
-          "math": "u' = x \\cdot e^{-x^2}$",
+          "math": "u' = x \\cdot e^{-x^2}",
           "explanation": "Solve for $u'$: multiply by $e^{-x^2}$ (which is $1/y_h$). Note the sign change in the exponent."
         },
         {
           "step": 7,
-          "math": "u = \\int x e^{-x^2}\\,dx = -\\frac{1}{2}e^{-x^2} + C$",
+          "math": "u = \\int x e^{-x^2}\\,dx = -\\frac{1}{2}e^{-x^2} + C",
           "explanation": "Integrate using substitution $w = -x^2$, $dw = -2x\\,dx$, so $x\\,dx = -\\frac{1}{2}dw$. The integral becomes $-\\frac{1}{2}\\int e^w\\,dw = -\\frac{1}{2}e^w = -\\frac{1}{2}e^{-x^2}$."
         },
         {
           "step": 8,
-          "math": "y = \\left(-\\frac{1}{2}e^{-x^2} + C\\right)e^{x^2} = -\\frac{1}{2} + Ce^{x^2}$",
+          "math": "y = \\left(-\\frac{1}{2}e^{-x^2} + C\\right)e^{x^2} = -\\frac{1}{2} + Ce^{x^2}",
           "explanation": "Multiply by $y_h = e^{x^2}$. The product $e^{-x^2} \\cdot e^{x^2} = 1$, giving the constant $-\\frac{1}{2}$. The general solution is $y = Ce^{x^2} - \\frac{1}{2}$."
         }
       ],

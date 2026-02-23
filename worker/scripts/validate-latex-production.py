@@ -102,11 +102,13 @@ def validate_question(question: dict) -> dict:
 
 def fetch_questions_from_db():
     """Fetch questions from local D1 database."""
-    # Look for D1 database in .wrangler/state
-    db_paths = list(Path('/Users/muadhsambul/conductor/workspaces/exam-prep-platform/paris/.wrangler/state/v3/d1').rglob('*.sqlite'))
+    # Look for D1 database in this repository's .wrangler/state directory.
+    repo_root = Path(__file__).resolve().parent.parent.parent
+    d1_dir = repo_root / '.wrangler' / 'state' / 'v3' / 'd1'
+    db_paths = list(d1_dir.rglob('*.sqlite'))
 
     if not db_paths:
-        print("No local D1 database found")
+        print(f"No local D1 database found under {d1_dir}")
         return None
 
     # Use the first database found
