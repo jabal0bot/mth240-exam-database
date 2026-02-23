@@ -6,7 +6,39 @@ import WorkbenchTextBlock from '../../components/pattern-workbench/WorkbenchText
 
 // Helper to convert escaped newlines to real newlines
 const unescapeNewlines = (text: string): string => {
-  return text.replace(/\\n/g, '\n');
+  return text.replace(/\\r\\n/g, '\n').replace(/\\n/g, '\n');
+};
+
+const splitSolutionSteps = (rawSolution: string): string[] => {
+  const normalized = unescapeNewlines(rawSolution).trim();
+  if (!normalized) {
+    return [];
+  }
+
+  const numberedStepPattern = /(?:^|\n)\s*Step\s+\d+[:.)-]?\s*/i;
+  const hasNumberedSteps = numberedStepPattern.test(normalized);
+
+  if (hasNumberedSteps) {
+    const parts = normalized
+      .split(/(?:^|\n)\s*Step\s+\d+[:.)-]?\s*/i)
+      .map((part) => part.trim())
+      .filter((part) => part.length > 0);
+
+    if (parts.length > 0) {
+      return parts;
+    }
+  }
+
+  const paragraphChunks = normalized
+    .split(/\n{2,}/)
+    .map((chunk) => chunk.trim())
+    .filter((chunk) => chunk.length > 0);
+
+  if (paragraphChunks.length > 0) {
+    return paragraphChunks;
+  }
+
+  return [normalized];
 };
 
 type BrowseContext = { questionIds: string[]; index: number; examId?: string | null; courseId?: string };
@@ -95,10 +127,7 @@ export default function QuestionPage() {
 
   let steps: string[] = [];
   if (!hasPlaceholder && rawSolution) {
-    steps = rawSolution
-      .split(/\n|\\n/)
-      .map((s: string) => s.trim())
-      .filter((s: string) => s.length > 0);
+    steps = splitSolutionSteps(String(rawSolution));
   }
   if ((steps.length === 0 || hasPlaceholder) && question.subparts_json) {
     try {
@@ -186,7 +215,9 @@ export default function QuestionPage() {
               </div>
               <div className="p-3 border-b border-blueprint-navy/20">
                 <span className="font-mono text-pencil-gray/60 uppercase block mb-1">Difficulty</span>
-                <span className="font-sans text-ink-black">Level {question.difficulty ?? '—'}</span>
+                <span className="font-sans text-ink-black">
+                  {question.source_difficulty_label ?? (question.difficulty ? `Level ${question.difficulty}` : '—')}
+                </span>
               </div>
               <div className="p-3 border-r border-blueprint-navy/20">
                 <span className="font-mono text-pencil-gray/60 uppercase block mb-1">Points</span>
@@ -219,7 +250,7 @@ export default function QuestionPage() {
 
             {/* Question Content */}
             <div className="relative">
-              <div className="font-serif text-xl lg:text-2xl text-ink-black leading-relaxed whitespace-pre-wrap">
+              <div className="font-serif text-xl lg:text-2xl text-ink-black leading-relaxed">
                 <WorkbenchTextBlock text={questionText} />
               </div>
             </div>

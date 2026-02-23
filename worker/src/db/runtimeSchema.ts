@@ -285,6 +285,9 @@ export async function initializeDatabase(db: D1Database): Promise<void> {
       answer TEXT NOT NULL,
       topic_id TEXT NOT NULL,
       section TEXT NOT NULL CHECK(section IN ('3.1', '3.2', '3.3', '3.4', '3.7', '4.1', '4.2', '4.5')),
+      source_section_label TEXT,
+      source_topic_label TEXT,
+      source_difficulty_label TEXT,
       techniques TEXT NOT NULL,
       points INTEGER NOT NULL,
       difficulty INTEGER CHECK(difficulty BETWEEN 1 AND 5),
@@ -306,6 +309,9 @@ export async function initializeDatabase(db: D1Database): Promise<void> {
       FOREIGN KEY (topic_id) REFERENCES topics(id)
     )
   `);
+  await addColumn(db, 'exam_questions', 'source_section_label TEXT');
+  await addColumn(db, 'exam_questions', 'source_topic_label TEXT');
+  await addColumn(db, 'exam_questions', 'source_difficulty_label TEXT');
 
   await runSql(db, `
     CREATE TABLE IF NOT EXISTS practice_questions (

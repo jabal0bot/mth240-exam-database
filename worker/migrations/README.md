@@ -44,6 +44,15 @@ Includes:
 - `login_rate_limits`
 - `referrals`
 
+### 004_mock_midterm_source_labels.sql
+**Date**: 2026-02-23
+**Description**: Adds source label columns to preserve imported exam metadata labels.
+
+Includes:
+- `exam_questions.source_section_label`
+- `exam_questions.source_topic_label`
+- `exam_questions.source_difficulty_label`
+
 ## Running Migrations
 
 ### Local Development

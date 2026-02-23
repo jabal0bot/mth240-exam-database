@@ -5,6 +5,12 @@ import { ArrowRight, FileText } from 'lucide-react';
 interface ManilaFolderCardProps {
   slug: string;
   className?: string;
+  path?: string;
+  title?: string;
+  description?: string;
+  activityCountLabel?: string;
+  stampLabel?: string;
+  footerRef?: string;
 }
 
 // Coffee ring watermark SVG component
@@ -61,7 +67,16 @@ const FolderTabShape = () => (
   </svg>
 );
 
-export default function ManilaFolderCard({ slug, className = '' }: ManilaFolderCardProps) {
+export default function ManilaFolderCard({
+  slug,
+  className = '',
+  path = 'midterm-review',
+  title = 'Midterm Review',
+  description = 'Comprehensive study materials and practice activities for exam preparation.',
+  activityCountLabel = '11 Activities',
+  stampLabel = 'CLASSIFIED',
+  footerRef = 'Ref. MIDTERM-2025',
+}: ManilaFolderCardProps) {
   return (
     <motion.div
       className={`relative ${className}`}
@@ -70,9 +85,9 @@ export default function ManilaFolderCard({ slug, className = '' }: ManilaFolderC
       transition={{ duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] }}
     >
       <Link
-        to={`/course/${slug}/midterm-review`}
+        to={`/course/${slug}/${path}`}
         className="group block relative"
-        aria-label="Access Midterm Review materials"
+        aria-label={`Access ${title} materials`}
       >
         {/* Shadow layer */}
         <div
@@ -114,7 +129,7 @@ export default function ManilaFolderCard({ slug, className = '' }: ManilaFolderC
               }}
             >
               <span className="font-mono text-xs font-bold text-stamp-red uppercase tracking-widest">
-                CLASSIFIED
+                {stampLabel}
               </span>
             </div>
 
@@ -136,10 +151,10 @@ export default function ManilaFolderCard({ slug, className = '' }: ManilaFolderC
                 {/* Title section */}
                 <div>
                   <h2 className="font-serif text-3xl lg:text-4xl text-ink-black leading-tight mb-2">
-                    Midterm Review
+                    {title}
                   </h2>
                   <p className="font-sans text-sm text-ink-black/60 max-w-md leading-relaxed">
-                    Comprehensive study materials and practice activities for exam preparation.
+                    {description}
                   </p>
                 </div>
               </div>
@@ -154,8 +169,8 @@ export default function ManilaFolderCard({ slug, className = '' }: ManilaFolderC
                     border: '1px solid rgba(30, 58, 95, 0.2)',
                   }}
                 >
-                  <span className="text-blueprint-navy font-semibold">11</span>
-                  <span className="text-blueprint-navy/70 ml-1.5">Activities</span>
+                  <span className="text-blueprint-navy font-semibold">{activityCountLabel.split(' ')[0]}</span>
+                  <span className="text-blueprint-navy/70 ml-1.5">{activityCountLabel.split(' ').slice(1).join(' ')}</span>
                 </div>
 
                 {/* Arrow CTA */}
@@ -175,7 +190,7 @@ export default function ManilaFolderCard({ slug, className = '' }: ManilaFolderC
                 Confidential Study Materials
               </span>
               <span className="font-mono text-xs text-ink-black/40">
-                Ref. MIDTERM-2025
+                {footerRef}
               </span>
             </div>
           </div>

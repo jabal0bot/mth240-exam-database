@@ -113,3 +113,25 @@ Progress is persisted in localStorage with versioned key:
 - `arkived_pattern_progress_v2`
 
 Legacy progress from `arkived_pattern_progress` is migrated automatically.
+
+## Mock Midterm Studio (Winter 2026)
+
+### Source files
+
+- `/Users/muadhsambul/exam-prep-platform/frontend/src/data/mockMidtermReviewLecture.json`
+- `/Users/muadhsambul/exam-prep-platform/frontend/src/data/mockMidtermReviewQuizzes.json`
+
+### Route and flow
+
+- Route: `/course/:slug/mock-midterm-studio`
+- UI/interaction model mirrors `/course/:slug/midterm-review`.
+- Educational content is rendered directly from the mock JSON files above.
+
+### Progress scopes
+
+Midterm review progress uses scoped localStorage keys to avoid cross-module collisions:
+
+- Lecture review scope: `arkived:midterm-progress:v1:<courseSlug>:lecture-midterm`
+- Mock studio scope: `arkived:midterm-progress:v1:<courseSlug>:mock-midterm-2026`
+
+`useMidtermProgress(courseSlug, scopeId)` handles persistence per module scope.

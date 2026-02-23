@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Menu, X, Gift } from 'lucide-react';
 import { Logo } from '../components/Logo';
 
-const PROMO_BANNER_HEIGHT_PX = 44;
+const PROMO_BANNER_HEIGHT_PX = 48;
 
 export default function Navigation() {
   const [scrolled, setScrolled] = useState(false);
@@ -12,23 +12,25 @@ export default function Navigation() {
 
   // Promo banner for signup bonus
   const PromoBanner = () => (
-    <div className="fixed top-0 inset-x-0 z-[140] border-b border-blueprint-navy/30 bg-gradient-to-r from-blueprint-navy via-[#244a76] to-[#2d5a8f] text-paper-cream shadow-sm">
-      <div className="mx-auto flex h-11 max-w-[1600px] items-center justify-center gap-2 px-3 text-center">
-        <Gift className="h-3.5 w-3.5 shrink-0 text-highlighter-yellow" aria-hidden="true" />
-        <span className="font-condensed text-[10px] uppercase tracking-[0.16em] text-highlighter-yellow">
-          First week bonus
+    <div className="fixed top-0 inset-x-0 z-[140] border-b border-blueprint-navy/30 bg-paper-aged text-blueprint-navy shadow-sm">
+      <div className="mx-auto flex h-12 max-w-[1600px] items-center justify-center gap-2 px-3 text-center sm:gap-3">
+        <span className="inline-flex items-center gap-1.5 rounded-sm border border-blueprint-navy/20 bg-paper-cream px-2 py-1">
+          <Gift className="h-3.5 w-3.5 shrink-0 text-gold" aria-hidden="true" />
+          <span className="font-condensed text-[10px] uppercase tracking-[0.16em] text-blueprint-navy">
+            First week bonus
+          </span>
         </span>
-        <span className="hidden font-sans text-sm text-paper-cream/95 sm:inline">
+        <span className="hidden font-sans text-sm text-blueprint-navy/90 sm:inline">
           Get 10 free credits and full solution analysis.
         </span>
-        <span className="font-sans text-xs text-paper-cream/95 sm:hidden">
-          10 free credits + full analysis.
+        <span className="font-sans text-xs text-blueprint-navy/90 sm:hidden">
+          10 free credits + full analysis
         </span>
         <Link
           to="/signup"
-          className="shrink-0 rounded-sm border border-highlighter-yellow/70 bg-highlighter-yellow px-2.5 py-1 font-condensed text-[10px] uppercase tracking-[0.14em] text-blueprint-navy transition-colors hover:bg-paper-cream"
+          className="shrink-0 rounded-sm border border-blueprint-navy bg-blueprint-navy px-3 py-1 font-condensed text-[10px] uppercase tracking-[0.14em] text-paper-cream transition-all hover:bg-ink-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blueprint-navy/50"
         >
-          Claim Offer
+          Claim offer
         </Link>
       </div>
     </div>

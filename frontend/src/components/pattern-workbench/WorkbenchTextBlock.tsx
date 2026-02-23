@@ -27,6 +27,10 @@ function stripInlineMarkdown(text: string): string {
     .replace(/__(.*?)__/g, '$1');
 }
 
+type ParsedBlock =
+  | { kind: 'display'; content: string }
+  | { kind: 'text'; content: string };
+
 function normalizeMarkdownLine(text: string): { kind: 'line' | 'heading' | 'bullet'; content: string } {
   const trimmed = text.trim();
   if (!trimmed) return { kind: 'line', content: '' };
@@ -49,13 +53,33 @@ function normalizeMarkdownLine(text: string): { kind: 'line' | 'heading' | 'bull
   return { kind: 'line', content: trimmed };
 }
 
+function parseBlocks(text: string): ParsedBlock[] {
+  const normalized = normalizeMathDelimiters(text);
+  const segments = normalized.split(/(\$\$[\s\S]+?\$\$)/g).filter((segment) => segment.length > 0);
+
+  return segments.map((segment) => {
+    const trimmed = segment.trim();
+    if (trimmed.startsWith('$$') && trimmed.endsWith('$$')) {
+      return {
+        kind: 'display',
+        content: trimmed.slice(2, -2).trim(),
+      };
+    }
+
+    return {
+      kind: 'text',
+      content: segment,
+    };
+  });
+}
+
 function renderLine(text: string, lineIndex: number) {
   const normalized = normalizeMarkdownLine(text);
   if (!normalized.content.trim()) {
-    return <span key={`line-empty-${lineIndex}`}>&nbsp;</span>;
+    return <span key={`line-empty-${lineIndex}`} className="block h-3" aria-hidden="true" />;
   }
 
-  const latexSafeContent = normalizeMathDelimiters(stripInlineMarkdown(normalized.content));
+  const latexSafeContent = stripInlineMarkdown(normalized.content);
   if (normalized.kind === 'heading') {
     return (
       <span key={`line-heading-${lineIndex}`} className="font-condensed text-[12px] uppercase tracking-[0.14em] text-blueprint-navy">
@@ -89,14 +113,30 @@ export default function WorkbenchTextBlock({ text, className }: WorkbenchTextBlo
     return <NotAvailable className={className} />;
   }
 
-  const lines = text.split('\n');
+  const blocks = parseBlocks(text);
+
   return (
-    <div className={className}>
-      {lines.map((line, index) => (
-        <div key={`text-line-${index}`} className="leading-relaxed">
-          {renderLine(line, index)}
-        </div>
-      ))}
+    <div className={className} data-testid="workbench-text-block">
+      {blocks.map((block, blockIndex) => {
+        if (block.kind === 'display') {
+          return (
+            <div key={`text-block-display-${blockIndex}`} className="my-2">
+              <LatexRenderer tex={block.content} mode="display" />
+            </div>
+          );
+        }
+
+        const lines = block.content.split('\n');
+        return (
+          <div key={`text-block-lines-${blockIndex}`} className="space-y-1">
+            {lines.map((line, lineIndex) => (
+              <div key={`text-line-${blockIndex}-${lineIndex}`} className="leading-relaxed">
+                {renderLine(line, lineIndex)}
+              </div>
+            ))}
+          </div>
+        );
+      })}
     </div>
   );
 }

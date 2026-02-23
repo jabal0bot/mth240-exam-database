@@ -1,5 +1,7 @@
 import lectureData from '../data/midtermReviewLecture.json';
 import quizData from '../data/midtermReviewQuizzes.json';
+import mockLectureData from '../data/mockMidtermReviewLecture.json';
+import mockQuizData from '../data/mockMidtermReviewQuizzes.json';
 import { getAllPatterns } from '../data/patternsData';
 import { getTechniquesForMastery } from '../data/techniqueMetadata';
 import { getAllPatternProgress } from '../hooks/usePatternProgress';
@@ -74,19 +76,57 @@ export const getTopicBriefingsReadCount = (courseSlug: string): number =>
 const getMidtermReviewProgress = (courseSlug: string): MidtermReviewProgressMetrics => {
   const lecture = lectureData as { metadata?: { totalActivities?: number } };
   const quizzes = quizData as { activitiesQuiz?: { quiz?: { questions?: unknown[] } } };
+  const mockLecture = mockLectureData as { metadata?: { totalActivities?: number } };
+  const mockQuizzes = mockQuizData as { activitiesQuiz?: { quiz?: { questions?: unknown[] } } };
 
-  const totalActivities = Math.max(0, Number(lecture.metadata?.totalActivities ?? 0));
-  const totalQuestions = Math.max(0, Number(quizzes.activitiesQuiz?.quiz?.questions?.length ?? 0));
+  const moduleTotals = {
+    'lecture-midterm': {
+      totalActivities: Math.max(0, Number(lecture.metadata?.totalActivities ?? 0)),
+      totalQuestions: Math.max(0, Number(quizzes.activitiesQuiz?.quiz?.questions?.length ?? 0)),
+    },
+    'mock-midterm-2026': {
+      totalActivities: Math.max(0, Number(mockLecture.metadata?.totalActivities ?? 0)),
+      totalQuestions: Math.max(0, Number(mockQuizzes.activitiesQuiz?.quiz?.questions?.length ?? 0)),
+    },
+  } as const;
 
   const aliases = Array.from(new Set([courseSlug, 'calc2', 'mth240'].filter(Boolean)));
-  const best = aliases
-    .map((alias) => loadMidtermProgress(alias))
-    .sort((a, b) => (b.totals.viewedActivities + b.totals.attemptedQuestions) - (a.totals.viewedActivities + a.totals.attemptedQuestions))[0];
+  const scopes: Array<keyof typeof moduleTotals> = ['lecture-midterm', 'mock-midterm-2026'];
 
-  const viewedActivities = best?.totals.viewedActivities ?? 0;
-  const masteredActivities = best?.totals.masteredActivities ?? 0;
-  const attemptedQuestions = best?.totals.attemptedQuestions ?? 0;
-  const accuracyPercent = best?.totals.accuracyPercent ?? 0;
+  const candidates = aliases.flatMap((alias) =>
+    scopes.map((scope) => {
+      const state = loadMidtermProgress(alias, scope);
+      const totals = moduleTotals[scope];
+      const viewedRatio =
+        totals.totalActivities > 0
+          ? Math.min(state.totals.viewedActivities / totals.totalActivities, 1)
+          : 0;
+      const attemptedRatio =
+        totals.totalQuestions > 0
+          ? Math.min(state.totals.attemptedQuestions / totals.totalQuestions, 1)
+          : 0;
+      return {
+        scope,
+        state,
+        totals,
+        score: viewedRatio + attemptedRatio,
+        engagement: state.totals.viewedActivities + state.totals.attemptedQuestions,
+      };
+    })
+  );
+
+  const best = candidates.sort((a, b) => {
+    if (b.score !== a.score) return b.score - a.score;
+    return b.engagement - a.engagement;
+  })[0];
+
+  const totalActivities = best?.totals.totalActivities ?? 0;
+  const totalQuestions = best?.totals.totalQuestions ?? 0;
+
+  const viewedActivities = best?.state.totals.viewedActivities ?? 0;
+  const masteredActivities = best?.state.totals.masteredActivities ?? 0;
+  const attemptedQuestions = best?.state.totals.attemptedQuestions ?? 0;
+  const accuracyPercent = best?.state.totals.accuracyPercent ?? 0;
 
   const completed =
     totalActivities > 0 &&

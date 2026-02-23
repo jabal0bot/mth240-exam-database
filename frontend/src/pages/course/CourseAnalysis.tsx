@@ -468,10 +468,21 @@ export default function CourseAnalysis() {
               })}
             </div>
 
-            {/* Midterm Review Card - Centered below chapter cards */}
-            <div className="mt-16 flex justify-center">
-              <div className="w-full max-w-3xl">
+            {/* Review Cards */}
+            <div className="mt-16 grid grid-cols-1 lg:grid-cols-2 gap-8">
+              <div className="w-full">
                 <ManilaFolderCard slug={slug || ''} />
+              </div>
+              <div className="w-full">
+                <ManilaFolderCard
+                  slug={slug || ''}
+                  path="mock-midterm-studio"
+                  title="Mock Midterm Studio"
+                  description="Replica review workflow focused on the Winter 2026 mock midterm content."
+                  activityCountLabel="20 Activities"
+                  stampLabel="MOCK 2026"
+                  footerRef="Ref. MOCK-MIDTERM-2026"
+                />
               </div>
             </div>
             </motion.div>

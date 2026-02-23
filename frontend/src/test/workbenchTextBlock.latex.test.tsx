@@ -12,6 +12,7 @@ describe('WorkbenchTextBlock latex rendering', () => {
 
     expect(getByText(/Let/)).toBeTruthy();
     expect(container.querySelectorAll('.katex').length).toBeGreaterThan(0);
+    expect(container.querySelectorAll('.katex-display').length).toBeGreaterThan(0);
   });
 
   it('falls back without crashing on invalid latex', () => {

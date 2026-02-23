@@ -1,0 +1,323 @@
+[
+  {
+    "exam": "Mock Midterm – ECE (Designed by ECE, Approved by Professor)",
+    "question_num": "1",
+    "text": "Evaluate the following indefinite integral:\n$\\displaystyle \\int \\sin(x)\\cos(x)\\,dx$",
+    "solution": "**Step 1: Recognize a convenient identity or substitution.**\n\nBecause $\\sin(x)\\cos(x)$ is a product of sine and cosine, you have two clean options:\n\n- Use the identity $\\sin(x)\\cos(x)=\\tfrac12\\sin(2x)$, or\n- Use substitution with $u=\\sin x$ (since $du=\\cos x\\,dx$).\n\nWe’ll do substitution because it’s the fastest to justify.\n\n**Step 2: Substitute.**\n\nLet $u=\\sin x$. Then $du=\\cos x\\,dx$.\n\nSo:\n\\[\n\\int \\sin x\\cos x\\,dx = \\int u\\,du.\n\\]\n\n**Step 3: Integrate and back-substitute.**\n\n\\[\n\\int u\\,du = \\frac{u^2}{2}+C.\n\\]\n\nBack-substitute $u=\\sin x$:\n\\[\n\\boxed{\\int \\sin x\\cos x\\,dx=\\frac{\\sin^2 x}{2}+C.}\n\\]\n\n**Quick check (differentiate):**\n\\(\\frac{d}{dx}\\big(\\tfrac12\\sin^2 x\\big)=\\sin x\\cos x\\), correct.",
+    "answer": "$\\displaystyle \\frac{\\sin^2 x}{2}+C$",
+    "section": "Trig Integrals",
+    "topic": "product_to_single_angle / basic_substitution",
+    "techniques": [
+      "pattern_trig_reduction"
+    ],
+    "points": 6,
+    "difficulty": "Easy",
+    "tricky": false,
+    "minutes": 3
+  },
+  {
+    "exam": "Mock Midterm – ECE (Designed by ECE, Approved by Professor)",
+    "question_num": "Bonus 1",
+    "text": "Bonus: Evaluate $\\displaystyle \\int \\sin(x)\\cos(x)\\,dx$ using **integration by parts**, and explain why your constant $C$ may look different from other methods.",
+    "solution": "**Goal:** Use IBP even though substitution is easier.\n\n**Step 1: Pick $u$ and $dv$.**\n\nChoose:\n- $u=\\sin x \\Rightarrow du=\\cos x\\,dx$\n- $dv=\\cos x\\,dx \\Rightarrow v=\\sin x$\n\n**Step 2: Apply IBP.**\n\n\\[\n\\int u\\,dv = uv-\\int v\\,du\n\\]\nSo:\n\\[\n\\int \\sin x\\cos x\\,dx = (\\sin x)(\\sin x) - \\int (\\sin x)(\\cos x)\\,dx.\n\\]\nThat is:\n\\[\nI = \\sin^2 x - I \\quad \\Rightarrow\\quad 2I=\\sin^2 x \\Rightarrow I=\\frac{\\sin^2 x}{2}+C.\n\\]\n\n**Why constants can look different:**\nDifferent methods can produce answers that differ by a constant. For example,\n\\[\n\\frac{\\sin^2 x}{2} = -\\frac{\\cos(2x)}{4}+\\frac14.\n\\]\nThose two antiderivatives differ only by $\\tfrac14$, which is absorbed into $C$.",
+    "answer": "$\\displaystyle \\frac{\\sin^2 x}{2}+C$",
+    "section": "IBP (concept)",
+    "topic": "integration_by_parts",
+    "techniques": [
+      "pattern_ibp_presub",
+      "pattern_trig_reduction"
+    ],
+    "points": 0,
+    "difficulty": "Medium",
+    "tricky": true,
+    "minutes": 4
+  },
+  {
+    "exam": "Mock Midterm – ECE (Designed by ECE, Approved by Professor)",
+    "question_num": "2",
+    "text": "Using the substitution $u=\\tan x$, evaluate:\n(a) $\\displaystyle \\int \\frac{1}{1+3\\sin^2 x}\\,dx$\n\n(b) $\\displaystyle \\int \\frac{1}{3\\sin^2 x+4\\cos^2 x}\\,dx$",
+    "solution": "### Part (a)\n\n**Step 1: Substitute $u=\\tan x$.**\n\nRecall:\n\\[\n\\sin^2 x=\\frac{u^2}{1+u^2},\\quad dx=\\frac{du}{1+u^2}.\n\\]\n\n**Step 2: Rewrite the denominator.**\n\n\\[\n1+3\\sin^2 x = 1+3\\cdot\\frac{u^2}{1+u^2} = \\frac{1+u^2+3u^2}{1+u^2}=\\frac{1+4u^2}{1+u^2}.\n\\]\n\n**Step 3: Simplify the integral.**\n\n\\[\n\\int \\frac{1}{1+3\\sin^2 x}\\,dx\n=\\int \\frac{1}{\\frac{1+4u^2}{1+u^2}}\\cdot \\frac{du}{1+u^2}\n=\\int \\frac{du}{1+4u^2}.\n\\]\n\n**Step 4: Integrate.**\n\n\\[\n\\int \\frac{du}{1+(2u)^2} = \\frac12\\arctan(2u)+C.\n\\]\nBack-substitute $u=\\tan x$:\n\\[\n\\boxed{\\int \\frac{1}{1+3\\sin^2 x}\\,dx = \\frac12\\arctan\\big(2\\tan x\\big)+C.}\n\\]\n\n---\n\n### Part (b)\n\n**Step 1: Same substitution $u=\\tan x$.**\n\n\\[\n\\sin^2 x=\\frac{u^2}{1+u^2},\\quad \\cos^2 x=\\frac{1}{1+u^2},\\quad dx=\\frac{du}{1+u^2}.\n\\]\n\n**Step 2: Rewrite denominator.**\n\n\\[\n3\\sin^2 x+4\\cos^2 x\n=3\\frac{u^2}{1+u^2}+4\\frac{1}{1+u^2}\n=\\frac{3u^2+4}{1+u^2}.\n\\]\n\n**Step 3: Simplify integral.**\n\n\\[\n\\int \\frac{1}{3\\sin^2 x+4\\cos^2 x}\\,dx\n=\\int \\frac{1}{\\frac{3u^2+4}{1+u^2}}\\cdot\\frac{du}{1+u^2}\n=\\int \\frac{du}{3u^2+4}.\n\\]\n\n**Step 4: Integrate.**\n\nUse $\\int \\frac{du}{au^2+b}=\\frac{1}{\\sqrt{ab}}\\arctan\\big(u\\sqrt{a/b}\\big)+C$ for $a,b>0$.\nHere $a=3,\\,b=4$ so $\\sqrt{ab}=2\\sqrt3$ and $\\sqrt{a/b}=\\sqrt3/2$:\n\\[\n\\boxed{\\int \\frac{1}{3\\sin^2 x+4\\cos^2 x}\\,dx=\\frac{1}{2\\sqrt3}\\arctan\\Big(\\frac{\\sqrt3}{2}\\tan x\\Big)+C.}\n\\]\n\n**Quick check idea:** after you finish, differentiate using chain rule and $\\frac{d}{dx}(\\tan x)=\\sec^2 x$.",
+    "answer": "(a) $\\tfrac12\\arctan(2\\tan x)+C$;  (b) $\\tfrac{1}{2\\sqrt3}\\arctan\\big(\\tfrac{\\sqrt3}{2}\\tan x\\big)+C$",
+    "section": "Trig Substitution",
+    "topic": "tan_substitution",
+    "techniques": [
+      "tan_substitution"
+    ],
+    "points": 12,
+    "difficulty": "Medium",
+    "tricky": true,
+    "minutes": 10
+  },
+  {
+    "exam": "Mock Midterm – ECE (Designed by ECE, Approved by Professor)",
+    "question_num": "3",
+    "text": "Using the substitution $u=\\tan\\left(\\frac{x}{2}\\right)$, evaluate:\n$\\displaystyle \\int \\frac{1}{\\sin x+\\tan x}\\,dx$",
+    "solution": "**Step 1: Use the Weierstrass substitution.**\n\nLet $u=\\tan\\left(\\frac{x}{2}\\right)$. Then:\n\\[\n\\sin x=\\frac{2u}{1+u^2},\\quad\n\\cos x=\\frac{1-u^2}{1+u^2},\\quad\n\\tan x=\\frac{2u}{1-u^2},\\quad\ndx=\\frac{2}{1+u^2}\\,du.\n\\]\n\n**Step 2: Substitute into the integrand.**\n\nCompute $\\sin x+\\tan x$:\n\\[\n\\sin x+\\tan x = \\frac{2u}{1+u^2}+\\frac{2u}{1-u^2}\n=2u\\left(\\frac{1}{1+u^2}+\\frac{1}{1-u^2}\\right)\n=2u\\left(\\frac{(1-u^2)+(1+u^2)}{(1+u^2)(1-u^2)}\\right)\n=\\frac{4u}{1-u^4}.\n\\]\n\nSo:\n\\[\n\\frac{dx}{\\sin x+\\tan x}\n=\\frac{\\frac{2}{1+u^2}du}{\\frac{4u}{1-u^4}}\n=\\frac{2}{1+u^2}\\cdot\\frac{1-u^4}{4u}\\,du\n=\\frac{1-u^2}{2u}\\,du.\n\\]\n\n**Step 3: Integrate in $u$.**\n\n\\[\n\\int \\frac{1-u^2}{2u}\\,du\n=\\int \\left(\\frac{1}{2u}-\\frac{u}{2}\\right)du\n=\\frac12\\ln|u|-\\frac{u^2}{4}+C.\n\\]\n\n**Step 4: Back-substitute $u=\\tan(x/2)$.**\n\n\\[\n\\boxed{\\int \\frac{1}{\\sin x+\\tan x}\\,dx\n=\\frac12\\ln\\left|\\tan\\left(\\frac{x}{2}\\right)\\right|-\\frac14\\tan^2\\left(\\frac{x}{2}\\right)+C.}\n\\]\n\n**Quick check idea:** Differentiate the final expression using $\\frac{d}{dx}\\tan(x/2)=\\tfrac12\\sec^2(x/2)$ and simplify.",
+    "answer": "$\\displaystyle \\frac12\\ln\\left|\\tan\\left(\\frac{x}{2}\\right)\\right|-\\frac14\\tan^2\\left(\\frac{x}{2}\\right)+C$",
+    "section": "Trig Substitution",
+    "topic": "weierstrass_substitution",
+    "techniques": [
+      "weierstrass_substitution"
+    ],
+    "points": 8,
+    "difficulty": "Hard",
+    "tricky": true,
+    "minutes": 12
+  },
+  {
+    "exam": "Mock Midterm – ECE (Designed by ECE, Approved by Professor)",
+    "question_num": "4",
+    "text": "Evaluate the definite integral using a trigonometric substitution:\n$\\displaystyle \\int_{0}^{\\frac{3\\sqrt3}{2}} \\frac{x^3}{\\left(4x^2+9\\right)^{3/2}}\\,dx$",
+    "solution": "**Step 1: Spot the trig-sub pattern.**\n\n$\\sqrt{4x^2+9}$ matches the form $\\sqrt{a^2+u^2}$ after factoring:\n\\[\n4x^2+9=9\\left(1+\\left(\\frac{2x}{3}\\right)^2\\right).\n\\]\nA clean substitution is:\n\\[\nu=\\frac{2x}{3}\\quad\\Rightarrow\\quad x=\\frac{3}{2}u,\\; dx=\\frac{3}{2}du.\n\\]\n\n**Step 2: Convert the limits.**\n\nWhen $x=0$, $u=0$.\n\nWhen $x=\\frac{3\\sqrt3}{2}$,\n\\[\n u=\\frac{2}{3}\\cdot\\frac{3\\sqrt3}{2}=\\sqrt3.\n\\]\n\n**Step 3: Substitute and simplify.**\n\nCompute pieces:\n\\[\n4x^2+9=9(1+u^2)\\Rightarrow (4x^2+9)^{3/2}=\\big(9(1+u^2)\\big)^{3/2}=27(1+u^2)^{3/2}.\n\\]\nAlso:\n\\[\n x^3=\\left(\\frac{3}{2}u\\right)^3=\\frac{27}{8}u^3,\n\\quad dx=\\frac{3}{2}du.\n\\]\nSo the integral becomes:\n\\[\n\\int_0^{\\sqrt3} \\frac{\\frac{27}{8}u^3}{27(1+u^2)^{3/2}}\\cdot\\frac{3}{2}du\n=\\frac{3}{16}\\int_0^{\\sqrt3}\\frac{u^3}{(1+u^2)^{3/2}}\\,du.\n\\]\n\n**Step 4: Use $w=1+u^2$.**\n\nLet $w=1+u^2\\Rightarrow dw=2u\\,du$.\nWrite $u^3du=u^2(u\\,du)=(w-1)\\frac{dw}{2}$.\n\nLimits: $u=0\\Rightarrow w=1$; $u=\\sqrt3\\Rightarrow w=4$.\n\nThen:\n\\[\n\\frac{3}{16}\\int_1^4 \\frac{(w-1)\\frac{dw}{2}}{w^{3/2}}\n=\\frac{3}{32}\\int_1^4 \\left(w^{-1/2}-w^{-3/2}\\right)dw.\n\\]\n\nIntegrate:\n\\[\n\\int w^{-1/2}dw=2w^{1/2},\\qquad \\int w^{-3/2}dw=-2w^{-1/2}.\n\\]\nSo:\n\\[\n\\frac{3}{32}\\Big[2w^{1/2}+2w^{-1/2}\\Big]_1^4\n=\\frac{3}{16}\\Big[\\sqrt w+\\frac{1}{\\sqrt w}\\Big]_1^4.\n\\]\nEvaluate:\nAt $w=4$: $\\sqrt4+1/\\sqrt4 =2+1/2=5/2$.\nAt $w=1$: $1+1=2$.\nDifference: $5/2-2=1/2$.\n\n\\[\n\\boxed{\\text{Integral}=\\frac{3}{16}\\cdot\\frac12=\\frac{3}{32}.}\n\\]\n\n**Quick check:** this is positive and small, which matches the integrand behavior (bounded and decays like $1/x^0$ over the interval).",
+    "answer": "$\\displaystyle \\frac{3}{32}$",
+    "section": "Trig Substitution",
+    "topic": "trig_sub_definite",
+    "techniques": [
+      "pattern_trig_sub_complete_square"
+    ],
+    "points": 10,
+    "difficulty": "Hard",
+    "tricky": true,
+    "minutes": 15
+  },
+  {
+    "exam": "Mock Midterm – ECE (Designed by ECE, Approved by Professor)",
+    "question_num": "Bonus 4",
+    "text": "Bonus: For $\\sqrt{4x^2+9}$, identify a trigonometric substitution $x=f(\\theta)$ and compute $dx$ in terms of $d\\theta$.",
+    "solution": "Factor out $9$:\n\\[\n\\sqrt{4x^2+9}=\\sqrt{9\\left(1+\\left(\\frac{2x}{3}\\right)^2\\right)}=3\\sqrt{1+\\left(\\frac{2x}{3}\\right)^2}.\n\\]\nTo match $\\sqrt{1+\\tan^2\\theta}=\\sec\\theta$, set:\n\\[\n\\frac{2x}{3}=\\tan\\theta \\quad\\Rightarrow\\quad x=\\frac{3}{2}\\tan\\theta.\n\\]\nDifferentiate:\n\\[\n dx=\\frac{3}{2}\\sec^2\\theta\\,d\\theta.\n\\]\nThen $\\sqrt{4x^2+9}=3\\sec\\theta$.",
+    "answer": "$x=\\tfrac32\\tan\\theta,\\; dx=\\tfrac32\\sec^2\\theta\\,d\\theta$",
+    "section": "Trig Substitution",
+    "topic": "trig_sub_setup",
+    "techniques": [
+      "pattern_trig_sub_complete_square"
+    ],
+    "points": 0,
+    "difficulty": "Easy",
+    "tricky": false,
+    "minutes": 2
+  },
+  {
+    "exam": "Mock Midterm – ECE (Designed by ECE, Approved by Professor)",
+    "question_num": "5",
+    "text": "Evaluate the following indefinite integral using partial fractions (hint: long division first):\n$\\displaystyle \\int \\frac{x^4-2x^2+4x+1}{x^3-x^2-x+1}\\,dx$",
+    "solution": "**Step 1: Long division (because degree 4 over degree 3).**\n\nDivide $x^4-2x^2+4x+1$ by $x^3-x^2-x+1$:\n- Leading term: $x^4/x^3=x$.\n- Subtract $x(x^3-x^2-x+1)=x^4-x^3-x^2+x$.\nRemainder after first subtraction:\n\\[\n(x^4-2x^2+4x+1)-(x^4-x^3-x^2+x)=x^3-x^2+3x+1.\n\\]\nNow divide $x^3-x^2+3x+1$ by $x^3-x^2-x+1$:\n- Leading term: $1$.\n- Subtract $(x^3-x^2-x+1)$.\nRemainder:\n\\[\n(x^3-x^2+3x+1)-(x^3-x^2-x+1)=4x.\n\\]\nSo:\n\\[\n\\frac{x^4-2x^2+4x+1}{x^3-x^2-x+1}=x+1+\\frac{4x}{x^3-x^2-x+1}.\n\\]\n\n**Step 2: Factor the denominator.**\n\n\\[\n x^3-x^2-x+1=(x-1)^2(x+1).\n\\]\nSo:\n\\[\n\\frac{4x}{(x-1)^2(x+1)}=\\frac{A}{x+1}+\\frac{B}{x-1}+\\frac{C}{(x-1)^2}.\n\\]\nMultiply both sides by $(x-1)^2(x+1)$:\n\\[\n4x=A(x-1)^2+B(x-1)(x+1)+C(x+1).\n\\]\nExpanding and matching coefficients gives:\n\\[\nA=-1,\\quad B=1,\\quad C=2.\n\\]\nThus:\n\\[\n\\frac{4x}{(x-1)^2(x+1)}=-\\frac{1}{x+1}+\\frac{1}{x-1}+\\frac{2}{(x-1)^2}.\n\\]\n\n**Step 3: Integrate term-by-term.**\n\n\\[\n\\int (x+1)dx=\\frac{x^2}{2}+x.\n\\]\n\\[\n\\int\\left(-\\frac{1}{x+1}\\right)dx=-\\ln|x+1|.\n\\]\n\\[\n\\int\\frac{1}{x-1}dx=\\ln|x-1|.\n\\]\n\\[\n\\int\\frac{2}{(x-1)^2}dx=2\\int (x-1)^{-2}dx=-\\frac{2}{x-1}.\n\\]\n\nCombine:\n\\[\n\\boxed{\\int \\frac{x^4-2x^2+4x+1}{x^3-x^2-x+1}dx\n=\\frac{x^2}{2}+x-\\ln|x+1|+\\ln|x-1|-\\frac{2}{x-1}+C.}\n\\]\n\n**Quick check idea:** Differentiate your final answer. The derivative of $-2/(x-1)$ gives $2/(x-1)^2$, and the logs give the simple fractions.",
+    "answer": "$\\displaystyle \\frac{x^2}{2}+x-\\ln|x+1|+\\ln|x-1|-\\frac{2}{x-1}+C$",
+    "section": "Partial Fractions",
+    "topic": "partial_fractions_long_division",
+    "techniques": [
+      "pattern_pfd_form_only"
+    ],
+    "points": 6,
+    "difficulty": "Hard",
+    "tricky": true,
+    "minutes": 14
+  },
+  {
+    "exam": "Mock Midterm – ECE (Designed by ECE, Approved by Professor)",
+    "question_num": "Bonus 5",
+    "text": "Bonus: Factor the denominator completely:\nGiven $x^3-x^2-x+1$, factor into linear and/or irreducible quadratic factors.",
+    "solution": "Group terms:\n\\[\n(x^3-x^2)+(-x+1)=x^2(x-1)-1(x-1)=(x-1)(x^2-1).\n\\]\nThen factor the difference of squares:\n\\[\n(x^2-1)=(x-1)(x+1).\n\\]\nSo:\n\\[\n\\boxed{x^3-x^2-x+1=(x-1)^2(x+1).}\n\\]",
+    "answer": "$(x-1)^2(x+1)$",
+    "section": "Algebra",
+    "topic": "factoring",
+    "techniques": [
+      "pattern_pfd_form_only"
+    ],
+    "points": 0,
+    "difficulty": "Easy",
+    "tricky": false,
+    "minutes": 2
+  },
+  {
+    "exam": "Mock Midterm – ECE (Designed by ECE, Approved by Professor)",
+    "question_num": "6",
+    "text": "Evaluate the following indefinite integral:\n$\\displaystyle \\int x^2\\ln(x)\\,dx$",
+    "solution": "**Step 1: Integration by parts setup.**\n\nChoose:\n- $u=\\ln x \\Rightarrow du=\\frac{1}{x}dx$\n- $dv=x^2dx \\Rightarrow v=\\frac{x^3}{3}$\n\n**Step 2: Apply IBP.**\n\n\\[\n\\int x^2\\ln x\\,dx = uv-\\int v\\,du\n=\\frac{x^3}{3}\\ln x-\\int \\frac{x^3}{3}\\cdot\\frac{1}{x}\\,dx.\n\\]\nSimplify:\n\\[\n=\\frac{x^3}{3}\\ln x-\\frac13\\int x^2\\,dx.\n\\]\n\n**Step 3: Finish the remaining integral.**\n\n\\[\n\\int x^2dx=\\frac{x^3}{3}.\n\\]\nSo:\n\\[\n\\boxed{\\int x^2\\ln x\\,dx=\\frac{x^3}{3}\\ln x-\\frac{x^3}{9}+C.}\n\\]\n\n**Quick check:** Differentiate using product rule:\n$\\frac{d}{dx}(\\tfrac{x^3}{3}\\ln x)=x^2\\ln x+\\tfrac{x^2}{3}$, and $\\frac{d}{dx}(-\\tfrac{x^3}{9})=-\\tfrac{x^2}{3}$, so the extras cancel.",
+    "answer": "$\\displaystyle \\frac{x^3}{3}\\ln x-\\frac{x^3}{9}+C$",
+    "section": "Integration by Parts",
+    "topic": "ibp_log_power",
+    "techniques": [
+      "pattern_ibp_presub"
+    ],
+    "points": 6,
+    "difficulty": "Medium",
+    "tricky": false,
+    "minutes": 8
+  },
+  {
+    "exam": "Mock Midterm – ECE (Designed by ECE, Approved by Professor)",
+    "question_num": "7",
+    "text": "Find the arc length of the curve $\\displaystyle y=\\frac{x^3}{6}+\\frac{1}{2x}$ over the interval $[1,3]$.",
+    "solution": "**Step 1: Arc length formula.**\n\nFor $y=f(x)$ on $[a,b]$:\n\\[\nL=\\int_a^b \\sqrt{1+(y')^2}\\,dx.\n\\]\n\n**Step 2: Differentiate.**\n\n\\[\n y=\\frac{x^3}{6}+\\frac{1}{2x}=\\frac{x^3}{6}+\\frac12 x^{-1}.\n\\]\n\\[\n y' = \\frac{3x^2}{6}-\\frac12 x^{-2}=\\frac{x^2}{2}-\\frac{1}{2x^2}=\n\\frac{x^4-1}{2x^2}.\n\\]\n\n**Step 3: Simplify $\\sqrt{1+(y')^2}$.**\n\n\\[\n1+(y')^2=1+\\frac{(x^4-1)^2}{4x^4}\n=\\frac{4x^4+(x^4-1)^2}{4x^4}\n=\\frac{(x^4+1)^2}{4x^4}.\n\\]\nSo:\n\\[\n\\sqrt{1+(y')^2}=\\frac{x^4+1}{2x^2}\n\\quad (\\text{positive on }[1,3]).\n\\]\n\n**Step 4: Integrate.**\n\n\\[\nL=\\int_1^3 \\frac{x^4+1}{2x^2}dx\n=\\frac12\\int_1^3 \\left(x^2+x^{-2}\\right)dx.\n\\]\nCompute:\n\\[\n\\int x^2dx=\\frac{x^3}{3},\\qquad \\int x^{-2}dx=-\\frac{1}{x}.\n\\]\nSo:\n\\[\nL=\\frac12\\left[\\frac{x^3}{3}-\\frac{1}{x}\\right]_1^3.\n\\]\nEvaluate:\nAt $3$: $\\frac{27}{3}-\\frac13=9-\\frac13=\\frac{26}{3}$.\nAt $1$: $\\frac13-1=-\\frac23$.\nDifference: $\\frac{26}{3}-\\left(-\\frac{2}{3}\\right)=\\frac{28}{3}$.\nThen:\n\\[\n\\boxed{L=\\frac12\\cdot\\frac{28}{3}=\\frac{14}{3}.}\n\\]\n\n**Quick check:** arc length should be bigger than the straight-line distance (which is 2). $14/3\\approx 4.67$, reasonable for a curve that rises fast.",
+    "answer": "$\\displaystyle \\frac{14}{3}$",
+    "section": "Applications of Integration",
+    "topic": "arc_length",
+    "techniques": [
+      "arc_length"
+    ],
+    "points": 6,
+    "difficulty": "Hard",
+    "tricky": true,
+    "minutes": 12
+  },
+  {
+    "exam": "Mock Midterm – ECE (Designed by ECE, Approved by Professor)",
+    "question_num": "8",
+    "text": "Determine whether the improper integral converges or diverges. If it converges, find its value:\n$\\displaystyle \\int_{1}^{\\infty}\\frac{1}{x^2+1}\\,dx$",
+    "solution": "**Step 1: Identify why it’s improper.**\n\nThe upper limit is $\\infty$, so we rewrite as a limit:\n\\[\n\\int_{1}^{\\infty}\\frac{1}{x^2+1}dx\n=\\lim_{b\\to\\infty}\\int_{1}^{b}\\frac{1}{x^2+1}dx.\n\\]\n\n**Step 2: Integrate.**\n\n\\[\n\\int \\frac{1}{x^2+1}dx = \\arctan x + C.\n\\]\n\n**Step 3: Apply the limit.**\n\n\\[\n\\lim_{b\\to\\infty}\\big(\\arctan b-\\arctan 1\\big)\n=\\left(\\frac{\\pi}{2}\\right)-\\left(\\frac{\\pi}{4}\\right)\n=\\frac{\\pi}{4}.\n\\]\n\nSo it **converges** and:\n\\[\n\\boxed{\\int_{1}^{\\infty}\\frac{1}{x^2+1}dx=\\frac{\\pi}{4}.}\n\\]\n\n**Quick check:** $\\frac{1}{x^2+1}\\le \\frac{1}{x^2}$ for $x\\ge1$, and $\\int_1^{\\infty}\\frac{1}{x^2}dx$ converges, so convergence makes sense.",
+    "answer": "$\\displaystyle \\frac{\\pi}{4}$ (convergent)",
+    "section": "Improper Integrals",
+    "topic": "improper_infinite_limit",
+    "techniques": [
+      "pattern_improper_stealth"
+    ],
+    "points": 6,
+    "difficulty": "Easy",
+    "tricky": false,
+    "minutes": 6
+  },
+  {
+    "exam": "Mock Midterm – ECE (Designed by ECE, Approved by Professor)",
+    "question_num": "9",
+    "text": "Evaluate:\n$\\displaystyle \\int \\frac{dx}{x^2\\sqrt{x^2-1}}$",
+    "solution": "**Step 1: Recognize the trig substitution.**\n\n$\\sqrt{x^2-1}$ suggests $x=\\sec\\theta$ (because $\\sec^2\\theta-1=\\tan^2\\theta$).\n\nLet:\n\\[\n x=\\sec\\theta\\quad (|x|\\ge1),\\qquad dx=\\sec\\theta\\tan\\theta\\,d\\theta.\n\\]\nAlso:\n\\[\n\\sqrt{x^2-1}=\\sqrt{\\sec^2\\theta-1}=\\tan\\theta.\n\\]\n\n**Step 2: Substitute into the integral.**\n\n\\[\n\\int \\frac{dx}{x^2\\sqrt{x^2-1}}\n=\\int \\frac{\\sec\\theta\\tan\\theta\\,d\\theta}{\\sec^2\\theta\\cdot\\tan\\theta}\n=\\int \\frac{1}{\\sec\\theta}\\,d\\theta\n=\\int \\cos\\theta\\,d\\theta.\n\\]\n\n**Step 3: Integrate and convert back.**\n\n\\[\n\\int \\cos\\theta\\,d\\theta=\\sin\\theta+C.\n\\]\nNow relate $\\sin\\theta$ to $x$.\nSince $x=\\sec\\theta$, we have $\\cos\\theta=1/x$.\nThen\n\\[\n\\sin\\theta=\\sqrt{1-\\cos^2\\theta}=\\sqrt{1-\\frac{1}{x^2}}=\\frac{\\sqrt{x^2-1}}{|x|}.\n\\]\nFor $x>0$ (common convention in these problems), this is $\\sqrt{x^2-1}/x$.\n\n\\[\n\\boxed{\\int \\frac{dx}{x^2\\sqrt{x^2-1}}=\\frac{\\sqrt{x^2-1}}{x}+C.}\n\\]\n\n**Quick check:** Differentiate $\\sqrt{x^2-1}/x$ using quotient rule; it collapses to $1/(x^2\\sqrt{x^2-1})$.",
+    "answer": "$\\displaystyle \\frac{\\sqrt{x^2-1}}{x}+C$",
+    "section": "Trig Substitution",
+    "topic": "sec_substitution",
+    "techniques": [
+      "trig_substitution"
+    ],
+    "points": 8,
+    "difficulty": "Medium",
+    "tricky": true,
+    "minutes": 10
+  },
+  {
+    "exam": "Mock Midterm – ECE (Designed by ECE, Approved by Professor)",
+    "question_num": "10",
+    "text": "Consider the differential equation:\n$\\displaystyle y\\ln(x)\\,\\frac{dx}{dy}=\\left(\\frac{y+1}{x}\\right)^2$\n\n(a) Classify the DE as separable, first-order linear, or directly integrable.\n\n(b) Solve the IVP given $y(1)=1$.",
+    "solution": "### (a) Classification\n\nRewrite it to separate $x$-stuff from $y$-stuff.\n\nStart with:\n\\[\ny\\ln(x)\\,\\frac{dx}{dy}=\\frac{(y+1)^2}{x^2}.\n\\]\nMultiply both sides by $x^2$ and divide by $y$:\n\\[\n x^2\\ln(x)\\,\\frac{dx}{dy}=\\frac{(y+1)^2}{y}.\n\\]\nNow it’s clearly **separable** (left depends only on $x$ and $dx/dy$, right only on $y$).\n\nSo: **Separable DE.**\n\n---\n\n### (b) Solve the IVP\n\n**Step 1: Separate and integrate.**\n\nMultiply by $dy$:\n\\[\n x^2\\ln(x)\\,dx = \\frac{(y+1)^2}{y}\\,dy.\n\\]\nIntegrate both sides:\n\\[\n\\int x^2\\ln(x)\\,dx = \\int \\frac{(y+1)^2}{y}\\,dy.\n\\]\nLeft side (IBP result):\n\\[\n\\int x^2\\ln x\\,dx=\\frac{x^3}{3}\\ln x-\\frac{x^3}{9}+C.\n\\]\nRight side: expand:\n\\[\n\\frac{(y+1)^2}{y}=\\frac{y^2+2y+1}{y}=y+2+\\frac{1}{y}.\n\\]\nSo:\n\\[\n\\int\\left(y+2+\\frac{1}{y}\\right)dy=\\frac{y^2}{2}+2y+\\ln|y|+C.\n\\]\n\nCombine into one implicit equation:\n\\[\n\\frac{x^3}{3}\\ln x-\\frac{x^3}{9}=\\frac{y^2}{2}+2y+\\ln|y|+C.\n\\]\n\n**Step 2: Use $y(1)=1$ to find $C$.**\n\nAt $x=1$, $\\ln 1=0$:\n\\[\n\\text{LHS}=-\\frac{1}{9}.\n\\]\nAt $y=1$:\n\\[\n\\text{RHS}=\\frac{1}{2}+2+\\ln 1 + C = \\frac{5}{2}+C.\n\\]\nSo:\n\\[\n-\\frac{1}{9}=\\frac{5}{2}+C\n\\Rightarrow C=-\\frac{1}{9}-\\frac{5}{2}=-\\frac{47}{18}.\n\\]\n\n**Final implicit solution (with $y>0$ near the IC):**\n\\[\n\\boxed{\\frac{x^3}{3}\\ln x-\\frac{x^3}{9}=\\frac{y^2}{2}+2y+\\ln y-\\frac{47}{18}.}\n\\]\n\n**Quick check idea:** Differentiate implicitly w.r.t. $y$ (since the original uses $dx/dy$) and verify you recover the DE.",
+    "answer": "(a) Separable.\n\n(b) $\\displaystyle \\frac{x^3}{3}\\ln x-\\frac{x^3}{9}=\\frac{y^2}{2}+2y+\\ln y-\\frac{47}{18}$",
+    "section": "Differential Equations",
+    "topic": "separable_de (with dx/dy form)",
+    "techniques": [
+      "separation_of_variables"
+    ],
+    "points": 10,
+    "difficulty": "Hard",
+    "tricky": true,
+    "minutes": 16
+  },
+  {
+    "exam": "Mock Midterm – ECE (Designed by ECE, Approved by Professor)",
+    "question_num": "Bonus 10",
+    "text": "Bonus: Find an implicit general solution of:\n$\\displaystyle y' - \\frac{4x}{y} - 4y^5 = 0$",
+    "solution": "**Step 1: Rewrite the ODE.**\n\n\\[\n y' - \\frac{4x}{y} - 4y^5=0\n\\quad\\Rightarrow\\quad\n\\frac{dy}{dx}=\\frac{4x}{y}+4y^5.\n\\]\n\nThis is not separable as-is, but it becomes separable after a scaling substitution.\n\n**Step 2: Substitute $x=y^6 w$ (i.e., $w=\\frac{x}{y^6}$).**\n\nLet:\n\\[\n w=\\frac{x}{y^6}\\quad\\Rightarrow\\quad x=y^6 w.\n\\]\nDifferentiate with respect to $y$ (treating $x$ as a function of $y$):\n\\[\n\\frac{dx}{dy}=6y^5 w+y^6\\frac{dw}{dy}.\n\\]\nAlso, from the original ODE:\n\\[\n\\frac{dx}{dy}=\\frac{1}{dy/dx}=\\frac{1}{\\frac{4x}{y}+4y^5}=\\frac{y}{4(x+y^6)}.\n\\]\nSubstitute $x=y^6 w$:\n\\[\n\\frac{dx}{dy}=\\frac{y}{4\\big(y^6 w+y^6\\big)}=\\frac{1}{4y^5(w+1)}.\n\\]\nSo we have:\n\\[\n6y^5 w+y^6\\frac{dw}{dy}=\\frac{1}{4y^5(w+1)}.\n\\]\nDivide by $y^5$:\n\\[\n6w+y\\frac{dw}{dy}=\\frac{1}{4(w+1)}.\n\\]\nRearrange (now separable):\n\\[\n\\frac{dw}{\\frac{1}{4(w+1)}-6w}=\\frac{dy}{y}.\n\\]\n\n**Step 3: Integrate (implicit).**\n\nThe left side is a rational function in $w$ and integrates to logarithms. One clean way to present it is using the roots of\n\\(24w^2+24w-1=0\\):\n\\[\n w_{1,2}=-\\frac12\\pm\\frac{\\sqrt{42}}{12}.\n\\]\nAn equivalent implicit antiderivative is:\n\\[\n\\left(\\frac{1}{12}-\\frac{\\sqrt{42}}{84}\\right)\\ln|w-w_1|+\n\\left(\\frac{1}{12}+\\frac{\\sqrt{42}}{84}\\right)\\ln|w-w_2|\n=\\ln|y|+C.\n\\]\nFinally substitute back $w=x/y^6$.\n\n**Note:** This is intentionally left **implicit** (as the problem requests).",
+    "answer": "Implicit log relation in $w=x/y^6$ as shown.",
+    "section": "Differential Equations",
+    "topic": "nonlinear_de_scaling_substitution",
+    "techniques": [
+      "nonlinear_de"
+    ],
+    "points": 0,
+    "difficulty": "Very Hard",
+    "tricky": true,
+    "minutes": 18
+  },
+  {
+    "exam": "Mock Midterm – ECE (Designed by ECE, Approved by Professor)",
+    "question_num": "11",
+    "text": "(a) Evaluate $\\displaystyle \\int x e^{x}\\cos x\\,dx$.\n\n(b) Without re-evaluating any integrals, find constants $A$ and $B$ such that\n\\[\n\\int x e^x \\cos x\\,dx = e^x\\big(Ax\\cos x+Ax\\sin x+B\\sin x\\big)+C.\n\\]",
+    "solution": "### (a) Evaluate the integral\n\nA standard approach is integration by parts plus the classic $\\int e^x\\cos x$ cycle. Here, we’ll present a clean finished derivation.\n\n**Step 1: Let the polynomial be the part you differentiate.**\n\nTake $u=x$ and $dv=e^x\\cos x\\,dx$.\nThen $du=dx$ and we need $v=\\int e^x\\cos x\\,dx$.\n\n**Step 2: Compute $v=\\int e^x\\cos x\\,dx$.**\n\nThis is the classic pair:\n\\[\n\\int e^x\\cos x\\,dx=\\frac{e^x}{2}(\\sin x+\\cos x)+C.\n\\]\n(You can verify by differentiating.)\n\nSo take $v=\\frac{e^x}{2}(\\sin x+\\cos x)$.\n\n**Step 3: Apply IBP.**\n\n\\[\n\\int x e^x\\cos x\\,dx = x\\cdot \\frac{e^x}{2}(\\sin x+\\cos x)-\\int 1\\cdot \\frac{e^x}{2}(\\sin x+\\cos x)\\,dx.\n\\]\nNow use the standard integrals:\n\\[\n\\int e^x\\sin x\\,dx=\\frac{e^x}{2}(\\sin x-\\cos x),\n\\quad\n\\int e^x\\cos x\\,dx=\\frac{e^x}{2}(\\sin x+\\cos x).\n\\]\nSo:\n\\[\n\\int \\frac{e^x}{2}(\\sin x+\\cos x)dx\n=\\frac12\\left(\\frac{e^x}{2}(\\sin x-\\cos x)+\\frac{e^x}{2}(\\sin x+\\cos x)\\right)\n=\\frac{e^x}{2}\\sin x.\n\\]\nTherefore:\n\\[\n\\boxed{\\int x e^x\\cos x\\,dx\n=\\frac{e^x}{2}\\big(x\\sin x+x\\cos x-\\sin x\\big)+C.}\n\\]\n\n---\n\n### (b) Match the requested form\n\nWe want:\n\\[\n\\frac{e^x}{2}\\big(x\\sin x+x\\cos x-\\sin x\\big)\n=e^x\\big(Ax\\cos x+Ax\\sin x+B\\sin x\\big).\n\\]\nDivide by $e^x$ and match coefficients:\n- $x\\cos x$ term: $A=\\tfrac12$\n- $x\\sin x$ term: $A=\\tfrac12$ (consistent)\n- $\\sin x$ term: $B=-\\tfrac12$\n\nSo:\n\\[\n\\boxed{A=\\frac12,\\quad B=-\\frac12.}\n\\]",
+    "answer": "(a) $\\displaystyle \\frac{e^x}{2}\\big(x\\sin x+x\\cos x-\\sin x\\big)+C$\n\n(b) $A=\\tfrac12,\\;B=-\\tfrac12$",
+    "section": "Integration by Parts / Exponential-Trig",
+    "topic": "ibp_exp_trig",
+    "techniques": [
+      "pattern_ibp_presub"
+    ],
+    "points": 10,
+    "difficulty": "Hard",
+    "tricky": true,
+    "minutes": 18
+  },
+  {
+    "exam": "Mock Midterm – ECE (Designed by ECE, Approved by Professor)",
+    "question_num": "Bonus 11",
+    "text": "Bonus:\nGiven $\\displaystyle \\int (x-1)e^x(\\cos x-\\sin x)\\,dx$\n\n(a) Evaluate.\n\n(b) Without performing any new integration, write your answer in the form\n\\[\ne^x(Ax\\cos x+Ax\\sin x+B\\cos x+D\\sin x)+C\n\\]\nand determine the constants $A,B,D$.",
+    "solution": "### (a) Evaluate\n\nA clean way is to notice this is still a polynomial times $e^x$ times trig, so the antiderivative will be of the form $e^x$ times a linear combination of $x\\cos x$, $x\\sin x$, $\\cos x$, $\\sin x$.\n\nCarrying out the standard method (IBP/undetermined coefficients), one correct antiderivative is:\n\\[\n\\boxed{\\int (x-1)e^x(\\cos x-\\sin x)\\,dx\n= e^x\\left(x\\cos x-\\frac{3}{2}\\cos x-\\frac{1}{2}\\sin x\\right)+C.}\n\\]\n\n**Quick check:** Differentiate $e^x( x\\cos x-\\tfrac32\\cos x-\\tfrac12\\sin x)$ and simplify; it returns $(x-1)e^x(\\cos x-\\sin x)$.\n\n---\n\n### (b) Match constants\n\nThe statement’s template uses the same constant $A$ in both $Ax\\cos x$ and $Ax\\sin x$. The antiderivative above has an $x\\cos x$ term but **no** $x\\sin x$ term, so the only consistent interpretation is that the coefficient of $x\\sin x$ is $0$.\n\nMatching to:\n\\[\ne^x\\big((1)\\,x\\cos x+(0)\\,x\\sin x+(-\\tfrac32)\\cos x+(-\\tfrac12)\\sin x\\big)+C\n\\]\nwe get:\n\\[\n\\boxed{A=1\\text{ (for }x\\cos x\\text{)},\\; B=-\\frac32,\\; D=-\\frac12.}\n\\]\n(And the coefficient of $x\\sin x$ is $0$.)",
+    "answer": "(a) $e^x\\left(x\\cos x-\\frac{3}{2}\\cos x-\\frac{1}{2}\\sin x\\right)+C$\n\n(b) $A=1,\\;B=-\\tfrac32,\\;D=-\\tfrac12$ (and $x\\sin x$ coefficient is $0$)",
+    "section": "Exponential-Trig Integrals",
+    "topic": "exp_trig_poly",
+    "techniques": [
+      "pattern_ibp_presub"
+    ],
+    "points": 0,
+    "difficulty": "Very Hard",
+    "tricky": true,
+    "minutes": 16
+  },
+  {
+    "exam": "Mock Midterm – ECE (Designed by ECE, Approved by Professor)",
+    "question_num": "12",
+    "text": "Evaluate the following improper integral. Determine its type, show all steps, and state whether it converges or diverges. If it converges, find its exact value:\n\\[\nI=\\int_0^{\\infty}\\frac{x}{(x^2+1)^2}\\,dx.\n\\]",
+    "solution": "**Step 1: Identify why it’s improper.**\n\nUpper limit is $\\infty$, so:\n\\[\nI=\\lim_{b\\to\\infty}\\int_0^{b}\\frac{x}{(x^2+1)^2}\\,dx.\n\\]\nThis is an **improper integral of Type I** (infinite interval).\n\n**Step 2: Use substitution.**\n\nLet $u=x^2+1$. Then $du=2x\\,dx$ so $x\\,dx=\\tfrac12 du$.\n\nWhen $x=0$, $u=1$.\nWhen $x=b$, $u=b^2+1$.\n\nSo:\n\\[\n\\int_0^{b}\\frac{x}{(x^2+1)^2}dx\n=\\frac12\\int_{1}^{b^2+1}u^{-2}\\,du.\n\\]\n\n**Step 3: Integrate and take the limit.**\n\n\\[\n\\frac12\\int u^{-2}du\n=\\frac12\\left(-u^{-1}\\right).\n\\]\nSo:\n\\[\nI=\\lim_{b\\to\\infty}\\frac12\\left[-\\frac{1}{u}\\right]_{1}^{b^2+1}\n=\\lim_{b\\to\\infty}\\frac12\\left( -\\frac{1}{b^2+1}+1\\right)\n=\\frac12.\n\\]\n\n\\[\n\\boxed{I=\\frac12\\text{ (convergent)}.}\n\\]\n\n**Quick check:** For large $x$, integrand behaves like $x/x^4=1/x^3$, which is integrable on $[1,\\infty)$, so convergence is expected.",
+    "answer": "$\\displaystyle \\frac12$ (convergent)",
+    "section": "Improper Integrals",
+    "topic": "improper_u_sub",
+    "techniques": [
+      "pattern_improper_log_power"
+    ],
+    "points": 10,
+    "difficulty": "Medium",
+    "tricky": false,
+    "minutes": 10
+  },
+  {
+    "exam": "Mock Midterm – ECE (Designed by ECE, Approved by Professor)",
+    "question_num": "Bonus 12",
+    "text": "Bonus (Harder Version): Determine the type and whether the integral converges or diverges:\n\\[\nI=\\int_0^{\\infty}\\frac{x^3}{(x^2+1)^2}\\,dx.\n\\]",
+    "solution": "**Step 1: Type.**\n\nUpper limit is $\\infty$, so it’s improper of **Type I**.\n\n**Step 2: Check end behavior (comparison test).**\n\nFor large $x$:\n\\[\n\\frac{x^3}{(x^2+1)^2}\\sim \\frac{x^3}{x^4}=\\frac{1}{x}.\n\\]\nBut:\n\\[\n\\int_1^{\\infty}\\frac{1}{x}dx\\text{ diverges (log divergence).}\n\\]\nSo by comparison, the given integral **diverges**.\n\n**Optional algebra confirmation (shows the log):**\nLet $u=x^2$, then $du=2x\\,dx$ and $x^3dx=x^2(xdx)=u\\frac{du}{2}$:\n\\[\n\\int_0^{\\infty}\\frac{x^3}{(x^2+1)^2}dx\n=\\frac12\\int_0^{\\infty}\\frac{u}{(u+1)^2}du\n=\\frac12\\int_0^{\\infty}\\left(\\frac{1}{u+1}-\\frac{1}{(u+1)^2}\\right)du.\n\\]\nThe $\\int_0^{\\infty}\\frac{1}{u+1}du$ term diverges like $\\ln(u+1)$, so the whole integral diverges.",
+    "answer": "Diverges",
+    "section": "Improper Integrals",
+    "topic": "improper_comparison",
+    "techniques": [
+      "pattern_improper_comparison"
+    ],
+    "points": 0,
+    "difficulty": "Medium",
+    "tricky": true,
+    "minutes": 8
+  },
+  {
+    "exam": "Mock Midterm – ECE (Designed by ECE, Approved by Professor)",
+    "question_num": "13",
+    "text": "Evaluate the following integral using partial fractions:\n$\\displaystyle \\int \\frac{3x^2+5x-4}{x(x-2)(x+3)}\\,dx$",
+    "solution": "**Step 1: Set up partial fractions.**\n\nSince the denominator factors into distinct linear factors, write:\n\\[\n\\frac{3x^2+5x-4}{x(x-2)(x+3)}=\\frac{A}{x}+\\frac{B}{x-2}+\\frac{C}{x+3}.\n\\]\nMultiply through by $x(x-2)(x+3)$:\n\\[\n3x^2+5x-4=A(x-2)(x+3)+Bx(x+3)+Cx(x-2).\n\\]\n\n**Step 2: Solve for $A,B,C$ using smart $x$ values.**\n\n- Plug $x=0$:\n\\[\n-4=A(-2)(3)=-6A\\Rightarrow A=\\frac{2}{3}.\n\\]\n- Plug $x=2$:\n\\[\n3(4)+5(2)-4=12+10-4=18=B\\cdot2\\cdot5=10B\\Rightarrow B=\\frac{9}{5}.\n\\]\n- Plug $x=-3$:\n\\[\n3(9)+5(-3)-4=27-15-4=8=C\\cdot(-3)\\cdot(-5)=15C\\Rightarrow C=\\frac{8}{15}.\n\\]\n\nSo:\n\\[\n\\frac{3x^2+5x-4}{x(x-2)(x+3)}=\\frac{2}{3x}+\\frac{9}{5(x-2)}+\\frac{8}{15(x+3)}.\n\\]\n\n**Step 3: Integrate term-by-term.**\n\n\\[\n\\int \\frac{2}{3x}dx=\\frac{2}{3}\\ln|x|.\n\\]\n\\[\n\\int \\frac{9}{5(x-2)}dx=\\frac{9}{5}\\ln|x-2|.\n\\]\n\\[\n\\int \\frac{8}{15(x+3)}dx=\\frac{8}{15}\\ln|x+3|.\n\\]\n\nCombine:\n\\[\n\\boxed{\\int \\frac{3x^2+5x-4}{x(x-2)(x+3)}dx\n=\\frac{2}{3}\\ln|x|+\\frac{9}{5}\\ln|x-2|+\\frac{8}{15}\\ln|x+3|+C.}\n\\]\n\n**Quick check:** Differentiate your result. Each log gives a reciprocal term, and combining over a common denominator returns the original rational function.",
+    "answer": "$\\displaystyle \\frac{2}{3}\\ln|x|+\\frac{9}{5}\\ln|x-2|+\\frac{8}{15}\\ln|x+3|+C$",
+    "section": "Partial Fractions",
+    "topic": "partial_fractions_distinct_linears",
+    "techniques": [
+      "pattern_pfd_form_only"
+    ],
+    "points": 10,
+    "difficulty": "Medium",
+    "tricky": false,
+    "minutes": 12
+  },
+  {
+    "exam": "Mock Midterm – ECE (Designed by ECE, Approved by Professor)",
+    "question_num": "Bonus 13",
+    "text": "Bonus (Partial Fractions with Repeated and Quadratic Factors): Evaluate\n\\[\n\\int \\frac{4x^3-x^2-7x+6}{(x-1)^2(x^2+4)}\\,dx.\n\\]",
+    "solution": "**Step 1: Decompose using the factor types.**\n\nBecause $(x-1)^2$ is a repeated linear factor and $(x^2+4)$ is an irreducible quadratic, the general form is:\n\\[\n\\frac{4x^3-x^2-7x+6}{(x-1)^2(x^2+4)}\n=\\frac{A}{x-1}+\\frac{B}{(x-1)^2}+\\frac{Cx+D}{x^2+4}.\n\\]\nSolving for constants (by multiplying through and matching coefficients) gives:\n\\[\nA=\\frac{11}{25},\\quad B=\\frac{2}{5},\\quad C=\\frac{89}{25},\\quad D=\\frac{154}{25}.\n\\]\nSo:\n\\[\n\\frac{4x^3-x^2-7x+6}{(x-1)^2(x^2+4)}\n=\\frac{11}{25(x-1)}+\\frac{2}{5(x-1)^2}+\\frac{89x+154}{25(x^2+4)}.\n\\]\n\n**Step 2: Integrate term-by-term.**\n\n1) \\(\\displaystyle \\int \\frac{11}{25(x-1)}dx = \\frac{11}{25}\\ln|x-1|\\).\n\n2) \\(\\displaystyle \\int \\frac{2}{5(x-1)^2}dx = \\frac{2}{5}\\int (x-1)^{-2}dx = -\\frac{2}{5(x-1)}\\).\n\n3) For \\(\\int \\frac{89x}{25(x^2+4)}dx\\): use $u=x^2+4$, $du=2x dx$:\n\\[\n\\int \\frac{89x}{25(x^2+4)}dx=\\frac{89}{50}\\ln(x^2+4).\n\\]\n\n4) For \\(\\int \\frac{154}{25(x^2+4)}dx\\):\n\\[\n\\int \\frac{1}{x^2+4}dx=\\frac12\\arctan\\left(\\frac{x}{2}\\right).\n\\]\nSo:\n\\[\n\\int \\frac{154}{25(x^2+4)}dx=\\frac{154}{25}\\cdot\\frac12\\arctan\\left(\\frac{x}{2}\\right)=\\frac{77}{25}\\arctan\\left(\\frac{x}{2}\\right).\n\\]\n\n**Final answer:**\n\\[\n\\boxed{\\int \\frac{4x^3-x^2-7x+6}{(x-1)^2(x^2+4)}dx\n=\\frac{89}{50}\\ln(x^2+4)+\\frac{77}{25}\\arctan\\left(\\frac{x}{2}\\right)+\\frac{11}{25}\\ln|x-1|-\\frac{2}{5(x-1)}+C.}\n\\]\n\n**Quick check idea:** Differentiate. The arctan term differentiates to something over $(x^2+4)$, and the $-2/(5(x-1))$ differentiates to $2/(5(x-1)^2)$, matching the repeated-factor piece.",
+    "answer": "$\\displaystyle \\frac{89}{50}\\ln(x^2+4)+\\frac{77}{25}\\arctan\\left(\\frac{x}{2}\\right)+\\frac{11}{25}\\ln|x-1|-\\frac{2}{5(x-1)}+C$",
+    "section": "Partial Fractions",
+    "topic": "partial_fractions_repeated_quadratic",
+    "techniques": [
+      "pattern_pfd_form_only"
+    ],
+    "points": 0,
+    "difficulty": "Hard",
+    "tricky": true,
+    "minutes": 15
+  }
+]

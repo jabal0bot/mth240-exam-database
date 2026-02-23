@@ -12,7 +12,9 @@
     "init": "curl -X POST http://localhost:8787/init",
     "validate:solutions": "node ../scripts/validate-solution-steps.js",
     "launch:clean:dry": "tsx ./scripts/launch-clean-reset.ts --dry-run --db=testament-db --remote",
-    "launch:clean:execute": "tsx ./scripts/launch-clean-reset.ts --execute --db=testament-db --remote"
+    "launch:clean:execute": "tsx ./scripts/launch-clean-reset.ts --execute --db=testament-db --remote",
+    "import:mock:dry": "tsx ./scripts/import-mock-midterm-2026.ts --dry-run --db=testament-db --remote",
+    "import:mock:execute": "tsx ./scripts/import-mock-midterm-2026.ts --execute --db=testament-db --remote"
   },
   "dependencies": {
     "hono": "^4.6.0"

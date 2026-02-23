@@ -1,9 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
 const E2E_SESSION_TOKEN = 'e2e-session-token';
-const SESSION_SCOPE = E2E_SESSION_TOKEN.slice(0, 12);
-const getPastExamSessionKey = (courseSlug = 'calc2') =>
-  `arkived:past-exam-session:${courseSlug}:${SESSION_SCOPE}`;
 
 type ExamRecord = {
   id: string;
@@ -12,47 +9,36 @@ type ExamRecord = {
   exam_type: string;
   total_points: number;
   question_count: number;
-};
-
-type QuestionRecord = {
-  id: string;
-  question_number: string;
-  question_text: string;
-  section: string;
-  points: number;
-  difficulty: number;
+  is_mock?: number;
 };
 
 const EXAMS: ExamRecord[] = [
   {
-    id: 'exam-a',
-    year: 2025,
+    id: 'exam-2026-real',
+    year: 2026,
     semester: 'Winter',
-    exam_type: 'Midterm',
+    exam_type: 'Midterm 1',
     total_points: 50,
-    question_count: 3,
+    question_count: 5,
   },
   {
-    id: 'exam-b',
-    year: 2024,
-    semester: 'Spring',
-    exam_type: 'Midterm',
-    total_points: 40,
-    question_count: 2,
+    id: 'exam-2026-mock',
+    year: 2026,
+    semester: 'Winter',
+    exam_type: 'Mock Midterm',
+    total_points: 100,
+    question_count: 10,
+    is_mock: 1,
+  },
+  {
+    id: 'exam-2025-real',
+    year: 2025,
+    semester: 'Fall',
+    exam_type: 'Midterm 2',
+    total_points: 45,
+    question_count: 4,
   },
 ];
-
-const EXAM_QUESTIONS: Record<string, QuestionRecord[]> = {
-  'exam-a': [
-    { id: 'q-a1', question_number: '1', question_text: '$$\\int x\\sin(x)dx$$', section: '3.1', points: 6, difficulty: 2 },
-    { id: 'q-a2', question_number: '2', question_text: '$$\\int \\ln(x)dx$$', section: '3.2', points: 8, difficulty: 3 },
-    { id: 'q-a3', question_number: '3', question_text: '$$\\int e^x\\cos(x)dx$$', section: '3.3', points: 10, difficulty: 3 },
-  ],
-  'exam-b': [
-    { id: 'q-b1', question_number: '1', question_text: '$$\\int_1^\\infty \\frac{\\ln(x)}{x^3}dx$$', section: '3.7', points: 6, difficulty: 2 },
-    { id: 'q-b2', question_number: '2', question_text: '$$\\int_0^{\\pi} \\sin(x)dx$$', section: '3.4', points: 5, difficulty: 1 },
-  ],
-};
 
 async function primeAuth(page: Page) {
   await page.addInitScript(([token]) => {
@@ -60,13 +46,12 @@ async function primeAuth(page: Page) {
   }, [E2E_SESSION_TOKEN]);
 }
 
-async function mockApi(page: Page) {
+async function mockApi(page: Page, capture: { generateRequestBody: Record<string, unknown> | null }) {
   await page.route('**/api/**', async (route) => {
     const req = route.request();
     const url = new URL(req.url());
-    const { pathname } = url;
 
-    if (pathname === '/api/auth/me') {
+    if (url.pathname === '/api/auth/me') {
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -74,16 +59,25 @@ async function mockApi(page: Page) {
           user: {
             id: 'e2e-user',
             email: 'e2e@arkived.org',
-            plan: 'free',
-            credits: 5,
-            has_unlimited: 0,
+            plan: 'unlimited',
+            credits: 999,
+            has_unlimited: 1,
           },
         }),
       });
       return;
     }
 
-    if (pathname === '/api/courses/calc2/exams') {
+    if (url.pathname === '/api/midterm/saved') {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ sessions: [] }),
+      });
+      return;
+    }
+
+    if (url.pathname === '/api/courses/calc2/exams') {
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -92,34 +86,23 @@ async function mockApi(page: Page) {
       return;
     }
 
-    if (pathname.startsWith('/api/exams/') && pathname.endsWith('/questions')) {
-      const examId = pathname.split('/')[3];
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify({ questions: EXAM_QUESTIONS[examId] || [] }),
-      });
-      return;
-    }
-
-    if (pathname === '/api/midterm/generate' && req.method() === 'POST') {
-      const body = await req.postDataJSON();
-      const examId = body?.config?.examId;
-      const selectedIds = Array.isArray(body?.selected_question_ids)
-        ? body.selected_question_ids
-        : (Array.isArray(body?.config?.selected_question_ids) ? body.config.selected_question_ids : []);
-      const source = EXAM_QUESTIONS[examId] || [];
-      const selected = selectedIds.length > 0
-        ? source.filter((question) => selectedIds.includes(question.id))
-        : source;
-
+    if (url.pathname === '/api/midterm/generate' && req.method() === 'POST') {
+      capture.generateRequestBody = (await req.postDataJSON()) as Record<string, unknown>;
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
         body: JSON.stringify({
-          midterm_id: `midterm-${examId}`,
-          questions: selected,
-          credits_remaining: 5,
+          midterm_id: 'midterm-2026-mock',
+          credits_remaining: 999,
+          questions: [
+            {
+              id: 'q1',
+              question_number: '1',
+              question_text: '$$\\int_0^1 x \\, dx$$',
+              points: 5,
+              difficulty: 2,
+            },
+          ],
         }),
       });
       return;
@@ -133,77 +116,42 @@ async function mockApi(page: Page) {
   });
 }
 
-async function openPastExams(page: Page) {
-  await page.goto('/course/calc2/past-exams');
-  await expect(page.getByRole('heading', { name: /Past Exams/i })).toBeVisible();
+async function openExamMode(page: Page) {
+  await page.goto('/course/calc2/archive?mode=exam');
+  await expect(page.getByText('Select an exam to practice with actual questions from that year')).toBeVisible();
 }
 
-test.describe('Past exams question selection', () => {
-  test.beforeEach(async ({ page }) => {
+test.describe('Past exams in archive exam mode', () => {
+  test('renders archived and mock exams as separate cards', async ({ page }) => {
+    const capture = { generateRequestBody: null as Record<string, unknown> | null };
     await primeAuth(page);
-    await mockApi(page);
+    await mockApi(page, capture);
+
+    await openExamMode(page);
+
+    await expect(page.getByText('2026 Winter').first()).toBeVisible();
+    await expect(page.getByText('Mock Midterm')).toBeVisible();
+    await expect(page.getByText('3 exams available')).toBeVisible();
   });
 
-  test('shows guidance when no questions are selected', async ({ page }) => {
-    await openPastExams(page);
-    await page.getByRole('button', { name: 'Select questions' }).first().click();
-    await page.getByRole('button', { name: /Start selected \(0\)/i }).click();
-    await expect(page.getByText(/Select at least one question before starting this custom exam/i)).toBeVisible();
-  });
+  test('starting a mock exam sends mock exam id to generator', async ({ page }) => {
+    const capture = { generateRequestBody: null as Record<string, unknown> | null };
+    await primeAuth(page);
+    await mockApi(page, capture);
 
-  test('starts with one selected question and persists on reload', async ({ page }) => {
-    await openPastExams(page);
-    await page.getByRole('button', { name: 'Select questions' }).first().click();
-    await page.getByRole('button', { name: /Question 1/i }).first().click();
-    await page.getByRole('button', { name: /Start selected \(1\)/i }).click();
+    await openExamMode(page);
 
-    await expect(page.getByText(/Question 1 of 1/i)).toBeVisible();
+    await page.locator('button:has-text("Mock Midterm")').first().click();
+    await page.waitForURL(/\/course\/calc2\/archive\/midterm\/past_exam$/);
 
-    const sessionKey = getPastExamSessionKey();
-    const before = await page.evaluate((key) => JSON.parse(localStorage.getItem(key) || 'null'), sessionKey);
-    expect(before?.examId).toBe('exam-a');
-    expect(before?.selectedQuestionIds).toEqual(['q-a1']);
-    expect(before?.questions?.map((q: { id: string }) => q.id)).toEqual(['q-a1']);
-
-    await page.reload();
-    await expect(page.getByText(/Question 1 of 1/i)).toBeVisible();
-  });
-
-  test('starts with many selected questions', async ({ page }) => {
-    await openPastExams(page);
-    await page.getByRole('button', { name: 'Select questions' }).first().click();
-    await page.getByRole('button', { name: /Question 1/i }).first().click();
-    await page.getByRole('button', { name: /Question 2/i }).first().click();
-    await page.getByRole('button', { name: /Start selected \(2\)/i }).click();
-
-    await expect(page.getByText(/Question 1 of 2/i)).toBeVisible();
-
-    const sessionKey = getPastExamSessionKey();
-    const state = await page.evaluate((key) => JSON.parse(localStorage.getItem(key) || 'null'), sessionKey);
-    expect(state?.selectedQuestionIds).toEqual(['q-a1', 'q-a2']);
-    expect(state?.questions?.map((q: { id: string }) => q.id)).toEqual(['q-a1', 'q-a2']);
-  });
-
-  test('switching exam resets selection scope to the active exam', async ({ page }) => {
-    await openPastExams(page);
-
-    await page.getByRole('button', { name: 'Select questions' }).first().click();
-    await page.getByRole('button', { name: /Question 1/i }).first().click();
-    await page.getByRole('button', { name: /Start selected \(1\)/i }).click();
-    await expect(page.getByText(/Question 1 of 1/i)).toBeVisible();
-
-    page.once('dialog', (dialog) => dialog.accept());
-    await page.getByRole('button', { name: /Exit Exam/i }).click();
-
-    await page.getByRole('button', { name: 'Select questions' }).nth(1).click();
-    await expect(page.getByRole('button', { name: /Start selected \(0\)/i })).toBeVisible({ timeout: 5000 });
-    await page.getByRole('button', { name: /Question 1/i }).first().click();
-    await page.getByRole('button', { name: /Start selected \(1\)/i }).click();
-
-    const sessionKey = getPastExamSessionKey();
-    const state = await page.evaluate((key) => JSON.parse(localStorage.getItem(key) || 'null'), sessionKey);
-    expect(state?.examId).toBe('exam-b');
-    expect(state?.selectedQuestionIds).toEqual(['q-b1']);
-    expect(state?.questions?.map((q: { id: string }) => q.id)).toEqual(['q-b1']);
+    expect(capture.generateRequestBody).not.toBeNull();
+    const body = capture.generateRequestBody as {
+      config?: { examId?: string; examIds?: string[]; id?: string };
+      course_id?: string;
+    };
+    expect(body.course_id).toBe('calc2');
+    expect(body.config?.id).toBe('past_exam');
+    expect(body.config?.examId).toBe('exam-2026-mock');
+    expect(body.config?.examIds).toContain('exam-2026-mock');
   });
 });

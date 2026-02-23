@@ -171,7 +171,7 @@ test.describe('Midterm review quality gate', () => {
     await page.getByTestId('activity-option-q-activity-1-D').click();
     await page.getByTestId('activity-submit-q-activity-1').click();
 
-    const storageKey = 'arkived:midterm-progress:v1:mth240';
+    const storageKey = 'arkived:midterm-progress:v1:mth240:lecture-midterm';
     const progressBeforeReload = await page.evaluate((key) => {
       const raw = localStorage.getItem(key);
       return raw ? JSON.parse(raw) : null;
@@ -217,7 +217,7 @@ test.describe('Midterm review quality gate', () => {
     await resetButton.scrollIntoViewIfNeeded();
     await resetButton.click();
 
-    const storageKey = 'arkived:midterm-progress:v1:mth240';
+    const storageKey = 'arkived:midterm-progress:v1:mth240:lecture-midterm';
     const resetState = await page.evaluate((key) => {
       const raw = localStorage.getItem(key);
       return raw ? JSON.parse(raw) : null;

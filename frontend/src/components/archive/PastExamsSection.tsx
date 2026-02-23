@@ -13,6 +13,7 @@ interface Exam {
   question_count: number;
   difficulty_label?: string;
   exam_ids?: string[];
+  is_mock?: number;
 }
 
 interface PastExamsSectionProps {
@@ -55,7 +56,11 @@ function getCreditCost(questionCount: number): number {
   return 2;
 }
 
-function consolidateExams(items: Exam[]): Exam[] {
+function isMockExam(exam: Exam): boolean {
+  return exam.is_mock === 1 || /mock/i.test(exam.exam_type || '');
+}
+
+export function consolidateExams(items: Exam[]): Exam[] {
   const semesterOrder: Record<string, number> = { Winter: 3, Summer: 2, Spring: 1, Fall: 0 };
   const normalizeSemester = (value: string) => {
     const raw = (value || '').trim();
@@ -66,7 +71,13 @@ function consolidateExams(items: Exam[]): Exam[] {
   const grouped = new Map<string, Exam>();
   for (const exam of items) {
     const semester = normalizeSemester(exam.semester);
-    const key = `${exam.year}::${semester}`;
+    const examType = (exam.exam_type || '').trim();
+    const isCoreMidterm = /^midterm(\s+[12])?$/i.test(examType);
+    const key = isMockExam(exam)
+      ? `${exam.year}::${semester}::mock::${exam.id}`
+      : isCoreMidterm
+        ? `${exam.year}::${semester}`
+        : `${exam.year}::${semester}::${examType.toLowerCase() || 'unknown'}`;
     const existing = grouped.get(key);
     if (!existing) {
       grouped.set(key, {
@@ -212,7 +223,7 @@ export function PastExamsSection({
               {/* Exam Type - hide Midterm 1/2 to avoid confusion, use season+year only */}
               {!exam.exam_type?.match(/^Midterm [12]$/) && (
                 <p className="font-sans text-sm text-pencil-gray mb-3">
-                  {exam.exam_type}
+                  {isMockExam(exam) ? 'Mock Midterm' : exam.exam_type}
                 </p>
               )}
 

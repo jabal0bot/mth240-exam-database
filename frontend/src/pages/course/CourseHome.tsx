@@ -27,6 +27,7 @@ interface Exam {
   total_points: number;
   question_count: number;
   difficulty_label?: string;
+  is_mock?: number;
 }
 
 interface CourseStats {
@@ -126,6 +127,10 @@ export default function CourseHome() {
   ];
 
   const formatExamLabel = (exam: Exam) => {
+    const isMock = exam.is_mock === 1 || /mock/i.test(exam.exam_type || '');
+    if (isMock) {
+      return `${exam.semester} ${exam.year} Mock Midterm`;
+    }
     if (exam.exam_type?.match(/^Midterm [12]$/)) {
       return `${exam.semester} ${exam.year}`;
     }

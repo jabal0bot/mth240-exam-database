@@ -78,14 +78,15 @@ app.post('/api/contact', async (c) => {
 app.get('/api/courses/:id/exams', requireAuth, async (c) => {
   const courseId = c.req.param('id');
   const exams = await c.env.DB.prepare(`
-    SELECT e.*, COUNT(q.id) as question_count
+    SELECT e.*, COUNT(q.id) as question_count,
+      CASE WHEN LOWER(COALESCE(e.exam_type, '')) LIKE '%mock%' THEN 1 ELSE 0 END as is_mock
     FROM exams e
     LEFT JOIN exam_questions q ON e.id = q.exam_id
     WHERE e.course_id = ?
       AND (e.exam_type IS NULL OR e.exam_type != 'Practice')
     GROUP BY e.id
     HAVING COUNT(q.id) > 0
-    ORDER BY e.year DESC, e.exam_type ASC
+    ORDER BY e.year DESC, is_mock DESC, e.exam_type ASC
   `).bind(courseId).all();
 
   return c.json({ exams: exams.results ?? [] });

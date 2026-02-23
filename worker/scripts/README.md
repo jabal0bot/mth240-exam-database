@@ -201,3 +201,33 @@ npx tsx ./scripts/launch-clean-reset.ts --dry-run --retain-user-id=<USER_ID_1> -
 - Preflight D1 auth check (`SELECT 1`) before any mutation.
 - Aborts if retained users are not resolved to exactly two.
 - Prints candidate users for manual override when ambiguous.
+
+## Mock Midterm 2026 Import
+
+Script: `/Users/muadhsambul/exam-prep-platform/worker/scripts/import-mock-midterm-2026.ts`
+
+Imports:
+- `/Users/muadhsambul/exam-prep-platform/Exam database/mock_midterm_ece_questions_premium.json`
+
+Behavior:
+- Creates/updates exam row `2026_winter_mock_midterm_ece` as `Winter 2026 Mock Midterm`
+- Includes bonus questions
+- Maps source labels into normalized schema fields for library compatibility
+- Preserves original labels in:
+  - `source_section_label`
+  - `source_topic_label`
+  - `source_difficulty_label`
+
+Dry-run:
+
+```bash
+cd worker
+npx tsx ./scripts/import-mock-midterm-2026.ts --dry-run --db=testament-db --remote
+```
+
+Execute:
+
+```bash
+cd worker
+npx tsx ./scripts/import-mock-midterm-2026.ts --execute --db=testament-db --remote
+```

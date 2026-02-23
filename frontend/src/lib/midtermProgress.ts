@@ -35,6 +35,7 @@ export interface MidtermProgressTotals {
 export interface MidtermProgressState {
   version: number;
   courseSlug: string;
+  scopeId: string;
   updatedAt: string;
   activities: Record<string, ActivityProgress>;
   quizQuestions: Record<string, QuizQuestionProgress>;
@@ -63,13 +64,18 @@ const DEFAULT_TOTALS: MidtermProgressTotals = {
 
 const STORAGE_PREFIX = 'arkived:midterm-progress';
 
-const getStorageKey = (courseSlug: string) => `${STORAGE_PREFIX}:v${MIDTERM_PROGRESS_VERSION}:${courseSlug}`;
+export const getMidtermProgressStorageKey = (courseSlug: string, scopeId: string) =>
+  `${STORAGE_PREFIX}:v${MIDTERM_PROGRESS_VERSION}:${courseSlug}:${scopeId}`;
+
+const getLegacyStorageKey = (courseSlug: string) =>
+  `${STORAGE_PREFIX}:v${MIDTERM_PROGRESS_VERSION}:${courseSlug}`;
 
 const nowIso = () => new Date().toISOString();
 
-const emptyProgressState = (courseSlug: string): MidtermProgressState => ({
+const emptyProgressState = (courseSlug: string, scopeId: string): MidtermProgressState => ({
   version: MIDTERM_PROGRESS_VERSION,
   courseSlug,
+  scopeId,
   updatedAt: nowIso(),
   activities: {},
   quizQuestions: {},
@@ -135,14 +141,14 @@ const ensureQuizProgress = (existing?: QuizQuestionProgress): QuizQuestionProgre
     completionStatus: 'NEW',
   };
 
-const normalizeLoadedState = (courseSlug: string, raw: unknown): MidtermProgressState => {
+const normalizeLoadedState = (courseSlug: string, scopeId: string, raw: unknown): MidtermProgressState => {
   if (!raw || typeof raw !== 'object') {
-    return emptyProgressState(courseSlug);
+    return emptyProgressState(courseSlug, scopeId);
   }
 
   const candidate = raw as Partial<MidtermProgressState>;
   if (candidate.version !== MIDTERM_PROGRESS_VERSION) {
-    return emptyProgressState(courseSlug);
+    return emptyProgressState(courseSlug, scopeId);
   }
 
   const activities = candidate.activities ?? {};
@@ -151,6 +157,7 @@ const normalizeLoadedState = (courseSlug: string, raw: unknown): MidtermProgress
   return {
     version: MIDTERM_PROGRESS_VERSION,
     courseSlug,
+    scopeId,
     updatedAt: typeof candidate.updatedAt === 'string' ? candidate.updatedAt : nowIso(),
     activities,
     quizQuestions,
@@ -158,32 +165,51 @@ const normalizeLoadedState = (courseSlug: string, raw: unknown): MidtermProgress
   };
 };
 
-export const loadMidtermProgress = (courseSlug: string): MidtermProgressState => {
+export const loadMidtermProgress = (
+  courseSlug: string,
+  scopeId = 'lecture-midterm'
+): MidtermProgressState => {
   if (typeof window === 'undefined') {
-    return emptyProgressState(courseSlug);
+    return emptyProgressState(courseSlug, scopeId);
   }
 
-  const key = getStorageKey(courseSlug);
+  const key = getMidtermProgressStorageKey(courseSlug, scopeId);
   const stored = safeReadStorage(key);
-  if (!stored) {
-    return emptyProgressState(courseSlug);
+  if (stored) {
+    try {
+      const parsed = JSON.parse(stored) as unknown;
+      return normalizeLoadedState(courseSlug, scopeId, parsed);
+    } catch {
+      return emptyProgressState(courseSlug, scopeId);
+    }
   }
 
-  try {
-    const parsed = JSON.parse(stored) as unknown;
-    return normalizeLoadedState(courseSlug, parsed);
-  } catch {
-    return emptyProgressState(courseSlug);
+  // Backward compatibility for previously unscoped lecture-midterm keys.
+  if (scopeId === 'lecture-midterm') {
+    const legacyStored = safeReadStorage(getLegacyStorageKey(courseSlug));
+    if (legacyStored) {
+      try {
+        const parsed = JSON.parse(legacyStored) as unknown;
+        const migrated = normalizeLoadedState(courseSlug, scopeId, parsed);
+        persistMidtermProgress(courseSlug, scopeId, migrated);
+        return migrated;
+      } catch {
+        return emptyProgressState(courseSlug, scopeId);
+      }
+    }
   }
+
+  return emptyProgressState(courseSlug, scopeId);
 };
 
-const persistMidtermProgress = (courseSlug: string, state: MidtermProgressState): void => {
+const persistMidtermProgress = (courseSlug: string, scopeId: string, state: MidtermProgressState): void => {
   if (typeof window === 'undefined') return;
-  const key = getStorageKey(courseSlug);
+  const key = getMidtermProgressStorageKey(courseSlug, scopeId);
   safeWriteStorage(
     key,
     JSON.stringify({
       ...state,
+      scopeId,
       updatedAt: nowIso(),
       totals: computeTotals(state.activities, state.quizQuestions),
     })
@@ -196,22 +222,24 @@ const withTotalsAndTimestamp = (state: MidtermProgressState): MidtermProgressSta
   totals: computeTotals(state.activities, state.quizQuestions),
 });
 
-export function useMidtermProgress(courseSlug: string): MidtermProgressHook {
-  const [progress, setProgress] = useState<MidtermProgressState>(() => loadMidtermProgress(courseSlug));
+export function useMidtermProgress(courseSlug: string, scopeId = 'lecture-midterm'): MidtermProgressHook {
+  const [progress, setProgress] = useState<MidtermProgressState>(() =>
+    loadMidtermProgress(courseSlug, scopeId)
+  );
 
   useEffect(() => {
-    setProgress(loadMidtermProgress(courseSlug));
-  }, [courseSlug]);
+    setProgress(loadMidtermProgress(courseSlug, scopeId));
+  }, [courseSlug, scopeId]);
 
   const commit = useCallback(
     (updater: (previous: MidtermProgressState) => MidtermProgressState) => {
       setProgress((previous) => {
         const next = withTotalsAndTimestamp(updater(previous));
-        persistMidtermProgress(courseSlug, next);
+        persistMidtermProgress(courseSlug, scopeId, next);
         return next;
       });
     },
-    [courseSlug]
+    [courseSlug, scopeId]
   );
 
   const markActivityViewed = useCallback(
@@ -290,10 +318,10 @@ export function useMidtermProgress(courseSlug: string): MidtermProgressHook {
   );
 
   const resetProgress = useCallback(() => {
-    const empty = emptyProgressState(courseSlug);
+    const empty = emptyProgressState(courseSlug, scopeId);
     setProgress(empty);
-    persistMidtermProgress(courseSlug, empty);
-  }, [courseSlug]);
+    persistMidtermProgress(courseSlug, scopeId, empty);
+  }, [courseSlug, scopeId]);
 
   return {
     progress,
