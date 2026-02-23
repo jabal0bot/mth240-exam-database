@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { CheckCircle, XCircle, Database, Server, Activity, RefreshCw } from 'lucide-react';
-import { getSystemHealth, getSystemStats, SystemHealth, SystemStats, ApiError } from '../../lib/api';
-import { LoadingState } from '../../components/LoadingState';
-import { ErrorApology } from '../../components/ErrorApology';
+import { getSystemHealth, getSystemStats, ApiError } from '../../lib/api';
+import type { SystemHealth, SystemStats } from '../../lib/api';
+import LoadingState from '../../components/LoadingState';
+import ErrorApology from '../../components/ErrorApology';
 import { Button } from '../../components/ui/button';
 
 export default function SystemHealthPage() {

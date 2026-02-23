@@ -10,9 +10,10 @@ import {
   TrendingDown,
   Minus,
 } from 'lucide-react';
-import { getAdminAnalyticsOverview, getAdminActivityFeed, AnalyticsOverview, ActivityItem, ApiError } from '../../lib/api';
-import { LoadingState } from '../../components/LoadingState';
-import { ErrorApology } from '../../components/ErrorApology';
+import { getAdminAnalyticsOverview, getAdminActivityFeed, ApiError } from '../../lib/api';
+import type { AnalyticsOverview, ActivityItem } from '../../lib/api';
+import LoadingState from '../../components/LoadingState';
+import ErrorApology from '../../components/ErrorApology';
 
 interface StatCardProps {
   title: string;

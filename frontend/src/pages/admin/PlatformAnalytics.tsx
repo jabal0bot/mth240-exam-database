@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { BarChart3, Users, DollarSign, CreditCard, TrendingUp } from 'lucide-react';
-import { getAdminAnalyticsOverview, getAdminRevenue, AnalyticsOverview, RevenueData, ApiError } from '../../lib/api';
-import { LoadingState } from '../../components/LoadingState';
-import { ErrorApology } from '../../components/ErrorApology';
+import { BarChart3, Users, DollarSign, TrendingUp } from 'lucide-react';
+import { getAdminAnalyticsOverview, getAdminRevenue, ApiError } from '../../lib/api';
+import type { AnalyticsOverview, RevenueData } from '../../lib/api';
+import LoadingState from '../../components/LoadingState';
+import ErrorApology from '../../components/ErrorApology';
 
 interface StatCardProps {
   title: string;

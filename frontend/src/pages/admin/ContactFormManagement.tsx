@@ -5,12 +5,11 @@ import {
   getAdminContactForm,
   replyToContactForm,
   deleteContactForm,
-  ContactForm,
-  ContactFormDetail,
   ApiError,
 } from '../../lib/api';
-import { LoadingState } from '../../components/LoadingState';
-import { ErrorApology } from '../../components/ErrorApology';
+import type { ContactForm, ContactFormDetail } from '../../lib/api';
+import LoadingState from '../../components/LoadingState';
+import ErrorApology from '../../components/ErrorApology';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../components/ui/dialog';
 import { Button } from '../../components/ui/button';
 import { Textarea } from '../../components/ui/textarea';

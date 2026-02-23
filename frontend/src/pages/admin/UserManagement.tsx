@@ -1,18 +1,16 @@
 import { useEffect, useState, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Search, Filter, MoreHorizontal, Trash2, Edit3, CreditCard, Shield } from 'lucide-react';
+import { Search, Filter, Trash2, Edit3, CreditCard, Shield } from 'lucide-react';
 import {
   getAdminUsers,
   getAdminUser,
   updateAdminUser,
   deleteAdminUser,
   adjustUserCredits,
-  AdminUser,
-  UserDetailResponse,
   ApiError,
 } from '../../lib/api';
-import { LoadingState } from '../../components/LoadingState';
-import { ErrorApology } from '../../components/ErrorApology';
+import type { AdminUser, UserDetailResponse } from '../../lib/api';
+import LoadingState from '../../components/LoadingState';
+import ErrorApology from '../../components/ErrorApology';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '../../components/ui/dialog';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
