@@ -123,7 +123,7 @@ export default function ContactFormManagement() {
   const [forms, setForms] = useState<ContactForm[]>([]);
   const [pagination, setPagination] = useState({ page: 1, limit: 25, total: 0, totalPages: 1 });
   const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState<string>('');
+  const [statusFilter, setStatusFilter] = useState<string>('all');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedForm, setSelectedForm] = useState<ContactForm | null>(null);
@@ -136,7 +136,7 @@ export default function ContactFormManagement() {
         page: pagination.page,
         limit: pagination.limit,
         search: search || undefined,
-        status: statusFilter || undefined,
+        status: statusFilter === 'all' ? undefined : statusFilter,
       });
       setForms(data.submissions);
       setPagination(data.pagination);
@@ -160,7 +160,7 @@ export default function ContactFormManagement() {
     try {
       await deleteContactForm(id);
       void loadForms();
-    } catch (err) {
+    } catch {
       alert('Failed to delete submission');
     }
   };
@@ -206,7 +206,7 @@ export default function ContactFormManagement() {
             <SelectValue placeholder="Filter by status" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="">All</SelectItem>
+            <SelectItem value="all">All</SelectItem>
             <SelectItem value="new">New</SelectItem>
             <SelectItem value="replied">Replied</SelectItem>
           </SelectContent>

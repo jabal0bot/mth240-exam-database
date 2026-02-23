@@ -1392,16 +1392,14 @@ const requireAdmin = async (c: Context<{ Bindings: Bindings, Variables: { userId
   }
 
   // Fall back to API key auth (for scripts/external tools)
-  if (env !== 'production') {
-    if (!adminSecret || key === adminSecret) {
-      await next();
-      return;
-    }
-  } else {
-    if (key && adminSecret && key === adminSecret) {
-      await next();
-      return;
-    }
+  if (key && adminSecret && key === adminSecret) {
+    c.set('userId', 'api-key-admin');
+    await next();
+    return;
+  }
+
+  if (env !== 'production' && !adminSecret) {
+    return c.json({ error: 'Unauthorized - Admin key is not configured' }, 401);
   }
 
   return c.json({ error: 'Unauthorized - Admin access required' }, 401);
@@ -5893,7 +5891,8 @@ app.get('/api/admin/contact-forms', requireAdmin, async (c) => {
         page,
         limit,
         total,
-        pages: Math.ceil(total / limit)
+        totalPages: Math.ceil(total / limit),
+        pages: Math.ceil(total / limit),
       }
     });
   } catch (error) {
@@ -5982,9 +5981,9 @@ app.put('/api/admin/contact-forms/:id/reply', requireAdmin, async (c) => {
       return c.json({ error: 'Contact form submission not found' }, 404);
     }
 
-    // Update with reply info (using admin key as identifier for now)
+    // Store a stable actor label without persisting secret material.
     const repliedAt = new Date().toISOString();
-    const repliedBy = c.req.header('x-admin-key') || 'admin';
+    const repliedBy = (c.get('userId') as string | undefined) || 'admin';
 
     await db.prepare(`
       UPDATE contact_submissions

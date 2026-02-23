@@ -163,7 +163,7 @@ export interface AdminUser {
   has_unlimited: number;
   unlimited_until: number | null;
   credits_reset_at: number | null;
-  is_admin: number;
+  is_admin: number | boolean;
   created_at: string;
   updated_at: string;
 }
@@ -171,6 +171,15 @@ export interface AdminUser {
 export interface AdminUserDetail extends AdminUser {
   admin_notes: string | null;
   stripe_customer_id: string | null;
+}
+
+export interface AdminUserUpdate {
+  credits?: number;
+  plan?: 'free' | 'starter' | 'unlimited';
+  is_admin?: boolean;
+  admin_notes?: string;
+  monthly_credits?: number;
+  has_unlimited?: number;
 }
 
 export interface UserListResponse {
@@ -216,7 +225,7 @@ export async function getAdminUser(id: string): Promise<UserDetailResponse> {
   return apiGet(`/api/admin/users/${id}`);
 }
 
-export async function updateAdminUser(id: string, updates: Partial<AdminUser>): Promise<{ success: boolean; user: AdminUser }> {
+export async function updateAdminUser(id: string, updates: AdminUserUpdate): Promise<{ success: boolean; user: AdminUser }> {
   return apiPut(`/api/admin/users/${id}`, updates);
 }
 
@@ -253,6 +262,7 @@ export interface ContactFormListResponse {
     limit: number;
     total: number;
     totalPages: number;
+    pages?: number;
   };
 }
 

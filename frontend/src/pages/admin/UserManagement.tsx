@@ -55,7 +55,7 @@ function UserModal({ user, open, onClose, onUpdate }: UserModalProps) {
     if (!user) return;
     setSaving(true);
     try {
-      await updateAdminUser(user.id, { is_admin: user.is_admin ? 0 : 1 });
+      await updateAdminUser(user.id, { is_admin: !Boolean(user.is_admin) });
       onUpdate();
     } finally {
       setSaving(false);
@@ -64,9 +64,12 @@ function UserModal({ user, open, onClose, onUpdate }: UserModalProps) {
 
   const handleAddCredits = async () => {
     if (!user || !creditAmount || !creditReason) return;
+    const amount = Number.parseInt(creditAmount, 10);
+    if (Number.isNaN(amount)) return;
+
     setSaving(true);
     try {
-      await adjustUserCredits(user.id, parseInt(creditAmount), creditReason);
+      await adjustUserCredits(user.id, amount, creditReason);
       setCreditAmount('');
       setCreditReason('');
       onUpdate();
@@ -76,6 +79,7 @@ function UserModal({ user, open, onClose, onUpdate }: UserModalProps) {
   };
 
   if (!user) return null;
+  const userIsAdmin = Boolean(user.is_admin);
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
@@ -149,10 +153,10 @@ function UserModal({ user, open, onClose, onUpdate }: UserModalProps) {
               <Button
                 onClick={handleToggleAdmin}
                 disabled={saving}
-                variant={user.is_admin ? 'destructive' : 'default'}
+                variant={userIsAdmin ? 'destructive' : 'default'}
               >
                 <Shield className="w-4 h-4 mr-2" />
-                {user.is_admin ? 'Remove Admin Access' : 'Grant Admin Access'}
+                {userIsAdmin ? 'Remove Admin Access' : 'Grant Admin Access'}
               </Button>
             </div>
 
@@ -183,7 +187,7 @@ export default function UserManagement() {
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [pagination, setPagination] = useState({ page: 1, limit: 25, total: 0, totalPages: 1 });
   const [search, setSearch] = useState('');
-  const [planFilter, setPlanFilter] = useState<string>('');
+  const [planFilter, setPlanFilter] = useState<string>('all');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedUser, setSelectedUser] = useState<AdminUser | null>(null);
@@ -196,7 +200,7 @@ export default function UserManagement() {
         page: pagination.page,
         limit: pagination.limit,
         search: search || undefined,
-        plan: planFilter || undefined,
+        plan: planFilter === 'all' ? undefined : planFilter,
       });
       setUsers(data.users);
       setPagination(data.pagination);
@@ -220,7 +224,7 @@ export default function UserManagement() {
     try {
       await deleteAdminUser(userId);
       void loadUsers();
-    } catch (err) {
+    } catch {
       alert('Failed to delete user');
     }
   };
@@ -271,7 +275,7 @@ export default function UserManagement() {
             <SelectValue placeholder="Filter by plan" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="">All Plans</SelectItem>
+            <SelectItem value="all">All Plans</SelectItem>
             <SelectItem value="free">Free</SelectItem>
             <SelectItem value="starter">Starter</SelectItem>
             <SelectItem value="unlimited">Unlimited</SelectItem>
@@ -298,7 +302,7 @@ export default function UserManagement() {
                   <div>
                     <p className="font-sans font-medium text-ink-black">{user.email}</p>
                     {user.name && <p className="font-sans text-sm text-ink-muted">{user.name}</p>}
-                    {user.is_admin && (
+                    {Boolean(user.is_admin) && (
                       <span className="inline-flex items-center gap-1 font-mono text-[10px] text-stamp-red mt-1">
                         <Shield className="w-3 h-3" /> Admin
                       </span>
