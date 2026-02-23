@@ -2,7 +2,7 @@ import { motion } from 'framer-motion';
 import { Wrench, AlertTriangle, BookOpen } from 'lucide-react';
 import TechniqueCard from './TechniqueCard';
 import MistakeAlert from './MistakeAlert';
-import type { AlgebraicManipulation } from '../../types/midtermReview';
+import type { AlgebraicManipulation, CommonMistake } from '../../types/midtermReview';
 
 interface AlgebraicTabProps {
   data: AlgebraicManipulation;
@@ -10,6 +10,17 @@ interface AlgebraicTabProps {
 
 export default function AlgebraicTab({ data }: AlgebraicTabProps) {
   const { techniques, commonMistakes } = data;
+  const normalizedMistakes: CommonMistake[] = commonMistakes.map((mistake) => {
+    if (typeof mistake === 'string') {
+      return {
+        mistake,
+        whyItsWrong: '',
+        fix: '',
+        preventionStrategy: '',
+      };
+    }
+    return mistake;
+  });
 
   return (
     <motion.div
@@ -100,12 +111,12 @@ export default function AlgebraicTab({ data }: AlgebraicTabProps) {
           </h3>
           <div className="flex-1 h-px bg-stamp-red/20 ml-4" />
           <span className="font-mono text-xs text-stamp-red/60">
-            {commonMistakes.length} alerts
+            {normalizedMistakes.length} alerts
           </span>
         </div>
 
         <div className="space-y-4">
-          {commonMistakes.map((mistake, index) => (
+          {normalizedMistakes.map((mistake, index) => (
             <MistakeAlert
               key={index}
               mistake={mistake}

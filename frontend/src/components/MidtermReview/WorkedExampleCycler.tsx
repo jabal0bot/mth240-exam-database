@@ -43,21 +43,21 @@ export default function WorkedExampleCycler({ example, activityNumber }: WorkedE
   const PatternCard = () => (
     <div className="space-y-6">
       <div className="flex items-center gap-3 mb-4">
-        <div className="w-12 h-12 rounded-full bg-purple-100 flex items-center justify-center">
-          <Lightbulb className="w-6 h-6 text-purple-600" />
+        <div className="w-12 h-12 rounded-full bg-blueprint-navy/10 flex items-center justify-center">
+          <Lightbulb className="w-6 h-6 text-blueprint-navy" />
         </div>
         <div>
-          <span className="font-mono text-xs uppercase tracking-wider text-purple-600">First 10 Seconds</span>
+          <span className="font-mono text-xs uppercase tracking-wider text-blueprint-navy">First 10 Seconds</span>
           <h3 className="font-serif text-lg text-ink-black">Pattern Recognition</h3>
         </div>
       </div>
 
       {example.patternHint && (
-        <div className="bg-purple-50 border-2 border-purple-200 rounded-sm p-6">
-          <h4 className="font-serif text-base font-semibold text-purple-900 mb-3">
+        <div className="bg-blueprint-navy/5 border-2 border-blueprint-navy/20 rounded-sm p-6">
+          <h4 className="font-serif text-base font-semibold text-blueprint-navy mb-3">
             {example.patternHint.title}
           </h4>
-          <div className="text-purple-800">
+          <div className="text-blueprint-navy">
             <LatexRenderer tex={example.patternHint.katex} />
           </div>
         </div>
@@ -70,8 +70,8 @@ export default function WorkedExampleCycler({ example, activityNumber }: WorkedE
         </div>
       </div>
 
-      <div className="bg-blue-50 border-l-4 border-blue-400 p-4">
-        <p className="font-sans text-sm text-blue-800">
+      <div className="bg-blueprint-navy/5 border-l-4 border-blueprint-navy/40 p-4">
+        <p className="font-sans text-sm text-blueprint-navy">
           <strong>Before looking at the solution:</strong> Can you identify the method just from the structure?
         </p>
       </div>

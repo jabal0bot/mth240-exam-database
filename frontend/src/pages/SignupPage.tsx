@@ -22,11 +22,8 @@ export default function SignupPage() {
     name: '',
     email: '',
     password: '',
+    referralCode: searchParams.get('ref')?.trim().toUpperCase() || searchParams.get('referral_code')?.trim().toUpperCase() || '',
   });
-  const referralCode =
-    searchParams.get('ref')?.trim().toUpperCase() ||
-    searchParams.get('referral_code')?.trim().toUpperCase() ||
-    '';
 
   // Note: focusedField state kept for future extension
   void focusedField;
@@ -62,7 +59,7 @@ export default function SignupPage() {
       const response = await apiPost<{ token: string }>('/api/auth/register', {
         ...formData,
         code: verificationCode,
-        referral_code: referralCode || undefined,
+        referral_code: formData.referralCode || undefined,
       });
       login(response.token);
       navigate('/dashboard');
@@ -142,7 +139,7 @@ export default function SignupPage() {
     <AuthLayout>
       <motion.div animate={shakeAnimation} className="relative">
         <form onSubmit={handleSubmit} className="space-y-3">
-          {referralCode && (
+          {formData.referralCode && (
             <motion.div
               custom={-1}
               variants={formItemVariants}
@@ -151,7 +148,7 @@ export default function SignupPage() {
               className="border border-blueprint-navy/20 bg-blueprint-navy/5 px-3 py-2"
             >
               <p className="font-mono text-[10px] uppercase tracking-[0.15em] text-blueprint-navy">
-                Referral Applied: {referralCode}
+                Referral Applied: {formData.referralCode}
               </p>
             </motion.div>
           )}

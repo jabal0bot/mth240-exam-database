@@ -477,8 +477,8 @@ export default function CourseAnalysis() {
                 <ManilaFolderCard
                   slug={slug || ''}
                   path="mock-midterm-studio"
-                  title="Mock Midterm Studio"
-                  description="Replica review workflow focused on the Winter 2026 mock midterm content."
+                  title="Mock Midterm Analysis"
+                  description="Method-first review workflow focused on the Winter 2026 mock midterm content."
                   activityCountLabel="20 Activities"
                   stampLabel="MOCK 2026"
                   footerRef="Ref. MOCK-MIDTERM-2026"

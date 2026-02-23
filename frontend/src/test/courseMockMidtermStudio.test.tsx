@@ -26,7 +26,7 @@ describe('CourseMockMidtermStudio', () => {
     );
 
     expect(screen.getByTestId('mock-workspace-props').textContent).toContain('mock-midterm-2026');
-    expect(screen.getByTestId('mock-workspace-props').textContent).toContain('Mock Midterm Studio');
+    expect(screen.getByTestId('mock-workspace-props').textContent).toContain('Mock Midterm Analysis');
     expect(workspaceSpy).toHaveBeenCalledTimes(1);
   });
 });

@@ -13,11 +13,12 @@ export default function CourseMidtermReview() {
       courseSlug={courseSlug}
       progressScopeId="lecture-midterm"
       howToStorageKey="arkived:midterm-how-to-dismissed:lecture:v1"
-      titlePrimary="Midterm"
+      moduleVariant="lecture"
+      titlePrimary="Lecture Midterm"
       titleAccent="Review"
-      moduleLabel="Midterm Review"
-      moduleSummary="Comprehensive study materials with worked activities, algebraic techniques, and practice quizzes."
-      lectureData={lectureDataSource as unknown as MidtermReviewLecture}
+      moduleLabel="Lecture Midterm Review"
+      moduleSummary="Comprehensive lecture-aligned review materials with worked activities, algebraic techniques, and practice quizzes."
+      lectureData={lectureDataSource as MidtermReviewLecture}
       quizData={quizDataSource as MidtermReviewQuiz}
     />
   );

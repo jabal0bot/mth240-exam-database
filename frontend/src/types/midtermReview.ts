@@ -169,7 +169,7 @@ export interface CommonMistake {
 
 export interface AlgebraicManipulation {
   techniques: AlgebraicTechnique[];
-  commonMistakes: CommonMistake[];
+  commonMistakes: Array<CommonMistake | string>;
 }
 
 // ----------------------------------------------------------------------------

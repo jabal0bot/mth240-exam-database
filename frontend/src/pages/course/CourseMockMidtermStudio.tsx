@@ -13,11 +13,12 @@ export default function CourseMockMidtermStudio() {
       courseSlug={courseSlug}
       progressScopeId="mock-midterm-2026"
       howToStorageKey="arkived:midterm-how-to-dismissed:mock-2026:v1"
+      moduleVariant="mock"
       titlePrimary="Mock Midterm"
-      titleAccent="Studio"
-      moduleLabel="Mock Midterm Studio"
-      moduleSummary="Study the Winter 2026 mock exam using the same structured workflow as Midterm Review: overview, worked examples, algebraic tools, and quiz feedback."
-      lectureData={lectureDataSource as unknown as MidtermReviewLecture}
+      titleAccent="Analysis"
+      moduleLabel="Mock Midterm Analysis"
+      moduleSummary="Study the Winter 2026 mock exam with a method-first workflow: overview, worked examples, algebraic tools, and quiz feedback."
+      lectureData={lectureDataSource as MidtermReviewLecture}
       quizData={quizDataSource as MidtermReviewQuiz}
     />
   );

@@ -15,8 +15,8 @@ export default function ConceptMapNavigator({ conceptMap, activeTopic }: Concept
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center">
-          <GitBranch className="w-5 h-5 text-purple-600" />
+        <div className="w-10 h-10 rounded-full bg-blueprint-navy/10 flex items-center justify-center">
+          <GitBranch className="w-5 h-5 text-blueprint-navy" />
         </div>
         <div>
           <h3 className="font-serif text-lg text-ink-black">Technique Decision Map</h3>
@@ -37,8 +37,8 @@ export default function ConceptMapNavigator({ conceptMap, activeTopic }: Concept
               transition={{ delay: index * 0.05 }}
               className={`
                 rounded-sm border-2 overflow-hidden transition-all
-                ${isExpanded ? 'border-purple-300 bg-purple-50' : 'border-ink-black/10 bg-white'}
-                ${isHighlighted ? 'ring-2 ring-purple-400' : ''}
+                ${isExpanded ? 'border-blueprint-navy/30 bg-blueprint-navy/5' : 'border-ink-black/10 bg-white'}
+                ${isHighlighted ? 'ring-2 ring-blueprint-navy/30' : ''}
               `}
             >
               <button
@@ -58,7 +58,7 @@ export default function ConceptMapNavigator({ conceptMap, activeTopic }: Concept
                   animate={{ opacity: 1, height: 'auto' }}
                   className="px-3 pb-3"
                 >
-                  <div className="space-y-2 pl-3 border-l-2 border-purple-200">
+                  <div className="space-y-2 pl-3 border-l-2 border-blueprint-navy/20">
                     {rules.map((rule, rIndex) => (
                       <motion.div
                         key={rIndex}
@@ -67,7 +67,7 @@ export default function ConceptMapNavigator({ conceptMap, activeTopic }: Concept
                         transition={{ delay: rIndex * 0.1 }}
                         className="flex items-start gap-2 py-1"
                       >
-                        <Lightbulb className="w-4 h-4 text-purple-400 flex-shrink-0 mt-0.5" />
+                        <Lightbulb className="w-4 h-4 text-gold flex-shrink-0 mt-0.5" />
                         <p className="font-sans text-sm text-ink-black">{rule}</p>
                       </motion.div>
                     ))}

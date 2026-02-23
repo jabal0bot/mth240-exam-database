@@ -31,316 +31,184 @@
       "Students will solve separable and linear first-order differential equations, apply initial conditions, and express solutions in both implicit and explicit forms when helpful.",
       "Students will interpret solutions in applied contexts (terminal velocity, learning curves) and connect the algebraic form to the qualitative graph/behavior."
     ],
-    "reviewAndPrereqs": {
-      "sourceSection": {
-        "title": "Pre-requisites & Calculus I Review",
-        "locationInPdf": {
-          "withoutAnswersPdf": {
-            "sectionNames": [
-              "Pre-requisites from Calculus I",
-              "Review of Calculus I - Derivatives",
-              "Review of Calculus I - Integrals"
-            ],
-            "pageHints": [
-              "Pre-requisites (integral templates) appear before the Activities section",
-              "Derivative recall list spans multiple pages",
-              "Integral recall list includes inverse trig templates"
-            ]
-          }
-        }
-      },
-      "studentPurpose": {
-        "plainEnglish": "This section is the ‘warm-up drawer’ before the midterm review activities. It lists the exact derivative and integral templates the lecture assumes you can recall instantly, so you don’t waste time re-deriving basics during exam problems.",
-        "whyItMatters": [
-          "Most midterm errors are not from choosing the wrong Calculus II method—they come from missing a Calculus I pattern (like a log form, a chain-rule constant, or an inverse trig template).",
-          "These templates are the building blocks used repeatedly in the activities (especially improper integrals, IBP outcomes, and rational/trig forms)."
+    "reviewAndPrereqs": [
+      {
+        "topic": "Pre-requisites & Calculus I Review",
+        "whatToKnow": [
+          "Pre-requisites from Calculus I",
+          "Review of Calculus I - Derivatives",
+          "Review of Calculus I - Integrals",
+          "Pre-requisites (integral templates) appear before the Activities section",
+          "Derivative recall list spans multiple pages",
+          "Integral recall list includes inverse trig templates"
         ],
-        "howToUseOnArkived": [
+        "whyItMatters": "This section is the ‘warm-up drawer’ before the midterm review activities. It lists the exact derivative and integral templates the lecture assumes you can recall instantly, so you don’t waste time re-deriving basics during exam problems."
+      },
+      {
+        "topic": "How to use this review effectively",
+        "whatToKnow": [
+          "Most midterm errors are not from choosing the wrong Calculus II method—they come from missing a Calculus I pattern (like a log form, a chain-rule constant, or an inverse trig template).",
+          "These templates are the building blocks used repeatedly in the activities (especially improper integrals, IBP outcomes, and rational/trig forms).",
           "If a student stalls in a worked example, link them back here using a ‘Prereq Stamp’ (Derivatives or Integrals).",
           "Use as a ‘quick reference drawer’ in the Overview tab: students should be able to scan and recognize patterns in <10 seconds."
-        ]
-      },
-      "prerequisiteKnowledge": {
-        "calculusOneIntegralsExpected": [
-          {
-            "label": "Power Rule (basic)",
-            "katex": "\\int x^{n}\\,dx=\\frac{x^{n+1}}{n+1}+C,\\quad n\\neq-1",
-            "whenStudentsNeedIt": "Any time the integrand is a plain power of x or becomes one after algebra."
-          },
-          {
-            "label": "u-Substitution (chain rule in reverse)",
-            "katex": "\\int f\\left(g(x)\\right)g'(x)\\,dx=F\\left(g(x)\\right)+C",
-            "notes": "Here F is an antiderivative of f.",
-            "whenStudentsNeedIt": "Whenever a composition appears and the inner derivative is present (or differs by a constant)."
-          },
-          {
-            "label": "General Power of a Function",
-            "katex": "\\int \\left(f(x)\\right)^{n}f'(x)\\,dx=\\frac{\\left(f(x)\\right)^{n+1}}{n+1}+C,\\quad n\\neq-1",
-            "whenStudentsNeedIt": "When rewriting trig/rational expressions to create a direct substitution pattern."
-          },
-          {
-            "label": "Exponential with inner function",
-            "katex": "\\int e^{f(x)}f'(x)\\,dx=e^{f(x)}+C",
-            "whenStudentsNeedIt": "Often appears after IBP or in differential equations after separation."
-          },
-          {
-            "label": "General base a exponential",
-            "katex": "\\int a^{f(x)}f'(x)\\,dx=\\frac{a^{f(x)}}{\\ln a}+C,\\quad a>0,\\ a\\neq1",
-            "whenStudentsNeedIt": "When solutions involve growth/decay with base a (less common than e, but included)."
-          },
-          {
-            "label": "Log form",
-            "katex": "\\int \\frac{f'(x)}{f(x)}\\,dx=\\ln\\left|f(x)\\right|+C",
-            "whenStudentsNeedIt": "Any time you spot “derivative over itself” structure; critical for partial fractions + simplification."
-          }
         ],
-        "calculusOneDerivativeRecall": {
-          "purpose": "These are the derivatives the lecture expects you to recall immediately for substitution, verification, and template recognition.",
-          "derivatives": [
-            {
-              "functionLatex": "y=f(x)",
-              "derivativeLatex": "\\frac{dy}{dx}=f'(x)"
-            },
-            {
-              "functionLatex": "y=k",
-              "derivativeLatex": "\\frac{dy}{dx}=0"
-            },
-            {
-              "functionLatex": "y=x^{n}",
-              "derivativeLatex": "\\frac{dy}{dx}=n x^{n-1}"
-            },
-            {
-              "functionLatex": "y=e^{x}",
-              "derivativeLatex": "\\frac{dy}{dx}=e^{x}"
-            },
-            {
-              "functionLatex": "y=\\ln x",
-              "derivativeLatex": "\\frac{dy}{dx}=\\frac{1}{x}"
-            },
-            {
-              "functionLatex": "y=\\sin x",
-              "derivativeLatex": "\\frac{dy}{dx}=\\cos x"
-            },
-            {
-              "functionLatex": "y=\\cos x",
-              "derivativeLatex": "\\frac{dy}{dx}=-\\sin x"
-            },
-            {
-              "functionLatex": "y=\\tan x",
-              "derivativeLatex": "\\frac{dy}{dx}=\\sec^{2}x"
-            },
-            {
-              "functionLatex": "y=\\cot x",
-              "derivativeLatex": "\\frac{dy}{dx}=-\\csc^{2}x"
-            },
-            {
-              "functionLatex": "y=\\sec x",
-              "derivativeLatex": "\\frac{dy}{dx}=\\sec x\\tan x"
-            },
-            {
-              "functionLatex": "y=\\csc x",
-              "derivativeLatex": "\\frac{dy}{dx}=-\\csc x\\cot x"
-            },
-            {
-              "functionLatex": "y=\\sin^{-1}x",
-              "derivativeLatex": "\\frac{dy}{dx}=\\frac{1}{\\sqrt{1-x^{2}}}"
-            },
-            {
-              "functionLatex": "y=\\cos^{-1}x",
-              "derivativeLatex": "\\frac{dy}{dx}=-\\frac{1}{\\sqrt{1-x^{2}}}"
-            },
-            {
-              "functionLatex": "y=\\tan^{-1}x",
-              "derivativeLatex": "\\frac{dy}{dx}=\\frac{1}{1+x^{2}}"
-            }
-          ],
-          "commonStudentQuestionsToPreempt": [
-            {
-              "question": "Do I have to memorize these?",
-              "answer": "Yes—because the Activities depend on instantly recognizing which template is being triggered after algebra or a substitution."
-            },
-            {
-              "question": "Why are inverse trig derivatives here?",
-              "answer": "Because trig substitution and certain rational integrals collapse into inverse trig forms (especially arctan and arcsin)."
-            }
-          ]
-        },
-        "calculusOneIntegralRecall": {
-          "purpose": "These are the integrals the lecture explicitly lists as recall. Students should treat them as direct pattern-matches.",
-          "integrals": [
-            {
-              "label": "Integral of 1",
-              "katex": "\\int 1\\,dx=x+C"
-            },
-            {
-              "label": "Power Rule",
-              "katex": "\\int x^{n}\\,dx=\\frac{x^{n+1}}{n+1}+C,\\quad n\\neq-1"
-            },
-            {
-              "label": "General power of function",
-              "katex": "\\int \\left(f(x)\\right)^{n}f'(x)\\,dx=\\frac{\\left(f(x)\\right)^{n+1}}{n+1}+C,\\quad n\\neq-1"
-            },
-            {
-              "label": "Exponential chain rule",
-              "katex": "\\int e^{f(x)}f'(x)\\,dx=e^{f(x)}+C"
-            },
-            {
-              "label": "a^{f(x)} chain rule",
-              "katex": "\\int a^{f(x)}f'(x)\\,dx=\\frac{a^{f(x)}}{\\ln a}+C,\\quad a>0,\\ a\\neq1"
-            },
-            {
-              "label": "Log form",
-              "katex": "\\int \\frac{f'(x)}{f(x)}\\,dx=\\ln\\left|f(x)\\right|+C"
-            },
-            {
-              "label": "Arctan template",
-              "katex": "\\int \\frac{1}{a^{2}+x^{2}}\\,dx=\\frac{1}{a}\\tan^{-1}\\left(\\frac{x}{a}\\right)+C"
-            },
-            {
-              "label": "Arcsin template",
-              "katex": "\\int \\frac{1}{a^{2}-x^{2}}\\,dx=\\sin^{-1}\\left(\\frac{x}{a}\\right)+C"
-            },
-            {
-              "label": "Arcsec template",
-              "katex": "\\int \\frac{1}{x\\sqrt{a^{2}-x^{2}}}\\,dx=\\frac{1}{a}\\sec^{-1}\\left(\\frac{x}{a}\\right)+C"
-            }
-          ],
-          "highValueConnectionsToActivities": [
-            {
-              "connectsTo": "Activity 1 (improper integral / log form)",
-              "explain": "The integrand is a log-type template once written properly, but the key issue is the integral is improper due to a vertical asymptote inside the interval."
-            },
-            {
-              "connectsTo": "Activity 2 (IBP leading to trig derivatives + exponential template)",
-              "explain": "After IBP, you rely on correct trig derivatives and algebra to solve for the original integral."
-            },
-            {
-              "connectsTo": "Activity 6 (complete the square → arctan template)",
-              "explain": "The quadratic becomes a square plus a constant, triggering the arctan template."
-            }
-          ]
-        }
+        "whyItMatters": "Most midterm errors are not from choosing the wrong Calculus II method—they come from missing a Calculus I pattern (like a log form, a chain-rule constant, or an inverse trig template)."
+      },
+      {
+        "topic": "Power Rule (basic)",
+        "whatToKnow": [
+          "\\int x^{n}\\,dx=\\frac{x^{n+1}}{n+1}+C,\\quad n\\neq-1"
+        ],
+        "whyItMatters": "Any time the integrand is a plain power of x or becomes one after algebra."
+      },
+      {
+        "topic": "u-Substitution (chain rule in reverse)",
+        "whatToKnow": [
+          "\\int f\\left(g(x)\\right)g'(x)\\,dx=F\\left(g(x)\\right)+C"
+        ],
+        "whyItMatters": "Whenever a composition appears and the inner derivative is present (or differs by a constant)."
+      },
+      {
+        "topic": "General Power of a Function",
+        "whatToKnow": [
+          "\\int \\left(f(x)\\right)^{n}f'(x)\\,dx=\\frac{\\left(f(x)\\right)^{n+1}}{n+1}+C,\\quad n\\neq-1"
+        ],
+        "whyItMatters": "When rewriting trig/rational expressions to create a direct substitution pattern."
+      },
+      {
+        "topic": "Exponential with inner function",
+        "whatToKnow": [
+          "\\int e^{f(x)}f'(x)\\,dx=e^{f(x)}+C"
+        ],
+        "whyItMatters": "Often appears after IBP or in differential equations after separation."
+      },
+      {
+        "topic": "General base a exponential",
+        "whatToKnow": [
+          "\\int a^{f(x)}f'(x)\\,dx=\\frac{a^{f(x)}}{\\ln a}+C,\\quad a>0,\\ a\\neq1"
+        ],
+        "whyItMatters": "When solutions involve growth/decay with base a (less common than e, but included)."
+      },
+      {
+        "topic": "Log form",
+        "whatToKnow": [
+          "\\int \\frac{f'(x)}{f(x)}\\,dx=\\ln\\left|f(x)\\right|+C"
+        ],
+        "whyItMatters": "Any time you spot “derivative over itself” structure; critical for partial fractions + simplification."
+      },
+      {
+        "topic": "These are the derivatives the lecture expects you to recall immediately for substitution, verification, and template recognition.",
+        "whatToKnow": [
+          "y=f(x) Rightarrow \\frac{dy}{dx}=f'(x)",
+          "y=k Rightarrow \\frac{dy}{dx}=0",
+          "y=x^{n} Rightarrow \\frac{dy}{dx}=n x^{n-1}",
+          "y=e^{x} Rightarrow \\frac{dy}{dx}=e^{x}",
+          "y=\\ln x Rightarrow \\frac{dy}{dx}=\\frac{1}{x}",
+          "y=\\sin x Rightarrow \\frac{dy}{dx}=\\cos x",
+          "y=\\cos x Rightarrow \\frac{dy}{dx}=-\\sin x",
+          "y=\\tan x Rightarrow \\frac{dy}{dx}=\\sec^{2}x",
+          "y=\\cot x Rightarrow \\frac{dy}{dx}=-\\csc^{2}x",
+          "y=\\sec x Rightarrow \\frac{dy}{dx}=\\sec x\\tan x",
+          "y=\\csc x Rightarrow \\frac{dy}{dx}=-\\csc x\\cot x",
+          "y=\\sin^{-1}x Rightarrow \\frac{dy}{dx}=\\frac{1}{\\sqrt{1-x^{2}}}",
+          "y=\\cos^{-1}x Rightarrow \\frac{dy}{dx}=-\\frac{1}{\\sqrt{1-x^{2}}}",
+          "y=\\tan^{-1}x Rightarrow \\frac{dy}{dx}=\\frac{1}{1+x^{2}}"
+        ],
+        "whyItMatters": "Yes—because the Activities depend on instantly recognizing which template is being triggered after algebra or a substitution."
+      },
+      {
+        "topic": "These are the integrals the lecture explicitly lists as recall. Students should treat them as direct pattern-matches.",
+        "whatToKnow": [
+          "\\int 1\\,dx=x+C",
+          "\\int x^{n}\\,dx=\\frac{x^{n+1}}{n+1}+C,\\quad n\\neq-1",
+          "\\int \\left(f(x)\\right)^{n}f'(x)\\,dx=\\frac{\\left(f(x)\\right)^{n+1}}{n+1}+C,\\quad n\\neq-1",
+          "\\int e^{f(x)}f'(x)\\,dx=e^{f(x)}+C",
+          "\\int a^{f(x)}f'(x)\\,dx=\\frac{a^{f(x)}}{\\ln a}+C,\\quad a>0,\\ a\\neq1",
+          "\\int \\frac{f'(x)}{f(x)}\\,dx=\\ln\\left|f(x)\\right|+C",
+          "\\int \\frac{1}{a^{2}+x^{2}}\\,dx=\\frac{1}{a}\\tan^{-1}\\left(\\frac{x}{a}\\right)+C",
+          "\\int \\frac{1}{a^{2}-x^{2}}\\,dx=\\sin^{-1}\\left(\\frac{x}{a}\\right)+C",
+          "\\int \\frac{1}{x\\sqrt{a^{2}-x^{2}}}\\,dx=\\frac{1}{a}\\sec^{-1}\\left(\\frac{x}{a}\\right)+C"
+        ],
+        "whyItMatters": "The integrand is a log-type template once written properly, but the key issue is the integral is improper due to a vertical asymptote inside the interval."
       }
-    },
+    ],
     "conceptMap": {
-      "Improper Integrals (Interior Discontinuity)": {
-        "summary": "An integral becomes improper if the integrand is undefined or unbounded at a point in the interval of integration. In that case, you must split the integral at the problem point and replace each piece with a limit.",
-        "whyItMatters": "If you apply FTC across a discontinuity, you can get a finite-looking number even when the integral actually diverges. On exams, this is a common trap: the *setup* (splitting + limits) is part of the correctness.",
-        "prerequisites": [
-          "Continuity on an interval",
-          "Logarithm antiderivatives",
-          "Limit evaluation and divergence"
-        ],
-        "connectedTo": [
-          "Logarithmic integrals",
-          "Convergence/divergence tests for improper integrals"
-        ],
-        "professorTips": [
-          "Always check the interval first: if the denominator hits 0 inside [a,b], FTC is not automatically allowed.",
-          "Split at the discontinuity and evaluate each limit separately; one side diverging means the whole integral diverges."
-        ]
-      },
-      "Integration by Parts (Cyclic)": {
-        "summary": "Some integrals return to themselves after doing integration by parts twice (often when multiplying e^x with sin/cos). The key move is to name the original integral and solve for it after the cycle reappears.",
-        "whyItMatters": "This is a high-efficiency midterm skill: done correctly, it’s a reliable 6–8 line method. Done incorrectly, students loop forever or lose signs and constants.",
-        "prerequisites": [
-          "Product rule",
-          "Integration by parts formula",
-          "Chain rule for sin/cos arguments"
-        ],
-        "connectedTo": [
-          "Tabular IBP (non-cyclic cases)",
-          "Complex-number shortcut (optional, not required here)"
-        ],
-        "professorTips": [
-          "Start with: “Let I = …” so when the same integral comes back you can isolate it.",
-          "Watch chain rule constants (the 3 in cos(3x+1))—most sign/constant errors come from that."
-        ]
-      },
-      "Trig Integrals with Fractional Exponents": {
-        "summary": "When an odd power of cosine is present, you can save one cos(theta)dtheta for du and convert the remaining cosine powers using 1−sin^2(theta). Fractional exponents behave like ordinary powers once you substitute u=sin(theta).",
-        "whyItMatters": "This problem looks ‘non-standard’ because of the cube root, but the strategy is the same as regular trig integrals: isolate a derivative pair and convert the rest into one trig function.",
-        "prerequisites": [
-          "Pythagorean identity",
-          "u-substitution",
-          "Power rule with fractional exponents"
-        ],
-        "connectedTo": [
-          "Standard trig integrals (odd/even power strategy)",
-          "Substitution patterns from earlier review"
-        ],
-        "professorTips": [
-          "Rewrite the cube root as an exponent early: (sin^2 theta)^(1/3)=sin^(2/3) theta.",
-          "Save one cos(theta) and convert the remaining cos^4(theta) using (1−sin^2 theta)^2."
-        ]
-      },
-      "Weierstrass Substitution": {
-        "summary": "Using t=tan(x/2), you can rewrite sin x, cos x, and dx as rational functions of t. This turns integrals like 1/(a+b cos x) into rational integrals in t that you can finish with algebra and log templates.",
-        "whyItMatters": "It’s a universal method for many rational trig integrals. If you recognize the pattern, it prevents dead-ends with identities and gives a clean mechanical path.",
-        "prerequisites": [
-          "Half-angle substitution identities",
-          "Rational algebra",
-          "Log templates for partial fractions"
-        ],
-        "connectedTo": [
-          "Partial fractions",
-          "Improper rational integrals"
-        ],
-        "professorTips": [
-          "Recall the three identities together: dx=2/(1+t^2) dt, sin x=2t/(1+t^2), cos x=(1−t^2)/(1+t^2).",
-          "After substitution, simplify before integrating; cancellations often happen immediately."
-        ]
-      },
-      "Partial Fractions (Distinct Linear Factors)": {
-        "summary": "If a rational function’s denominator factors into distinct linear terms, you can write it as a sum of simple fractions and integrate to logarithms. Plugging the roots is a fast way to solve for constants.",
-        "whyItMatters": "This is a guaranteed midterm technique. Students lose time by expanding systems instead of using the quick ‘plug-in’ method.",
-        "prerequisites": [
-          "Factoring quadratics",
-          "Algebraic manipulation",
-          "Log integrals"
-        ],
-        "connectedTo": [
-          "Weierstrass (often ends in rational integrals)",
-          "Improper rational integrals"
-        ],
-        "professorTips": [
-          "Factor first, then decompose. For 1/((x+3)(x−2)), plug x=2 and x=−3 to solve instantly."
-        ]
-      },
-      "Irreducible Quadratic → Completing the Square": {
-        "summary": "When the quadratic does not factor over the reals (discriminant < 0), completing the square rewrites it as (w+h)^2+a^2 so you can use the arctan template.",
-        "whyItMatters": "Students often try partial fractions even when factoring is impossible. Recognizing irreducibility saves time and points.",
-        "prerequisites": [
-          "Discriminant test",
-          "Completing the square",
-          "Arctan derivative/integral template"
-        ],
-        "connectedTo": [
-          "Separable DE arctan steps",
-          "Trig substitution/inverse trig forms"
-        ],
-        "professorTips": [
-          "Check b^2−4ac: if negative, treat it as irreducible and complete the square.",
-          "Rewrite the constant term as a perfect square: (sqrt(3)/2)^2=3/4."
-        ]
-      },
-      "Differential Equations (Separable vs Linear)": {
-        "summary": "Separable DEs can be rearranged into f(y)dy=g(t)dt and integrated directly. Linear DEs y'+p(t)y=q(t) require an integrating factor μ(t)=e^{∫p(t)dt}.",
-        "whyItMatters": "Midterm DE questions usually test method selection first. If you choose the wrong method, the algebra becomes messy or impossible.",
-        "prerequisites": [
-          "Basic integration templates",
-          "Log/arctan templates",
-          "Product rule recognition"
-        ],
-        "connectedTo": [
-          "Integrals of 1/(x^2+a^2)",
-          "Exponentials and limits"
-        ],
-        "professorTips": [
-          "Write the initial condition near the top and use it only after integrating (unless told otherwise).",
-          "For linear DEs, always identify p(t) and q(t) after dividing into standard form."
-        ]
-      }
+      "Improper Integrals (Interior Discontinuity)": [
+        "An integral becomes improper if the integrand is undefined or unbounded at a point in the interval of integration. In that case, you must split the integral at the problem point and replace each piece with a limit.",
+        "If you apply FTC across a discontinuity, you can get a finite-looking number even when the integral actually diverges. On exams, this is a common trap: the *setup* (splitting + limits) is part of the correctness.",
+        "Continuity on an interval",
+        "Logarithm antiderivatives",
+        "Limit evaluation and divergence",
+        "Logarithmic integrals",
+        "Convergence/divergence tests for improper integrals",
+        "Always check the interval first: if the denominator hits 0 inside [a,b], FTC is not automatically allowed.",
+        "Split at the discontinuity and evaluate each limit separately; one side diverging means the whole integral diverges."
+      ],
+      "Integration by Parts (Cyclic)": [
+        "Some integrals return to themselves after doing integration by parts twice (often when multiplying e^x with sin/cos). The key move is to name the original integral and solve for it after the cycle reappears.",
+        "This is a high-efficiency midterm skill: done correctly, it’s a reliable 6–8 line method. Done incorrectly, students loop forever or lose signs and constants.",
+        "Product rule",
+        "Integration by parts formula",
+        "Chain rule for sin/cos arguments",
+        "Tabular IBP (non-cyclic cases)",
+        "Complex-number shortcut (optional, not required here)",
+        "Start with: “Let I = …” so when the same integral comes back you can isolate it.",
+        "Watch chain rule constants (the 3 in cos(3x+1))—most sign/constant errors come from that."
+      ],
+      "Trig Integrals with Fractional Exponents": [
+        "When an odd power of cosine is present, you can save one cos(theta)dtheta for du and convert the remaining cosine powers using 1−sin^2(theta). Fractional exponents behave like ordinary powers once you substitute u=sin(theta).",
+        "This problem looks ‘non-standard’ because of the cube root, but the strategy is the same as regular trig integrals: isolate a derivative pair and convert the rest into one trig function.",
+        "Pythagorean identity",
+        "u-substitution",
+        "Power rule with fractional exponents",
+        "Standard trig integrals (odd/even power strategy)",
+        "Substitution patterns from earlier review",
+        "Rewrite the cube root as an exponent early: (sin^2 theta)^(1/3)=sin^(2/3) theta.",
+        "Save one cos(theta) and convert the remaining cos^4(theta) using (1−sin^2 theta)^2."
+      ],
+      "Weierstrass Substitution": [
+        "Using t=tan(x/2), you can rewrite sin x, cos x, and dx as rational functions of t. This turns integrals like 1/(a+b cos x) into rational integrals in t that you can finish with algebra and log templates.",
+        "It’s a universal method for many rational trig integrals. If you recognize the pattern, it prevents dead-ends with identities and gives a clean mechanical path.",
+        "Half-angle substitution identities",
+        "Rational algebra",
+        "Log templates for partial fractions",
+        "Partial fractions",
+        "Improper rational integrals",
+        "Recall the three identities together: dx=2/(1+t^2) dt, sin x=2t/(1+t^2), cos x=(1−t^2)/(1+t^2).",
+        "After substitution, simplify before integrating; cancellations often happen immediately."
+      ],
+      "Partial Fractions (Distinct Linear Factors)": [
+        "If a rational function’s denominator factors into distinct linear terms, you can write it as a sum of simple fractions and integrate to logarithms. Plugging the roots is a fast way to solve for constants.",
+        "This is a guaranteed midterm technique. Students lose time by expanding systems instead of using the quick ‘plug-in’ method.",
+        "Factoring quadratics",
+        "Algebraic manipulation",
+        "Log integrals",
+        "Weierstrass (often ends in rational integrals)",
+        "Improper rational integrals",
+        "Factor first, then decompose. For 1/((x+3)(x−2)), plug x=2 and x=−3 to solve instantly."
+      ],
+      "Irreducible Quadratic → Completing the Square": [
+        "When the quadratic does not factor over the reals (discriminant < 0), completing the square rewrites it as (w+h)^2+a^2 so you can use the arctan template.",
+        "Students often try partial fractions even when factoring is impossible. Recognizing irreducibility saves time and points.",
+        "Discriminant test",
+        "Completing the square",
+        "Arctan derivative/integral template",
+        "Separable DE arctan steps",
+        "Trig substitution/inverse trig forms",
+        "Check b^2−4ac: if negative, treat it as irreducible and complete the square.",
+        "Rewrite the constant term as a perfect square: (sqrt(3)/2)^2=3/4."
+      ],
+      "Differential Equations (Separable vs Linear)": [
+        "Separable DEs can be rearranged into f(y)dy=g(t)dt and integrated directly. Linear DEs y'+p(t)y=q(t) require an integrating factor μ(t)=e^{∫p(t)dt}.",
+        "Midterm DE questions usually test method selection first. If you choose the wrong method, the algebra becomes messy or impossible.",
+        "Basic integration templates",
+        "Log/arctan templates",
+        "Product rule recognition",
+        "Integrals of 1/(x^2+a^2)",
+        "Exponentials and limits",
+        "Write the initial condition near the top and use it only after integrating (unless told otherwise).",
+        "For linear DEs, always identify p(t) and q(t) after dividing into standard form."
+      ]
     }
   },
   "workedExamples": [

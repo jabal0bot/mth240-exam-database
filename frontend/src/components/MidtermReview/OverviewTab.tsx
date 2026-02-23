@@ -12,6 +12,7 @@ interface OverviewTabProps {
   data: MidtermReviewLecture;
   quiz: MidtermReviewQuiz;
   courseSlug?: string;
+  variant?: 'lecture' | 'mock';
   progress: MidtermProgressState;
   onRecordQuizAttempt: (questionId: string, selectedOption: string, isCorrect: boolean) => void;
 }
@@ -42,6 +43,7 @@ export default function OverviewTab({
   data,
   quiz,
   courseSlug = 'mth240',
+  variant = 'lecture',
   progress,
   onRecordQuizAttempt,
 }: OverviewTabProps) {
@@ -70,9 +72,12 @@ export default function OverviewTab({
       <motion.section variants={itemVariants} className="border border-ink-black/12 bg-paper-aged/30 p-5 rounded-sm">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h2 className="font-serif text-2xl text-ink-black">Midterm Review Index Card</h2>
+            <h2 className="font-serif text-2xl text-ink-black">
+              {variant === 'mock' ? 'Mock Midterm Analysis Index Card' : 'Lecture Midterm Review Index Card'}
+            </h2>
             <p className="font-sans text-sm text-pencil-gray mt-2 leading-relaxed">
-              Your exam command center. Start with the Calc I warmup quiz below, then work through the {metadata.totalActivities} activities
+              {variant === 'mock' ? 'Mock Midterm Analysis' : 'Lecture Midterm Review'} is your exam command center.
+              Start with the Calc I warmup quiz below, then work through the {metadata.totalActivities} activities
               in the Worked Examples tab. Use the review prerequisites and concept map to prepare before each topic.
             </p>
           </div>

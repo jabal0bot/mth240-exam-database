@@ -6,6 +6,7 @@ const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? process.env.E2E_BASE_URL ?? `
 export default defineConfig({
   testDir: './e2e',
   timeout: 90_000,
+  workers: 2,
   expect: {
     timeout: 10_000,
   },

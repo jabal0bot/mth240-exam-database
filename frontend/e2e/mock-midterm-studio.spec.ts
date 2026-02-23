@@ -47,7 +47,7 @@ async function mockApi(page: Page) {
   });
 }
 
-test.describe('Mock Midterm Studio', () => {
+test.describe('Mock Midterm Analysis', () => {
   test.beforeEach(async ({ page }) => {
     await primeAuth(page);
     await mockApi(page);
@@ -56,7 +56,7 @@ test.describe('Mock Midterm Studio', () => {
   test('loads flow, renders latex, and persists scoped progress', async ({ page }) => {
     await page.goto(mockStudioUrl);
 
-    await expect(page.getByRole('heading', { name: /Mock Midterm Studio/i })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Mock Midterm Analysis' })).toBeVisible();
     await expect(page.getByTestId('midterm-how-to-panel')).toBeVisible();
 
     await page.getByTestId('midterm-tab-worked-examples').click();

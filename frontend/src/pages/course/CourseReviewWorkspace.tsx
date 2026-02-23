@@ -58,6 +58,7 @@ export interface CourseReviewWorkspaceProps {
   titleAccent: string;
   moduleLabel: string;
   moduleSummary: string;
+  moduleVariant?: 'lecture' | 'mock';
   lectureData: MidtermReviewLecture;
   quizData: MidtermReviewQuiz;
 }
@@ -79,6 +80,7 @@ export default function CourseReviewWorkspace({
   titleAccent,
   moduleLabel,
   moduleSummary,
+  moduleVariant = 'lecture',
   lectureData,
   quizData,
 }: CourseReviewWorkspaceProps) {
@@ -291,8 +293,8 @@ export default function CourseReviewWorkspace({
                       links, and exam strategy notes.
                     </p>
                     <p>
-                      Use <strong className="text-ink-black">Worked Examples</strong> for compact decision summaries, then
-                      open labeled drawers for full reasoning and professor methods.
+                      Use <strong className="text-ink-black">Worked Examples</strong> to move through the method-first
+                      cycle cards: Pattern, Insight, Solution, Pitfalls, then Verification.
                     </p>
                     <p>
                       Finish in <strong className="text-ink-black">Quiz</strong>; select an option before submit, then use
@@ -318,6 +320,7 @@ export default function CourseReviewWorkspace({
                     data={lectureData}
                     quiz={quizData}
                     courseSlug={courseSlug}
+                    variant={moduleVariant}
                     progress={progress}
                     onRecordQuizAttempt={recordQuizAttempt}
                   />
@@ -325,6 +328,7 @@ export default function CourseReviewWorkspace({
                 {activeTab === 1 && (
                   <WorkedExamplesTab
                     activities={lectureData.workedExamples}
+                    mode="cycler"
                     progress={progress}
                     onActivityViewed={markActivityViewed}
                   />

@@ -71,7 +71,7 @@ export default function ManilaFolderCard({
   slug,
   className = '',
   path = 'midterm-review',
-  title = 'Midterm Review',
+  title = 'Lecture Midterm Review',
   description = 'Comprehensive study materials and practice activities for exam preparation.',
   activityCountLabel = '11 Activities',
   stampLabel = 'CLASSIFIED',
