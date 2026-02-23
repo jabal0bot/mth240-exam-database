@@ -17,8 +17,8 @@ export interface LectureMetadata {
 
 export interface EducationalDesign {
   learningObjectives: string[];
-  reviewAndPrereqs: ReviewAndPrereqs;
-  conceptMap: Record<string, ConceptMapEntry>;
+  reviewAndPrereqs: ReviewPrereqItem[];
+  conceptMap: ConceptMapV2;
 }
 
 // ----------------------------------------------------------------------------
@@ -87,6 +87,16 @@ export interface ReviewAndPrereqs {
   };
   prerequisiteKnowledge: PrerequisiteKnowledge;
 }
+
+// NEW: Review prerequisite item (array format for v2)
+export interface ReviewPrereqItem {
+  topic: string;
+  whatToKnow: string[];  // LaTeX formulas
+  whyItMatters: string;
+}
+
+// NEW: Concept map is now Record<string, string[]>
+export type ConceptMapV2 = Record<string, string[]>;
 
 export interface ConceptMapEntry {
   summary: string;

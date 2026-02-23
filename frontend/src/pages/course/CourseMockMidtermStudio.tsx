@@ -1,6 +1,6 @@
 import { useParams } from 'react-router-dom';
 import type { MidtermReviewLecture, MidtermReviewQuiz } from '../../types/midtermReview';
-import lectureDataSource from '../../data/mockMidtermReviewLecture.json';
+import lectureDataSource from '../../data/mockMidtermReviewLecture_premium_v2.json';
 import quizDataSource from '../../data/mockMidtermReviewQuizzes.json';
 import CourseReviewWorkspace from './CourseReviewWorkspace';
 
@@ -17,7 +17,7 @@ export default function CourseMockMidtermStudio() {
       titleAccent="Studio"
       moduleLabel="Mock Midterm Studio"
       moduleSummary="Study the Winter 2026 mock exam using the same structured workflow as Midterm Review: overview, worked examples, algebraic tools, and quiz feedback."
-      lectureData={lectureDataSource as MidtermReviewLecture}
+      lectureData={lectureDataSource as unknown as MidtermReviewLecture}
       quizData={quizDataSource as MidtermReviewQuiz}
     />
   );

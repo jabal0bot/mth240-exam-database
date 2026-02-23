@@ -1,4 +1,4 @@
-import { useMemo, useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowLeft, BookOpen } from 'lucide-react';
@@ -89,7 +89,7 @@ export default function CourseReviewWorkspace({
   const [isHowToDismissed, setIsHowToDismissed] = useState<boolean>(() => readHowToDismissed(howToStorageKey));
   const [isHowToExpanded, setIsHowToExpanded] = useState<boolean>(() => !readHowToDismissed(howToStorageKey));
 
-  const { progress, markActivityViewed, setActivityMastered, recordQuizAttempt, resetProgress } =
+  const { progress, markActivityViewed, recordQuizAttempt, resetProgress } =
     useMidtermProgress(courseSlug, progressScopeId);
 
   useEffect(() => {
@@ -123,28 +123,6 @@ export default function CourseReviewWorkspace({
     { id: 'algebraic', label: 'Algebraic Manipulation' },
     { id: 'quiz', label: 'Quiz' },
   ];
-
-  const activityTrapLatexMap = useMemo(
-    () => {
-      const activityByNumber = new Map(
-        lectureData.workedExamples.map((activity) => [activity.activityNumber, activity.id])
-      );
-
-      return quizData.activitiesQuiz.quiz.questions.reduce<Record<string, string>>((acc, question) => {
-        const trapOption = question.options.find(
-          (option) => option.label !== question.correctOption && Boolean(option.latex)
-        );
-        if (trapOption) {
-          const resolvedActivityId = activityByNumber.get(question.activity);
-          if (resolvedActivityId) {
-            acc[resolvedActivityId] = trapOption.latex;
-          }
-        }
-        return acc;
-      }, {});
-    },
-    [lectureData.workedExamples, quizData]
-  );
 
   if (isLoading) {
     return (
@@ -347,11 +325,8 @@ export default function CourseReviewWorkspace({
                 {activeTab === 1 && (
                   <WorkedExamplesTab
                     activities={lectureData.workedExamples}
-                    courseSlug={courseSlug}
                     progress={progress}
-                    activityTrapLatexMap={activityTrapLatexMap}
                     onActivityViewed={markActivityViewed}
-                    onMarkMastered={setActivityMastered}
                   />
                 )}
                 {activeTab === 2 && <AlgebraicTab data={lectureData.algebraicManipulation} />}

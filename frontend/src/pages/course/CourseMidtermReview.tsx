@@ -17,7 +17,7 @@ export default function CourseMidtermReview() {
       titleAccent="Review"
       moduleLabel="Midterm Review"
       moduleSummary="Comprehensive study materials with worked activities, algebraic techniques, and practice quizzes."
-      lectureData={lectureDataSource as MidtermReviewLecture}
+      lectureData={lectureDataSource as unknown as MidtermReviewLecture}
       quizData={quizDataSource as MidtermReviewQuiz}
     />
   );

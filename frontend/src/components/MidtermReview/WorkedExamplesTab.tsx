@@ -2,26 +2,20 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import QuestionSidebar from './QuestionSidebar';
-import QuestionDetail from './QuestionDetail';
+import WorkedExampleCycler from './WorkedExampleCycler';
 import type { WorkedExample } from '../../types/midtermReview';
 import type { MidtermProgressState } from '../../lib/midtermProgress';
 
 interface WorkedExamplesTabProps {
   activities: WorkedExample[];
-  courseSlug?: string;
   progress: MidtermProgressState;
-  activityTrapLatexMap: Record<string, string>;
   onActivityViewed: (activityId: string) => void;
-  onMarkMastered: (activityId: string, mastered: boolean) => void;
 }
 
 export default function WorkedExamplesTab({
   activities,
-  courseSlug,
   progress,
-  activityTrapLatexMap,
   onActivityViewed,
-  onMarkMastered,
 }: WorkedExamplesTabProps) {
   const [activeId, setActiveId] = useState<string | null>(null);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -172,13 +166,12 @@ export default function WorkedExamplesTab({
                 <div id={`activity-${activity.id}`} className="scroll-mt-24" />
 
                 {/* Activity content */}
-                <QuestionDetail
-                  activity={activity}
-                  courseSlug={courseSlug}
-                  progress={progress.activities[activity.id]}
-                  trapLatex={activityTrapLatexMap[activity.id]}
-                  onToggleMastered={(mastered) => onMarkMastered(activity.id, mastered)}
-                />
+                <div className="p-4">
+                  <WorkedExampleCycler
+                    example={activity}
+                    activityNumber={activity.activityNumber}
+                  />
+                </div>
 
                 {/* Divider between activities */}
                 {index < activities.length - 1 && (
