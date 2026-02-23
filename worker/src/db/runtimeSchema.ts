@@ -167,6 +167,9 @@ export async function ensureFeatureUsageTable(db: D1Database): Promise<void> {
 }
 
 export async function ensureReferralsTable(db: D1Database): Promise<void> {
+  await addColumn(db, 'users', 'referral_code TEXT');
+  await runSql(db, 'CREATE INDEX IF NOT EXISTS idx_users_referral_code ON users(referral_code)');
+
   await runSql(db, `
     CREATE TABLE IF NOT EXISTS referrals (
       id TEXT PRIMARY KEY,
@@ -178,6 +181,9 @@ export async function ensureReferralsTable(db: D1Database): Promise<void> {
       FOREIGN KEY (referred_user_id) REFERENCES users(id) ON DELETE CASCADE
     )
   `);
+
+  await addColumn(db, 'referrals', 'credits_awarded INTEGER DEFAULT 0');
+  await addColumn(db, 'referrals', 'created_at INTEGER');
   await runSql(db, 'CREATE INDEX IF NOT EXISTS idx_referrals_referrer ON referrals(referrer_id)');
 }
 
@@ -204,7 +210,7 @@ export async function initializeDatabase(db: D1Database): Promise<void> {
     )
   `);
 
-  await addColumn(db, 'users', 'referral_code TEXT UNIQUE');
+  await addColumn(db, 'users', 'referral_code TEXT');
   await addColumn(db, 'users', 'is_admin INTEGER DEFAULT 0');
   await addColumn(db, 'users', 'admin_notes TEXT');
   await addColumn(db, 'users', 'name TEXT');

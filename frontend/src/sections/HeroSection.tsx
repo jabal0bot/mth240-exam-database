@@ -3,6 +3,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowRight, UserPlus } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { API_URL } from '../lib/api';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -33,7 +34,6 @@ export default function HeroSection({ className = '' }: HeroSectionProps) {
   useEffect(() => {
     const fetchStats = async () => {
       try {
-        const API_URL = import.meta.env.VITE_API_URL || '';
         const res = await fetch(`${API_URL}/api/stats`);
         if (res.ok) {
           const data = await res.json();

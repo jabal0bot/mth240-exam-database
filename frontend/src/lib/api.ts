@@ -1,7 +1,20 @@
 import type { StatsResponse } from '../types/profile';
 
-// Use relative URLs when served from same domain (Worker), absolute for local dev
-export const API_URL = import.meta.env.VITE_API_URL || '';
+function normalizeApiBase(rawValue: string | undefined): string {
+  const raw = (rawValue ?? '').trim().replace(/\/+$/, '');
+  if (!raw) return '';
+
+  const isLocalApi = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(raw);
+  if (import.meta.env.PROD && isLocalApi) {
+    // In production, always fall back to same-origin APIs instead of local dev URLs.
+    return '';
+  }
+
+  return raw;
+}
+
+// Use relative URLs when served from same domain (Worker), absolute for local dev.
+export const API_URL = normalizeApiBase(import.meta.env.VITE_API_URL);
 export const CREDITS_UPDATED_EVENT = 'credits-updated';
 const ADMIN_ACCESS_KEY_STORAGE = 'arkived-admin-access-key';
 

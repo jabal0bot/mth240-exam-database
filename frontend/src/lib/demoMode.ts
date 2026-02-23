@@ -1,6 +1,6 @@
 // Production safety: Demo mode is completely disabled in production
-const isProduction = import.meta.env.VITE_API_URL?.includes('workers.dev') ||
-                     window.location.hostname === 'arkived.org';
+const isProduction = import.meta.env.PROD ||
+                     (typeof window !== 'undefined' && window.location.hostname === 'arkived.org');
 
 // Demo mode is always disabled in production, regardless of query params
 const DEMO_MODE_ENABLED = !isProduction && import.meta.env.VITE_DEMO_MODE === 'true';
