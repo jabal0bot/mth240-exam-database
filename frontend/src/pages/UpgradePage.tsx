@@ -1,5 +1,5 @@
 import { useEffect, useState, type ElementType } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   ArrowRight,
@@ -188,7 +188,6 @@ const pulseAnimation = {
 };
 
 export default function UpgradePage() {
-  const navigate = useNavigate();
   const [currentPlan, setCurrentPlan] = useState<PlanId>('free');
   const [selectedTier, setSelectedTier] = useState<PlanId | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -216,11 +215,6 @@ export default function UpgradePage() {
 
     // Show embedded checkout modal
     setShowCheckout(true);
-  };
-
-  const handleCheckoutSuccess = () => {
-    setShowCheckout(false);
-    navigate('/success?subscription=active');
   };
 
   const handleCheckoutClose = () => {
@@ -611,7 +605,6 @@ export default function UpgradePage() {
         plan={selectedTier === 'starter' || selectedTier === 'unlimited' ? selectedTier : 'unlimited'}
         isOpen={showCheckout}
         onClose={handleCheckoutClose}
-        onSuccess={handleCheckoutSuccess}
       />
     </div>
   );
