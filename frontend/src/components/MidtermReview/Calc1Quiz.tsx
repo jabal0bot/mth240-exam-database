@@ -261,15 +261,19 @@ export default function Calc1Quiz({ quiz, className = '', onRecordAttempt }: Cal
                   transition={{ duration: 0.3 }}
                 >
                   {/* Question Text */}
-                  <div className="mb-6">
-                    <p className="font-sans text-pencil-gray text-sm mb-4">
+                  <div
+                    className="mb-6 rounded-sm border border-ink-black/10 bg-white/70 p-4 lg:p-5"
+                    data-testid={`prereq-question-stem-${currentQuestion.id}`}
+                  >
+                    <p className="font-condensed text-[10px] uppercase tracking-[0.2em] text-pencil-gray">Question to Solve</p>
+                    <p className="mt-2 font-sans text-sm text-pencil-gray">
                       {toTeachingLine(
                         'Prompt context',
                         currentQuestion.questionLatex,
                         'Prompt context: identify what must be solved before choosing an option.'
                       )}
                     </p>
-                    <div className="font-serif text-xl lg:text-2xl text-ink-black leading-relaxed text-center py-6">
+                    <div className="mt-4 overflow-x-auto rounded-sm border border-ink-black/10 bg-paper-cream py-4 px-3 text-center font-serif text-xl text-ink-black leading-relaxed lg:px-5 lg:py-6 lg:text-2xl">
                       <LatexRenderer tex={currentQuestion.promptLatex} />
                     </div>
                   </div>

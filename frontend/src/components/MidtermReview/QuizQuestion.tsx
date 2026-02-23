@@ -74,10 +74,13 @@ export default function QuizQuestion({
       </div>
 
       <div className="p-6">
-        <div className="mb-6">
-          <WorkbenchTextBlock text={question.prompt} className="font-serif text-lg text-ink-black mb-4 leading-relaxed space-y-2" />
+        <div className="mb-6 rounded-sm border border-ink-black/10 bg-paper-cream p-4 lg:p-5" data-testid={`activity-question-stem-${question.id}`}>
+          <p className="font-condensed text-[10px] uppercase tracking-[0.2em] text-pencil-gray">Question to Solve</p>
+          {question.prompt && (
+            <WorkbenchTextBlock text={question.prompt} className="mt-2 font-serif text-lg text-ink-black leading-relaxed space-y-2" />
+          )}
           {question.promptLatex && (
-            <div className="p-4 bg-paper-cream rounded-lg border border-pencil-gray/20">
+            <div className="mt-3 overflow-x-auto rounded-sm border border-pencil-gray/20 bg-white p-4">
               <LatexRenderer tex={question.promptLatex} />
             </div>
           )}

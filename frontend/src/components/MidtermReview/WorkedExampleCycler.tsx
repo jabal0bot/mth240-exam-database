@@ -63,13 +63,6 @@ export default function WorkedExampleCycler({ example, activityNumber }: WorkedE
         </div>
       )}
 
-      <div className="bg-paper-cream border border-ink-black/10 rounded-sm p-6">
-        <span className="font-condensed text-[10px] uppercase tracking-[0.2em] text-pencil-gray">Question</span>
-        <div className="mt-2 text-ink-black">
-          <LatexRenderer tex={example.questionLatex} />
-        </div>
-      </div>
-
       <div className="bg-blueprint-navy/5 border-l-4 border-blueprint-navy/40 p-4">
         <p className="font-sans text-sm text-blueprint-navy">
           <strong>Before looking at the solution:</strong> Can you identify the method just from the structure?
@@ -284,6 +277,18 @@ export default function WorkedExampleCycler({ example, activityNumber }: WorkedE
             animate={{ width: `${((currentIndex + 1) / cards.length) * 100}%` }}
             transition={{ duration: 0.3 }}
           />
+        </div>
+      </div>
+
+      <div className="px-6 pt-6">
+        <div
+          className="bg-paper-cream border border-ink-black/10 rounded-sm p-4 lg:p-5"
+          data-testid={`worked-example-question-${example.activityNumber}`}
+        >
+          <p className="font-condensed text-[10px] uppercase tracking-[0.2em] text-pencil-gray">Question to Solve</p>
+          <div className="mt-3 overflow-x-auto text-ink-black">
+            <LatexRenderer tex={example.questionLatex} />
+          </div>
         </div>
       </div>
 
