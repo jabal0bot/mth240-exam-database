@@ -225,8 +225,6 @@ function preflight(dbName: string, remote: boolean): void {
 function buildSql(topics: NormalizedTopic[], questions: ReturnType<typeof normalizeMockMidtermRows>['questions']): string {
   const statements: string[] = [];
 
-  statements.push('BEGIN TRANSACTION;');
-
   statements.push(`
 INSERT INTO exams (id, course_id, course_code, year, semester, exam_type, total_points, exam_date, difficulty_label, processed)
 VALUES (${sqlEscape(MOCK_EXAM_ID)}, 'calc2', 'MTH240', ${MOCK_EXAM_YEAR}, ${sqlEscape(MOCK_SEMESTER)}, ${sqlEscape(MOCK_EXAM_TYPE)}, 100, ${MOCK_EXAM_DATE_TS}, 'hard', 1)
@@ -347,7 +345,6 @@ ON CONFLICT(id) DO UPDATE SET
 `.trim());
   }
 
-  statements.push('COMMIT;');
   return `${statements.join('\n\n')}\n`;
 }
 
