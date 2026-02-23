@@ -8,7 +8,7 @@ interface ProfileHeaderProps {
     readonly id: string;
     readonly email: string;
     readonly name?: string;
-    readonly created_at: string;
+    readonly created_at: string | number;
   };
   readonly plan: 'free' | 'starter' | 'unlimited';
   readonly onUpgradeClick?: () => void;
@@ -74,7 +74,13 @@ export function ProfileHeader({ user, plan, onUpgradeClick }: ProfileHeaderProps
   const displayName = user.name || user.email.split('@')[0];
 
   // Format join date
-  const joinDate = new Date(user.created_at).toLocaleDateString('en-US', {
+  const rawCreatedAt = typeof user.created_at === 'number' ? user.created_at : Number(user.created_at);
+  const createdAtDate = Number.isFinite(rawCreatedAt)
+    ? new Date(rawCreatedAt < 1_000_000_000_000 ? rawCreatedAt * 1000 : rawCreatedAt)
+    : new Date(String(user.created_at));
+  const joinDate = Number.isNaN(createdAtDate.getTime())
+    ? 'Unknown'
+    : createdAtDate.toLocaleDateString('en-US', {
     month: 'short',
     year: 'numeric',
   });

@@ -456,6 +456,11 @@ export default function DashboardPage() {
   const [referralCode, setReferralCode] = useState<string | null>(null);
   const [referralStats, setReferralStats] = useState<{ count: number; totalCredits: number }>({ count: 0, totalCredits: 0 });
   const [copiedCode, setCopiedCode] = useState(false);
+  const referralLink = useMemo(() => {
+    if (!referralCode) return '';
+    if (typeof window === 'undefined') return `/signup?ref=${referralCode}`;
+    return `${window.location.origin}/signup?ref=${encodeURIComponent(referralCode)}`;
+  }, [referralCode]);
 
   // Load todos from localStorage on mount
   useEffect(() => {
@@ -507,8 +512,8 @@ export default function DashboardPage() {
   };
 
   const copyReferralCode = () => {
-    if (referralCode) {
-      navigator.clipboard.writeText(referralCode);
+    if (referralLink) {
+      navigator.clipboard.writeText(referralLink);
       setCopiedCode(true);
       setTimeout(() => setCopiedCode(false), 2000);
     }
@@ -783,7 +788,7 @@ export default function DashboardPage() {
                 <button
                   onClick={copyReferralCode}
                   className="p-1 hover:bg-paper-aged transition-colors"
-                  title="Copy code"
+                  title="Copy referral link"
                 >
                   {copiedCode ? (
                     <CircleCheck className="w-4 h-4 text-green-600" />
@@ -792,6 +797,12 @@ export default function DashboardPage() {
                   )}
                 </button>
               </div>
+              <p className="font-mono text-[10px] text-pencil-gray mt-2 truncate">
+                {referralLink}
+              </p>
+              <p className="font-sans text-xs text-pencil-gray mt-1">
+                Each successful referral adds +10 credits for you and +10 for your friend.
+              </p>
               {referralStats.count > 0 && (
                 <p className="font-sans text-xs text-pencil-gray mt-1">
                   {referralStats.count} friends joined • {referralStats.totalCredits} credits earned
@@ -949,22 +960,24 @@ export default function DashboardPage() {
                     </div>
                     <div className="bg-paper-cream border border-pencil-gray shadow-[4px_4px_0px_rgba(27,34,51,0.05)] relative min-h-[300px] flex-grow notebook-red-margin">
                       <div className="absolute inset-0 notebook-ruled z-0 pointer-events-none opacity-60"></div>
-                      <div className="relative z-10 py-2 px-4 pl-16 space-y-0">
+                      <div className="relative z-10 py-2 px-4 pl-12 sm:pl-16 space-y-0">
                         <div className="h-10 flex items-center">
                           <h3 className="font-mono text-pencil-gray text-sm uppercase tracking-wider">To-Do List:</h3>
                         </div>
                         {todos.map((task) => (
-                          <div key={task.id} className="h-10 flex items-center group">
-                            <label className="flex items-center gap-3 cursor-pointer w-full group">
+                          <div key={task.id} className="min-h-10 py-1 flex items-start group">
+                            <label className="grid w-full cursor-pointer grid-cols-[auto_1fr_auto_auto] items-start gap-2 sm:items-center sm:gap-3 group">
                               <input
                                 type="checkbox"
                                 checked={task.checked}
                                 onChange={() => toggleTodo(task.id)}
-                                className="task-checkbox"
+                                className="task-checkbox mt-1 sm:mt-0"
                               />
-                              <span className="text-ink-black font-sans font-medium task-label flex-grow">{task.label}</span>
+                              <span className="text-ink-black font-sans font-medium task-label min-w-0 break-words leading-snug pr-1">
+                                {task.label}
+                              </span>
                               <span
-                                className={`ml-auto font-mono text-xs px-2 py-0.5 rounded-sm ${
+                                className={`font-mono text-[10px] sm:text-xs px-2 py-0.5 rounded-sm whitespace-nowrap mt-1 sm:mt-0 ${
                                   task.checked
                                     ? 'todo-time-done'
                                     : task.urgent
@@ -979,9 +992,10 @@ export default function DashboardPage() {
                                   e.preventDefault();
                                   deleteTodo(task.id);
                                 }}
-                                className="opacity-0 group-hover:opacity-100 transition-opacity ml-2 text-pencil-gray hover:text-stamp-red min-w-[44px] min-h-[44px] flex items-center justify-center"
+                                className="opacity-70 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity text-pencil-gray hover:text-stamp-red min-w-[36px] min-h-[36px] sm:min-w-[44px] sm:min-h-[44px] flex items-center justify-center -mt-1 sm:mt-0"
                                 title="Delete"
                                 type="button"
+                                aria-label={`Delete ${task.label}`}
                               >
                                 ×
                               </button>

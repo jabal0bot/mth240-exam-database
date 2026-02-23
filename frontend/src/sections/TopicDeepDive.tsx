@@ -24,7 +24,7 @@ interface QuickQuestion {
 interface ExamQuestion {
   id: string;
   question_text: string;
-  solution_text: string;
+  solution_steps: string;
   source_points: number;
   difficulty: number;
   source_exam_year: number;
@@ -195,6 +195,29 @@ export default function TopicDeepDive({ className = '' }: TopicDeepDiveProps) {
     return text;
   };
 
+  const normalizeQuestionForDisplay = (text: string): string => {
+    if (!text) return '';
+    const normalized = text.replace(/\r\n/g, '\n').trim();
+    const lines = normalized
+      .split('\n')
+      .map((line) => line.trim())
+      .filter((line) => line.length > 0);
+
+    if (lines.length < 2) return normalized;
+
+    const prompt = lines[0];
+    const mergedMath = lines
+      .slice(1)
+      .join(' ')
+      .replace(/\$\s+\$/g, ',\\; ')
+      .replace(/^\$+/, '')
+      .replace(/\$+$/, '')
+      .trim();
+
+    if (!mergedMath) return prompt;
+    return `${prompt}\n$$${mergedMath}$$`;
+  };
+
   return (
     <section
       ref={sectionRef}
@@ -264,7 +287,7 @@ export default function TopicDeepDive({ className = '' }: TopicDeepDiveProps) {
                         Hint
                       </p>
                       <div className="font-sans text-ink-black text-xs leading-relaxed">
-                        <LatexRenderer tex={quickQuestion.solution_steps.split(/\r?\n/)[0]?.slice(0, 120) || ''} />
+                        <LatexRenderer tex={quickQuestion.solution_steps.split(/\r?\n/)[0] || ''} />
                       </div>
                     </div>
                   )}
@@ -301,11 +324,15 @@ export default function TopicDeepDive({ className = '' }: TopicDeepDiveProps) {
                   </div>
                 </div>
 
-                <p className="font-sans text-pencil-gray text-sm mb-4">
-                  <LatexRenderer tex={examQuestion?.question_text || 'Consider the region bounded by y = √x, y = 0, and x = 4.'} />
-                </p>
+                <div className="font-sans text-ink-black text-sm lg:text-base leading-relaxed mb-4">
+                  <LatexRenderer
+                    tex={normalizeQuestionForDisplay(
+                      examQuestion?.question_text || 'Consider the region bounded by y = \\sqrt{x}, y = 0, and x = 4.'
+                    )}
+                  />
+                </div>
 
-                {examQuestion?.has_subparts && examQuestion?.subparts_json && (
+                {Boolean(examQuestion?.has_subparts) && examQuestion?.subparts_json && (
                   <div className="space-y-4 font-sans text-ink-black text-sm mb-6">
                     {parseSubparts(examQuestion.subparts_json).map((sub: any, idx: number) => (
                       <p key={idx}>
@@ -347,8 +374,8 @@ export default function TopicDeepDive({ className = '' }: TopicDeepDiveProps) {
 
                       {/* Parse and display solution steps with blur effect */}
                       {(() => {
-                        const steps = examQuestion?.solution_text
-                          ? examQuestion.solution_text.split(/\r?\n/).map((s: string) => s.trim()).filter((s: string) => s.length > 0)
+                        const steps = examQuestion?.solution_steps
+                          ? examQuestion.solution_steps.split(/\r?\n/).map((s: string) => s.trim()).filter((s: string) => s.length > 0)
                           : ['Start by identifying the integration technique needed', 'Apply the formula and simplify', 'Evaluate the final expression'];
 
                         const firstStep = steps[0];
@@ -359,9 +386,16 @@ export default function TopicDeepDive({ className = '' }: TopicDeepDiveProps) {
                             {/* First step - clearly visible */}
                             <div className="bg-paper-cream p-3 rounded border border-blueprint-navy/20">
                               <span className="font-mono text-blueprint-navy text-xs font-bold mr-2">Step 1:</span>
-                              <p className="font-sans text-ink-black text-sm leading-relaxed inline">
-                                {firstStep?.replace(/^Step \d+[:.]?\s*/, '') || 'Identify the appropriate integration technique for this problem.'}
-                              </p>
+                              <div className="font-sans text-ink-black text-sm leading-relaxed inline">
+                                <LatexRenderer
+                                  tex={
+                                    preprocessLatex(
+                                      firstStep?.replace(/^Step \d+[:.]?\s*/, '') ||
+                                      'Identify the appropriate integration technique for this problem.'
+                                    )
+                                  }
+                                />
+                              </div>
                             </div>
 
                             {/* Remaining steps - blurred behind signup wall */}
@@ -373,9 +407,9 @@ export default function TopicDeepDive({ className = '' }: TopicDeepDiveProps) {
                                       <span className="font-mono text-blueprint-navy/50 text-xs font-bold mr-2">
                                         Step {idx + 2}:
                                       </span>
-                                      <p className="font-sans text-ink-black/50 text-sm leading-relaxed inline">
-                                        {step?.replace(/^Step \d+[:.]?\s*/, '').substring(0, 80) || 'Continue solving...'}...
-                                      </p>
+                                      <div className="font-sans text-ink-black/50 text-sm leading-relaxed inline">
+                                        <LatexRenderer tex={preprocessLatex(step?.replace(/^Step \d+[:.]?\s*/, '') || 'Continue solving...')} />
+                                      </div>
                                     </div>
                                   ))}
                                 </div>

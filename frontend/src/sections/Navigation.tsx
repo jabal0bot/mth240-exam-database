@@ -10,12 +10,25 @@ export default function Navigation() {
 
   // Promo banner for signup bonus
   const PromoBanner = () => (
-    <div className="bg-gradient-to-r from-green-600 to-green-700 text-white py-2 px-4 text-center">
-      <p className="font-sans text-sm">
-        <Gift className="w-4 h-4 inline mr-2" />
-        <span className="font-medium">First week special:</span> Get 10 free credits & free analysis! 
-        <Link to="/signup" className="underline ml-2 font-bold hover:text-green-100">Sign up now</Link>
-      </p>
+    <div className="fixed top-0 inset-x-0 z-[120] border-b border-blueprint-navy/30 bg-gradient-to-r from-blueprint-navy via-[#244a76] to-[#2d5a8f] text-paper-cream shadow-sm">
+      <div className="mx-auto flex min-h-10 max-w-[1600px] items-center justify-center gap-2 px-3 py-2 text-center">
+        <Gift className="h-3.5 w-3.5 shrink-0 text-highlighter-yellow" aria-hidden="true" />
+        <span className="font-condensed text-[10px] uppercase tracking-[0.16em] text-highlighter-yellow">
+          First week bonus
+        </span>
+        <span className="hidden font-sans text-sm text-paper-cream/95 sm:inline">
+          Get 10 free credits and full solution analysis.
+        </span>
+        <span className="font-sans text-xs text-paper-cream/95 sm:hidden">
+          10 free credits + full analysis.
+        </span>
+        <Link
+          to="/signup"
+          className="shrink-0 rounded-sm border border-highlighter-yellow/70 bg-highlighter-yellow px-2.5 py-1 font-condensed text-[10px] uppercase tracking-[0.14em] text-blueprint-navy transition-colors hover:bg-paper-cream"
+        >
+          Claim Offer
+        </Link>
+      </div>
     </div>
   );
 
@@ -48,7 +61,7 @@ export default function Navigation() {
     <>
       <PromoBanner />
       <nav
-      className={`fixed top-0 left-0 right-0 z-[100] transition-all duration-300 ${
+      className={`fixed top-10 left-0 right-0 z-[110] transition-all duration-300 ${
         scrolled
           ? 'bg-paper-cream/95 border-b border-pencil-gray/20 shadow-sm'
           : 'bg-paper-cream/80 backdrop-blur-sm border-b border-pencil-gray/10'

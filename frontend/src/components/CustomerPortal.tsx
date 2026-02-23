@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { loadStripe, type Stripe } from '@stripe/stripe-js';
 import {
   Elements,
@@ -376,6 +377,43 @@ function CancelConfirmView({
   );
 }
 
+function NoSubscriptionView({ onClose }: { onClose: () => void }) {
+  return (
+    <div className="space-y-5">
+      <div className="border-l-4 border-highlighter-yellow bg-highlighter-yellow/10 p-4">
+        <div className="mb-1 flex items-center gap-2">
+          <AlertCircle className="h-5 w-5 text-highlighter-yellow" />
+          <span className="font-serif text-lg text-ink-black">No Active Billing Subscription</span>
+        </div>
+        <p className="font-sans text-sm text-pencil-gray">
+          Your account has no active Stripe subscription to manage right now.
+        </p>
+      </div>
+
+      <div className="rounded-sm border border-pencil-gray/20 bg-white p-4">
+        <p className="font-sans text-sm text-ink-black">
+          If you recently upgraded, refresh in a few minutes. Otherwise, choose a plan to start premium billing.
+        </p>
+      </div>
+
+      <div className="space-y-3">
+        <Link
+          to="/upgrade"
+          className="flex w-full items-center justify-center gap-2 bg-blueprint-navy py-3 font-condensed text-xs uppercase tracking-widest text-paper-cream transition-colors hover:bg-ink-black"
+        >
+          View Plans
+        </Link>
+        <button
+          onClick={onClose}
+          className="w-full border border-pencil-gray/30 bg-white py-3 font-condensed text-xs uppercase tracking-widest text-pencil-gray transition-colors hover:border-pencil-gray/50"
+        >
+          Close
+        </button>
+      </div>
+    </div>
+  );
+}
+
 interface CustomerPortalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -385,6 +423,7 @@ interface CustomerPortalProps {
 export default function CustomerPortal({ isOpen, onClose }: CustomerPortalProps) {
   const [view, setView] = useState<PortalView>('overview');
   const [subscription, setSubscription] = useState<Subscription | null>(null);
+  const [hasNoSubscription, setHasNoSubscription] = useState(false);
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -393,33 +432,40 @@ export default function CustomerPortal({ isOpen, onClose }: CustomerPortalProps)
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [hasLoadedSubscription, setHasLoadedSubscription] = useState(false);
 
+  const loadSubscription = useCallback(async () => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const data = await apiGet<Subscription>('/api/stripe/subscription');
+      setSubscription(data);
+      setHasNoSubscription(false);
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 404) {
+        setSubscription(null);
+        setHasNoSubscription(true);
+        setError(null);
+      } else {
+        setError(err instanceof Error ? err.message : 'Failed to load subscription');
+      }
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
   // Load subscription data
   useEffect(() => {
     if (isOpen && !hasLoadedSubscription && !isLoading) {
-      setIsLoading(true);
       setHasLoadedSubscription(true);
-
-      apiGet<{ subscription: Subscription }>('/api/stripe/subscription')
-        .then((data) => {
-          setSubscription(data.subscription as unknown as Subscription);
-          setIsLoading(false);
-        })
-        .catch((err) => {
-          if (err instanceof ApiError && err.status === 404) {
-            setError('No active subscription found');
-          } else {
-            setError(err instanceof Error ? err.message : 'Failed to load subscription');
-          }
-          setIsLoading(false);
-        });
+      void loadSubscription();
     }
-  }, [hasLoadedSubscription, isLoading, isOpen]);
+  }, [hasLoadedSubscription, isLoading, isOpen, loadSubscription]);
 
   // Reset state when closed
   useEffect(() => {
     if (!isOpen) {
       setView('overview');
       setSubscription(null);
+      setHasNoSubscription(false);
       setInvoices([]);
       setError(null);
       setClientSecret(null);
@@ -459,9 +505,7 @@ export default function CustomerPortal({ isOpen, onClose }: CustomerPortalProps)
     try {
       await apiPost('/api/stripe/cancel-subscription', {});
       setSuccessMessage('Subscription canceled successfully');
-      // Refresh subscription data
-      const data = await apiGet<{ subscription: Subscription }>('/api/stripe/subscription');
-      setSubscription(data.subscription as unknown as Subscription);
+      await loadSubscription();
       setView('overview');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to cancel');
@@ -548,6 +592,8 @@ export default function CustomerPortal({ isOpen, onClose }: CustomerPortalProps)
                 onCancel={() => setView('cancel-confirm')}
                 canUpdatePayment={canUseEmbeddedPaymentForm}
               />
+            ) : view === 'overview' && hasNoSubscription ? (
+              <NoSubscriptionView onClose={onClose} />
             ) : view === 'payment-method' && clientSecret && canUseEmbeddedPaymentForm ? (
               <Elements
                 stripe={stripe}

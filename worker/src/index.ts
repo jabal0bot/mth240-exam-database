@@ -75,6 +75,18 @@ function generateReferralCode(): string {
   return code;
 }
 
+async function generateUniqueReferralCode(db: D1Database): Promise<string> {
+  for (let attempt = 0; attempt < 12; attempt += 1) {
+    const code = generateReferralCode();
+    const existing = await db.prepare('SELECT id FROM users WHERE referral_code = ? LIMIT 1')
+      .bind(code)
+      .first<{ id: string }>();
+    if (!existing) return code;
+  }
+
+  throw new Error('Failed to generate unique referral code');
+}
+
 // Helper to log credit transactions
 async function logCreditTransaction(
   db: D1Database,
@@ -1570,6 +1582,156 @@ app.post('/init', requireAdmin, async (c) => {
       )
     `);
 
+    await runSql(`
+      CREATE TABLE IF NOT EXISTS practice_questions (
+        id TEXT PRIMARY KEY,
+        course_id TEXT NOT NULL,
+        topic_id TEXT NOT NULL,
+        question_text TEXT NOT NULL,
+        solution_steps TEXT NOT NULL,
+        answer TEXT NOT NULL,
+        section TEXT NOT NULL,
+        techniques TEXT NOT NULL,
+        difficulty INTEGER CHECK(difficulty BETWEEN 1 AND 5),
+        is_tricky INTEGER DEFAULT 0,
+        estimated_time INTEGER,
+        has_subparts INTEGER DEFAULT 0,
+        subparts_json TEXT,
+        canonical_form TEXT,
+        practice_type TEXT,
+        is_generated INTEGER DEFAULT 0,
+        based_on_exam_id TEXT,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (course_id) REFERENCES courses(id),
+        FOREIGN KEY (topic_id) REFERENCES topics(id)
+      )
+    `);
+
+    await runSql(`
+      CREATE TABLE IF NOT EXISTS conceptual_questions (
+        id TEXT PRIMARY KEY,
+        course_id TEXT NOT NULL,
+        topic_id TEXT NOT NULL,
+        question_text TEXT NOT NULL,
+        solution_steps TEXT NOT NULL,
+        answer TEXT NOT NULL,
+        section TEXT NOT NULL,
+        techniques TEXT NOT NULL,
+        difficulty INTEGER CHECK(difficulty BETWEEN 1 AND 5),
+        estimated_time INTEGER,
+        question_type TEXT NOT NULL,
+        options_json TEXT,
+        correct_option TEXT,
+        is_generated INTEGER DEFAULT 0,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (course_id) REFERENCES courses(id),
+        FOREIGN KEY (topic_id) REFERENCES topics(id)
+      )
+    `);
+
+    await runSql('DROP VIEW IF EXISTS questions_unified');
+    await runSql(`
+      CREATE VIEW IF NOT EXISTS questions_unified AS
+      SELECT
+        'exam' AS source_table,
+        eq.id,
+        eq.exam_id,
+        eq.course_id,
+        eq.question_number,
+        eq.question_text,
+        eq.solution_steps,
+        eq.answer,
+        eq.topic_id,
+        eq.section,
+        eq.techniques,
+        eq.points,
+        eq.difficulty,
+        eq.is_tricky,
+        eq.estimated_time,
+        eq.has_subparts,
+        eq.subparts_json,
+        eq.canonical_form,
+        eq.similar_to_exams,
+        eq.source_type,
+        eq.created_at,
+        eq.updated_at,
+        NULL AS practice_type,
+        NULL AS question_type,
+        NULL AS options_json,
+        NULL AS correct_option,
+        eq.is_generated,
+        NULL AS based_on_exam_id
+      FROM exam_questions eq
+
+      UNION ALL
+
+      SELECT
+        'practice' AS source_table,
+        pq.id,
+        NULL AS exam_id,
+        pq.course_id,
+        NULL AS question_number,
+        pq.question_text,
+        pq.solution_steps,
+        pq.answer,
+        pq.topic_id,
+        pq.section,
+        pq.techniques,
+        NULL AS points,
+        pq.difficulty,
+        pq.is_tricky,
+        pq.estimated_time,
+        pq.has_subparts,
+        pq.subparts_json,
+        pq.canonical_form,
+        '[]' AS similar_to_exams,
+        'practice' AS source_type,
+        pq.created_at,
+        pq.updated_at,
+        pq.practice_type,
+        NULL AS question_type,
+        NULL AS options_json,
+        NULL AS correct_option,
+        pq.is_generated,
+        pq.based_on_exam_id
+      FROM practice_questions pq
+
+      UNION ALL
+
+      SELECT
+        'conceptual' AS source_table,
+        cq.id,
+        NULL AS exam_id,
+        cq.course_id,
+        NULL AS question_number,
+        cq.question_text,
+        cq.solution_steps,
+        cq.answer,
+        cq.topic_id,
+        cq.section,
+        cq.techniques,
+        NULL AS points,
+        cq.difficulty,
+        0 AS is_tricky,
+        cq.estimated_time,
+        0 AS has_subparts,
+        NULL AS subparts_json,
+        NULL AS canonical_form,
+        '[]' AS similar_to_exams,
+        'conceptual' AS source_type,
+        cq.created_at,
+        cq.updated_at,
+        NULL AS practice_type,
+        cq.question_type,
+        cq.options_json,
+        cq.correct_option,
+        0 AS is_generated,
+        NULL AS based_on_exam_id
+      FROM conceptual_questions cq
+    `);
+
     // Backfill columns for existing tables (safe on fresh DB)
     await addColumn('users', 'name TEXT');
     await addColumn('users', 'credits_reset_at INTEGER');
@@ -2278,6 +2440,7 @@ app.post('/api/auth/register', requireTrustedOrigin, async (c) => {
   const userId = crypto.randomUUID();
   const createdAt = nowTs();
   const creditsResetAt = nowTs() + 30 * 24 * 3600;
+  const userReferralCode = await generateUniqueReferralCode(c.env.DB);
   const referralCode = body.referral_code?.trim().toUpperCase();
 
   // Check if referred by someone
@@ -2289,19 +2452,33 @@ app.post('/api/auth/register', requireTrustedOrigin, async (c) => {
     }
   }
 
-  // First week signup bonus: 10 credits instead of 5
+  // Welcome credits on account creation
   const SIGNUP_CREDITS = 10;
+  const REFERRAL_BONUS_CREDITS = 10;
 
   await c.env.DB.prepare(
-    'INSERT INTO users (id, email, password_hash, credits, plan, monthly_credits, has_unlimited, unlimited_until, credits_reset_at, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+    'INSERT INTO users (id, email, password_hash, credits, plan, monthly_credits, has_unlimited, unlimited_until, credits_reset_at, created_at, updated_at, referral_code) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
   )
-    .bind(userId, email, pending.password_hash, SIGNUP_CREDITS, 'free', SIGNUP_CREDITS, 0, null, creditsResetAt, createdAt, createdAt)
+    .bind(
+      userId,
+      email,
+      pending.password_hash,
+      SIGNUP_CREDITS,
+      'free',
+      SIGNUP_CREDITS,
+      0,
+      null,
+      creditsResetAt,
+      createdAt,
+      createdAt,
+      userReferralCode
+    )
     .run();
 
   // Log the signup credit grant
   await logCreditTransaction(c.env.DB, userId, SIGNUP_CREDITS, 'initial_signup', `Welcome bonus - ${SIGNUP_CREDITS} free credits`);
 
-  // Handle referral: create record and award credits to referrer
+  // Handle referral: create record and award credits
   if (referrerId) {
     try {
       // Ensure referrals table exists
@@ -2321,11 +2498,31 @@ app.post('/api/auth/register', requireTrustedOrigin, async (c) => {
       // Create referral record
       await c.env.DB.prepare(
         'INSERT INTO referrals (id, referrer_id, referred_user_id, credits_awarded, created_at) VALUES (?, ?, ?, ?, ?)'
-      ).bind(generateId(), referrerId, userId, 5, createdAt).run();
+      ).bind(generateId(), referrerId, userId, REFERRAL_BONUS_CREDITS, createdAt).run();
 
-      // Award 5 credits to referrer
-      await c.env.DB.prepare('UPDATE users SET credits = credits + 5 WHERE id = ?').bind(referrerId).run();
-      await logCreditTransaction(c.env.DB, referrerId, 5, 'referral_bonus', `Referral bonus for ${email}`);
+      // Award referral bonus to the referrer
+      await c.env.DB.prepare('UPDATE users SET credits = credits + ? WHERE id = ?')
+        .bind(REFERRAL_BONUS_CREDITS, referrerId)
+        .run();
+      await logCreditTransaction(
+        c.env.DB,
+        referrerId,
+        REFERRAL_BONUS_CREDITS,
+        'referral_bonus',
+        `Referral bonus for ${email}`
+      );
+
+      // Award referral bonus to the new user as well
+      await c.env.DB.prepare('UPDATE users SET credits = credits + ? WHERE id = ?')
+        .bind(REFERRAL_BONUS_CREDITS, userId)
+        .run();
+      await logCreditTransaction(
+        c.env.DB,
+        userId,
+        REFERRAL_BONUS_CREDITS,
+        'referral_signup_bonus',
+        `Referral signup bonus for using code ${referralCode}`
+      );
     } catch (err) {
       console.error('Referral processing error:', err);
       // Don't fail registration if referral processing fails
@@ -2345,9 +2542,9 @@ app.post('/api/auth/register', requireTrustedOrigin, async (c) => {
         subject: 'Welcome to Arkived',
         html: `
           <p>Welcome to Arkived.</p>
-          <p>Your account is ready with 5 monthly credits. Start from your dashboard.</p>
+          <p>Your account is ready with 10 monthly credits. Start from your dashboard.</p>
         `,
-        text: 'Welcome to Arkived. Your account is ready with 5 monthly credits.',
+        text: 'Welcome to Arkived. Your account is ready with 10 monthly credits.',
       });
     } catch (error) {
       console.error('Welcome email failed:', error);
@@ -2777,7 +2974,7 @@ app.get('/api/user/referral-code', requireAuth, async (c) => {
 
   // Generate referral code if doesn't exist
   if (!user.referral_code) {
-    const referralCode = generateReferralCode();
+    const referralCode = await generateUniqueReferralCode(db);
     await db.prepare('UPDATE users SET referral_code = ? WHERE id = ?').bind(referralCode, userId).run();
     user = { referral_code: referralCode };
   }
@@ -2787,9 +2984,11 @@ app.get('/api/user/referral-code', requireAuth, async (c) => {
     SELECT COUNT(*) as count, SUM(credits_awarded) as totalCredits
     FROM referrals WHERE referrer_id = ?
   `).bind(userId).first<{ count: number; totalCredits: number }>();
+  const origin = getRequestOrigin(c);
 
   return c.json({
     referral_code: user.referral_code,
+    referral_link: `${origin}/signup?ref=${encodeURIComponent(user.referral_code ?? '')}`,
     referrals_count: referrals?.count ?? 0,
     total_credits_earned: referrals?.totalCredits ?? 0,
   });
@@ -3231,6 +3430,9 @@ type StripeSubscriptionResponse = {
   metadata?: Record<string, string>;
   items?: { data?: Array<{ price?: { id?: string } }> };
 };
+type StripeSubscriptionListResponse = {
+  data?: Array<{ id: string; status?: string }>;
+};
 type StripeWebhookEvent = { type: string; data: { object: any } };
 
 const parsePaidPlan = (raw: string | null | undefined): PaidPlan | null => {
@@ -3262,6 +3464,38 @@ const resolvePlanFromSubscription = async (
   if (planFromPrice) return planFromPrice;
 
   return parsePaidPlan(subscription.metadata?.plan);
+};
+
+const resolveSubscriptionIdForUser = async (
+  env: Bindings,
+  db: D1Database,
+  userId: string,
+  stripeSubscriptionId: string | null | undefined,
+  stripeCustomerId: string | null | undefined
+): Promise<string | null> => {
+  if (!env.STRIPE_SECRET_KEY) return null;
+  if (stripeSubscriptionId) return stripeSubscriptionId;
+  if (!stripeCustomerId) return null;
+
+  const subscriptions = await stripeApiRequest<StripeSubscriptionListResponse>(
+    env.STRIPE_SECRET_KEY,
+    'GET',
+    `/subscriptions?customer=${encodeURIComponent(stripeCustomerId)}&status=all&limit=10`
+  );
+
+  const candidates = subscriptions.data ?? [];
+  const active = candidates.find((sub) =>
+    sub.status === 'active' || sub.status === 'trialing' || sub.status === 'past_due' || sub.status === 'unpaid'
+  );
+  const resolved = active?.id ?? candidates[0]?.id ?? null;
+
+  if (resolved) {
+    await db.prepare('UPDATE users SET stripe_subscription_id = ?, updated_at = ? WHERE id = ?')
+      .bind(resolved, nowTs(), userId)
+      .run();
+  }
+
+  return resolved;
 };
 
 // Create Stripe checkout session for paid plans
@@ -3573,18 +3807,26 @@ app.post('/api/stripe/cancel-subscription', requireTrustedOrigin, requireAuth, a
   }
 
   try {
-    const user = await db.prepare('SELECT stripe_subscription_id FROM users WHERE id = ?')
+    const user = await db.prepare('SELECT stripe_subscription_id, stripe_customer_id FROM users WHERE id = ?')
       .bind(userId)
-      .first<{ stripe_subscription_id?: string }>();
+      .first<{ stripe_subscription_id?: string; stripe_customer_id?: string }>();
 
-    if (!user?.stripe_subscription_id) {
+    const subscriptionId = await resolveSubscriptionIdForUser(
+      c.env,
+      db,
+      userId,
+      user?.stripe_subscription_id,
+      user?.stripe_customer_id
+    );
+
+    if (!subscriptionId) {
       return c.json({ error: 'No active subscription found' }, 400);
     }
 
     await stripeApiRequest<StripeSubscriptionResponse>(
       c.env.STRIPE_SECRET_KEY,
       'DELETE',
-      `/subscriptions/${user.stripe_subscription_id}`
+      `/subscriptions/${subscriptionId}`
     );
 
     await setUserFreePlan(db, userId);
@@ -3610,7 +3852,15 @@ app.get('/api/stripe/subscription', requireTrustedOrigin, requireAuth, async (c)
       .bind(userId)
       .first<{ stripe_customer_id?: string; stripe_subscription_id?: string; plan?: string; unlimited_until?: number }>();
 
-    if (!user?.stripe_subscription_id) {
+    const subscriptionId = await resolveSubscriptionIdForUser(
+      c.env,
+      db,
+      userId,
+      user?.stripe_subscription_id,
+      user?.stripe_customer_id
+    );
+
+    if (!subscriptionId) {
       return c.json({ error: 'No active subscription found' }, 404);
     }
 
@@ -3625,7 +3875,7 @@ app.get('/api/stripe/subscription', requireTrustedOrigin, requireAuth, async (c)
     }>(
       c.env.STRIPE_SECRET_KEY,
       'GET',
-      `/subscriptions/${user.stripe_subscription_id}`
+      `/subscriptions/${subscriptionId}`
     );
 
     return c.json({
@@ -3635,7 +3885,7 @@ app.get('/api/stripe/subscription', requireTrustedOrigin, requireAuth, async (c)
       current_period_start: subscription.current_period_start,
       cancel_at_period_end: subscription.cancel_at_period_end,
       canceled_at: subscription.canceled_at,
-      plan_name: user.plan,
+      plan_name: user?.plan ?? 'starter',
       price: subscription.items.data[0]?.price.unit_amount ? subscription.items.data[0].price.unit_amount / 100 : 0,
     });
   } catch (error: any) {

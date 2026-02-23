@@ -255,7 +255,7 @@ export default function UpgradePage() {
                   Choose your access level. All plans include unlimited access to the full content library and automatically renew.
                 </p>
                 <p className="font-sans text-xs text-blueprint-navy/70 italic mt-2">
-                  Less than a shawarma. Your grades are worth way more.
+                  Unlimited costs less than a shawarma and saves hours of exam-prep grind.
                 </p>
               </div>
               <div className="flex flex-col items-start md:items-end gap-2">

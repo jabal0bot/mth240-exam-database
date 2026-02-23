@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Eye, EyeOff, Loader2, Check, Lock, AlertCircle, UserRound } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import AuthLayout from '../components/auth/AuthLayout';
@@ -9,6 +9,7 @@ import { useAuth } from '../contexts/AuthContext';
 
 export default function SignupPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { login } = useAuth();
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -22,6 +23,10 @@ export default function SignupPage() {
     email: '',
     password: '',
   });
+  const referralCode =
+    searchParams.get('ref')?.trim().toUpperCase() ||
+    searchParams.get('referral_code')?.trim().toUpperCase() ||
+    '';
 
   // Note: focusedField state kept for future extension
   void focusedField;
@@ -57,6 +62,7 @@ export default function SignupPage() {
       const response = await apiPost<{ token: string }>('/api/auth/register', {
         ...formData,
         code: verificationCode,
+        referral_code: referralCode || undefined,
       });
       login(response.token);
       navigate('/dashboard');
@@ -136,6 +142,20 @@ export default function SignupPage() {
     <AuthLayout>
       <motion.div animate={shakeAnimation} className="relative">
         <form onSubmit={handleSubmit} className="space-y-3">
+          {referralCode && (
+            <motion.div
+              custom={-1}
+              variants={formItemVariants}
+              initial="hidden"
+              animate="visible"
+              className="border border-blueprint-navy/20 bg-blueprint-navy/5 px-3 py-2"
+            >
+              <p className="font-mono text-[10px] uppercase tracking-[0.15em] text-blueprint-navy">
+                Referral Applied: {referralCode}
+              </p>
+            </motion.div>
+          )}
+
           {/* Full Name Field */}
           <motion.div
             custom={0}

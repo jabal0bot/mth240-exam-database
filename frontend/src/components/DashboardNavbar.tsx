@@ -1,6 +1,6 @@
 import { Link, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Crown, Zap } from 'lucide-react';
+import { Crown, Infinity as InfinityIcon, Zap } from 'lucide-react';
 import { Logo } from './Logo';
 
 interface DashboardNavbarProps {
@@ -36,17 +36,19 @@ export default function DashboardNavbar({
         {/* Right side actions */}
         <div className="flex items-center gap-4">
           {/* Credits indicator - shows on all pages */}
-          {!hasUnlimited && (
-            <Link
-              to="/upgrade"
-              className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 border border-blueprint-navy/25 bg-blueprint-navy/5 hover:bg-blueprint-navy/10 transition-colors"
-            >
+          <Link
+            to="/upgrade"
+            className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 border border-blueprint-navy/25 bg-blueprint-navy/5 hover:bg-blueprint-navy/10 transition-colors"
+          >
+            {hasUnlimited ? (
+              <InfinityIcon className="w-3.5 h-3.5 text-blueprint-navy" />
+            ) : (
               <Zap className="w-3.5 h-3.5 text-blueprint-navy" />
-              <span className="font-mono text-[10px] text-blueprint-navy uppercase tracking-widest">
-                {displayCredits} cr
-              </span>
-            </Link>
-          )}
+            )}
+            <span className="font-mono text-[10px] text-blueprint-navy uppercase tracking-widest">
+              {hasUnlimited ? 'Unlimited' : `${displayCredits} cr`}
+            </span>
+          </Link>
 
           {/* Upgrade Button - Engineering Library Style */}
           {!isUpgradePage && !hasUnlimited && (

@@ -6,7 +6,7 @@ interface ProfileHeaderCardProps {
     name?: string;
     email: string;
     plan: string;
-    created_at: string;
+    created_at: string | number;
   };
   stats?: {
     midterms_generated: number;
@@ -43,16 +43,18 @@ const itemVariants = {
 };
 
 // Helper to format date
-const formatMemberSince = (dateString: string): string => {
-  try {
-    const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', {
-      month: 'short',
-      year: 'numeric',
-    });
-  } catch {
-    return 'Unknown';
-  }
+const formatMemberSince = (value: string | number): string => {
+  const rawNumber = typeof value === 'number' ? value : Number(value);
+  const parsedDate = Number.isFinite(rawNumber)
+    ? new Date(rawNumber < 1_000_000_000_000 ? rawNumber * 1000 : rawNumber)
+    : new Date(String(value));
+
+  if (Number.isNaN(parsedDate.getTime())) return 'Unknown';
+
+  return parsedDate.toLocaleDateString('en-US', {
+    month: 'short',
+    year: 'numeric',
+  });
 };
 
 // Helper to get plan display name

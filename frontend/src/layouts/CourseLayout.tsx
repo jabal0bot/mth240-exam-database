@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Outlet, Link, useParams, useLocation, useNavigate } from 'react-router-dom';
-import { Home, BarChart3, Search, Zap, ChevronLeft, User, Menu, X } from 'lucide-react';
+import { Home, BarChart3, Search, Zap, ChevronLeft, User, Menu, X, Infinity as InfinityIcon } from 'lucide-react';
 import { apiGet, ApiError, CREDITS_UPDATED_EVENT } from '../lib/api';
 import { useAuth } from '../contexts/AuthContext';
 
@@ -138,7 +138,11 @@ export default function CourseLayout() {
             to="/upgrade"
             className="flex items-center gap-2 px-3 py-2 bg-blueprint-navy/10 hover:bg-blueprint-navy/20 transition-colors"
           >
-            <Zap className="w-4 h-4 text-blueprint-navy" />
+            {plan === 'unlimited' ? (
+              <InfinityIcon className="w-4 h-4 text-blueprint-navy" />
+            ) : (
+              <Zap className="w-4 h-4 text-blueprint-navy" />
+            )}
             <span className="font-mono text-sm text-blueprint-navy">
               {plan === 'unlimited' ? 'Unlimited' : `${userCredits} credits`}
             </span>
@@ -254,7 +258,11 @@ export default function CourseLayout() {
                 onClick={() => setMobileNavOpen(false)}
                 className="flex items-center gap-2 px-3 py-2 bg-blueprint-navy/10 hover:bg-blueprint-navy/20 transition-colors"
               >
-                <Zap className="w-4 h-4 text-blueprint-navy" />
+                {plan === 'unlimited' ? (
+                  <InfinityIcon className="w-4 h-4 text-blueprint-navy" />
+                ) : (
+                  <Zap className="w-4 h-4 text-blueprint-navy" />
+                )}
                 <span className="font-mono text-sm text-blueprint-navy">
                   {plan === 'unlimited' ? 'Unlimited' : `${userCredits} credits`}
                 </span>

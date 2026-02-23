@@ -1,5 +1,6 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Zap, BookOpen, ArrowUpRight, BarChart3 } from 'lucide-react';
+import { ArrowUpRight, BarChart3, Infinity as InfinityIcon, Zap } from 'lucide-react';
+import { Logo } from './Logo';
 
 interface NavbarProps {
   credits?: number;
@@ -21,12 +22,7 @@ export default function Navbar({ credits = 0, plan = 'free', userName, showCredi
       <div className="px-4 sm:px-8 lg:px-[8vw] py-4 flex items-center justify-between">
         {/* Logo */}
         <Link to="/dashboard" className="flex items-center gap-3">
-          <span className="w-8 h-8 border border-blueprint-navy/30 bg-paper-aged flex items-center justify-center">
-            <BookOpen className="w-4 h-4 text-blueprint-navy" strokeWidth={1.5} />
-          </span>
-          <span className="font-serif font-semibold text-ink-black text-xl tracking-tight">
-            Arkived
-          </span>
+          <Logo size="sm" variant="default" />
           <span className="hidden md:inline date-stamp">v1.0</span>
         </Link>
 
@@ -47,7 +43,11 @@ export default function Navbar({ credits = 0, plan = 'free', userName, showCredi
               to="/upgrade"
               className="flex items-center gap-2 px-2.5 sm:px-3 py-2 border border-blueprint-navy/25 bg-blueprint-navy/10 hover:bg-blueprint-navy/20 transition-colors"
             >
-              <Zap className="w-3.5 h-3.5 text-blueprint-navy" />
+              {hasUnlimited ? (
+                <InfinityIcon className="w-3.5 h-3.5 text-blueprint-navy" />
+              ) : (
+                <Zap className="w-3.5 h-3.5 text-blueprint-navy" />
+              )}
               <span className="font-mono text-[11px] sm:text-xs text-blueprint-navy uppercase tracking-widest">
                 {hasUnlimited ? 'Unlimited' : `${displayCredits} credits`}
               </span>

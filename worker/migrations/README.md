@@ -19,6 +19,16 @@ Adds columns to support admin dashboard features:
 - `replied_by` (TEXT) - Admin user ID who sent the reply
 - `reply_message` (TEXT) - Content of the reply sent to user
 
+### 002_unified_questions_and_exam_id_normalization.sql
+**Date**: 2026-02-23
+**Description**: Repairs the unified questions view and normalizes legacy exam IDs.
+
+Includes:
+- Recreates `questions_unified` with schema-safe conceptual projections
+- Ensures `practice_questions` and `conceptual_questions` exist
+- Normalizes `exam_questions.exam_id` to canonical IDs derived from question IDs
+- Inserts any missing canonical `exams` rows and cleans unused legacy exam rows
+
 ## Running Migrations
 
 ### Local Development

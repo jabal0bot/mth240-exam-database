@@ -7,19 +7,112 @@ interface LogoProps {
   showTagline?: boolean;
 }
 
-const sizeClasses = {
-  sm: 'text-lg tracking-[0.3em]',
-  md: 'text-2xl tracking-[0.35em]',
-  lg: 'text-4xl tracking-[0.4em]',
-  xl: 'text-6xl tracking-[0.45em]',
-  hero: 'text-8xl md:text-9xl tracking-[0.5em]',
-};
+const sizeStyles = {
+  sm: {
+    layout: 'flex-row items-center gap-2',
+    mark: 'h-7 w-10',
+    word: 'text-sm tracking-[0.22em]',
+    underline: 'hidden',
+    tagline: 'text-[9px] mt-0.5',
+    stackAlign: 'items-start',
+  },
+  md: {
+    layout: 'flex-col items-center gap-1',
+    mark: 'h-10 w-14',
+    word: 'text-xl tracking-[0.28em]',
+    underline: 'w-16',
+    tagline: 'text-[10px] mt-1',
+    stackAlign: 'items-center',
+  },
+  lg: {
+    layout: 'flex-col items-center gap-1.5',
+    mark: 'h-14 w-20',
+    word: 'text-3xl tracking-[0.32em]',
+    underline: 'w-24',
+    tagline: 'text-xs mt-1.5',
+    stackAlign: 'items-center',
+  },
+  xl: {
+    layout: 'flex-col items-center gap-2',
+    mark: 'h-20 w-28',
+    word: 'text-5xl tracking-[0.35em]',
+    underline: 'w-32',
+    tagline: 'text-sm mt-2',
+    stackAlign: 'items-center',
+  },
+  hero: {
+    layout: 'flex-col items-center gap-3',
+    mark: 'h-24 w-36',
+    word: 'text-6xl md:text-8xl tracking-[0.36em]',
+    underline: 'w-44',
+    tagline: 'text-base md:text-lg mt-3',
+    stackAlign: 'items-center',
+  },
+} as const;
 
 const variantClasses = {
-  default: 'text-ink-black',
+  default: 'text-blueprint-navy',
   stamp: 'text-stamp-red',
   blueprint: 'text-blueprint-navy',
-};
+} as const;
+
+function BrandMark({
+  className = '',
+  animated = false,
+  style,
+}: {
+  className?: string;
+  animated?: boolean;
+  style?: React.CSSProperties;
+}) {
+  return (
+    <svg
+      viewBox="0 0 180 118"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={`${className} ${animated ? 'animate-logo-reveal' : ''}`}
+      style={style}
+      aria-hidden="true"
+    >
+      <path
+        d="M18 24Q52 14 88 38V86Q52 64 18 74V24Z"
+        stroke="currentColor"
+        strokeWidth="4.5"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M162 24Q128 14 92 38V86Q128 64 162 74V24Z"
+        stroke="currentColor"
+        strokeWidth="4.5"
+        strokeLinejoin="round"
+      />
+      <path d="M90 38V86" stroke="currentColor" strokeWidth="4.5" strokeLinecap="round" />
+      <path d="M18 74Q54 64 90 86" stroke="currentColor" strokeWidth="4.5" strokeLinecap="round" />
+      <path d="M162 74Q126 64 90 86" stroke="currentColor" strokeWidth="4.5" strokeLinecap="round" />
+
+      <path d="M34 40V67" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+      <path d="M34 58H75" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+      <path d="M34 49H75" stroke="#D9B45A" strokeWidth="2.5" strokeLinecap="round" />
+      <path
+        d="M34 55C44 60 48 34 59 42C67 48 67 61 75 54"
+        stroke="currentColor"
+        strokeWidth="3.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+
+      <rect x="102" y="36" width="42" height="36" rx="1" stroke="#D9B45A" strokeWidth="2.5" />
+      <path d="M116 36V72M130 36V72M102 48H144M102 60H144" stroke="#D9B45A" strokeWidth="2.5" />
+      <rect x="126" y="35" width="18" height="18" stroke="currentColor" strokeWidth="2.5" />
+
+      <circle cx="129" cy="63" r="19" fill="#F5F1E8" stroke="currentColor" strokeWidth="5" />
+      <path d="M143 77L160 94" stroke="currentColor" strokeWidth="7" strokeLinecap="round" />
+      <path d="M120 53C124 51 132 53 136 60" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" />
+      <path d="M113 63C113 69 116 74 121 77" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" />
+      <path d="M33 93C50 88 70 88 90 94C110 88 130 88 147 93" stroke="#D9B45A" strokeWidth="3" strokeLinecap="round" />
+    </svg>
+  );
+}
 
 export const Logo: React.FC<LogoProps> = ({
   className = '',
@@ -27,43 +120,43 @@ export const Logo: React.FC<LogoProps> = ({
   variant = 'default',
   showTagline = false,
 }) => {
+  const style = sizeStyles[size];
+
   return (
-    <div className={`inline-flex flex-col items-center ${className}`}>
-      <span
-        className={`
-          font-condensed font-bold uppercase
-          ${sizeClasses[size]}
-          ${variantClasses[variant]}
-          transition-all duration-300
-          hover:tracking-[0.55em]
-        `}
-        style={{
-          fontFamily: "'IBM Plex Sans Condensed', 'Inter', sans-serif",
-          fontWeight: 700,
-        }}
-      >
-        ARKIVED
-      </span>
-      {showTagline && (
+    <div className={`inline-flex ${style.layout} ${className}`}>
+      <BrandMark className={`${style.mark} ${variantClasses[variant]}`} />
+
+      <div className={`flex flex-col ${style.stackAlign}`}>
         <span
           className={`
-            font-serif italic text-pencil-gray
-            ${size === 'hero' ? 'text-lg md:text-xl mt-4' : ''}
-            ${size === 'xl' ? 'text-base mt-3' : ''}
-            ${size === 'lg' ? 'text-sm mt-2' : ''}
-            ${size === 'md' ? 'text-xs mt-1.5' : ''}
-            ${size === 'sm' ? 'text-[10px] mt-1' : ''}
-            tracking-wider
+            font-condensed font-bold uppercase
+            ${style.word}
+            ${variantClasses[variant]}
+            transition-all duration-300
+            hover:opacity-85
           `}
+          style={{
+            fontFamily: "'IBM Plex Sans Condensed', 'Inter', sans-serif",
+            fontWeight: 700,
+          }}
         >
-          Exam Preparation Archive
+          ARKIVED
         </span>
-      )}
+
+        {size !== 'sm' && <span className={`mt-1 h-[2px] ${style.underline} bg-gold-stamp/90`} />}
+
+        {showTagline && (
+          <span
+            className={`font-serif italic text-pencil-gray ${style.tagline}`}
+          >
+            Exam Preparation Archive
+          </span>
+        )}
+      </div>
     </div>
   );
 };
 
-// Animated version for hero sections
 export const AnimatedLogo: React.FC<Omit<LogoProps, 'size'> & { delay?: number }> = ({
   className = '',
   variant = 'default',
@@ -72,20 +165,24 @@ export const AnimatedLogo: React.FC<Omit<LogoProps, 'size'> & { delay?: number }
 }) => {
   return (
     <div className={`inline-flex flex-col items-center ${className}`}>
-      <div className="relative overflow-hidden">
+      <BrandMark
+        className={`h-20 w-28 ${variantClasses[variant]} animate-logo-reveal`}
+        animated
+        style={{ animationDelay: `${delay}ms` }}
+      />
+
+      <div className="relative mt-1 overflow-hidden">
         <span
           className={`
             font-condensed font-bold uppercase
-            text-7xl md:text-8xl lg:text-9xl
-            tracking-[0.5em]
+            text-5xl md:text-7xl
+            tracking-[0.34em]
             ${variantClasses[variant]}
             inline-block
-            animate-logo-reveal
           `}
           style={{
             fontFamily: "'IBM Plex Sans Condensed', 'Inter', sans-serif",
             fontWeight: 700,
-            animationDelay: `${delay}ms`,
           }}
         >
           {'ARKIVED'.split('').map((letter, i) => (
@@ -98,53 +195,25 @@ export const AnimatedLogo: React.FC<Omit<LogoProps, 'size'> & { delay?: number }
             </span>
           ))}
         </span>
-        {/* Architectural accent line */}
-        <div
-          className={`
-            absolute bottom-0 left-0 h-[2px] bg-current
-            ${variantClasses[variant]}
-            animate-line-draw
-          `}
-          style={{ animationDelay: `${delay + 600}ms` }}
-        />
       </div>
+
+      <div
+        className="mt-2 h-[2px] w-36 bg-gold-stamp animate-line-draw"
+        style={{ animationDelay: `${delay + 550}ms` }}
+      />
 
       {showTagline && (
         <span
-          className={`
-            font-serif italic text-pencil-gray
-            text-base md:text-lg mt-4 md:mt-6
-            tracking-[0.2em] uppercase text-xs
-            animate-fade-in
-          `}
-          style={{ animationDelay: `${delay + 800}ms` }}
+          className="mt-3 font-serif text-xs uppercase tracking-[0.2em] text-pencil-gray animate-fade-in"
+          style={{ animationDelay: `${delay + 760}ms` }}
         >
           Engineering Exam Archive
         </span>
       )}
-
-      {/* Technical drawing corner marks */}
-      <div
-        className="absolute -top-4 -left-4 w-6 h-6 border-l-2 border-t-2 border-current opacity-40"
-        style={{ animationDelay: `${delay + 1000}ms` }}
-      />
-      <div
-        className="absolute -top-4 -right-4 w-6 h-6 border-r-2 border-t-2 border-current opacity-40"
-        style={{ animationDelay: `${delay + 1000}ms` }}
-      />
-      <div
-        className="absolute -bottom-4 -left-4 w-6 h-6 border-l-2 border-b-2 border-current opacity-40"
-        style={{ animationDelay: `${delay + 1000}ms` }}
-      />
-      <div
-        className="absolute -bottom-4 -right-4 w-6 h-6 border-r-2 border-b-2 border-current opacity-40"
-        style={{ animationDelay: `${delay + 1000}ms` }}
-      />
     </div>
   );
 };
 
-// Stamp variant for cards/official marks
 export const StampLogo: React.FC<{ className?: string; rotated?: boolean }> = ({
   className = '',
   rotated = true,
@@ -160,7 +229,7 @@ export const StampLogo: React.FC<{ className?: string; rotated?: boolean }> = ({
       `}
     >
       <span
-        className="font-condensed font-bold text-stamp-red uppercase text-sm tracking-[0.4em]"
+        className="font-condensed font-bold text-stamp-red uppercase text-sm tracking-[0.35em]"
         style={{
           fontFamily: "'IBM Plex Sans Condensed', sans-serif",
           fontWeight: 700,
@@ -172,23 +241,21 @@ export const StampLogo: React.FC<{ className?: string; rotated?: boolean }> = ({
   );
 };
 
-// Blueprint variant for technical contexts
 export const BlueprintLogo: React.FC<{ className?: string; showDrawingNo?: boolean }> = ({
   className = '',
   showDrawingNo = true,
 }) => {
   return (
-    <div className={`relative ${className}`}>
-      {/* Drawing number */}
+    <div className={`relative inline-flex flex-col items-start ${className}`}>
       {showDrawingNo && (
         <div className="absolute -top-6 left-0 text-[10px] font-mono text-blueprint-navy/60 uppercase tracking-wider">
-          DWG NO. ARK-2025-001
+          DWG NO. ARK-2026-001
         </div>
       )}
 
-      {/* Main logo */}
+      <BrandMark className="h-12 w-16 text-blueprint-navy" />
       <span
-        className="font-condensed font-bold text-blueprint-navy uppercase text-2xl tracking-[0.45em]"
+        className="font-condensed font-bold text-blueprint-navy uppercase text-xl tracking-[0.35em]"
         style={{
           fontFamily: "'IBM Plex Sans Condensed', sans-serif",
           fontWeight: 700,
@@ -197,11 +264,6 @@ export const BlueprintLogo: React.FC<{ className?: string; showDrawingNo?: boole
         ARKIVED
       </span>
 
-      {/* Corner brackets */}
-      <div className="absolute -bottom-2 -left-2 w-3 h-3 border-l border-b border-blueprint-navy/40" />
-      <div className="absolute -bottom-2 -right-2 w-3 h-3 border-r border-b border-blueprint-navy/40" />
-
-      {/* Scale indicator */}
       {showDrawingNo && (
         <div className="absolute -bottom-6 right-0 text-[10px] font-mono text-blueprint-navy/60 uppercase tracking-wider">
           SCALE 1:1
