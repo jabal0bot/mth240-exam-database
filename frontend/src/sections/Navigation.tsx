@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { Menu, X, Gift } from 'lucide-react';
 import { Logo } from '../components/Logo';
 
+const PROMO_BANNER_HEIGHT_PX = 44;
+
 export default function Navigation() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -10,8 +12,8 @@ export default function Navigation() {
 
   // Promo banner for signup bonus
   const PromoBanner = () => (
-    <div className="fixed top-0 inset-x-0 z-[120] border-b border-blueprint-navy/30 bg-gradient-to-r from-blueprint-navy via-[#244a76] to-[#2d5a8f] text-paper-cream shadow-sm">
-      <div className="mx-auto flex min-h-10 max-w-[1600px] items-center justify-center gap-2 px-3 py-2 text-center">
+    <div className="fixed top-0 inset-x-0 z-[140] border-b border-blueprint-navy/30 bg-gradient-to-r from-blueprint-navy via-[#244a76] to-[#2d5a8f] text-paper-cream shadow-sm">
+      <div className="mx-auto flex h-11 max-w-[1600px] items-center justify-center gap-2 px-3 text-center">
         <Gift className="h-3.5 w-3.5 shrink-0 text-highlighter-yellow" aria-hidden="true" />
         <span className="font-condensed text-[10px] uppercase tracking-[0.16em] text-highlighter-yellow">
           First week bonus
@@ -61,11 +63,12 @@ export default function Navigation() {
     <>
       <PromoBanner />
       <nav
-      className={`fixed top-10 left-0 right-0 z-[110] transition-all duration-300 ${
+      className={`fixed left-0 right-0 z-[130] transition-all duration-300 ${
         scrolled
           ? 'bg-paper-cream/95 border-b border-pencil-gray/20 shadow-sm'
           : 'bg-paper-cream/80 backdrop-blur-sm border-b border-pencil-gray/10'
       }`}
+      style={{ top: `${PROMO_BANNER_HEIGHT_PX}px` }}
     >
       <div className="flex items-center justify-between px-6 lg:px-12 py-4">
         {/* Logo */}
@@ -169,6 +172,7 @@ export default function Navigation() {
         </div>
       )}
     </nav>
+      <div aria-hidden="true" style={{ height: `${PROMO_BANNER_HEIGHT_PX + 64}px` }} />
     </>
   );
 }

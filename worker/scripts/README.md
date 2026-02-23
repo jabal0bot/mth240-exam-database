@@ -51,7 +51,7 @@ The `watch-and-sync.py` script watches for changes:
 
 | File | Auto-Generates |
 |------|----------------|
-| `Exam database/questions database.json` | `worker/scripts/questions database-generated.sql` |
+| `Exam database/questions database - improved solutions.json` | `worker/scripts/questions database - improved solutions-generated.sql` |
 | `Exam database/patterns.json` | `worker/scripts/patterns-patterns-generated.sql` |
 
 **How it works:**
@@ -65,7 +65,7 @@ The `watch-and-sync.py` script watches for changes:
 
 ```bash
 # Generate questions SQL
-python3 worker/scripts/generate-sql-from-json.py "Exam database/questions database.json"
+python3 worker/scripts/generate-sql-from-json.py "Exam database/questions database - improved solutions.json"
 
 # Generate patterns SQL
 python3 worker/scripts/generate-sql-from-json.py "Exam database/patterns.json" --type patterns
@@ -115,7 +115,7 @@ Topic IDs:
 Output as valid JSON array.
 ```
 
-Save Gemini output to: `Exam database/questions database.json`
+Save Gemini output to: `Exam database/questions database - improved solutions.json`
 
 ---
 
@@ -139,3 +139,65 @@ Save Gemini output to: `Exam database/questions database.json`
 | `generate-sql-from-json.py` | Convert JSON → SQL (used by watcher) |
 | `watch-and-sync.py` | File watcher that auto-generates SQL |
 | `*-generated.sql` | Auto-generated SQL files (don't edit directly) |
+
+---
+
+## Launch Cleanup Reset
+
+Script: `/Users/muadhsambul/exam-prep-platform/worker/scripts/launch-clean-reset.ts`
+
+This script prepares a clean launch state by keeping only two retained Muadh accounts, forcing admin access for them, and purging user activity/logging tables.
+
+### Safety-first usage
+
+Dry-run first:
+
+```bash
+cd worker
+npx tsx ./scripts/launch-clean-reset.ts --dry-run --db=testament-db --remote
+```
+
+Execute only after reviewing dry-run output:
+
+```bash
+cd worker
+npx tsx ./scripts/launch-clean-reset.ts --execute --db=testament-db --remote
+```
+
+Manual retain override (if canonical-name matching is ambiguous):
+
+```bash
+cd worker
+npx tsx ./scripts/launch-clean-reset.ts --dry-run --retain-user-id=<USER_ID_1> --retain-user-id=<USER_ID_2>
+```
+
+### What it purges
+
+- `sessions`
+- `feature_usage`
+- `user_midterms`
+- `user_technique_mastery`
+- `credit_transactions`
+- `referrals`
+- `contact_submissions`
+- `signup_verification_codes`
+- `password_reset_tokens`
+- `password_change_codes`
+- `login_rate_limits`
+
+### What it preserves
+
+- `courses`
+- `topics`
+- `exams`
+- `exam_questions`
+- `practice_questions`
+- `conceptual_questions`
+- `question_patterns`
+- `pattern_workbench_patterns`
+
+### Built-in safeguards
+
+- Preflight D1 auth check (`SELECT 1`) before any mutation.
+- Aborts if retained users are not resolved to exactly two.
+- Prints candidate users for manual override when ambiguous.

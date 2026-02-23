@@ -8,6 +8,7 @@ interface DashboardNavbarProps {
   userEmail?: string;
   plan?: 'free' | 'starter' | 'unlimited';
   credits?: number;
+  isAdmin?: boolean;
 }
 
 export default function DashboardNavbar({
@@ -15,6 +16,7 @@ export default function DashboardNavbar({
   userEmail,
   plan = 'free',
   credits = 0,
+  isAdmin = false,
 }: DashboardNavbarProps) {
   const location = useLocation();
   const isProfilePage = location.pathname === '/profile';
@@ -38,7 +40,7 @@ export default function DashboardNavbar({
           {/* Credits indicator - shows on all pages */}
           <Link
             to="/upgrade"
-            className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 border border-blueprint-navy/25 bg-blueprint-navy/5 hover:bg-blueprint-navy/10 transition-colors"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 border border-blueprint-navy/25 bg-blueprint-navy/5 hover:bg-blueprint-navy/10 transition-colors"
           >
             {hasUnlimited ? (
               <InfinityIcon className="w-3.5 h-3.5 text-blueprint-navy" />
@@ -86,6 +88,41 @@ export default function DashboardNavbar({
                 </span>
               </Link>
             </motion.div>
+          )}
+          {!isUpgradePage && hasUnlimited && (
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: 0.3, duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+              className="relative"
+            >
+              <div
+                className="group flex items-center gap-1.5 bg-paper-aged border border-amber-600/40 px-2.5 py-1.5"
+                style={{
+                  boxShadow: '0 1px 2px rgba(217, 180, 90, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.5)',
+                }}
+                title="Unlimited active"
+              >
+                <span className="absolute -top-px -left-px w-1.5 h-1.5 border-t border-l border-amber-700/60"></span>
+                <span className="absolute -top-px -right-px w-1.5 h-1.5 border-t border-r border-amber-700/60"></span>
+                <span className="absolute -bottom-px -left-px w-1.5 h-1.5 border-b border-l border-amber-700/60"></span>
+                <span className="absolute -bottom-px -right-px w-1.5 h-1.5 border-b border-r border-amber-700/60"></span>
+
+                <InfinityIcon className="w-3.5 h-3.5 text-amber-700" />
+                <span className="font-mono text-[9px] font-bold uppercase tracking-widest text-amber-800">
+                  Infinite
+                </span>
+              </div>
+            </motion.div>
+          )}
+
+          {isAdmin && (
+            <Link
+              to="/arkived-slfg"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 border border-blueprint-navy/25 bg-paper-aged text-blueprint-navy hover:bg-blueprint-navy/5 transition-colors font-mono text-[10px] uppercase tracking-widest"
+            >
+              Admin
+            </Link>
           )}
 
           {/* Profile link */}

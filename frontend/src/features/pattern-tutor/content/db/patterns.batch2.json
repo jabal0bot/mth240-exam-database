@@ -1,35 +1,834 @@
-[
-  {
-    "id": "pattern_de_separable_grouping",
-    "name": "Separable DE via Grouping",
-    "description": "A Differential Equation that looks impossible until you factor by grouping.",
-    "canonical_form_latex": "\\frac{dy}{dx} = xy^2 + ay^2 + bx + ab = y^2(x+a) + b(x+a)",
-    "identification_signal": "Four terms on the RHS involving mixed x and y, usually with squared terms.",
-    "frequency": "Medium",
-    "strategy": {
-      "step_1": "Group the y terms and the constant terms.",
-      "step_2": "Factor out common terms to reveal a shared binomial factor (e.g., (x+3)).",
-      "step_3": "Rewrite as product (y^2+b)(x+a) and separate variables."
+{
+  "course_code": "MTH240",
+  "update_notes": "Added patterns from Winter 2016 M2 and Winter 2014 M1. Detected structural duplicate for Hidden Linear DE.",
+  "new_patterns_detected": [
+    {
+      "id": "pattern_de_separable_grouping",
+      "name": "Separable DE via Grouping",
+      "description": "A Differential Equation that looks impossible until you factor by grouping.",
+      "canonical_form_latex": "\\frac{dy}{dx} = xy^2 + ay^2 + bx + ab = y^2(x+a) + b(x+a)",
+      "identification_signal": "Four terms on the RHS involving mixed x and y, usually with squared terms.",
+      "frequency": "Medium",
+      "strategy": {
+        "step_1": "Group the y terms and the constant terms.",
+        "step_2": "Factor out common terms to reveal a shared binomial factor (e.g., (x+3)).",
+        "step_3": "Rewrite as product (y^2+b)(x+a) and separate variables."
+      },
+      "exam_references": [
+        "Winter 2016 Midterm 2, Q5"
+      ],
+      "workbench": {
+        "flow_alignment": {
+          "phase_1": {
+            "name": "Recognition",
+            "pass_threshold": "60% overall (40% spot-it + 60% quiz)",
+            "spot_it_gate_to_quiz": ">= 50%"
+          },
+          "phase_2": {
+            "name": "Strategy",
+            "pass_threshold": "All checkpoints passed"
+          },
+          "phase_3": {
+            "name": "Practice",
+            "pass_threshold": "6 correct answers required"
+          },
+          "phase_4": {
+            "name": "Mastery",
+            "pass_threshold": "Automatic after practice"
+          }
+        },
+        "phase_1_recognition": {
+          "purpose": "Learn to recognize when factor-by-grouping turns a DE into a separable product.",
+          "gating": {
+            "spot_it_min_percent_to_unlock_quiz": 50,
+            "spot_it_weight_percent": 40,
+            "quiz_weight_percent": 60,
+            "pass_min_percent": 60
+          },
+          "flashcards": [
+            {
+              "front": {
+                "type": "cue",
+                "text": "Two terms contain y^2 and share the same x-expression after factoring."
+              },
+              "back": {
+                "title": "Look for a common binomial in x",
+                "explanation": "If both the y^2-terms and the non-y terms can produce the same (x+a), you can factor by grouping."
+              }
+            },
+            {
+              "front": {
+                "type": "cue",
+                "text": "Exactly four RHS terms that can be grouped into (y^2 terms) + (non-y terms)."
+              },
+              "back": {
+                "title": "Four-term structure",
+                "explanation": "This pattern is usually a 4-term RHS that becomes (x+a)(y^2+b)."
+              }
+            },
+            {
+              "front": {
+                "type": "cue",
+                "latex": "xy^2 + ay^2 + bx + ab"
+              },
+              "back": {
+                "title": "Canonical structure",
+                "explanation": "Group as y^2(x+a) + b(x+a)."
+              }
+            },
+            {
+              "front": {
+                "type": "non_cue",
+                "text": "RHS has four terms, but the non-y pair does NOT share the same (x+a)."
+              },
+              "back": {
+                "title": "Near miss",
+                "explanation": "If the x-factor does not match in both groups, forcing the factorization will fail."
+              }
+            },
+            {
+              "front": {
+                "type": "non_cue",
+                "text": "RHS contains y (not y^2) in some terms."
+              },
+              "back": {
+                "title": "Different pattern",
+                "explanation": "If the dependence on y is not consistent (y^2 vs y), the grouping-to-separable trick often doesn’t apply."
+              }
+            }
+          ],
+          "spot_it": {
+            "instructions": "For each prompt, decide match / not-match. Then read the explanation.",
+            "items": [
+              {
+                "prompt_latex": "\\frac{dy}{dx}=xy^2+3y^2+2x+6",
+                "is_match": true,
+                "key_cue": "Both groups share (x+3).",
+                "explanation": "Group: y^2(x+3)+2(x+3)=(x+3)(y^2+2). Then it is separable."
+              },
+              {
+                "prompt_latex": "\\frac{dy}{dx}=xy^2+2y^2+5x+10",
+                "is_match": true,
+                "key_cue": "Both groups share (x+2).",
+                "explanation": "Group: y^2(x+2)+5(x+2)=(x+2)(y^2+5)."
+              },
+              {
+                "prompt_latex": "\\frac{dy}{dx}=xy^2+2y^2+5x+9",
+                "is_match": false,
+                "key_cue": "Non-y terms don’t match the x-shift.",
+                "explanation": "Non-y terms: 5x+9 do not factor as 5(x+2). The shared binomial fails."
+              },
+              {
+                "prompt_latex": "\\frac{dy}{dx}=xy^2+3y+2x+6",
+                "is_match": false,
+                "key_cue": "Mismatch in y structure.",
+                "explanation": "The y-dependence is mixed (y^2 vs y). Grouping will not create (y^2+b)."
+              },
+              {
+                "prompt_latex": "\\frac{dy}{dx}=x(y^2+2)+3(y^2+2)",
+                "is_match": true,
+                "key_cue": "Already in product form.",
+                "explanation": "Already factored: (x+3)(y^2+2)."
+              },
+              {
+                "prompt_latex": "\\frac{dy}{dx}=(x+1)(y^2-4)",
+                "is_match": true,
+                "key_cue": "Product of x-only and y-only factors.",
+                "explanation": "It is already separable after expanding or directly separating."
+              },
+              {
+                "prompt_latex": "\\frac{dy}{dx}=xy^2+ay^2+bx+ab",
+                "is_match": true,
+                "key_cue": "Exact canonical match.",
+                "explanation": "This is the canonical form. It factors to (x+a)(y^2+b)."
+              },
+              {
+                "prompt_latex": "\\frac{dy}{dx}=xy^2+ay^2+bx+a b^2",
+                "is_match": false,
+                "key_cue": "Constant term breaks grouping.",
+                "explanation": "The constant term does not match ab, so the shared factor is not (x+a)."
+              }
+            ]
+          },
+          "recognition_quiz": {
+            "instructions": "Choose the best answer. Explanations are provided after each question.",
+            "items": [
+              {
+                "question": "What is the defining move in this pattern?",
+                "choices": [
+                  "Factor by grouping to reveal a shared binomial in x",
+                  "Use an integrating factor",
+                  "Differentiate both sides",
+                  "Apply trigonometric identities"
+                ],
+                "answer_index": 0,
+                "explanation": "This pattern is about rearranging the RHS into (x+a)(y^2+b) so you can separate variables."
+              },
+              {
+                "question": "After grouping, what form are you trying to reach?",
+                "choices": [
+                  "\\frac{dy}{dx}=(x+a)(y^2+b)",
+                  "\\frac{dy}{dx}=y+P(x)",
+                  "y''+P(x)y'=0",
+                  "\\int u\\,dv=uv-\\int v\\,du"
+                ],
+                "answer_index": 0,
+                "explanation": "Once you have a product of an x-only factor and a y-only factor, separation is immediate."
+              },
+              {
+                "question": "Which quick check tells you grouping will work?",
+                "choices": [
+                  "Both grouped pairs produce the same (x+a) factor",
+                  "There are four terms",
+                  "There is a fraction",
+                  "There is a y'"
+                ],
+                "answer_index": 0,
+                "explanation": "Four terms is common, but the real check is a shared binomial factor in x."
+              }
+            ]
+          }
+        },
+        "phase_2_strategy": {
+          "purpose": "Follow the correct decision sequence to factor, separate, and integrate reliably.",
+          "steps": [
+            {
+              "title": "Group the RHS into two logical pairs",
+              "instruction": "Group the y terms and the constant terms.",
+              "why": "Grouping lets you factor a common binomial in x from both pairs.",
+              "how_to": [
+                "Put the terms containing y^2 together.",
+                "Put the remaining terms (no y) together.",
+                "Do not expand anything yet; you want to see common factors."
+              ],
+              "common_errors": [
+                "Grouping the wrong pairs of terms",
+                "Changing signs when regrouping terms"
+              ],
+              "checkpoint": {
+                "question": "Which terms should you group together first?",
+                "answer": "The y^2 terms together, and the non-y terms together.",
+                "explanation": "That is what makes the shared x-binomial visible."
+              }
+            },
+            {
+              "title": "Factor each group to reveal the shared binomial",
+              "instruction": "Factor out common terms to reveal a shared binomial factor (e.g., (x+3)).",
+              "why": "If both groups contain the same binomial (x+a), you can factor it out and create a product.",
+              "how_to": [
+                "Factor y^2 from the first group.",
+                "Factor the constant b from the second group (or the common numerical factor).",
+                "Check whether the remaining binomial is identical in both groups."
+              ],
+              "common_errors": [
+                "Factoring incorrectly (dropping terms)",
+                "Missing a negative sign when factoring"
+              ],
+              "checkpoint": {
+                "question": "What exact thing must match after factoring both groups?",
+                "answer": "The binomial in x, such as (x+a).",
+                "explanation": "If the binomial does not match, the pattern does not apply."
+              }
+            },
+            {
+              "title": "Separate variables and integrate",
+              "instruction": "Rewrite as product (y^2+b)(x+a) and separate variables.",
+              "why": "Once written as (x+a)(y^2+b), you can move all y terms to one side and all x terms to the other.",
+              "how_to": [
+                "Rewrite as dy/dx = (x+a)(y^2+b).",
+                "Divide by (y^2+b): dy/(y^2+b) = (x+a) dx.",
+                "Integrate both sides and include a constant of integration.",
+                "Optionally solve for y if requested."
+              ],
+              "common_errors": [
+                "Forgetting the constant of integration",
+                "Dividing by y^2+b without noting it cannot be zero"
+              ],
+              "checkpoint": {
+                "question": "What is the separated form?",
+                "answer": "\\frac{dy}{y^2+b}=(x+a)\\,dx",
+                "explanation": "That is the standard separation step after factoring."
+              }
+            }
+          ]
+        },
+        "phase_3_practice": {
+          "purpose": "Practice full solutions until the method is automatic and error-free.",
+          "pass_rule": {
+            "correct_required": 6,
+            "unlock_progressive": true
+          },
+          "difficulty_order": [
+            "Easy",
+            "Medium",
+            "Hard",
+            "Tricky",
+            "Exam-Style"
+          ],
+          "problem_cards": [
+            {
+              "id": "de_group_01",
+              "difficulty": "Easy",
+              "source": "generated_study_material",
+              "task": "Factor by grouping, separate variables, and solve for y.",
+              "prompt_latex": "\\frac{dy}{dx}=xy^2+2y^2+3x+6",
+              "solution": {
+                "steps": [
+                  "Group: (xy^2+2y^2) + (3x+6).",
+                  "Factor each group: y^2(x+2) + 3(x+2).",
+                  "Factor the shared binomial: (x+2)(y^2+3).",
+                  "Separate: \\frac{dy}{y^2+3}=(x+2)\\,dx.",
+                  "Integrate: \\int \\frac{dy}{y^2+3}=\\int (x+2)\\,dx.",
+                  "Left: \\frac{1}{\\sqrt{3}}\\arctan\\!\\left(\\frac{y}{\\sqrt{3}}\\right). Right: \\frac{x^2}{2}+2x+C.",
+                  "Final: \\arctan\\!\\left(\\frac{y}{\\sqrt{3}}\\right)=\\sqrt{3}\\left(\\frac{x^2}{2}+2x+C\\right).",
+                  "Optional solve: y=\\sqrt{3}\\tan\\!\\Big(\\sqrt{3}\\big(\\frac{x^2}{2}+2x+C\\big)\\Big)."
+                ],
+                "final_answer_latex": "\\arctan\\!\\left(\\frac{y}{\\sqrt{3}}\\right)=\\sqrt{3}\\left(\\frac{x^2}{2}+2x+C\\right)",
+                "verification": "Differentiate your implicit solution to confirm it satisfies dy/dx=(x+2)(y^2+3)."
+              }
+            },
+            {
+              "id": "de_group_02",
+              "difficulty": "Easy",
+              "source": "generated_study_material",
+              "task": "Factor by grouping and separate variables (you may leave y implicit).",
+              "prompt_latex": "\\frac{dy}{dx}=xy^2+5y^2+4x+20",
+              "solution": {
+                "steps": [
+                  "Group: (xy^2+5y^2)+(4x+20).",
+                  "Factor: y^2(x+5)+4(x+5)=(x+5)(y^2+4).",
+                  "Separate: \\frac{dy}{y^2+4}=(x+5)\\,dx.",
+                  "Integrate: \\frac{1}{2}\\arctan\\!\\left(\\frac{y}{2}\\right)=\\frac{x^2}{2}+5x+C.",
+                  "Final (implicit): \\arctan\\!\\left(\\frac{y}{2}\\right)=x^2+10x+C."
+                ],
+                "final_answer_latex": "\\arctan\\!\\left(\\frac{y}{2}\\right)=x^2+10x+C",
+                "verification": "Differentiate implicitly and simplify to recover dy/dx=(x+5)(y^2+4)."
+              }
+            },
+            {
+              "id": "de_group_03",
+              "difficulty": "Medium",
+              "source": "generated_study_material",
+              "task": "Solve the separable DE (hint: it factors into (x-3)(y^2+2)).",
+              "prompt_latex": "\\frac{dy}{dx}=xy^2-3y^2+2x-6",
+              "solution": {
+                "steps": [
+                  "Group: (xy^2-3y^2) + (2x-6).",
+                  "Factor: y^2(x-3)+2(x-3)=(x-3)(y^2+2).",
+                  "Separate: \\frac{dy}{y^2+2}=(x-3)\\,dx.",
+                  "Integrate: \\frac{1}{\\sqrt{2}}\\arctan\\!\\left(\\frac{y}{\\sqrt{2}}\\right)=\\frac{x^2}{2}-3x+C.",
+                  "Final: \\arctan\\!\\left(\\frac{y}{\\sqrt{2}}\\right)=\\sqrt{2}\\left(\\frac{x^2}{2}-3x+C\\right)."
+                ],
+                "final_answer_latex": "\\arctan\\!\\left(\\frac{y}{\\sqrt{2}}\\right)=\\sqrt{2}\\left(\\frac{x^2}{2}-3x+C\\right)",
+                "verification": "Differentiate the implicit relation; use d/dx[arctan(y/√2)]=(y'/(y^2+2))."
+              }
+            },
+            {
+              "id": "de_group_04",
+              "difficulty": "Medium",
+              "source": "generated_study_material",
+              "task": "Solve the IVP.",
+              "prompt_latex": "\\frac{dy}{dx}=xy^2+4y^2-3x-12,\\quad y(0)=1",
+              "solution": {
+                "steps": [
+                  "Group: (xy^2+4y^2)+(-3x-12).",
+                  "Factor: y^2(x+4)-3(x+4)=(x+4)(y^2-3).",
+                  "Separate: \\frac{dy}{y^2-3}=(x+4)\\,dx.",
+                  "Integrate: \\int\\frac{dy}{y^2-3}=\\int (x+4)\\,dx.",
+                  "Use \\int \\frac{dy}{y^2-a^2}=\\frac{1}{2a}\\ln\\left|\\frac{y-a}{y+a}\\right|.",
+                  "Here a=\\sqrt{3}: \\frac{1}{2\\sqrt{3}}\\ln\\left|\\frac{y-\\sqrt{3}}{y+\\sqrt{3}}\\right|=\\frac{x^2}{2}+4x+C.",
+                  "Apply y(0)=1 to find C:",
+                  "\\frac{1}{2\\sqrt{3}}\\ln\\left|\\frac{1-\\sqrt{3}}{1+\\sqrt{3}}\\right|=C.",
+                  "Final (implicit):",
+                  "\\frac{1}{2\\sqrt{3}}\\ln\\left|\\frac{y-\\sqrt{3}}{y+\\sqrt{3}}\\right|=\\frac{x^2}{2}+4x+\\frac{1}{2\\sqrt{3}}\\ln\\left|\\frac{1-\\sqrt{3}}{1+\\sqrt{3}}\\right|."
+                ],
+                "final_answer_latex": "\\frac{1}{2\\sqrt{3}}\\ln\\left|\\frac{y-\\sqrt{3}}{y+\\sqrt{3}}\\right|=\\frac{x^2}{2}+4x+\\frac{1}{2\\sqrt{3}}\\ln\\left|\\frac{1-\\sqrt{3}}{1+\\sqrt{3}}\\right|",
+                "verification": "Differentiate and simplify to confirm dy/dx=(x+4)(y^2-3)."
+              }
+            },
+            {
+              "id": "de_group_05",
+              "difficulty": "Hard",
+              "source": "generated_study_material",
+              "task": "Solve in general form (in terms of a and b).",
+              "prompt_latex": "\\frac{dy}{dx}=xy^2+ay^2+bx+ab",
+              "solution": {
+                "steps": [
+                  "Group: (xy^2+ay^2) + (bx+ab).",
+                  "Factor each group: y^2(x+a)+b(x+a).",
+                  "Factor shared binomial: (x+a)(y^2+b).",
+                  "Separate: \\frac{dy}{y^2+b}=(x+a)\\,dx.",
+                  "Integrate RHS: \\int (x+a)\\,dx=\\frac{x^2}{2}+ax+C.",
+                  "Integrate LHS depends on sign of b:",
+                  "If b>0: \\int \\frac{dy}{y^2+b}=\\frac{1}{\\sqrt{b}}\\arctan\\!\\left(\\frac{y}{\\sqrt{b}}\\right).",
+                  "If b<0: write b=-a^2 and use \\int \\frac{dy}{y^2-a^2}=\\frac{1}{2a}\\ln\\left|\\frac{y-a}{y+a}\\right|."
+                ],
+                "final_answer_latex": "\\int \\frac{dy}{y^2+b}=\\frac{x^2}{2}+ax+C",
+                "verification": "Check by differentiating the implicit relationship and recovering dy/dx=(x+a)(y^2+b)."
+              }
+            },
+            {
+              "id": "de_group_06",
+              "difficulty": "Tricky",
+              "source": "generated_study_material",
+              "task": "Decide whether the grouping-to-separable pattern applies. If not, explain why.",
+              "prompt_latex": "\\frac{dy}{dx}=xy^2+2y^2+3x+5",
+              "solution": {
+                "steps": [
+                  "Try grouping: (xy^2+2y^2)+(3x+5)=y^2(x+2)+(3x+5).",
+                  "For the pattern to apply, the second group must factor as 3(x+2)=3x+6.",
+                  "But 3x+5 is not 3x+6, so there is no shared (x+2).",
+                  "Conclusion: this is a near miss; do not force the pattern."
+                ],
+                "final_answer_latex": "\\text{Pattern does not apply (no shared binomial after grouping).}",
+                "verification": "A quick check is to factor each group and see whether the same (x+a) appears in both."
+              }
+            }
+          ]
+        },
+        "phase_4_mastery": {
+          "unlock": "Automatically awarded after the Practice pass rule is met.",
+          "mastery_stamp": {
+            "title": "Pattern Mastered",
+            "pattern_id": "pattern_de_separable_grouping"
+          },
+          "what_mastery_means": [
+            "You can recognize the grouping structure quickly.",
+            "You can factor to (x+a)(y^2+b) without sign errors.",
+            "You can separate and integrate with the correct antiderivative form."
+          ],
+          "stats_shown_to_student": [
+            "recognition_score_percent",
+            "strategy_checkpoint_pass_rate",
+            "practice_correct_count",
+            "time_spent_seconds"
+          ]
+        },
+        "generated_content_notice": "Practice problems and solutions in the workbench are generated study material designed to match the pattern. They are not claimed to be past exam questions."
+      }
     },
-    "exam_references": [
-      "Winter 2016 Midterm 2, Q5"
-    ]
-  },
-  {
-    "id": "pattern_ibp_half_angle",
-    "name": "Half-Angle Integration by Parts",
-    "description": "An integral of x multiplied by sin^2 or cos^2, requiring a double-angle identity before IBP.",
-    "canonical_form_latex": "\\int x \\sin^2(ax) \\, dx",
-    "identification_signal": "Polynomial x times an even power of sine or cosine.",
-    "frequency": "Medium",
-    "strategy": {
-      "step_1": "Apply identity: \\sin^2(ax) = \\frac{1-\\cos(2ax)}{2}.",
-      "step_2": "Split into two integrals: \\int x/2 and \\int (x/2)\\cos(2ax).",
-      "step_3": "Integrate the first term directly (Power Rule).",
-      "step_4": "Use IBP on the second term."
+    {
+      "id": "pattern_ibp_half_angle",
+      "name": "Half-Angle Integration by Parts",
+      "description": "An integral of x multiplied by sin^2 or cos^2, requiring a double-angle identity before IBP.",
+      "canonical_form_latex": "\\int x \\sin^2(ax) \\, dx",
+      "identification_signal": "Polynomial x times an even power of sine or cosine.",
+      "frequency": "Medium",
+      "strategy": {
+        "step_1": "Apply identity: \\sin^2(ax) = \\frac{1-\\cos(2ax)}{2}.",
+        "step_2": "Split into two integrals: \\int x/2 and \\int (x/2)\\cos(2ax).",
+        "step_3": "Integrate the first term directly (Power Rule).",
+        "step_4": "Use IBP on the second term."
+      },
+      "exam_references": [
+        "Winter 2014 Midterm 1, Q3"
+      ],
+      "workbench": {
+        "flow_alignment": {
+          "phase_1": {
+            "name": "Recognition",
+            "pass_threshold": "60% overall (40% spot-it + 60% quiz)",
+            "spot_it_gate_to_quiz": ">= 50%"
+          },
+          "phase_2": {
+            "name": "Strategy",
+            "pass_threshold": "All checkpoints passed"
+          },
+          "phase_3": {
+            "name": "Practice",
+            "pass_threshold": "6 correct answers required"
+          },
+          "phase_4": {
+            "name": "Mastery",
+            "pass_threshold": "Automatic after practice"
+          }
+        },
+        "phase_1_recognition": {
+          "purpose": "Recognize when a squared trig term should be rewritten before applying Integration by Parts.",
+          "gating": {
+            "spot_it_min_percent_to_unlock_quiz": 50,
+            "spot_it_weight_percent": 40,
+            "quiz_weight_percent": 60,
+            "pass_min_percent": 60
+          },
+          "flashcards": [
+            {
+              "front": {
+                "type": "cue",
+                "text": "An x (or polynomial) multiplying sin^2(ax) or cos^2(ax)."
+              },
+              "back": {
+                "title": "Product: polynomial × even-power trig",
+                "explanation": "The even power signals a half-angle identity before Integration by Parts."
+              }
+            },
+            {
+              "front": {
+                "type": "cue",
+                "latex": "\\int x\\sin^2(ax)\\,dx"
+              },
+              "back": {
+                "title": "Canonical structure",
+                "explanation": "Rewrite \\sin^2(ax)=\\frac{1-\\cos(2ax)}{2} to split the integral."
+              }
+            },
+            {
+              "front": {
+                "type": "cue",
+                "latex": "\\sin^2(ax)=\\frac{1-\\cos(2ax)}{2}"
+              },
+              "back": {
+                "title": "Key identity",
+                "explanation": "This identity turns the integral into a simple polynomial integral plus an IBP-friendly trig product."
+              }
+            },
+            {
+              "front": {
+                "type": "non_cue",
+                "text": "Integral is sin(ax) or cos(ax) (no square)."
+              },
+              "back": {
+                "title": "Too simple",
+                "explanation": "Without an even power, you usually do a basic substitution, not half-angle then IBP."
+              }
+            },
+            {
+              "front": {
+                "type": "non_cue",
+                "text": "Integral is sin^m(ax)cos^n(ax) with large m,n."
+              },
+              "back": {
+                "title": "Different trig pattern",
+                "explanation": "Those are typically handled by trig-power strategies (parity rules), not x·sin^2(ax)."
+              }
+            }
+          ],
+          "spot_it": {
+            "instructions": "Decide match / not-match. Then read the explanation.",
+            "items": [
+              {
+                "prompt_latex": "\\int x\\sin^2(3x)\\,dx",
+                "is_match": true,
+                "key_cue": "x·sin^2(ax)",
+                "explanation": "Even power trig with a polynomial factor. Use half-angle identity then split; IBP on the cos term."
+              },
+              {
+                "prompt_latex": "\\int x\\cos^2(2x)\\,dx",
+                "is_match": true,
+                "key_cue": "x·cos^2(ax)",
+                "explanation": "Same pattern with cos^2. Use cos^2(ax)=(1+cos(2ax))/2, then IBP on x cos(2ax)."
+              },
+              {
+                "prompt_latex": "\\int x\\sin(3x)\\,dx",
+                "is_match": false,
+                "key_cue": "Missing even power trig.",
+                "explanation": "No square. This is direct IBP without half-angle identity."
+              },
+              {
+                "prompt_latex": "\\int \\sin^2(3x)\\,dx",
+                "is_match": false,
+                "key_cue": "No polynomial multiplier.",
+                "explanation": "No polynomial factor. You can use the identity, but the specific 'half-angle then IBP' pattern is not needed."
+              },
+              {
+                "prompt_latex": "\\int x^2\\sin^2(x)\\,dx",
+                "is_match": true,
+                "key_cue": "Polynomial × sin^2.",
+                "explanation": "Still polynomial × sin^2. Half-angle identity first; IBP will be needed (possibly twice)."
+              }
+            ]
+          },
+          "recognition_quiz": {
+            "instructions": "Choose the best answer. Explanations appear after each question.",
+            "items": [
+              {
+                "question": "Why do we use a half-angle identity first?",
+                "choices": [
+                  "It removes the square and creates a term like x·cos(2ax) that is ideal for IBP",
+                  "It always makes trig integrals disappear",
+                  "It turns every integral into a p-test",
+                  "It avoids constants of integration"
+                ],
+                "answer_index": 0,
+                "explanation": "Half-angle identities convert sin^2 or cos^2 into a constant term plus a single cosine term."
+              },
+              {
+                "question": "After rewriting sin^2(ax), what do you typically do next?",
+                "choices": [
+                  "Split the integral into two pieces",
+                  "Differentiate both sides",
+                  "Multiply everything out into a single fraction",
+                  "Choose u=x^2 immediately"
+                ],
+                "answer_index": 0,
+                "explanation": "Splitting isolates the easy polynomial integral from the IBP integral."
+              }
+            ]
+          }
+        },
+        "phase_2_strategy": {
+          "purpose": "Follow the correct sequence: identity → split → power rule → IBP.",
+          "steps": [
+            {
+              "title": "Rewrite the squared trig using a half-angle identity",
+              "instruction": "Apply identity: \\sin^2(ax) = \\frac{1-\\cos(2ax)}{2}.",
+              "why": "This removes the square so the integral becomes a sum of simpler integrals.",
+              "how_to": [
+                "For sine: \\sin^2(ax)=\\frac{1-\\cos(2ax)}{2}.",
+                "For cosine: \\cos^2(ax)=\\frac{1+\\cos(2ax)}{2}."
+              ],
+              "common_errors": [
+                "Using the wrong sign (mixing sine and cosine identities)",
+                "Forgetting the factor of 1/2"
+              ],
+              "checkpoint": {
+                "question": "What identity should you use for sin^2(ax)?",
+                "answer": "\\sin^2(ax)=\\frac{1-\\cos(2ax)}{2}",
+                "explanation": "That is the standard half-angle identity for sine squared."
+              }
+            },
+            {
+              "title": "Split into two integrals",
+              "instruction": "Split into two integrals: \\int x/2 and \\int (x/2)\\cos(2ax).",
+              "why": "Once expanded, one integral is purely polynomial and the other is polynomial × cosine, which is IBP-friendly.",
+              "how_to": [
+                "Distribute the 1/2 carefully.",
+                "Write the result as (1/2)∫x dx ± (1/2)∫x cos(2ax) dx."
+              ],
+              "common_errors": [
+                "Dropping the 1/2 factor on one term",
+                "Forgetting the sign on the cosine term"
+              ],
+              "checkpoint": {
+                "question": "Why do we split?",
+                "answer": "So we can do the polynomial part directly and use IBP only on the trig-product part.",
+                "explanation": "Splitting isolates the different techniques."
+              }
+            },
+            {
+              "title": "Integrate the polynomial piece directly",
+              "instruction": "Integrate the first term directly (Power Rule).",
+              "why": "This part is a standard power-rule integral and should be quick and error-free.",
+              "how_to": [
+                "(1/2)\\int x\\,dx = \\frac{x^2}{4}.",
+                "Keep the constant factor outside while integrating."
+              ],
+              "common_errors": [
+                "Integrating x as ln x",
+                "Forgetting the constant factor"
+              ],
+              "checkpoint": {
+                "question": "What is (1/2)∫x dx?",
+                "answer": "\\frac{x^2}{4}",
+                "explanation": "Use the power rule: ∫x dx = x^2/2, then multiply by 1/2."
+              }
+            },
+            {
+              "title": "Use Integration by Parts on the trig-product piece",
+              "instruction": "Use IBP on the second term.",
+              "why": "IBP is the standard tool for polynomial × trig products.",
+              "how_to": [
+                "Let u = x so du = dx.",
+                "Let dv = \\cos(2ax)\\,dx so v=\\frac{1}{2a}\\sin(2ax).",
+                "Then \\int x\\cos(2ax)\\,dx = \\frac{x}{2a}\\sin(2ax) + \\frac{1}{(2a)^2}\\cos(2ax) + C."
+              ],
+              "common_errors": [
+                "Forgetting the minus sign in IBP",
+                "Incorrect antiderivative of cos(2ax)"
+              ],
+              "checkpoint": {
+                "question": "If dv=cos(2ax)dx, what is v?",
+                "answer": "\\frac{1}{2a}\\sin(2ax)",
+                "explanation": "Because ∫cos(kx)dx = (1/k)sin(kx)."
+              }
+            }
+          ]
+        },
+        "phase_3_practice": {
+          "purpose": "Build speed and accuracy on half-angle + IBP integrals.",
+          "pass_rule": {
+            "correct_required": 6,
+            "unlock_progressive": true
+          },
+          "difficulty_order": [
+            "Easy",
+            "Medium",
+            "Hard",
+            "Tricky",
+            "Exam-Style"
+          ],
+          "problem_cards": [
+            {
+              "id": "ibp_ha_01",
+              "difficulty": "Easy",
+              "source": "generated_study_material",
+              "task": "Compute the integral.",
+              "prompt_latex": "\\int x\\sin^2(3x)\\,dx",
+              "solution": {
+                "steps": [
+                  "Use \\sin^2(3x)=\\frac{1-\\cos(6x)}{2}.",
+                  "I=\\frac{1}{2}\\int x\\,dx-\\frac{1}{2}\\int x\\cos(6x)\\,dx.",
+                  "\\frac{1}{2}\\int x\\,dx=\\frac{x^2}{4}.",
+                  "For J=\\int x\\cos(6x)\\,dx: let u=x, dv=\\cos(6x)\\,dx.",
+                  "Then v=\\frac{1}{6}\\sin(6x), so J=\\frac{x}{6}\\sin(6x)-\\int \\frac{1}{6}\\sin(6x)\\,dx.",
+                  "\\int \\sin(6x)\\,dx=-\\frac{1}{6}\\cos(6x), so J=\\frac{x}{6}\\sin(6x)+\\frac{1}{36}\\cos(6x).",
+                  "I=\\frac{x^2}{4}-\\frac{1}{2}\\left(\\frac{x}{6}\\sin(6x)+\\frac{1}{36}\\cos(6x)\\right)+C."
+                ],
+                "final_answer_latex": "\\frac{x^2}{4}-\\frac{x}{12}\\sin(6x)-\\frac{1}{72}\\cos(6x)+C",
+                "verification": "Differentiate your final answer and simplify to recover x·sin^2(3x)."
+              }
+            },
+            {
+              "id": "ibp_ha_02",
+              "difficulty": "Easy",
+              "source": "generated_study_material",
+              "task": "Compute the integral.",
+              "prompt_latex": "\\int x\\cos^2(2x)\\,dx",
+              "solution": {
+                "steps": [
+                  "Use \\cos^2(2x)=\\frac{1+\\cos(4x)}{2}.",
+                  "I=\\frac{1}{2}\\int x\\,dx+\\frac{1}{2}\\int x\\cos(4x)\\,dx.",
+                  "\\frac{1}{2}\\int x\\,dx=\\frac{x^2}{4}.",
+                  "For J=\\int x\\cos(4x)\\,dx: u=x, dv=\\cos(4x)\\,dx, v=\\frac{1}{4}\\sin(4x).",
+                  "J=\\frac{x}{4}\\sin(4x)-\\int \\frac{1}{4}\\sin(4x)\\,dx=\\frac{x}{4}\\sin(4x)+\\frac{1}{16}\\cos(4x).",
+                  "I=\\frac{x^2}{4}+\\frac{1}{2}\\left(\\frac{x}{4}\\sin(4x)+\\frac{1}{16}\\cos(4x)\\right)+C."
+                ],
+                "final_answer_latex": "\\frac{x^2}{4}+\\frac{x}{8}\\sin(4x)+\\frac{1}{32}\\cos(4x)+C",
+                "verification": "Differentiate to check you get x·cos^2(2x)."
+              }
+            },
+            {
+              "id": "ibp_ha_03",
+              "difficulty": "Medium",
+              "source": "generated_study_material",
+              "task": "Find a general formula in terms of a.",
+              "prompt_latex": "\\int x\\sin^2(ax)\\,dx\\quad (a\\ne 0)",
+              "solution": {
+                "steps": [
+                  "\\sin^2(ax)=\\frac{1-\\cos(2ax)}{2}.",
+                  "I=\\frac{1}{2}\\int x\\,dx-\\frac{1}{2}\\int x\\cos(2ax)\\,dx.",
+                  "\\frac{1}{2}\\int x\\,dx=\\frac{x^2}{4}.",
+                  "For J=\\int x\\cos(2ax)\\,dx: u=x, dv=\\cos(2ax)\\,dx, v=\\frac{1}{2a}\\sin(2ax).",
+                  "J=\\frac{x}{2a}\\sin(2ax)-\\int \\frac{1}{2a}\\sin(2ax)\\,dx.",
+                  "\\int \\sin(2ax)\\,dx=-\\frac{1}{2a}\\cos(2ax), so J=\\frac{x}{2a}\\sin(2ax)+\\frac{1}{4a^2}\\cos(2ax).",
+                  "I=\\frac{x^2}{4}-\\frac{1}{2}\\left(\\frac{x}{2a}\\sin(2ax)+\\frac{1}{4a^2}\\cos(2ax)\\right)+C."
+                ],
+                "final_answer_latex": "\\frac{x^2}{4}-\\frac{x}{4a}\\sin(2ax)-\\frac{1}{8a^2}\\cos(2ax)+C",
+                "verification": "Differentiate and use trig identities to confirm."
+              }
+            },
+            {
+              "id": "ibp_ha_04",
+              "difficulty": "Hard",
+              "source": "generated_study_material",
+              "task": "Compute the integral (you will need half-angle plus IBP twice).",
+              "prompt_latex": "\\int x^2\\sin^2(x)\\,dx",
+              "solution": {
+                "steps": [
+                  "\\sin^2(x)=\\frac{1-\\cos(2x)}{2}. So I=\\frac{1}{2}\\int x^2\\,dx-\\frac{1}{2}\\int x^2\\cos(2x)\\,dx.",
+                  "\\frac{1}{2}\\int x^2 dx=\\frac{x^3}{6}.",
+                  "For J=∫ x^2 cos(2x) dx, use IBP with u=x^2, dv=cos(2x)dx.",
+                  "Then du=2x dx and v=\\frac{1}{2}\\sin(2x). So J=\\frac{x^2}{2}\\sin(2x)-\\int x\\sin(2x)\\,dx.",
+                  "For K=∫ x sin(2x) dx, use IBP again: u=x, dv=sin(2x)dx.",
+                  "Then v=-\\frac{1}{2}\\cos(2x), so K=-\\frac{x}{2}\\cos(2x)+\\frac{1}{2}\\int \\cos(2x)\\,dx.",
+                  "\\int \\cos(2x)dx=\\frac{1}{2}\\sin(2x). So K=-\\frac{x}{2}\\cos(2x)+\\frac{1}{4}\\sin(2x).",
+                  "Thus J=\\frac{x^2}{2}\\sin(2x)-K=\\frac{x^2}{2}\\sin(2x)+\\frac{x}{2}\\cos(2x)-\\frac{1}{4}\\sin(2x).",
+                  "I=\\frac{x^3}{6}-\\frac{1}{2}J+C."
+                ],
+                "final_answer_latex": "\\frac{x^3}{6}-\\frac{x^2}{4}\\sin(2x)-\\frac{x}{4}\\cos(2x)+\\frac{1}{8}\\sin(2x)+C",
+                "verification": "Differentiate to confirm the integrand x^2 sin^2(x)."
+              }
+            },
+            {
+              "id": "ibp_ha_05",
+              "difficulty": "Tricky",
+              "source": "generated_study_material",
+              "task": "Decide whether the half-angle-then-IBP pattern applies.",
+              "prompt_latex": "\\int x\\sin(2x)\\,dx",
+              "solution": {
+                "steps": [
+                  "There is no squared trig term, so the half-angle identity is unnecessary.",
+                  "This is a standard polynomial × trig IBP problem: choose u=x, dv=sin(2x)dx.",
+                  "Conclusion: pattern does not apply; use regular IBP instead."
+                ],
+                "final_answer_latex": "\\text{Pattern does not apply (no }\\sin^2\\text{ or }\\cos^2\\text{ term).}",
+                "verification": "Check the integrand: half-angle identities are triggered by sin^2 or cos^2."
+              }
+            }
+          ]
+        },
+        "phase_4_mastery": {
+          "unlock": "Automatically awarded after the Practice pass rule is met.",
+          "mastery_stamp": {
+            "title": "Half-Angle + IBP Mastered",
+            "pattern_id": "pattern_ibp_half_angle"
+          },
+          "what_mastery_means": [
+            "You rewrite sin^2/cos^2 correctly every time.",
+            "You split the integral cleanly and keep constants/factors consistent.",
+            "You execute IBP on x·cos(2ax) without sign or constant mistakes."
+          ],
+          "stats_shown_to_student": [
+            "recognition_score_percent",
+            "strategy_checkpoint_pass_rate",
+            "practice_correct_count",
+            "time_spent_seconds"
+          ]
+        },
+        "generated_content_notice": "Practice problems and solutions in the workbench are generated study material designed to match the pattern. They are not claimed to be past exam questions."
+      }
+    }
+  ],
+  "duplicates_and_twins": [
+    {
+      "id": "twin_hidden_linear_de_trig",
+      "type": "structural_twin",
+      "question_variant_1": "xy' = y + x^2 \\cos x (Winter 2016 M2, Q6)",
+      "question_variant_2": "xy' = y + x^2 \\sin x (Summer 2025, Q3)",
+      "significance": "The professor loves this exact structure: xy' - y = x^2 * Trig. The solution method is identical (divide by x, I(x) = 1/x).",
+      "action_item": "Create a practice set toggling between sin/cos to test robustness.",
+      "workbench_drill_plan": {
+        "use_in_phase_1_spot_it": [
+          {
+            "prompt": "xy' = y + x^2 \\cos x (Winter 2016 M2, Q6)",
+            "label": "match",
+            "note": "Variant A"
+          },
+          {
+            "prompt": "xy' = y + x^2 \\sin x (Summer 2025, Q3)",
+            "label": "match",
+            "note": "Variant B"
+          }
+        ],
+        "use_in_phase_2_strategy": "Students should confirm the same rearrangement step applies to both variants before solving.",
+        "use_in_phase_3_practice": "Assign one practice attempt for each variant family; correctness requires the same method plus a verification step.",
+        "student_check": "After solving, substitute the solution back into the original DE to confirm it satisfies the equation."
+      }
     },
-    "exam_references": [
-      "Winter 2014 Midterm 1, Q3"
-    ]
-  }
-]
+    {
+      "id": "dup_pfd_form_massive",
+      "type": "structural_twin",
+      "question_variant_1": "\\frac{x^3-x+2}{x^6-x^2} (Winter 2014 M1, Q2)",
+      "question_variant_2": "\\frac{4x^2...}{(x+1)(x^2-1)^2...} (Spring 2024, Q4)",
+      "significance": "Reconfirms that 'Form Only' PFD questions rely on factoring denominators with x^2(x^4-1) or similar high-degree polynomials.",
+      "action_item": "Ensure students can factor x^6 - x^2 completely.",
+      "workbench_drill_plan": {
+        "use_in_phase_1_spot_it": [
+          {
+            "prompt": "\\frac{x^3-x+2}{x^6-x^2} (Winter 2014 M1, Q2)",
+            "label": "match",
+            "note": "Variant A"
+          },
+          {
+            "prompt": "\\frac{4x^2...}{(x+1)(x^2-1)^2...} (Spring 2024, Q4)",
+            "label": "match",
+            "note": "Variant B"
+          }
+        ],
+        "use_in_phase_2_strategy": "Students should confirm the same rearrangement step applies to both variants before solving.",
+        "use_in_phase_3_practice": "Assign one practice attempt for each variant family; correctness requires the same method plus a verification step.",
+        "student_check": "After solving, substitute the solution back into the original DE to confirm it satisfies the equation."
+      }
+    }
+  ]
+}

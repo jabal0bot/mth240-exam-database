@@ -31,6 +31,7 @@ interface UserResponse {
   readonly plan: 'free' | 'starter' | 'unlimited';
   readonly credits: number;
   readonly created_at: string;
+  readonly is_admin?: boolean;
 }
 
 interface UserStats {
@@ -454,13 +455,9 @@ export default function DashboardPage() {
   const [activities, setActivities] = useState<ActivityItem[]>([]);
   const [lastTopic, setLastTopic] = useState<{ id: string; name: string; sectionNum: string } | null>(null);
   const [referralCode, setReferralCode] = useState<string | null>(null);
+  const [referralLink, setReferralLink] = useState('');
   const [referralStats, setReferralStats] = useState<{ count: number; totalCredits: number }>({ count: 0, totalCredits: 0 });
   const [copiedCode, setCopiedCode] = useState(false);
-  const referralLink = useMemo(() => {
-    if (!referralCode) return '';
-    if (typeof window === 'undefined') return `/signup?ref=${referralCode}`;
-    return `${window.location.origin}/signup?ref=${encodeURIComponent(referralCode)}`;
-  }, [referralCode]);
 
   // Load todos from localStorage on mount
   useEffect(() => {
@@ -549,7 +546,7 @@ export default function DashboardPage() {
         apiGet<{ user: UserResponse }>('/api/auth/me'),
         apiGet<UserStats>('/api/user/stats'),
         apiGet<{ techniques: TechniqueRecord[] }>('/api/user/technique-mastery'),
-        apiGet<{ referral_code: string; referrals_count: number; total_credits_earned: number }>('/api/user/referral-code').catch(() => ({ referral_code: '', referrals_count: 0, total_credits_earned: 0 })),
+        apiGet<{ referral_code: string; referral_link?: string; referrals_count: number; total_credits_earned: number }>('/api/user/referral-code').catch(() => ({ referral_code: '', referral_link: '', referrals_count: 0, total_credits_earned: 0 })),
       ]);
 
       let topicCount = 0;
@@ -599,6 +596,8 @@ export default function DashboardPage() {
       // Set referral info
       if (referralResult.status === 'fulfilled' && referralResult.value.referral_code) {
         setReferralCode(referralResult.value.referral_code);
+        const fallbackLink = `${window.location.origin}/signup?ref=${encodeURIComponent(referralResult.value.referral_code)}`;
+        setReferralLink(referralResult.value.referral_link || fallbackLink);
         setReferralStats({
           count: referralResult.value.referrals_count,
           totalCredits: referralResult.value.total_credits_earned,
@@ -734,6 +733,7 @@ export default function DashboardPage() {
         userEmail={state.user?.email}
         plan={state.user?.plan}
         credits={state.user?.credits}
+        isAdmin={Boolean(state.user?.is_admin)}
       />
 
       <main className="flex-grow max-w-7xl mx-auto w-full px-6 py-8">
@@ -753,6 +753,28 @@ export default function DashboardPage() {
               </div>
               <span className="inline-flex items-center gap-2 text-blueprint-navy font-mono text-xs uppercase tracking-wider">
                 Upgrade
+                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+              </span>
+            </Link>
+          </section>
+        )}
+
+        {state.user?.is_admin && (
+          <section className="mb-6">
+            <Link
+              to="/arkived-slfg"
+              className="group flex items-center justify-between gap-3 bg-paper-aged border border-blueprint-navy/25 hover:border-blueprint-navy/45 px-4 py-3 transition-colors"
+            >
+              <div>
+                <p className="font-condensed text-[10px] uppercase tracking-[0.16em] text-blueprint-navy/80">
+                  Admin Access
+                </p>
+                <p className="font-serif text-base text-ink-black">
+                  Open the admin dashboard for user, content, and launch operations.
+                </p>
+              </div>
+              <span className="inline-flex items-center gap-2 text-blueprint-navy font-mono text-xs uppercase tracking-wider">
+                Open Admin
                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
               </span>
             </Link>

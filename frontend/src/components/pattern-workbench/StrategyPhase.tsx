@@ -1,280 +1,194 @@
 import { useMemo, useState } from 'react';
-import { BookOpen, CheckCircle2, Lock, ArrowLeft, AlertCircle } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Lock, XCircle } from 'lucide-react';
 import type { Pattern } from '../../types/pattern';
-import { toTeachingLine, toTeachingSentence } from '../../lib/teachingCopy';
+import { canAccessStrategyStep } from './workbenchGating';
 import ContinueButton, { ContinueButtonContainer } from './ContinueButton';
+import WorkbenchTextBlock, { NotAvailable, WorkbenchList } from './WorkbenchTextBlock';
 
 interface StrategyPhaseProps {
   pattern: Pattern;
-  completedSteps: number[];
-  onCompleteStep: (stepNumber: number) => void;
+  completedStepIds: string[];
+  onCompleteStep: (stepId: string) => void;
   onComplete: () => void;
   onBack: () => void;
 }
 
-interface ViewStep {
-  number: number;
-  title: string;
-  prompt: string;
-  examCue: string;
-  duahAnchor: string;
-  options: Array<{ id: string; text: string; isCorrect: boolean; whyCorrect: string; whyWrong: string }>;
+function normalizeAnswer(value: string): string {
+  return value.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 }
 
-function buildFallbackSteps(pattern: Pattern): ViewStep[] {
-  const rawSteps = [pattern.strategy.step_1, pattern.strategy.step_2, pattern.strategy.step_3, pattern.strategy.step_4].filter(
-    (step): step is string => Boolean(step)
-  );
+function checkpointPasses(userAnswer: string, expectedAnswer: string): boolean {
+  const normalizedUser = normalizeAnswer(userAnswer);
+  const normalizedExpected = normalizeAnswer(expectedAnswer);
 
-  return rawSteps.map((step, index) => ({
-    number: index + 1,
-    title: `Step ${index + 1}`,
-    prompt: step,
-    examCue: pattern.identification_signal,
-    duahAnchor: 'Fallback strategy derived from legacy pattern data.',
-    options: [
-      {
-        id: 'a',
-      text: 'This should be my next step for this pattern.',
-        isCorrect: true,
-        whyCorrect: 'This follows the expected sequence for the pattern.',
-        whyWrong: '',
-      },
-      {
-        id: 'b',
-      text: 'Skip this step and jump ahead.',
-        isCorrect: false,
-        whyCorrect: '',
-        whyWrong: 'Skipping core steps creates avoidable mistakes on exams.',
-      },
-      {
-        id: 'c',
-      text: 'Switch to a different technique immediately.',
-        isCorrect: false,
-        whyCorrect: '',
-        whyWrong: 'Pattern steps should be followed in order unless the form changes.',
-      },
-    ],
-  }));
+  if (!normalizedUser || !normalizedExpected) return false;
+  if (normalizedUser === normalizedExpected) return true;
+  if (normalizedUser.includes(normalizedExpected)) return true;
+  if (normalizedExpected.includes(normalizedUser)) return true;
+
+  const expectedTokens = normalizedExpected.split(' ').filter(Boolean);
+  const userTokens = new Set(normalizedUser.split(' ').filter(Boolean));
+  const overlap = expectedTokens.filter((token) => userTokens.has(token)).length;
+
+  return overlap >= Math.max(1, Math.floor(expectedTokens.length * 0.6));
 }
 
 export default function StrategyPhase({
   pattern,
-  completedSteps,
+  completedStepIds,
   onCompleteStep,
   onComplete,
   onBack,
 }: StrategyPhaseProps) {
-  const [selectedByStep, setSelectedByStep] = useState<Record<number, string>>({});
-  const [feedbackByStep, setFeedbackByStep] = useState<Record<number, string>>({});
+  const strategy = pattern.workbench?.phase_2_strategy;
+  const steps = strategy?.steps ?? [];
 
-  const steps = useMemo(() => {
-    const duah = pattern.tutor;
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [attempts, setAttempts] = useState<Record<string, number>>({});
+  const [feedback, setFeedback] = useState<Record<string, { passed: boolean; message: string }>>({});
 
-    if (!duah) {
-      return buildFallbackSteps(pattern);
-    }
+  const allComplete = useMemo(
+    () => steps.length > 0 && steps.every((_, index) => completedStepIds.includes(`step-${index}`)),
+    [completedStepIds, steps]
+  );
 
-    return duah.decision_steps.map((step, index) => ({
-      number: index + 1,
-      title: `Decision ${index + 1}`,
-      prompt: step.prompt,
-      examCue: step.examCue,
-      duahAnchor: step.duahAnchor,
-      options: step.options,
-    }));
-  }, [pattern]);
-
-  const allStepsComplete = steps.every((step) => completedSteps.includes(step.number));
-
-  const selectOption = (stepNumber: number, optionId: string) => {
-    if (completedSteps.includes(stepNumber)) {
-      return;
-    }
-
-    setSelectedByStep((previous) => ({
-      ...previous,
-      [stepNumber]: optionId,
-    }));
-
-    const step = steps.find((entry) => entry.number === stepNumber);
-    const option = step?.options.find((entry) => entry.id === optionId);
-
-    if (!option) {
-      return;
-    }
-
-    if (option.isCorrect) {
-      onCompleteStep(stepNumber);
-      setFeedbackByStep((previous) => ({
-        ...previous,
-        [stepNumber]: option.whyCorrect,
-      }));
-      return;
-    }
-
-    setFeedbackByStep((previous) => ({
-      ...previous,
-      [stepNumber]: option.whyWrong,
-    }));
-  };
+  const nextAction = allComplete
+    ? 'All Strategy checkpoints are complete. Continue to Practice.'
+    : 'Complete each checkpoint in order. The next step unlocks only after the current checkpoint passes.';
 
   return (
     <div className="space-y-6 workbench-stage">
-      <div className="workbench-card">
-        <div className="workbench-header px-6 py-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-paper-aged border border-pencil-gray/20 flex items-center justify-center">
-              <BookOpen className="w-5 h-5 text-ink-black" />
-            </div>
-            <div>
-              <h3 className="font-serif text-lg font-bold text-ink-black">Step 3: Strategy Checkpoints</h3>
-              <p className="font-mono text-xs text-pencil-gray uppercase tracking-wider">
-                Each decision must be correct to unlock the next
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div className="p-6 workbench-subheader">
-          <div className="flex items-center gap-2 flex-wrap">
-            {steps.map((step, index) => (
-              <div key={step.number} className="flex items-center gap-2">
-                <div
-                  className={`w-8 h-8 rounded flex items-center justify-center font-mono text-sm font-semibold transition-colors ${
-                    completedSteps.includes(step.number)
-                      ? 'bg-[#8b6f3a] text-[#f8f5ee]'
-                      : index === 0 || completedSteps.includes(steps[index - 1]?.number)
-                        ? 'bg-ink-black text-white'
-                        : 'bg-pencil-gray/20 text-pencil-gray'
-                  }`}
-                >
-                  {completedSteps.includes(step.number) ? <CheckCircle2 className="w-4 h-4" /> : step.number}
-                </div>
-                {index < steps.length - 1 && (
-                  <div
-                    className={`w-8 h-0.5 transition-colors ${
-                      completedSteps.includes(step.number) ? 'bg-[#8b6f3a]' : 'bg-pencil-gray/20'
-                    }`}
-                  />
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
+      <div className="workbench-card p-6 space-y-3">
+        <p className="font-mono text-[11px] uppercase tracking-wide text-pencil-gray">What To Do Now</p>
+        <WorkbenchTextBlock text={nextAction} className="text-ink-black font-semibold" />
+        <WorkbenchTextBlock text={strategy?.purpose} className="text-sm text-pencil-gray" />
       </div>
 
-      <div className="space-y-4">
-        {steps.map((step, index) => {
-          const isUnlocked = index === 0 || completedSteps.includes(steps[index - 1]?.number);
-          const isComplete = completedSteps.includes(step.number);
-          const selectedId = selectedByStep[step.number];
-          const feedback = feedbackByStep[step.number];
+      {steps.length === 0 ? (
+        <div className="workbench-card p-6">
+          <NotAvailable className="text-pencil-gray" />
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {steps.map((step, index) => {
+            const stepId = `step-${index}`;
+            const unlocked = canAccessStrategyStep(index, completedStepIds.length);
+            const completed = completedStepIds.includes(stepId);
+            const checkpointQuestion = step.checkpoint?.question ?? '';
+            const checkpointAnswer = step.checkpoint?.answer ?? '';
+            const currentFeedback = feedback[stepId];
 
-          return (
-            <div
-              key={step.number}
-              className={`workbench-card transition-all ${
-                isComplete
-                  ? 'border-[#8b6f3a]/40'
-                  : isUnlocked
-                    ? 'border-pencil-gray/30'
-                    : 'border-pencil-gray/20 opacity-70'
-              }`}
-            >
-              {!isUnlocked ? (
-                <div className="p-6 bg-pencil-gray/5">
-                  <div className="flex items-center gap-3">
-                    <Lock className="w-5 h-5 text-pencil-gray" />
-                    <span className="font-mono text-sm text-pencil-gray">Complete Decision {step.number - 1} to unlock</span>
+            return (
+              <div key={stepId} className={`workbench-card border ${completed ? 'border-forest-green/40' : 'border-pencil-gray/20'}`}>
+                {!unlocked ? (
+                  <div className="p-5 bg-paper-aged/40 text-sm text-pencil-gray flex items-center gap-2">
+                    <Lock className="w-4 h-4" />
+                    Step locked. Pass the previous checkpoint to unlock this step.
                   </div>
-                </div>
-              ) : (
-                <div>
-                  <div className="px-6 py-4 workbench-subheader">
-                    <div className="flex items-center gap-4">
-                      <div
-                        className={`flex-shrink-0 w-10 h-10 rounded flex items-center justify-center font-mono text-sm font-semibold ${
-                          isComplete ? 'bg-[#8b6f3a] text-[#f8f5ee]' : 'bg-ink-black text-white'
-                        }`}
-                      >
-                        {isComplete ? <CheckCircle2 className="w-5 h-5" /> : step.number}
-                      </div>
-                      <div className="flex-1">
-                        <span className="font-mono text-xs text-pencil-gray uppercase tracking-wider block">
-                          Decision {step.number} of {steps.length}
-                        </span>
-                        <h4 className="font-serif text-lg font-semibold text-ink-black">{step.title}</h4>
-                      </div>
-                    </div>
-                  </div>
-
+                ) : (
                   <div className="p-6 space-y-4">
-                    <p className="text-ink-black font-semibold">{step.prompt}</p>
-                    <p className="text-sm text-pencil-gray">
-                      <span className="workbench-badge mr-2">Exam Cue</span>
-                      {toTeachingSentence(step.examCue, 'Check the cue before committing to a move.')}
-                    </p>
-                    <p className="text-xs text-pencil-gray/90 border-l-2 border-pencil-gray/40 pl-3">
-                      {toTeachingLine(
-                        'Instructional anchor',
-                        step.duahAnchor,
-                        'Instructional anchor: justify each move before you simplify.'
-                      )}
-                    </p>
+                    <div>
+                      <p className="font-mono text-[11px] uppercase tracking-wide text-pencil-gray">Step {index + 1}</p>
+                      <h3 className="font-serif text-lg text-ink-black">{step.title ?? 'Not available'}</h3>
+                    </div>
 
                     <div className="space-y-2">
-                      {step.options.map((option) => {
-                        const isSelected = selectedId === option.id;
-                        return (
-                          <button
-                            key={option.id}
-                            onClick={() => selectOption(step.number, option.id)}
-                            disabled={isComplete}
-                            className={`w-full p-3 text-left transition-colors workbench-option ${
-                              isSelected
-                                ? option.isCorrect
-                                  ? 'workbench-option-correct'
-                                  : 'workbench-option-wrong'
-                                : ''
-                            } ${isComplete ? 'cursor-default' : ''}`}
-                          >
-                            <span className="text-ink-black text-sm">
-                              {toTeachingSentence(option.text, 'Choose the next move that preserves the pattern.')}
-                            </span>
-                          </button>
-                        );
-                      })}
+                      <p className="font-mono text-[11px] uppercase tracking-wide text-pencil-gray">Instruction</p>
+                      <WorkbenchTextBlock text={step.instruction} className="text-ink-black" />
                     </div>
 
-                    {feedback && (
-                      <div
-                        className={`rounded-lg p-3 text-sm flex items-start gap-2 ${
-                          isComplete
-                            ? 'bg-[#f3ead5] text-[#3f2f17] border border-[#8b6f3a]/45'
-                            : 'bg-[#f7e8e4] text-[#6a2f2a] border border-stamp-red/35'
-                        }`}
-                      >
-                        {isComplete ? <CheckCircle2 className="w-4 h-4 mt-0.5 text-[#5b461f]" /> : <AlertCircle className="w-4 h-4 mt-0.5 text-stamp-red" />}
-                        <p>{toTeachingSentence(feedback, 'Review the cue and retry the current decision step.')}</p>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              )}
-            </div>
-          );
-        })}
-      </div>
+                    <div className="space-y-2">
+                      <p className="font-mono text-[11px] uppercase tracking-wide text-pencil-gray">Why</p>
+                      <WorkbenchTextBlock text={step.why} className="text-sm text-ink-black" />
+                    </div>
 
-      <div className="flex gap-3 pt-4">
+                    <div className="grid md:grid-cols-2 gap-4">
+                      <div>
+                        <p className="font-mono text-[11px] uppercase tracking-wide text-pencil-gray mb-2">How To</p>
+                        <WorkbenchList items={step.how_to} className="list-disc pl-5 space-y-1 text-sm text-ink-black" />
+                      </div>
+                      <div>
+                        <p className="font-mono text-[11px] uppercase tracking-wide text-pencil-gray mb-2">Common Errors</p>
+                        <WorkbenchList items={step.common_errors} className="list-disc pl-5 space-y-1 text-sm text-ink-black" />
+                      </div>
+                    </div>
+
+                    <div className="border border-pencil-gray/20 rounded p-4 bg-paper-aged/40 space-y-3">
+                      <p className="font-mono text-[11px] uppercase tracking-wide text-pencil-gray">Checkpoint</p>
+                      <WorkbenchTextBlock text={checkpointQuestion} className="text-ink-black font-semibold" />
+
+                      <textarea
+                        value={answers[stepId] ?? ''}
+                        onChange={(event) => setAnswers((previous) => ({ ...previous, [stepId]: event.target.value }))}
+                        placeholder="Type your answer"
+                        className="w-full min-h-20 border border-pencil-gray/30 bg-white p-3 text-sm text-ink-black focus:outline-none focus:border-blueprint-navy"
+                        disabled={completed}
+                      />
+
+                      {!completed && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const userAnswer = answers[stepId] ?? '';
+                            const passed = checkpointPasses(userAnswer, checkpointAnswer);
+                            setAttempts((previous) => ({ ...previous, [stepId]: (previous[stepId] ?? 0) + 1 }));
+                            setFeedback((previous) => ({
+                              ...previous,
+                              [stepId]: {
+                                passed,
+                                message: passed
+                                  ? 'Checkpoint passed. Next step unlocked.'
+                                  : 'Checkpoint not passed. Review the expected answer and retry.',
+                              },
+                            }));
+                            if (passed) {
+                              onCompleteStep(stepId);
+                            }
+                          }}
+                          className="px-4 py-2 border border-blueprint-navy/30 bg-blueprint-navy/5 text-blueprint-navy font-mono text-xs uppercase"
+                        >
+                          Checkpoint Check
+                        </button>
+                      )}
+
+                      {currentFeedback && (
+                        <div className={`p-3 border rounded ${currentFeedback.passed ? 'border-forest-green/40 bg-forest-green/5' : 'border-stamp-red/40 bg-stamp-red/5'}`}>
+                          <div className="flex items-center gap-2 text-sm font-semibold">
+                            {currentFeedback.passed ? (
+                              <CheckCircle2 className="w-4 h-4 text-forest-green" />
+                            ) : (
+                              <XCircle className="w-4 h-4 text-stamp-red" />
+                            )}
+                            <span>{currentFeedback.message}</span>
+                          </div>
+                          <div className="mt-2 text-sm text-ink-black">
+                            <p className="font-mono text-[11px] uppercase tracking-wide text-pencil-gray">Expected Answer</p>
+                            <WorkbenchTextBlock text={checkpointAnswer} />
+                          </div>
+                          <div className="mt-2 text-sm text-ink-black">
+                            <p className="font-mono text-[11px] uppercase tracking-wide text-pencil-gray">Explanation</p>
+                            <WorkbenchTextBlock text={step.checkpoint?.explanation} />
+                          </div>
+                          <p className="mt-2 text-xs text-pencil-gray">Attempts: {attempts[stepId] ?? 1}</p>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      <div className="flex gap-3">
         <ContinueButton label="Back" onClick={onBack} variant="strategy" icon={<ArrowLeft className="w-4 h-4" />} />
-        {allStepsComplete ? (
+        {allComplete ? (
           <ContinueButtonContainer variant="success">
             <ContinueButton label="Continue to Practice" onClick={onComplete} variant="strategy" isFinal />
           </ContinueButtonContainer>
         ) : (
-          <ContinueButton label="Complete All Decisions" onClick={() => {}} variant="strategy" disabled />
+          <ContinueButton label="Complete All Checkpoints" onClick={() => {}} variant="strategy" disabled />
         )}
       </div>
     </div>

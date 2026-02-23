@@ -135,7 +135,7 @@ const JSON_SOURCES: string[] = [
   'frontend/src/data/midtermReviewQuizzes.json',
   'frontend/src/data/patterns.json',
   'worker/src/data/ibp-content.json',
-  'Exam database/questions database.json',
+  'Exam database/questions database - improved solutions.json',
   'Exam database/patterns.json',
 ];
 
@@ -193,8 +193,8 @@ describe('LaTeX validation (JSON and DB sources)', () => {
       ...getPatternTutorPaths(),
       ...getTopicAnalysisPaths(),
     ];
-    const batch2 = path.join(REPO_ROOT, 'Exam database/batch 2 questions.json');
-    if (fs.existsSync(batch2)) paths.push('Exam database/batch 2 questions.json');
+    const batch2 = path.join(REPO_ROOT, 'Exam database/batch 2 questions - improved solutions.json');
+    if (fs.existsSync(batch2)) paths.push('Exam database/batch 2 questions - improved solutions.json');
     const batch2p = path.join(REPO_ROOT, 'Exam database/batch 2 patterns.json');
     if (fs.existsSync(batch2p)) paths.push('Exam database/batch 2 patterns.json');
 

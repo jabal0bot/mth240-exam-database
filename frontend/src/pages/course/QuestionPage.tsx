@@ -2,8 +2,7 @@ import { useEffect, useState, useRef } from 'react';
 import { useNavigate, useParams, useSearchParams, useLocation, Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Lock, Compass, Ruler, Eye, EyeOff, Bookmark, Check } from 'lucide-react';
 import { apiGet, ApiError } from '../../lib/api';
-import { toTeachingSentence, toTeachingStep } from '../../lib/teachingCopy';
-import LatexRenderer from '../../components/LatexRenderer';
+import WorkbenchTextBlock from '../../components/pattern-workbench/WorkbenchTextBlock';
 
 // Helper to convert escaped newlines to real newlines
 const unescapeNewlines = (text: string): string => {
@@ -221,7 +220,7 @@ export default function QuestionPage() {
             {/* Question Content */}
             <div className="relative">
               <div className="font-serif text-xl lg:text-2xl text-ink-black leading-relaxed whitespace-pre-wrap">
-                <LatexRenderer tex={questionText} />
+                <WorkbenchTextBlock text={questionText} />
               </div>
             </div>
           </div>
@@ -288,7 +287,6 @@ export default function QuestionPage() {
               <div className="space-y-0">
                 {previewSteps.map((step: string, idx: number) => {
                   const stepContent = step.replace(/^Step \d+[:.]?\s*/, '');
-                  const teachingStep = toTeachingStep(stepContent, idx + 1, 'Set up the next transformation.');
                   return (
                     <div
                       key={idx}
@@ -304,7 +302,7 @@ export default function QuestionPage() {
 
                       {/* Step Content */}
                       <div className="font-sans text-ink-black leading-relaxed">
-                        <LatexRenderer tex={teachingStep} />
+                        <WorkbenchTextBlock text={stepContent} />
                       </div>
 
                       {/* Leader Line */}
@@ -320,14 +318,13 @@ export default function QuestionPage() {
                     <div className="blur-[4px] opacity-50 select-none space-y-0">
                       {steps.slice(2, 4).map((step: string, idx: number) => {
                         const stepContent = step.replace(/^Step \d+[:.]?\s*/, '');
-                        const previewLine = toTeachingSentence(stepContent, 'Continue with the next setup move.');
                         return (
                           <div key={idx} className="relative pl-12 py-4 border-b border-blueprint-navy/10">
                             <div className="absolute left-0 top-4 w-8 h-8 bg-blueprint-navy/30 flex items-center justify-center">
                               <span className="font-mono text-xs text-paper-cream/70 font-bold">{idx + 3}</span>
                             </div>
                             <p className="font-sans text-ink-black/50 text-sm truncate">
-                              {previewLine.substring(0, 80)}...
+                              {stepContent.substring(0, 80)}...
                             </p>
                           </div>
                         );
@@ -359,7 +356,6 @@ export default function QuestionPage() {
                 {isLoggedIn &&
                   steps.slice(2).map((step: string, idx: number) => {
                     const stepContent = step.replace(/^Step \d+[:.]?\s*/, '');
-                    const teachingStep = toTeachingStep(stepContent, idx + 3, 'Apply the next algebra check.');
                     const actualIdx = idx + 2;
                     return (
                       <div
@@ -376,7 +372,7 @@ export default function QuestionPage() {
                         </div>
                         <div className="absolute left-8 top-6 w-3 h-px bg-blueprint-navy/20" />
                         <div className="font-sans text-ink-black leading-relaxed">
-                          <LatexRenderer tex={teachingStep} />
+                          <WorkbenchTextBlock text={stepContent} />
                         </div>
                       </div>
                     );

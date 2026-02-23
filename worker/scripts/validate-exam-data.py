@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Validation script for exam questions and patterns JSON.
-Usage: python3 validate-exam-data.py ["Exam database/questions database.json"]
+Usage: python3 validate-exam-data.py ["Exam database/questions database - improved solutions.json"]
 
 Validates:
 - JSON is valid and well-formed
@@ -342,7 +342,7 @@ def main():
     """Main validation entry point"""
 
     # Default paths
-    default_questions = "Exam database/questions database.json"
+    default_questions = "Exam database/questions database - improved solutions.json"
     default_patterns = "Exam database/patterns.json"
 
     # Parse args

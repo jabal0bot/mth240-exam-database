@@ -34,6 +34,8 @@ type PatternWorkbenchRow = {
   strategy_json: string;
   exam_references_json: string;
   related_techniques_json: string;
+  workbench_json: string | null;
+  variant_drills_json: string | null;
   source_meta_json: string;
   tutor_json: string | null;
   updated_at?: string;
@@ -87,6 +89,12 @@ async function generateUniqueReferralCode(db: D1Database): Promise<string> {
   throw new Error('Failed to generate unique referral code');
 }
 
+function isReferralCodeUniqueConstraintError(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : String(error ?? '');
+  const normalized = message.toLowerCase();
+  return normalized.includes('unique') && normalized.includes('referral_code');
+}
+
 // Helper to log credit transactions
 async function logCreditTransaction(
   db: D1Database,
@@ -121,11 +129,22 @@ async function ensurePatternWorkbenchTable(db: D1Database): Promise<void> {
       strategy_json TEXT NOT NULL,
       exam_references_json TEXT NOT NULL,
       related_techniques_json TEXT NOT NULL,
+      workbench_json TEXT,
+      variant_drills_json TEXT,
       source_meta_json TEXT NOT NULL,
       tutor_json TEXT,
       updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     )
   `).run();
+  const addColumn = async (columnSql: string) => {
+    try {
+      await db.prepare(`ALTER TABLE pattern_workbench_patterns ADD COLUMN ${columnSql}`).run();
+    } catch {
+      // Column already exists.
+    }
+  };
+  await addColumn('workbench_json TEXT');
+  await addColumn('variant_drills_json TEXT');
   await db.prepare(`CREATE INDEX IF NOT EXISTS idx_pattern_workbench_course ON pattern_workbench_patterns(course_id)`).run();
 }
 
@@ -341,15 +360,34 @@ function toPatternWorkbenchDto(row: PatternWorkbenchRow) {
     strategy: safeParseJson<Record<string, string>>(row.strategy_json, {}),
     exam_references: safeParseJson<string[]>(row.exam_references_json, []),
     related_techniques: safeParseJson<string[]>(row.related_techniques_json, []),
+    workbench: safeParseJson<Record<string, unknown>>(row.workbench_json, {}),
+    variant_drills: safeParseJson<Record<string, unknown>[]>(row.variant_drills_json, []),
     source_meta: safeParseJson<Record<string, unknown>>(row.source_meta_json, {}),
     tutor: safeParseJson<Record<string, unknown> | null>(row.tutor_json, null),
     updated_at: row.updated_at,
   };
 }
 
+type PatternWorkbenchSeedRecord = {
+  id: string;
+  name: string;
+  description: string;
+  canonical_form_latex: string;
+  identification_signal: string;
+  frequency: string;
+  strategy?: Record<string, unknown>;
+  exam_references?: string[];
+  related_techniques?: string[];
+  workbench?: Record<string, unknown>;
+  variant_drills?: Record<string, unknown>[];
+  source_meta?: Record<string, unknown>;
+  tutor?: Record<string, unknown> | null;
+};
+
 async function seedPatternWorkbenchCatalog(db: D1Database, courseId = 'calc2'): Promise<number> {
   await ensurePatternWorkbenchTable(db);
-  for (const pattern of PATTERN_WORKBENCH_SEED) {
+  const seedPatterns = PATTERN_WORKBENCH_SEED as PatternWorkbenchSeedRecord[];
+  for (const pattern of seedPatterns) {
     await db.prepare(`
       INSERT OR REPLACE INTO pattern_workbench_patterns (
         id,
@@ -362,10 +400,12 @@ async function seedPatternWorkbenchCatalog(db: D1Database, courseId = 'calc2'): 
         strategy_json,
         exam_references_json,
         related_techniques_json,
+        workbench_json,
+        variant_drills_json,
         source_meta_json,
         tutor_json,
         updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
     `).bind(
       pattern.id,
       courseId,
@@ -377,11 +417,13 @@ async function seedPatternWorkbenchCatalog(db: D1Database, courseId = 'calc2'): 
       JSON.stringify(pattern.strategy ?? {}),
       JSON.stringify(pattern.exam_references ?? []),
       JSON.stringify(pattern.related_techniques ?? []),
+      JSON.stringify(pattern.workbench ?? {}),
+      JSON.stringify(pattern.variant_drills ?? []),
       JSON.stringify(pattern.source_meta ?? {}),
       JSON.stringify(pattern.tutor ?? null),
     ).run();
   }
-  return PATTERN_WORKBENCH_SEED.length;
+  return seedPatterns.length;
 }
 
 async function ensurePatternWorkbenchSeeded(db: D1Database, courseId = 'calc2'): Promise<void> {
@@ -389,7 +431,16 @@ async function ensurePatternWorkbenchSeeded(db: D1Database, courseId = 'calc2'):
   const countRow = await db.prepare(
     'SELECT COUNT(*) as count FROM pattern_workbench_patterns WHERE course_id = ?'
   ).bind(courseId).first<{ count: number }>();
-  if ((countRow?.count ?? 0) === 0) {
+  const seededCount = countRow?.count ?? 0;
+  const readyRow = await db.prepare(
+    `SELECT COUNT(*) as count
+     FROM pattern_workbench_patterns
+     WHERE course_id = ?
+       AND workbench_json IS NOT NULL
+       AND TRIM(workbench_json) != ''`
+  ).bind(courseId).first<{ count: number }>();
+  const readyCount = readyRow?.count ?? 0;
+  if (seededCount === 0 || readyCount < PATTERN_WORKBENCH_SEED.length) {
     await seedPatternWorkbenchCatalog(db, courseId);
   }
 }
@@ -2440,7 +2491,7 @@ app.post('/api/auth/register', requireTrustedOrigin, async (c) => {
   const userId = crypto.randomUUID();
   const createdAt = nowTs();
   const creditsResetAt = nowTs() + 30 * 24 * 3600;
-  const userReferralCode = await generateUniqueReferralCode(c.env.DB);
+  let userReferralCode: string | null = null;
   const referralCode = body.referral_code?.trim().toUpperCase();
 
   // Check if referred by someone
@@ -2456,24 +2507,40 @@ app.post('/api/auth/register', requireTrustedOrigin, async (c) => {
   const SIGNUP_CREDITS = 10;
   const REFERRAL_BONUS_CREDITS = 10;
 
-  await c.env.DB.prepare(
-    'INSERT INTO users (id, email, password_hash, credits, plan, monthly_credits, has_unlimited, unlimited_until, credits_reset_at, created_at, updated_at, referral_code) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
-  )
-    .bind(
-      userId,
-      email,
-      pending.password_hash,
-      SIGNUP_CREDITS,
-      'free',
-      SIGNUP_CREDITS,
-      0,
-      null,
-      creditsResetAt,
-      createdAt,
-      createdAt,
-      userReferralCode
-    )
-    .run();
+  let userInserted = false;
+  for (let attempt = 0; attempt < 6; attempt += 1) {
+    const candidateReferralCode = await generateUniqueReferralCode(c.env.DB);
+    try {
+      await c.env.DB.prepare(
+        'INSERT INTO users (id, email, password_hash, credits, plan, monthly_credits, has_unlimited, unlimited_until, credits_reset_at, created_at, updated_at, referral_code) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+      )
+        .bind(
+          userId,
+          email,
+          pending.password_hash,
+          SIGNUP_CREDITS,
+          'free',
+          SIGNUP_CREDITS,
+          0,
+          null,
+          creditsResetAt,
+          createdAt,
+          createdAt,
+          candidateReferralCode
+        )
+        .run();
+      userReferralCode = candidateReferralCode;
+      userInserted = true;
+      break;
+    } catch (error) {
+      if (isReferralCodeUniqueConstraintError(error)) continue;
+      throw error;
+    }
+  }
+
+  if (!userInserted || !userReferralCode) {
+    return c.json({ error: 'Unable to allocate referral code. Please retry.' }, 500);
+  }
 
   // Log the signup credit grant
   await logCreditTransaction(c.env.DB, userId, SIGNUP_CREDITS, 'initial_signup', `Welcome bonus - ${SIGNUP_CREDITS} free credits`);
@@ -2974,9 +3041,27 @@ app.get('/api/user/referral-code', requireAuth, async (c) => {
 
   // Generate referral code if doesn't exist
   if (!user.referral_code) {
-    const referralCode = await generateUniqueReferralCode(db);
-    await db.prepare('UPDATE users SET referral_code = ? WHERE id = ?').bind(referralCode, userId).run();
-    user = { referral_code: referralCode };
+    let assignedReferralCode: string | null = null;
+
+    for (let attempt = 0; attempt < 6; attempt += 1) {
+      const candidateReferralCode = await generateUniqueReferralCode(db);
+      try {
+        await db.prepare('UPDATE users SET referral_code = ? WHERE id = ?')
+          .bind(candidateReferralCode, userId)
+          .run();
+        assignedReferralCode = candidateReferralCode;
+        break;
+      } catch (error) {
+        if (isReferralCodeUniqueConstraintError(error)) continue;
+        throw error;
+      }
+    }
+
+    if (!assignedReferralCode) {
+      return c.json({ error: 'Failed to allocate referral code. Please retry.' }, 500);
+    }
+
+    user = { referral_code: assignedReferralCode };
   }
 
   // Get referral stats

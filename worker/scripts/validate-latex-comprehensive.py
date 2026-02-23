@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Comprehensive LaTeX validation script for exam questions.
-Usage: python3 validate-latex-comprehensive.py ["Exam database/questions database.json"]
+Usage: python3 validate-latex-comprehensive.py ["Exam database/questions database - improved solutions.json"]
 
 Validates:
 - JSON is valid and well-formed
@@ -219,7 +219,7 @@ def validate_json_structure(filepath: str) -> Tuple[any, List[str]]:
 
 def main():
     """Main validation entry point."""
-    default_path = "Exam database/questions database.json"
+    default_path = "Exam database/questions database - improved solutions.json"
 
     if len(sys.argv) > 1:
         filepath = sys.argv[1]

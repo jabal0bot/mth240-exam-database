@@ -171,7 +171,8 @@ def main():
     project_root = Path(__file__).parent.parent.parent
 
     files_to_fix = [
-        project_root / "Exam database" / "questions database.json",
+        project_root / "Exam database" / "questions database - improved solutions.json",
+        project_root / "Exam database" / "batch 2 questions - improved solutions.json",
         project_root / "worker" / "scripts" / "seed-exam-questions-clean.sql",
         project_root / "worker" / "scripts" / "questions database-generated.sql",
     ]

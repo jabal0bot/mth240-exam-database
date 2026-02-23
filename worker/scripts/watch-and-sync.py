@@ -4,7 +4,7 @@ File watcher hook that auto-generates SQL when JSON files change.
 Usage: python3 watch-and-sync.py
 
 Watches:
-- Exam database/questions database.json -> generates SQL
+- Exam database/questions database - improved solutions.json -> generates SQL
 - Exam database/patterns.json -> generates SQL
 
 Install watchdog first: pip install watchdog

@@ -1,440 +1,336 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Calculator, CheckCircle2, XCircle, ArrowLeft, RotateCcw, AlertTriangle } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Eye, XCircle } from 'lucide-react';
 import type { Pattern } from '../../types/pattern';
-import LatexRenderer from '../LatexRenderer';
-import { toTeachingLine, toTeachingSentence } from '../../lib/teachingCopy';
+import type { PracticeProgress } from '../../hooks/usePatternProgress';
 import ContinueButton, { ContinueButtonContainer } from './ContinueButton';
-import { getPatternPracticeQuestions } from '../../features/pattern-tutor';
+import WorkbenchTextBlock, { NotAvailable } from './WorkbenchTextBlock';
+import { getPracticeCorrectRequired, isPracticePassed } from './workbenchGating';
 
 interface PracticePhaseProps {
   pattern: Pattern;
-  courseId: string;
-  practiceScore: number;
-  questionsAnswered: number;
-  onAnswer: (isCorrect: boolean) => void;
+  currentProgress: PracticeProgress;
+  onProgressChange: (progress: PracticeProgress) => void;
   onComplete: () => void;
   onBack: () => void;
 }
 
-interface GuidedQuestion {
+type PracticeCard = {
   id: string;
-  questionText: string;
-  solutionSteps: string;
-  difficulty: number;
-  points: number;
-  source: 'exam_archive' | 'generated';
-  relevanceScore: number;
-  matchSignals: string[];
-  steps: Array<{
-    id: string;
-    prompt: string;
-    examCue: string;
-    options: Array<{ id: string; text: string; isCorrect: boolean; whyCorrect: string; whyWrong: string }>;
-  }>;
+  difficulty: string;
+  task?: string;
+  promptLatex?: string;
+  source?: string;
+  solutionSteps?: string[];
+  finalAnswerLatex?: string;
+  verification?: string;
+  isVariantDrill?: boolean;
+  variantNote?: string;
+};
+
+function toVariantCards(pattern: Pattern): PracticeCard[] {
+  const cards: PracticeCard[] = [];
+  for (const drill of pattern.variant_drills ?? []) {
+    const baseId = drill.id ?? 'variant-drill';
+    if (drill.question_variant_1) {
+      cards.push({
+        id: `${baseId}-a`,
+        difficulty: 'Exam-Style',
+        task: 'Variant Drill A',
+        promptLatex: drill.question_variant_1,
+        source: 'variant_drill',
+        solutionSteps: [drill.significance ?? '', drill.action_item ?? ''],
+        verification: drill.workbench_drill_plan?.student_check,
+        isVariantDrill: true,
+        variantNote: drill.workbench_drill_plan?.use_in_phase_3_practice,
+      });
+    }
+    if (drill.question_variant_2) {
+      cards.push({
+        id: `${baseId}-b`,
+        difficulty: 'Exam-Style',
+        task: 'Variant Drill B',
+        promptLatex: drill.question_variant_2,
+        source: 'variant_drill',
+        solutionSteps: [drill.significance ?? '', drill.action_item ?? ''],
+        verification: drill.workbench_drill_plan?.student_check,
+        isVariantDrill: true,
+        variantNote: drill.workbench_drill_plan?.use_in_phase_3_practice,
+      });
+    }
+  }
+  return cards;
 }
 
-const REQUIRED_CORRECT_DECISIONS = 6;
-const FETCH_LIMIT = 3;
+function getUnlockIndex(
+  difficultyOrder: string[],
+  cards: PracticeCard[],
+  answersByCard: Record<string, boolean>,
+  progressiveUnlock: boolean
+): number {
+  if (!progressiveUnlock) {
+    return Math.max(0, difficultyOrder.length - 1);
+  }
 
-function fallbackQuestion(pattern: Pattern): GuidedQuestion {
-  const duah = pattern.tutor;
+  let index = 0;
+  for (let i = 0; i < difficultyOrder.length; i += 1) {
+    const level = difficultyOrder[i];
+    const cardsAtLevel = cards.filter((card) => card.difficulty === level);
+    if (cardsAtLevel.length === 0) {
+      index = i;
+      continue;
+    }
 
-  return {
-    id: 'fallback',
-    questionText: `Evaluate and classify: ${pattern.canonical_form_latex}`,
-    solutionSteps: [pattern.strategy.step_1, pattern.strategy.step_2, pattern.strategy.step_3, pattern.strategy.step_4]
-      .filter(Boolean)
-      .join('\n\n'),
-    difficulty: 3,
-    points: 10,
-    source: 'generated',
-    relevanceScore: 1,
-    matchSignals: ['generated-pattern-locked'],
-    steps:
-      duah?.decision_steps.map((step) => ({
-        id: step.id,
-        prompt: step.prompt,
-        examCue: step.examCue,
-        options: step.options,
-      })) || [],
-  };
+    const allAnswered = cardsAtLevel.every((card) => typeof answersByCard[card.id] === 'boolean');
+    if (!allAnswered) {
+      return i;
+    }
+    index = i + 1;
+  }
+
+  return Math.min(index, Math.max(0, difficultyOrder.length - 1));
 }
 
 export default function PracticePhase({
   pattern,
-  courseId,
-  practiceScore,
-  questionsAnswered,
-  onAnswer,
+  currentProgress,
+  onProgressChange,
   onComplete,
   onBack,
 }: PracticePhaseProps) {
-  const [questions, setQuestions] = useState<GuidedQuestion[]>([]);
-  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
-  const [currentStepIndex, setCurrentStepIndex] = useState(0);
-  const [selectedOptionId, setSelectedOptionId] = useState<string | null>(null);
-  const [feedback, setFeedback] = useState<string | null>(null);
-  const [showFeedback, setShowFeedback] = useState(false);
-  const [isCorrectSelection, setIsCorrectSelection] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const practice = pattern.workbench?.phase_3_practice;
+  const correctRequired = getPracticeCorrectRequired(practice);
+  const progressiveUnlock = Boolean(practice?.pass_rule?.unlock_progressive);
 
-  useEffect(() => {
-    let cancelled = false;
+  const baseCards = useMemo<PracticeCard[]>(() => {
+    return (practice?.problem_cards ?? []).map((card, index) => ({
+      id: card.id ?? `problem-${index}`,
+      difficulty: card.difficulty ?? 'Easy',
+      task: card.task,
+      promptLatex: card.prompt_latex,
+      source: card.source,
+      solutionSteps: card.solution?.steps ?? [],
+      finalAnswerLatex: card.solution?.final_answer_latex,
+      verification: card.solution?.verification,
+      isVariantDrill: false,
+    }));
+  }, [practice?.problem_cards]);
 
-    async function loadQuestions() {
-      try {
-        setIsLoading(true);
-        setError(null);
+  const cards = useMemo(() => [...baseCards, ...toVariantCards(pattern)], [baseCards, pattern]);
 
-        const apiQuestions = await getPatternPracticeQuestions(
-          courseId,
-          pattern,
-          FETCH_LIMIT
-        );
+  const [answersByCard, setAnswersByCard] = useState<Record<string, boolean>>(currentProgress.answersByCard ?? {});
+  const [expandedSolutions, setExpandedSolutions] = useState<Record<string, boolean>>({});
 
-        const duah = pattern.tutor;
-        const decisionSteps =
-          duah?.decision_steps.map((step) => ({
-            id: step.id,
-            prompt: step.prompt,
-            examCue: step.examCue,
-            options: step.options,
-          })) ?? [];
+  const difficultyOrder = useMemo(() => {
+    const declared = practice?.difficulty_order ?? [];
+    const observed = cards.map((card) => card.difficulty);
+    const merged = [...declared, ...observed];
+    return [...new Set(merged)];
+  }, [cards, practice?.difficulty_order]);
 
-        const mapped: GuidedQuestion[] = apiQuestions.map((question, index) => ({
-          id: question.id,
-          questionText: question.question_text,
-          solutionSteps: question.solution_steps,
-          difficulty: question.difficulty ?? 3,
-          points: question.points ?? 10,
-          source: question.source,
-          relevanceScore: question.relevanceScore,
-          matchSignals: question.matchSignals,
-          steps: decisionSteps.length
-            ? decisionSteps
-            : [
-                {
-                  id: `fallback-${index + 1}`,
-                  prompt: 'What is your next best solving move for this pattern?',
-                  examCue: pattern.identification_signal,
-                  options: [
-                    {
-                      id: 'a',
-                      text: 'Follow the pattern strategy in order.',
-                      isCorrect: true,
-                      whyCorrect: 'This keeps your method aligned with the known exam pattern.',
-                      whyWrong: '',
-                    },
-                    {
-                      id: 'b',
-                      text: 'Ignore pattern cues and start random manipulation.',
-                      isCorrect: false,
-                      whyCorrect: '',
-                      whyWrong: 'Random manipulations increase exam-time errors.',
-                    },
-                    {
-                      id: 'c',
-                      text: 'Jump to final answer form without setup.',
-                      isCorrect: false,
-                      whyCorrect: '',
-                      whyWrong: 'Skipping setup causes avoidable grading penalties.',
-                    },
-                  ],
-                },
-              ],
-        }));
-
-        const payload = mapped.length ? mapped : [fallbackQuestion(pattern)];
-
-        if (!cancelled) {
-          setQuestions(payload);
-        }
-      } catch {
-        if (!cancelled) {
-          setQuestions([fallbackQuestion(pattern)]);
-          setError('Loaded fallback practice set because live question fetch failed.');
-        }
-      } finally {
-        if (!cancelled) {
-          setIsLoading(false);
-        }
-      }
-    }
-
-    loadQuestions();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [courseId, pattern]);
-
-  const currentQuestion = questions[currentQuestionIndex];
-  const currentStep = currentQuestion?.steps[currentStepIndex];
-
-  const totalDecisions = useMemo(
-    () => questions.reduce((total, question) => total + question.steps.length, 0),
-    [questions]
+  const answered = useMemo(
+    () => Object.values(answersByCard).filter((value) => typeof value === 'boolean').length,
+    [answersByCard]
+  );
+  const correct = useMemo(
+    () => Object.values(answersByCard).filter((value) => value === true).length,
+    [answersByCard]
   );
 
-  const progress = totalDecisions > 0 ? Math.min(100, (questionsAnswered / totalDecisions) * 100) : 0;
-  const canComplete = practiceScore >= REQUIRED_CORRECT_DECISIONS;
+  const unlockIndex = useMemo(
+    () => getUnlockIndex(difficultyOrder, cards, answersByCard, progressiveUnlock),
+    [answersByCard, cards, difficultyOrder, progressiveUnlock]
+  );
 
-  const isLastQuestion = currentQuestionIndex >= questions.length - 1;
-  const isLastStep = Boolean(currentQuestion && currentStepIndex >= currentQuestion.steps.length - 1);
+  const passed = isPracticePassed(correct, practice);
 
-  const resetStepFeedback = () => {
-    setSelectedOptionId(null);
-    setFeedback(null);
-    setShowFeedback(false);
-    setIsCorrectSelection(false);
-  };
+  useEffect(() => {
+    onProgressChange({
+      answersByCard,
+      answered,
+      correct,
+      correctRequired,
+      unlockedDifficultyIndex: unlockIndex,
+      passed,
+    });
+  }, [answersByCard, answered, correct, correctRequired, onProgressChange, passed, unlockIndex]);
 
-  const handleCheckDecision = () => {
-    if (!currentStep || !selectedOptionId || showFeedback) {
-      return;
-    }
-
-    const selected = currentStep.options.find((option) => option.id === selectedOptionId);
-    if (!selected) {
-      return;
-    }
-
-    const isCorrect = selected.isCorrect;
-    setIsCorrectSelection(isCorrect);
-    setFeedback(isCorrect ? selected.whyCorrect : selected.whyWrong);
-    setShowFeedback(true);
-    onAnswer(isCorrect);
-  };
-
-  const handleRetryDecision = () => {
-    resetStepFeedback();
-  };
-
-  const handleAdvance = () => {
-    if (!currentQuestion || !currentStep || !showFeedback || !isCorrectSelection) {
-      return;
-    }
-
-    if (!isLastStep) {
-      setCurrentStepIndex((previous) => previous + 1);
-      resetStepFeedback();
-      return;
-    }
-
-    if (!isLastQuestion) {
-      setCurrentQuestionIndex((previous) => previous + 1);
-      setCurrentStepIndex(0);
-      resetStepFeedback();
-      return;
-    }
-
-    if (canComplete) {
-      onComplete();
-    }
-  };
-
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center py-12">
-        <div className="font-serif text-lg text-pencil-gray">Loading guided practice...</div>
-      </div>
-    );
-  }
-
-  if (!currentQuestion || !currentStep) {
-    return (
-      <div className="p-6 bg-red-50 border-2 border-red-200 rounded-lg text-center">
-        <p className="text-red-800 mb-4">No guided practice data available.</p>
-        <ContinueButton label="Back" onClick={onBack} variant="practice" />
-      </div>
-    );
-  }
+  const total = cards.length;
+  const nextAction = passed
+    ? 'Practice pass rule complete. Continue to Mastery.'
+    : `Mark each problem after attempting it. You need ${correctRequired} correct to unlock Mastery.`;
 
   return (
     <div className="space-y-6 workbench-stage">
-      <div className="workbench-card">
-        <div className="workbench-header px-6 py-4">
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-paper-aged border border-pencil-gray/20 flex items-center justify-center">
-                <Calculator className="w-5 h-5 text-ink-black" />
-              </div>
-              <div>
-                <h3 className="font-serif text-lg font-bold text-ink-black">Step 4: Guided Solver</h3>
-                <p className="font-mono text-xs text-pencil-gray uppercase tracking-wider">
-                  Question {currentQuestionIndex + 1}/{questions.length} · Decision {currentStepIndex + 1}/
-                  {currentQuestion.steps.length}
-                </p>
-              </div>
-            </div>
+      <div className="workbench-card p-6 space-y-4">
+        <p className="font-mono text-[11px] uppercase tracking-wide text-pencil-gray">What To Do Now</p>
+        <WorkbenchTextBlock text={nextAction} className="text-ink-black font-semibold" />
+        <WorkbenchTextBlock text={practice?.purpose} className="text-sm text-pencil-gray" />
 
-            <div className="text-right">
-              <div className="font-mono text-sm text-pencil-gray">Correct Decisions</div>
-              <div className={`font-serif text-2xl font-bold ${canComplete ? 'text-[#5b461f]' : 'text-ink-black'}`}>
-                {practiceScore}/{questionsAnswered}
-              </div>
-              <div className="font-mono text-xs text-pencil-gray">Need {REQUIRED_CORRECT_DECISIONS} correct</div>
-            </div>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div className="border border-pencil-gray/20 p-3 rounded bg-paper-aged/60">
+            <p className="font-mono text-[10px] uppercase text-pencil-gray">Answered</p>
+            <p className="font-serif text-xl text-ink-black tabular-nums">{answered}/{total}</p>
           </div>
-        </div>
-
-        <div className="p-4">
-          <div className="workbench-progress-track">
-            <div className="workbench-progress-fill" style={{ width: `${progress}%` }} />
+          <div className="border border-pencil-gray/20 p-3 rounded bg-paper-aged/60">
+            <p className="font-mono text-[10px] uppercase text-pencil-gray">Correct</p>
+            <p className="font-serif text-xl text-ink-black tabular-nums">{correct}</p>
+          </div>
+          <div className="border border-pencil-gray/20 p-3 rounded bg-paper-aged/60">
+            <p className="font-mono text-[10px] uppercase text-pencil-gray">Required</p>
+            <p className="font-serif text-xl text-ink-black tabular-nums">{correctRequired}</p>
+          </div>
+          <div className="border border-pencil-gray/20 p-3 rounded bg-paper-aged/60">
+            <p className="font-mono text-[10px] uppercase text-pencil-gray">Unlock</p>
+            <p className="font-serif text-xl text-ink-black tabular-nums">{progressiveUnlock ? 'Progressive' : 'All Open'}</p>
           </div>
         </div>
       </div>
 
-      <div className="workbench-card">
-        <div className="p-6 space-y-5">
-          {error && (
-            <div className="p-3 rounded-lg border border-amber-300 bg-amber-50 text-amber-900 text-sm flex items-start gap-2">
-              <AlertTriangle className="w-4 h-4 mt-0.5" />
-              <p>{toTeachingSentence(error, 'Loaded fallback questions while live stems were unavailable.')}</p>
-            </div>
-          )}
-
-          <div>
-            <p className="font-mono text-xs uppercase tracking-wider text-pencil-gray mb-2">Live Exam Stem</p>
-            <div className="text-ink-black text-lg">
-              <LatexRenderer tex={currentQuestion.questionText} />
-            </div>
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              <span className="workbench-chip">
-                {currentQuestion.source === 'exam_archive' ? 'Real Archive Stem' : 'Pattern-Locked Generated Stem'}
-              </span>
-              <span className="workbench-badge">
-                Relevance {(currentQuestion.relevanceScore * 100).toFixed(0)}%
-              </span>
-              {currentQuestion.matchSignals.map((signal) => (
-                <span key={`${currentQuestion.id}-${signal}`} className="workbench-badge">
-                  {signal}
-                </span>
-              ))}
-            </div>
-          </div>
-
-          <div className="rounded-lg border border-pencil-gray/25 bg-paper-aged/60 p-4">
-            <p className="font-mono text-xs uppercase tracking-wider text-ink-black mb-1">Decision Prompt</p>
-            <p className="font-semibold text-ink-black">
-              {toTeachingSentence(currentStep.prompt, 'Choose the next move that keeps the setup consistent.')}
-            </p>
-            <p className="text-sm text-pencil-gray mt-2">
-              <span className="workbench-badge mr-2">Exam Cue</span>
-              {toTeachingSentence(currentStep.examCue, 'Use the cue to verify your next decision.')}
-            </p>
-          </div>
-
-          <div className="space-y-3">
-            {currentStep.options.map((option) => {
-              const selected = option.id === selectedOptionId;
-              return (
-                <button
-                  key={option.id}
-                  onClick={() => setSelectedOptionId(option.id)}
-                  disabled={showFeedback}
-                  className={`w-full p-4 text-left transition-all workbench-option ${
-                    selected
-                      ? showFeedback
-                        ? option.isCorrect
-                          ? 'workbench-option-correct'
-                          : 'workbench-option-wrong'
-                        : 'bg-paper-aged border-pencil-gray'
-                      : ''
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-4">
-                    <span className="text-ink-black font-medium">
-                      {toTeachingSentence(option.text, 'Select the option that preserves pattern structure.')}
-                    </span>
-                    {showFeedback && selected &&
-                      (option.isCorrect ? (
-                        <CheckCircle2 className="w-5 h-5 text-[#5b461f]" />
-                      ) : (
-                        <XCircle className="w-5 h-5 text-stamp-red" />
-                      ))}
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-
-          {showFeedback && feedback && (
-            <div
-              className={`p-4 rounded-lg border-2 ${
-                isCorrectSelection
-                  ? 'bg-[#f3ead5] border-[#8b6f3a] text-[#3f2f17]'
-                  : 'bg-[#f7e8e4] border-stamp-red/45 text-[#6a2f2a]'
-              }`}
-            >
-              <p className="font-semibold">{isCorrectSelection ? 'Correct decision.' : 'Incorrect decision.'}</p>
-              <p className="mt-1 text-sm">
-                {toTeachingSentence(
-                  feedback,
-                  isCorrectSelection
-                    ? 'Correct move. Continue with the next decision.'
-                    : 'Review the cue and retry this decision.'
-                )}
-              </p>
-            </div>
-          )}
-
-          {showFeedback && isCorrectSelection && (
-            <div className="p-4 rounded-lg border border-pencil-gray/20 bg-paper-cream">
-              <p className="font-mono text-xs uppercase tracking-wider text-pencil-gray mb-2">Reference Solution</p>
-              <div className="text-sm text-ink-black">
-                <LatexRenderer tex={currentQuestion.solutionSteps || pattern.strategy.step_1} />
-              </div>
-            </div>
-          )}
-
-          <div className="flex gap-3">
-            {!showFeedback ? (
-              <ContinueButton
-                label="Check Decision"
-                onClick={handleCheckDecision}
-                variant="practice"
-                disabled={selectedOptionId === null}
-              />
-            ) : isCorrectSelection ? (
-              <>
-                {isLastQuestion && isLastStep && canComplete ? (
-                  <ContinueButtonContainer variant="success">
-                    <ContinueButton label="Complete Practice" onClick={handleAdvance} variant="practice" isFinal />
-                  </ContinueButtonContainer>
-                ) : (
-                  <ContinueButton
-                    label={isLastStep ? 'Next Question' : 'Next Decision'}
-                    onClick={handleAdvance}
-                    variant="practice"
-                  />
-                )}
-              </>
-            ) : (
-              <ContinueButton
-                label="Retry Decision"
-                onClick={handleRetryDecision}
-                variant="practice"
-                icon={<RotateCcw className="w-4 h-4" />}
-              />
-            )}
-          </div>
-
-          {isLastQuestion && isLastStep && showFeedback && isCorrectSelection && !canComplete && (
-            <div className="rounded-lg p-4 border border-amber-300 bg-amber-50 text-amber-900 text-sm">
-              {toTeachingLine(
-                'Mastery gate',
-                'need more correct decisions before mastery, so retry this pattern to improve readiness',
-                'Mastery gate: continue practicing until you clear the required decision threshold.'
-              )}
-            </div>
-          )}
+      {cards.length === 0 ? (
+        <div className="workbench-card p-6">
+          <NotAvailable className="text-pencil-gray" />
         </div>
+      ) : (
+        <div className="space-y-4">
+          {difficultyOrder.map((difficulty, levelIndex) => {
+            const levelCards = cards.filter((card) => card.difficulty === difficulty);
+            if (levelCards.length === 0) return null;
+
+            const unlocked = !progressiveUnlock || levelIndex <= unlockIndex;
+
+            return (
+              <div key={difficulty} className="workbench-card p-6 space-y-4">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="font-serif text-lg text-ink-black">{difficulty}</h3>
+                  {!unlocked && (
+                    <span className="font-mono text-[11px] uppercase tracking-wide text-pencil-gray">Locked</span>
+                  )}
+                </div>
+
+                {!unlocked ? (
+                  <p className="text-sm text-pencil-gray">Complete all cards in the current difficulty to unlock this level.</p>
+                ) : (
+                  <div className="space-y-3">
+                    {levelCards.map((card, index) => {
+                      const answer = answersByCard[card.id];
+                      const isAnswered = typeof answer === 'boolean';
+                      const isCorrect = answer === true;
+
+                      return (
+                        <div key={card.id} className="border border-pencil-gray/20 rounded p-4 bg-paper-cream space-y-3">
+                          <div className="flex items-center justify-between gap-2">
+                            <div>
+                              <p className="font-mono text-[11px] uppercase tracking-wide text-pencil-gray">
+                                {card.task ?? 'Task'} {index + 1}
+                              </p>
+                              {card.isVariantDrill && (
+                                <p className="font-mono text-[10px] uppercase tracking-wide text-blueprint-navy">Variant Drill</p>
+                              )}
+                            </div>
+                            <span className="text-xs text-pencil-gray">{card.source ?? 'Not available'}</span>
+                          </div>
+
+                          <WorkbenchTextBlock text={card.promptLatex ? `$${card.promptLatex}$` : undefined} className="text-ink-black" />
+
+                          <div className="flex flex-wrap gap-2">
+                            <button
+                              type="button"
+                              onClick={() => setAnswersByCard((previous) => ({ ...previous, [card.id]: true }))}
+                              className={`px-3 py-1.5 border font-mono text-xs uppercase ${
+                                answer === true ? 'border-forest-green text-forest-green bg-forest-green/5' : 'border-pencil-gray/30 text-ink-black'
+                              }`}
+                            >
+                              Solved Correctly
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setAnswersByCard((previous) => ({ ...previous, [card.id]: false }))}
+                              className={`px-3 py-1.5 border font-mono text-xs uppercase ${
+                                answer === false ? 'border-stamp-red text-stamp-red bg-stamp-red/5' : 'border-pencil-gray/30 text-ink-black'
+                              }`}
+                            >
+                              Need Review
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setExpandedSolutions((previous) => ({ ...previous, [card.id]: !previous[card.id] }))}
+                              className="px-3 py-1.5 border border-pencil-gray/30 font-mono text-xs uppercase inline-flex items-center gap-1"
+                            >
+                              <Eye className="w-3.5 h-3.5" />
+                              {expandedSolutions[card.id] ? 'Hide Solution' : 'View Solution'}
+                            </button>
+                          </div>
+
+                          {isAnswered && (
+                            <div className={`p-3 border rounded text-sm ${isCorrect ? 'border-forest-green/40 bg-forest-green/5' : 'border-stamp-red/40 bg-stamp-red/5'}`}>
+                              <div className="flex items-center gap-2 font-semibold">
+                                {isCorrect ? <CheckCircle2 className="w-4 h-4 text-forest-green" /> : <XCircle className="w-4 h-4 text-stamp-red" />}
+                                <span>{isCorrect ? 'Great. Keep momentum.' : 'Review now, then retry this family.'}</span>
+                              </div>
+                            </div>
+                          )}
+
+                          {expandedSolutions[card.id] && (
+                            <div className="border border-pencil-gray/20 rounded p-3 bg-white space-y-2 text-sm">
+                              <p className="font-mono text-[11px] uppercase tracking-wide text-pencil-gray">Solution Steps</p>
+                              {card.solutionSteps && card.solutionSteps.length > 0 ? (
+                                <ol className="list-decimal pl-5 space-y-1">
+                                  {card.solutionSteps.map((step, stepIndex) => (
+                                    <li key={`${card.id}-step-${stepIndex}`}>
+                                      <WorkbenchTextBlock text={step} className="text-ink-black" />
+                                    </li>
+                                  ))}
+                                </ol>
+                              ) : (
+                                <NotAvailable className="text-pencil-gray" />
+                              )}
+
+                              <div>
+                                <p className="font-mono text-[11px] uppercase tracking-wide text-pencil-gray">Final Answer</p>
+                                <WorkbenchTextBlock
+                                  text={card.finalAnswerLatex ? `$${card.finalAnswerLatex}$` : undefined}
+                                  className="text-ink-black"
+                                />
+                              </div>
+
+                              <div>
+                                <p className="font-mono text-[11px] uppercase tracking-wide text-pencil-gray">Verification</p>
+                                <WorkbenchTextBlock text={card.verification} className="text-ink-black" />
+                              </div>
+
+                              {card.variantNote && (
+                                <div>
+                                  <p className="font-mono text-[11px] uppercase tracking-wide text-pencil-gray">Variant Note</p>
+                                  <WorkbenchTextBlock text={card.variantNote} className="text-ink-black" />
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      <div className="workbench-card p-6">
+        <p className="font-mono text-[11px] uppercase tracking-wide text-pencil-gray mb-1">Generated Content Notice</p>
+        <WorkbenchTextBlock text={pattern.workbench?.generated_content_notice} className="text-sm text-pencil-gray" />
       </div>
 
       <div className="flex gap-3">
-        <ContinueButton label="Back to Strategy" onClick={onBack} variant="practice" icon={<ArrowLeft className="w-4 h-4" />} />
+        <ContinueButton label="Back" onClick={onBack} variant="practice" icon={<ArrowLeft className="w-4 h-4" />} />
+        {passed ? (
+          <ContinueButtonContainer variant="success">
+            <ContinueButton label="Continue to Mastery" onClick={onComplete} variant="practice" isFinal />
+          </ContinueButtonContainer>
+        ) : (
+          <ContinueButton label="Need More Correct" onClick={() => {}} variant="practice" disabled />
+        )}
       </div>
     </div>
   );

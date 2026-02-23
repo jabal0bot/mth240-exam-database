@@ -14,6 +14,7 @@ interface BlueprintHeroProps {
   recognitionComplete: boolean;
   strategyComplete: boolean;
   practiceComplete: boolean;
+  lockReasons: Record<PatternPhase, string | null>;
 }
 
 const phases: { id: PatternPhase; label: string; icon: React.ReactNode; description: string }[] = [
@@ -43,14 +44,15 @@ export default function BlueprintHero({
   recognitionComplete,
   strategyComplete,
   practiceComplete,
+  lockReasons,
 }: BlueprintHeroProps) {
   const navigate = useNavigate();
 
   const phaseStatus: Record<PatternPhase, 'locked' | 'available' | 'complete'> = {
     recognition: 'available',
-    strategy: recognitionComplete ? 'available' : 'locked',
-    practice: strategyComplete ? 'available' : 'locked',
-    mastery: practiceComplete ? 'available' : 'locked',
+    strategy: lockReasons.strategy ? 'locked' : 'available',
+    practice: lockReasons.practice ? 'locked' : 'available',
+    mastery: lockReasons.mastery ? 'locked' : 'available',
   };
 
   if (recognitionComplete) phaseStatus.recognition = 'complete';
@@ -199,6 +201,11 @@ export default function BlueprintHero({
                     <span className="font-serif text-sm font-semibold">
                       {phase.label}
                     </span>
+                    {status === 'locked' && lockReasons[phase.id] && (
+                      <span className="font-mono text-[10px] leading-tight block mt-1 normal-case opacity-80">
+                        {lockReasons[phase.id]}
+                      </span>
+                    )}
                   </div>
 
                   {/* Locked indicator */}

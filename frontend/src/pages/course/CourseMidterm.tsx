@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Timer, Lightbulb, EyeOff, CheckCircle } from 'lucide-react';
 import { apiPost, publishCreditBalance } from '../../lib/api';
-import LatexRenderer, { LatexDisplay } from '../../components/LatexRenderer';
+import WorkbenchTextBlock from '../../components/pattern-workbench/WorkbenchTextBlock';
 import { PRESETS } from '../../data/midtermPresets';
 import type { MidtermWeightingConfig } from '../../types/midterm';
 import { EASING, DURATION, STAGGER } from '../../lib/animations';
@@ -12,7 +12,6 @@ import type { DuahHintStage } from '../../data/duahHintBank';
 import { PremiumCoachingPanel } from '../../components/midterm/PremiumCoachingPanel';
 import { resolveDecisionItem } from '../../lib/midtermDecisioning';
 import { PremiumDecisionCheck } from '../../components/midterm/PremiumDecisionCheck';
-import { looksMathLike, toTeachingStep } from '../../lib/teachingCopy';
 import {
   getEntitlementError,
   isFeatureLocked,
@@ -30,19 +29,6 @@ interface Question {
   readonly points?: number;
   readonly difficulty?: number;
   readonly question_number?: string;
-}
-
-function formatSolutionBlock(raw: string): string {
-  return raw
-    .split(/\n|\\n/)
-    .map((line, index) => {
-      const compact = line.trim();
-      if (!compact) return '';
-      if (looksMathLike(compact)) return compact;
-      return toTeachingStep(compact.replace(/^Step\s+\d+[:.]?\s*/i, ''), index + 1, 'Complete the next algebra move.');
-    })
-    .filter(Boolean)
-    .join('\n');
 }
 
 // Hoisted animation variants (vercel-react-best-practices: no inline objects)
@@ -329,7 +315,6 @@ export default function CourseMidterm() {
   };
 
   const current = questions[currentQuestion - 1];
-  const formattedSolution = current?.solution_steps ? formatSolutionBlock(current.solution_steps) : '';
   const hintEntry = current ? resolveDuahHintEntry(slug, current) : null;
   const decisionItem = current ? resolveDecisionItem(slug, current) : null;
   const learningLinks = current ? getMidtermLearningLinks(slug, current) : {};
@@ -528,7 +513,7 @@ export default function CourseMidterm() {
             variants={questionVariants}
           >
             {current?.question_text ? (
-              <LatexRenderer tex={current.question_text} />
+              <WorkbenchTextBlock text={current.question_text} />
             ) : (
               <div className="space-y-4 animate-pulse">
                 <div className="h-6 bg-pencil-gray/20 rounded w-3/4" />
@@ -553,7 +538,7 @@ export default function CourseMidterm() {
                 Guided Solution
               </h3>
               <div className="font-sans text-ink-black text-sm leading-relaxed whitespace-pre-line">
-                <LatexDisplay tex={formattedSolution || current.solution_steps} />
+                <WorkbenchTextBlock text={current.solution_steps} />
               </div>
               {current.answer && (
                 <motion.div
@@ -566,7 +551,7 @@ export default function CourseMidterm() {
                     Final answer check:{' '}
                   </span>
                   <span className="font-mono text-ink-black">
-                    <LatexRenderer tex={current.answer} />
+                    <WorkbenchTextBlock text={current.answer} />
                   </span>
                 </motion.div>
               )}

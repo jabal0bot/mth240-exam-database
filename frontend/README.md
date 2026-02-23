@@ -71,3 +71,45 @@ export default defineConfig([
   },
 ])
 ```
+
+## Pattern Workbench (Premium JSON Source)
+
+### Source of truth
+
+Pattern Workbench educational content is sourced from:
+
+- `/Users/muadhsambul/exam-prep-platform/Exam database/patterns - workbench premium.json`
+- `/Users/muadhsambul/exam-prep-platform/Exam database/batch 2 patterns - workbench premium.json`
+
+Synced frontend data copies:
+
+- `/Users/muadhsambul/exam-prep-platform/frontend/src/features/pattern-tutor/content/db/patterns.primary.json`
+- `/Users/muadhsambul/exam-prep-platform/frontend/src/features/pattern-tutor/content/db/patterns.batch2.json`
+
+### Add or update patterns
+
+1. Update premium JSON files in `Exam database/`.
+2. Keep `workbench` phase content complete for each pattern.
+3. For batch updates, put new patterns in `new_patterns_detected` and structural twins in `duplicates_and_twins`.
+4. Sync frontend DB JSON copies and regenerate worker seed (`worker/src/data/patternWorkbenchSeed.ts`).
+
+### Gating and progress model
+
+- Recognition:
+  - Spot-It score must reach `spot_it_min_percent_to_unlock_quiz` to unlock quiz.
+  - Weighted score uses `spot_it_weight_percent` and `quiz_weight_percent`.
+  - Strategy unlock requires weighted score >= `pass_min_percent`.
+- Strategy:
+  - Steps unlock sequentially.
+  - Each step requires checkpoint pass to unlock next.
+- Practice:
+  - Difficulty can unlock progressively by `difficulty_order`.
+  - Mastery unlock requires `pass_rule.correct_required`.
+- Mastery:
+  - Displays only available configured metrics.
+
+Progress is persisted in localStorage with versioned key:
+
+- `arkived_pattern_progress_v2`
+
+Legacy progress from `arkived_pattern_progress` is migrated automatically.
