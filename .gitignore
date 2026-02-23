@@ -63,3 +63,7 @@ exams/*.pdf
 *.tar.gz
 .worktrees/
 .worktrees/
+# Screenshot test results (generated files)
+test-results/
+frontend/test-results/
+screenshot-backup/
