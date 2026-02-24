@@ -33,16 +33,39 @@ function looksLikeMath(value: string): boolean {
   return /\\[A-Za-z]+|\^|_|\{|\}|\int|\frac|\sqrt|\lim|\sum|\prod/.test(value);
 }
 
+function unwrapSingleMathDelimiter(value: string): string {
+  const trimmed = value.trim();
+
+  const displayDollar = trimmed.match(/^\$\$([\s\S]+)\$\$$/);
+  if (displayDollar) return displayDollar[1].trim();
+
+  const inlineDollar = trimmed.match(/^\$([\s\S]+)\$$/);
+  if (inlineDollar) return inlineDollar[1].trim();
+
+  const displayBracket = trimmed.match(/^\\\[([\s\S]+)\\\]$/);
+  if (displayBracket) return displayBracket[1].trim();
+
+  const inlineParen = trimmed.match(/^\\\(([\s\S]+)\\\)$/);
+  if (inlineParen) return inlineParen[1].trim();
+
+  // Handle malformed sign-outside-wrapper forms like -$x^2$
+  const signWrapped = trimmed.match(/^([+-])\$(.+)\$$/);
+  if (signWrapped) return `${signWrapped[1]}${signWrapped[2].trim()}`;
+
+  return trimmed;
+}
+
 function sanitizeLatex(value: unknown): string {
   const text = coerceText(value);
   if (!text) return '';
+  const canonical = unwrapSingleMathDelimiter(text);
 
-  const dollarCount = countUnescapedDollars(text);
-  if (dollarCount % 2 === 1 && looksLikeMath(text)) {
-    return text.replace(/(?<!\\)\$/g, '').trim();
+  const dollarCount = countUnescapedDollars(canonical);
+  if (dollarCount % 2 === 1 && looksLikeMath(canonical)) {
+    return canonical.replace(/(?<!\\)\$/g, '').trim();
   }
 
-  return text;
+  return canonical;
 }
 
 function normalizeQuizOption(option: QuizOption): QuizOption {

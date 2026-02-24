@@ -32,4 +32,20 @@ describe('Math renderer contract', () => {
     expect(fallbackOutput).not.toBeNull();
     expect(container.textContent?.trim().length).toBeGreaterThan(0);
   });
+
+  it('does not corrupt valid commands that start with \\n', () => {
+    const { container } = render(<LatexRenderer latex={'$a \\neq b$, $\\nu = 2$'} mode="inline" />);
+    const fallbackOutput = container.querySelector('[data-testid="math-render-fallback"]');
+    const katexOutput = container.querySelector('.katex, .katex-display');
+    expect(fallbackOutput).toBeNull();
+    expect(katexOutput).not.toBeNull();
+  });
+
+  it('converts escaped newlines in plain text without forcing fallback', () => {
+    const { container, getByText } = render(<LatexRenderer latex={'Line 1\\nLine 2'} mode="inline" />);
+    const fallbackOutput = container.querySelector('[data-testid="math-render-fallback"]');
+    expect(fallbackOutput).toBeNull();
+    expect(getByText('Line 1')).toBeInTheDocument();
+    expect(getByText('Line 2')).toBeInTheDocument();
+  });
 });

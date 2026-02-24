@@ -6,7 +6,12 @@ import WorkbenchTextBlock from '../../components/pattern-workbench/WorkbenchText
 
 // Helper to convert escaped newlines to real newlines
 const unescapeNewlines = (text: string): string => {
-  return text.replace(/\\r\\n/g, '\n').replace(/\\n/g, '\n');
+  const preservedNCommands =
+    '(?:eq|e|u|abla|ot(?:in)?|leq|geq|leftarrow|rightarrow|subseteq|supseteq|sim|approx|mid|parallel|vdash|infty|exists|forall|ewline)\\b';
+  return text
+    .replace(/\\r\\n/g, '\n')
+    // Preserve LaTeX commands that begin with \n (e.g. \neq, \nu, \nabla)
+    .replace(new RegExp(`\\\\n(?!${preservedNCommands})`, 'g'), '\n');
 };
 
 const splitSolutionSteps = (rawSolution: string): string[] => {

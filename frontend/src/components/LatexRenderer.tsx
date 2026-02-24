@@ -22,6 +22,66 @@ const normalizeLegacyMathDelimiters = (text: string): string => {
     .replace(/(?<!\\)\\\)/g, '$');
 };
 
+const normalizeEscapedLineBreaks = (text: string): string => {
+  // Convert escaped CRLF and LF without corrupting LaTeX commands like \neq, \nu, \nabla.
+  // We preserve common n-prefixed commands and convert everything else.
+  const preservedNCommands =
+    '(?:eq|e|u|abla|ot(?:in)?|leq|geq|leftarrow|rightarrow|subseteq|supseteq|sim|approx|mid|parallel|vdash|infty|exists|forall|ewline)\\b';
+  return text
+    .replace(/\\r\\n/g, '\n')
+    .replace(new RegExp(`\\\\n(?!${preservedNCommands})`, 'g'), '\n');
+};
+
+/**
+ * Comprehensive fix for malformed LaTeX from database
+ * Handles common corruption patterns in stored content
+ */
+const fixMalformedLatex = (text: string): string => {
+  let fixed = text;
+
+  // Fix 1: Recover \frac that became "rac" (missing backslash)
+  // Pattern: "rac{" at word boundary or after space, not preceded by backslash
+  fixed = fixed.replace(/(?<!\\)\brac\s*\{/g, '\\frac{');
+
+  // Fix 2: Fix " rac{" with leading space
+  fixed = fixed.replace(/\srac\s*\{/g, ' \\frac{');
+
+  // Fix 3: Handle concatenated text-math like "dx—Useu−sub" or "dx—Directintegration"
+  // Split these with proper spacing and math delimiters
+  fixed = fixed.replace(/(dx|dy|du|dt|d\\theta)\s*[—\-]\s*(Use|Direct|Apply|Try)/g, '$1` — $2');
+
+  // Fix 4: Wrap bare math fragments that lost their delimiters
+  // Common integral fragments
+  fixed = fixed.replace(/\b(int\s+\w+\s*dx)\b/g, '$$$1$$');
+
+  // Fix 5: Fix broken sqrt commands
+  fixed = fixed.replace(/(?<!\\)\bsqrt\s*\{/g, '\\sqrt{');
+
+  // Fix 6: Fix broken int commands
+  fixed = fixed.replace(/(?<!\\)\bint\s+([a-zA-Z])/g, '\\int $1');
+
+  // Fix 7: Handle double-escaped backslashes from JSON serialization
+  // \\frac should become \frac, but \\\\ should stay as \
+  fixed = fixed.replace(/\\\\([a-zA-Z]+)/g, '\\$1');
+
+  // Fix 8: Fix common trig functions without backslash
+  const trigFuncs = ['sin', 'cos', 'tan', 'sec', 'csc', 'cot', 'ln', 'log', 'exp', 'lim'];
+  trigFuncs.forEach(func => {
+    // Only match if not preceded by backslash and followed by space or (
+    const regex = new RegExp(`(?<!\\\\)\\b${func}(?=\\s*\\()`, 'g');
+    fixed = fixed.replace(regex, `\\${func}`);
+  });
+
+  // Fix 9: Handle "—" (em-dash) used as separator in explanations
+  fixed = fixed.replace(/\s*—\s*/g, ' — ');
+
+  // Fix 10: Fix concatenated words like "Useusubstitution" -> "Use u-substitution"
+  fixed = fixed.replace(/Useu\-?sub/gi, 'Use u-sub');
+  fixed = fixed.replace(/u\-?substitution/gi, 'u-substitution');
+
+  return fixed;
+};
+
 interface LatexRendererProps {
   tex?: string;
   latex?: string;
@@ -123,7 +183,10 @@ function restoreTextBlocks(masked: string, placeholders: string[]): string {
 const preprocessLatex = (tex: string): string => {
   let processed = tex;
   try {
-  // Recover common malformed JSON escapes:
+  // Step 1: Fix malformed LaTeX from database (missing backslashes, etc.)
+  processed = fixMalformedLatex(processed);
+
+  // Step 2: Recover common malformed JSON escapes:
   // - `\\command` persisted into content where `\command` was intended
   // - single-escaped command fragments that became control chars (\f, \t, ...)
   processed = processed
@@ -471,6 +534,7 @@ function SafeInlineMath({ math }: { math: string }) {
     >
       <InlineMath
         math={processedMath}
+        settings={{ strict: false, trust: false }}
         renderError={(err: Error) => {
           const errorMsg = err instanceof Error ? err.message : String(err);
           console.warn('[KaTeX Inline] Render error:', errorMsg, 'for:', processedMath);
@@ -525,6 +589,7 @@ function SafeBlockMath({ math }: { math: string }) {
     >
       <BlockMath
         math={processedMath}
+        settings={{ strict: false, trust: false }}
         renderError={(err: Error) => {
           const errorMsg = err instanceof Error ? err.message : String(err);
           console.warn('[KaTeX Block] Render error:', errorMsg, 'for:', processedMath);
@@ -656,8 +721,7 @@ const repairMalformedStandaloneMath = (text: string, mode: 'inline' | 'display')
 
 const LatexRenderer = React.memo(function LatexRenderer({ tex, latex, mode = 'inline', className = '' }: LatexRendererProps) {
   const sourceTex = coerceLatexInput(latex ?? tex ?? '');
-  // Normalize literal \n to actual newlines for processing
-  const preparedTex = normalizeLegacyMathDelimiters(sourceTex.replace(/\\n/g, '\n'));
+  const preparedTex = normalizeLegacyMathDelimiters(normalizeEscapedLineBreaks(sourceTex));
   const preNormalizedTex = preparedTex.includes('$')
     ? autoWrapBareLatexCommands(preparedTex)
     : looksLikeStandaloneLatex(preparedTex)
@@ -743,8 +807,7 @@ export { hasBalancedDelimiters, parseLatexText };
 // For display math (centered, larger)
 export function LatexDisplay({ tex, latex, className = '' }: LatexRendererProps) {
   const sourceTex = coerceLatexInput(latex ?? tex ?? '');
-  // Normalize literal \n to actual newlines
-  const preparedTex = normalizeLegacyMathDelimiters(sourceTex.replace(/\\n/g, '\n'));
+  const preparedTex = normalizeLegacyMathDelimiters(normalizeEscapedLineBreaks(sourceTex));
   const preNormalizedTex = preparedTex.includes('$')
     ? autoWrapBareLatexCommands(preparedTex)
     : looksLikeStandaloneLatex(preparedTex)

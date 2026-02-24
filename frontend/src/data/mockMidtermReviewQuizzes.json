@@ -482,19 +482,19 @@
               "distractorReason": null
             },
             {
+              "label": "B",
+              "latex": "$\\displaystyle \\frac{\\pi}{2}$ (convergent)",
+              "distractorReason": "Forgetting to subtract the lower-bound value \\(\\arctan(1)=\\pi/4\\)."
+            },
+            {
               "label": "C",
-              "latex": "-$\\displaystyle \\frac{\\pi}{4}$ (convergent)",
-              "distractorReason": "Sign error from algebra or IBP subtraction."
+              "latex": "$\\displaystyle -\\frac{\\pi}{4}$ (convergent)",
+              "distractorReason": "Sign error when evaluating the definite integral."
             },
             {
               "label": "D",
-              "latex": "0",
-              "distractorReason": "Incorrect cancellation / treating the integral as trivial."
-            },
-            {
-              "label": "D",
-              "latex": "$\\displaystyle \\frac{\\pi}{4}$ (convergent)",
-              "distractorReason": "Placeholder"
+              "latex": "Diverges",
+              "distractorReason": "Confusing this with \\(\\int 1/x\\,dx\\), which diverges."
             }
           ],
           "correctOption": "A",
@@ -630,19 +630,19 @@
               "distractorReason": null
             },
             {
+              "label": "B",
+              "latex": "$w=\\dfrac{x}{y^6}$ is constant.",
+              "distractorReason": "Assuming the substitution variable is constant instead of solving the resulting separable equation."
+            },
+            {
               "label": "C",
-              "latex": "-Implicit log relation in $w=x/y^6$ as shown.",
-              "distractorReason": "Sign error from algebra or IBP subtraction."
+              "latex": "Explicit form $y=(x^2+C)^{1/6}$.",
+              "distractorReason": "Treating the transformed equation as a direct power-law antiderivative."
             },
             {
               "label": "D",
-              "latex": "0",
-              "distractorReason": "Incorrect cancellation / treating the integral as trivial."
-            },
-            {
-              "label": "D",
-              "latex": "Implicit log relation in $w=x/y^6$ as shown.",
-              "distractorReason": "Placeholder"
+              "latex": "Linear DE in $y$ with integrating factor $e^{-2x^2}$.",
+              "distractorReason": "Misclassifying the original nonlinear equation as first-order linear."
             }
           ],
           "correctOption": "A",
@@ -778,7 +778,7 @@
           ],
           "patternIds": [],
           "prompt": "Evaluate the expression from Mock Midterm ECE (Q12).",
-          "promptLatex": "",
+          "promptLatex": "\\displaystyle \\int_0^{\\infty}\\frac{x}{(x^2+1)^2}\\,dx",
           "options": [
             {
               "label": "A",
@@ -786,19 +786,19 @@
               "distractorReason": null
             },
             {
+              "label": "B",
+              "latex": "$\\displaystyle \\frac14$ (convergent)",
+              "distractorReason": "Dropping a factor of 2 in the substitution \\(u=x^2+1\\)."
+            },
+            {
               "label": "C",
-              "latex": "-$\\displaystyle \\frac12$ (convergent)",
-              "distractorReason": "Sign error from algebra or IBP subtraction."
+              "latex": "$\\displaystyle 1$ (convergent)",
+              "distractorReason": "Missing the outer \\(\\tfrac12\\) after substitution."
             },
             {
               "label": "D",
-              "latex": "0",
-              "distractorReason": "Incorrect cancellation / treating the integral as trivial."
-            },
-            {
-              "label": "D",
-              "latex": "$\\displaystyle \\frac12$ (convergent)",
-              "distractorReason": "Placeholder"
+              "latex": "Diverges",
+              "distractorReason": "Ignoring decay rate \\(\\sim 1/x^3\\) as \\(x\\to\\infty\\)."
             }
           ],
           "correctOption": "A",
@@ -826,7 +826,7 @@
           ],
           "patternIds": [],
           "prompt": "Evaluate the expression from Mock Midterm ECE (QBonus 12).",
-          "promptLatex": "",
+          "promptLatex": "\\displaystyle \\int_0^{\\infty}\\frac{x^3}{(x^2+1)^2}\\,dx",
           "options": [
             {
               "label": "A",
@@ -834,19 +834,19 @@
               "distractorReason": null
             },
             {
+              "label": "B",
+              "latex": "$\\displaystyle \\frac12$ (convergent)",
+              "distractorReason": "Confusing this with the convergent integral \\(\\int_0^{\\infty}\\frac{x}{(x^2+1)^2}\\,dx\\)."
+            },
+            {
               "label": "C",
-              "latex": "-Diverges",
-              "distractorReason": "Sign error from algebra or IBP subtraction."
+              "latex": "Converges to a finite logarithmic constant.",
+              "distractorReason": "Not recognizing that the logarithm term grows without bound."
             },
             {
               "label": "D",
-              "latex": "0",
-              "distractorReason": "Incorrect cancellation / treating the integral as trivial."
-            },
-            {
-              "label": "D",
-              "latex": "Diverges",
-              "distractorReason": "Placeholder"
+              "latex": "$\\displaystyle 0$",
+              "distractorReason": "Incorrect cancellation intuition on an always-positive integrand."
             }
           ],
           "correctOption": "A",

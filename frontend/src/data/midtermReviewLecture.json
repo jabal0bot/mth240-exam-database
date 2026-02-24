@@ -85,7 +85,7 @@
       {
         "topic": "General base a exponential",
         "whatToKnow": [
-          "\\int a^{f(x)}f'(x)\\,dx=\\frac{a^{f(x)}}{\\ln a}+C,\\quad a>0,\\ a\\neq1"
+          "\\int a^{f(x)}f'(x)\\,dx=\\frac{a^{f(x)}}{\\ln a}+C,\\quad a>0,\\; a\\neq1"
         ],
         "whyItMatters": "When solutions involve growth/decay with base a (less common than e, but included)."
       },
@@ -123,7 +123,7 @@
           "\\int x^{n}\\,dx=\\frac{x^{n+1}}{n+1}+C,\\quad n\\neq-1",
           "\\int \\left(f(x)\\right)^{n}f'(x)\\,dx=\\frac{\\left(f(x)\\right)^{n+1}}{n+1}+C,\\quad n\\neq-1",
           "\\int e^{f(x)}f'(x)\\,dx=e^{f(x)}+C",
-          "\\int a^{f(x)}f'(x)\\,dx=\\frac{a^{f(x)}}{\\ln a}+C,\\quad a>0,\\ a\\neq1",
+          "\\int a^{f(x)}f'(x)\\,dx=\\frac{a^{f(x)}}{\\ln a}+C,\\quad a>0,\\; a\\neq1",
           "\\int \\frac{f'(x)}{f(x)}\\,dx=\\ln\\left|f(x)\\right|+C",
           "\\int \\frac{1}{a^{2}+x^{2}}\\,dx=\\frac{1}{a}\\tan^{-1}\\left(\\frac{x}{a}\\right)+C",
           "\\int \\frac{1}{a^{2}-x^{2}}\\,dx=\\sin^{-1}\\left(\\frac{x}{a}\\right)+C",

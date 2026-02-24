@@ -81,7 +81,7 @@
           },
           {
             "label": "General base a exponential",
-            "katex": "\\int a^{f(x)}f'(x)\\,dx=\\frac{a^{f(x)}}{\\ln a}+C,\\quad a>0,\\ a\\neq1",
+            "katex": "\\int a^{f(x)}f'(x)\\,dx=\\frac{a^{f(x)}}{\\ln a}+C,\\quad a>0,\\; a\\neq1",
             "whenStudentsNeedIt": "When solutions involve growth/decay with base a (less common than e, but included)."
           },
           {
@@ -182,7 +182,7 @@
             },
             {
               "label": "a^{f(x)} chain rule",
-              "katex": "\\int a^{f(x)}f'(x)\\,dx=\\frac{a^{f(x)}}{\\ln a}+C,\\quad a>0,\\ a\\neq1"
+              "katex": "\\int a^{f(x)}f'(x)\\,dx=\\frac{a^{f(x)}}{\\ln a}+C,\\quad a>0,\\; a\\neq1"
             },
             {
               "label": "Log form",
