@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { apiGet } from '../lib/api';
+import { apiGet, apiPost } from '../lib/api';
 import type { UserStats, StatsResponse } from '../types/profile';
 import { createStudyProgressSnapshot, type StudyProgressSnapshot } from '../lib/studyProgress';
 import DashboardNavbar from '../components/DashboardNavbar';
 import ProfileHeaderCard from '../components/profile/ProfileHeaderCard';
 import { StudyProgressPanel } from '../components/profile/StudyProgressPanel';
 import { ReadinessCheckpointsBlueprint } from '../components/profile/ReadinessCheckpointsBlueprint';
+import { AccountSettings } from '../components/profile/AccountSettings';
+import { ChangePasswordModal } from '../components/profile/ChangePasswordModal';
+import { DeleteAccountModal } from '../components/profile/DeleteAccountModal';
 
 type PlanId = 'free' | 'starter' | 'unlimited';
 
@@ -57,9 +60,18 @@ const initialState: ProfileState = {
   courseSlug: null,
 };
 
+interface ModalState {
+  changePassword: boolean;
+  deleteAccount: boolean;
+}
+
 export default function ProfilePage() {
   const navigate = useNavigate();
   const [state, setState] = useState<ProfileState>(initialState);
+  const [modals, setModals] = useState<ModalState>({
+    changePassword: false,
+    deleteAccount: false,
+  });
 
   useEffect(() => {
     const load = async () => {
@@ -113,6 +125,11 @@ export default function ProfilePage() {
 
     void load();
   }, [navigate]);
+
+  const handleDeleteAccount = async () => {
+    await apiPost('/api/user/delete-account', {});
+    navigate('/login', { replace: true });
+  };
 
   if (state.loading) {
     return (
@@ -169,7 +186,36 @@ export default function ProfilePage() {
           progress={state.progress || undefined}
           courseSlug={state.courseSlug ?? undefined}
         />
+
+        {/* Account Settings Section */}
+        <section className="mt-8">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="h-px flex-1 bg-blueprint-navy/15" />
+            <span className="text-[10px] font-mono font-bold text-blueprint-navy uppercase tracking-[0.2em]">
+              Account Maintenance
+            </span>
+            <div className="h-px flex-1 bg-blueprint-navy/15" />
+          </div>
+          <AccountSettings
+            onChangePassword={() => setModals(prev => ({ ...prev, changePassword: true }))}
+            onDeleteAccount={() => setModals(prev => ({ ...prev, deleteAccount: true }))}
+          />
+        </section>
       </main>
+
+      {/* Modals */}
+      <ChangePasswordModal
+        isOpen={modals.changePassword}
+        onClose={() => setModals(prev => ({ ...prev, changePassword: false }))}
+        userEmail={state.user?.email || ''}
+      />
+      <DeleteAccountModal
+        isOpen={modals.deleteAccount}
+        onClose={() => setModals(prev => ({ ...prev, deleteAccount: false }))}
+        userName={state.user?.name || state.user?.email?.split('@')[0] || 'Student'}
+        userEmail={state.user?.email || ''}
+        onConfirmDelete={handleDeleteAccount}
+      />
 
       {/* Footer */}
       <footer className="relative z-10 border-t border-[#1E3A5F]/10 bg-white/50 py-8 mt-12">
