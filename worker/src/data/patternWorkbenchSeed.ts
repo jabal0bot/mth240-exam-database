@@ -4,6 +4,130 @@
 // - Exam database/batch 2 patterns - workbench premium.json
 export const PATTERN_WORKBENCH_SEED = [
   {
+    "id": "pattern_demo",
+    "name": "Demo Pattern",
+    "description": "Pattern workbench demo - a simple pattern to demonstrate the 4-phase learning flow.",
+    "canonical_form_latex": "\\int x^2 \\, dx",
+    "identification_signal": "A simple polynomial integral for demonstration purposes.",
+    "frequency": "High",
+    "strategy": {
+      "step_1": "Identify the power rule form.",
+      "step_2": "Apply the power rule: increase exponent by 1, divide by new exponent."
+    },
+    "exam_references": [],
+    "related_techniques": [
+      "power_rule"
+    ],
+    "workbench": {
+      "generated_content_notice": "Generated content notice.",
+      "phase_1_recognition": {
+        "purpose": "Recognize this pattern quickly.",
+        "gating": {
+          "spot_it_min_percent_to_unlock_quiz": 50,
+          "spot_it_weight_percent": 40,
+          "quiz_weight_percent": 60,
+          "pass_min_percent": 60
+        },
+        "flashcards": [
+          {
+            "front": {
+              "type": "cue",
+              "text": "Simple polynomial with power term."
+            },
+            "back": {
+              "title": "Power rule applies",
+              "explanation": "Use the standard power rule for integration."
+            }
+          }
+        ],
+        "spot_it": {
+          "instructions": "Spot the match.",
+          "items": [
+            {
+              "prompt_latex": "\\int x^2 \\, dx",
+              "is_match": true,
+              "key_cue": "Simple power rule form.",
+              "explanation": "This is a match."
+            },
+            {
+              "prompt_latex": "\\int e^x \\, dx",
+              "is_match": false,
+              "key_cue": "Not a power rule.",
+              "explanation": "This is not a match."
+            }
+          ]
+        },
+        "recognition_quiz": {
+          "instructions": "Choose best answer.",
+          "items": [
+            {
+              "question": "Best first move?",
+              "choices": ["power rule", "substitution"],
+              "answer_index": 0,
+              "explanation": "Apply power rule first."
+            }
+          ]
+        }
+      },
+      "phase_2_strategy": {
+        "purpose": "Follow strategy steps.",
+        "steps": [
+          {
+            "title": "Step One",
+            "instruction": "Identify the exponent.",
+            "why": "It determines the new exponent and divisor.",
+            "how_to": ["Look at the power of x"],
+            "common_errors": ["Forgetting to add 1 to exponent"],
+            "checkpoint": {
+              "question": "What is the checkpoint answer?",
+              "answer": "identify",
+              "explanation": "Always identify first."
+            }
+          }
+        ]
+      },
+      "phase_3_practice": {
+        "purpose": "Practice confidently.",
+        "pass_rule": { "correct_required": 1, "unlock_progressive": true },
+        "difficulty_order": ["Easy"],
+        "problem_cards": [
+          {
+            "id": "demo-1",
+            "difficulty": "Easy",
+            "source": "generated_study_material",
+            "task": "Compute",
+            "prompt_latex": "\\int x^2 \\, dx",
+            "solution": {
+              "steps": ["Use power rule."],
+              "final_answer_latex": "\\frac{x^3}{3}+C",
+              "verification": "Differentiate result."
+            }
+          }
+        ]
+      },
+      "phase_4_mastery": {
+        "unlock": "Awarded after practice pass.",
+        "mastery_stamp": { "title": "Demo Mastery", "pattern_id": "pattern_demo" },
+        "what_mastery_means": ["You can recognize and solve this pattern."],
+        "stats_shown_to_student": ["recognition_score_percent", "practice_correct_count"]
+      }
+    },
+    "variant_drills": [
+      {
+        "id": "variant-demo",
+        "type": "structural_twin",
+        "question_variant_1": "x^3",
+        "question_variant_2": "x^4",
+        "significance": "Method is identical.",
+        "action_item": "Practice both.",
+        "workbench_drill_plan": {
+          "use_in_phase_3_practice": "Include both twin forms.",
+          "student_check": "Verify by differentiation."
+        }
+      }
+    ]
+  },
+  {
     "id": "pattern_ibp_presub",
     "name": "The 'Pre-Sub' Integration by Parts",
     "description": "An integral that looks like IBP but requires a u-substitution first to remove a radical.",
