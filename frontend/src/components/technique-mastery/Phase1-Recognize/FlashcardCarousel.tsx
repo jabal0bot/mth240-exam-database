@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, PanInfo } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import Flashcard from './Flashcard';
 
@@ -37,6 +37,15 @@ export default function FlashcardCarousel({ cards }: FlashcardCarouselProps) {
     setCurrentIndex(prev => (prev < cards.length - 1 ? prev + 1 : 0));
   };
 
+  const handleSwipe = (_event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
+    const threshold = 50;
+    if (info.offset.x > threshold) {
+      handlePrevious();
+    } else if (info.offset.x < -threshold) {
+      handleNext();
+    }
+  };
+
   const currentCard = cards[currentIndex];
 
   return (
@@ -50,7 +59,11 @@ export default function FlashcardCarousel({ cards }: FlashcardCarouselProps) {
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -50 }}
             transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
-            className="flex justify-center"
+            drag="x"
+            dragConstraints={{ left: 0, right: 0 }}
+            dragElastic={0.2}
+            onDragEnd={handleSwipe}
+            className="flex justify-center cursor-grab active:cursor-grabbing"
           >
             <Flashcard
               front={currentCard.front}
@@ -61,11 +74,11 @@ export default function FlashcardCarousel({ cards }: FlashcardCarouselProps) {
           </motion.div>
         </AnimatePresence>
 
-        {/* Navigation Arrows */}
+        {/* Navigation Arrows - with padding from screen edges on mobile */}
         <button
           onClick={handlePrevious}
           data-testid="tm-flashcard-prev"
-          className="absolute left-0 top-1/2 flex h-10 w-10 -translate-x-2 -translate-y-1/2 items-center justify-center rounded-full border border-blueprint-navy/25 bg-[#efe2c8] shadow-[0_6px_12px_rgba(0,0,0,0.15)] transition-colors hover:border-blueprint-navy/40 hover:bg-[#e5d2ae] sm:-translate-x-4"
+          className="absolute left-4 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-blueprint-navy/25 bg-[#efe2c8] shadow-[0_6px_12px_rgba(0,0,0,0.15)] transition-colors hover:border-blueprint-navy/40 hover:bg-[#e5d2ae] sm:left-0 sm:-translate-x-4"
           aria-label="Previous card"
         >
           <ChevronLeft className="w-4 h-4 text-blueprint-navy" />
@@ -73,7 +86,7 @@ export default function FlashcardCarousel({ cards }: FlashcardCarouselProps) {
         <button
           onClick={handleNext}
           data-testid="tm-flashcard-next"
-          className="absolute right-0 top-1/2 flex h-10 w-10 translate-x-2 -translate-y-1/2 items-center justify-center rounded-full border border-blueprint-navy/25 bg-[#efe2c8] shadow-[0_6px_12px_rgba(0,0,0,0.15)] transition-colors hover:border-blueprint-navy/40 hover:bg-[#e5d2ae] sm:translate-x-4"
+          className="absolute right-4 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-blueprint-navy/25 bg-[#efe2c8] shadow-[0_6px_12px_rgba(0,0,0,0.15)] transition-colors hover:border-blueprint-navy/40 hover:bg-[#e5d2ae] sm:right-0 sm:translate-x-4"
           aria-label="Next card"
         >
           <ChevronRight className="w-4 h-4 text-blueprint-navy" />
@@ -101,6 +114,11 @@ export default function FlashcardCarousel({ cards }: FlashcardCarouselProps) {
       {/* Progress Text */}
       <p className="text-center text-sm text-pencil-gray mt-3 font-condensed uppercase tracking-wider">
         Card {currentIndex + 1} of {cards.length}
+      </p>
+
+      {/* Swipe hint for mobile */}
+      <p className="text-center text-xs text-pencil-gray/60 mt-2 font-condensed uppercase tracking-wider sm:hidden">
+        Swipe to navigate
       </p>
     </div>
   );
