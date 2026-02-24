@@ -602,10 +602,21 @@ export default function CourseArchive() {
   };
 
   // Handle question selection (pass browse context for prev/next navigation)
-  const handleSelectQuestion = (questionId: string, context?: { questionIds: string[]; index: number }) => {
+  const handleSelectQuestion = (
+    questionId: string,
+    context?: { questionIds: string[]; index: number; loop?: boolean }
+  ) => {
     if (context) {
       navigate(`/course/${slug}/question/${questionId}`, {
-        state: { browseContext: { questionIds: context.questionIds, index: context.index, examId: examIdParam, courseId: slug } },
+        state: {
+          browseContext: {
+            questionIds: context.questionIds,
+            index: context.index,
+            loop: Boolean(context.loop),
+            examId: examIdParam,
+            courseId: slug
+          }
+        },
       });
     } else {
       navigate(`/course/${slug}/question/${questionId}`);

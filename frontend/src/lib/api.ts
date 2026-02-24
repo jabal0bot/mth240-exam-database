@@ -327,7 +327,10 @@ export async function getAdminContactForm(id: string): Promise<{ submission: Con
   return apiGet(`/api/admin/contact-forms/${id}`);
 }
 
-export async function replyToContactForm(id: string, reply_message: string): Promise<{ success: boolean; message: string }> {
+export async function replyToContactForm(
+  id: string,
+  reply_message: string
+): Promise<{ success: boolean; message: string; email_sent?: boolean; warning?: string | null }> {
   return apiPut(`/api/admin/contact-forms/${id}/reply`, { reply_message });
 }
 

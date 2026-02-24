@@ -82,11 +82,16 @@ function UserModal({ user, open, onClose, onUpdate }: UserModalProps) {
   const userIsAdmin = Boolean(user.is_admin);
 
   return (
-    <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="font-serif text-xl">User Details</DialogTitle>
-          <DialogDescription>Manage user account and credits</DialogDescription>
+    <Dialog
+      open={open}
+      onOpenChange={(nextOpen) => {
+        if (!nextOpen) onClose();
+      }}
+    >
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto border border-blueprint-navy/35 bg-paper-cream text-ink-black shadow-[0_20px_48px_rgba(26,26,46,0.28)]">
+        <DialogHeader className="border-b border-blueprint-navy/20 pb-3">
+          <DialogTitle className="font-serif text-xl text-ink-black">User Details</DialogTitle>
+          <DialogDescription className="text-pencil-gray">Manage user account and credits</DialogDescription>
         </DialogHeader>
 
         {loading ? (
@@ -94,25 +99,25 @@ function UserModal({ user, open, onClose, onUpdate }: UserModalProps) {
         ) : (
           <div className="space-y-6">
             <div className="grid grid-cols-2 gap-4">
-              <div>
-                <Label className="font-mono text-[10px] uppercase">Email</Label>
-                <p className="font-sans text-sm">{user.email}</p>
+              <div className="rounded-sm border border-blueprint-navy/15 bg-white p-3">
+                <Label className="font-mono text-[10px] uppercase tracking-[0.12em] text-blueprint-navy">Email</Label>
+                <p className="mt-1 font-sans text-sm text-ink-black">{user.email}</p>
               </div>
-              <div>
-                <Label className="font-mono text-[10px] uppercase">ID</Label>
-                <p className="font-mono text-xs text-ink-muted">{user.id.slice(0, 16)}...</p>
+              <div className="rounded-sm border border-blueprint-navy/15 bg-white p-3">
+                <Label className="font-mono text-[10px] uppercase tracking-[0.12em] text-blueprint-navy">ID</Label>
+                <p className="mt-1 font-mono text-xs text-pencil-gray">{user.id.slice(0, 16)}...</p>
               </div>
-              <div>
-                <Label className="font-mono text-[10px] uppercase">Current Credits</Label>
-                <p className="font-serif text-2xl font-semibold">{user.credits}</p>
+              <div className="rounded-sm border border-blueprint-navy/15 bg-white p-3">
+                <Label className="font-mono text-[10px] uppercase tracking-[0.12em] text-blueprint-navy">Current Credits</Label>
+                <p className="mt-1 font-serif text-2xl font-semibold text-ink-black">{user.credits}</p>
               </div>
-              <div>
-                <Label className="font-mono text-[10px] uppercase">Plan</Label>
+              <div className="rounded-sm border border-blueprint-navy/15 bg-white p-3">
+                <Label className="font-mono text-[10px] uppercase tracking-[0.12em] text-blueprint-navy">Plan</Label>
                 <Select value={user.plan} onValueChange={handleUpdatePlan} disabled={saving}>
-                  <SelectTrigger>
+                  <SelectTrigger className="mt-1 w-full border-pencil-gray/45 bg-paper-aged text-ink-black">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent className="border-pencil-gray/40 bg-paper-cream text-ink-black">
                     <SelectItem value="free">Free</SelectItem>
                     <SelectItem value="starter">Starter</SelectItem>
                     <SelectItem value="unlimited">Unlimited</SelectItem>
@@ -122,23 +127,25 @@ function UserModal({ user, open, onClose, onUpdate }: UserModalProps) {
             </div>
 
             <div className="border-t border-ink-black/10 pt-4">
-              <h4 className="font-serif text-lg mb-4">Adjust Credits</h4>
+              <h4 className="font-serif text-lg mb-4 text-ink-black">Adjust Credits</h4>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label className="font-mono text-[10px] uppercase">Amount (+/-)</Label>
+                  <Label className="font-mono text-[10px] uppercase tracking-[0.12em] text-blueprint-navy">Amount (+/-)</Label>
                   <Input
                     type="number"
                     value={creditAmount}
                     onChange={(e) => setCreditAmount(e.target.value)}
                     placeholder="e.g., 10 or -5"
+                    className="mt-1 border-pencil-gray/45 bg-white text-ink-black placeholder:text-pencil-gray/70"
                   />
                 </div>
                 <div>
-                  <Label className="font-mono text-[10px] uppercase">Reason</Label>
+                  <Label className="font-mono text-[10px] uppercase tracking-[0.12em] text-blueprint-navy">Reason</Label>
                   <Input
                     value={creditReason}
                     onChange={(e) => setCreditReason(e.target.value)}
                     placeholder="Why are you adjusting credits?"
+                    className="mt-1 border-pencil-gray/45 bg-white text-ink-black placeholder:text-pencil-gray/70"
                   />
                 </div>
               </div>
@@ -149,7 +156,7 @@ function UserModal({ user, open, onClose, onUpdate }: UserModalProps) {
             </div>
 
             <div className="border-t border-ink-black/10 pt-4">
-              <h4 className="font-serif text-lg mb-4">Admin Status</h4>
+              <h4 className="font-serif text-lg mb-4 text-ink-black">Admin Status</h4>
               <Button
                 onClick={handleToggleAdmin}
                 disabled={saving}
@@ -165,12 +172,12 @@ function UserModal({ user, open, onClose, onUpdate }: UserModalProps) {
                 <h4 className="font-serif text-lg mb-4">Recent Transactions</h4>
                 <div className="space-y-2 max-h-48 overflow-y-auto">
                   {details.transactions.slice(0, 10).map((tx) => (
-                    <div key={tx.id} className="flex items-center justify-between p-2 bg-paper-cream text-sm">
+                    <div key={tx.id} className="flex items-center justify-between rounded-sm border border-blueprint-navy/10 bg-white p-2 text-sm">
                       <span className={tx.amount > 0 ? 'text-forest-green' : 'text-stamp-red'}>
                         {tx.amount > 0 ? '+' : ''}{tx.amount}
                       </span>
-                      <span className="text-ink-muted">{tx.type}</span>
-                      <span className="text-ink-muted text-xs">{new Date(tx.created_at).toLocaleDateString()}</span>
+                      <span className="text-pencil-gray">{tx.type}</span>
+                      <span className="text-pencil-gray text-xs">{new Date(tx.created_at).toLocaleDateString()}</span>
                     </div>
                   ))}
                 </div>
@@ -325,12 +332,14 @@ export default function UserManagement() {
                         setSelectedUser(user);
                         setModalOpen(true);
                       }}
+                      aria-label={`Edit user ${user.email}`}
                       className="p-2 hover:bg-blueprint-navy/10 text-ink-muted hover:text-blueprint-navy transition-colors"
                     >
                       <Edit3 className="w-4 h-4" />
                     </button>
                     <button
                       onClick={() => handleDeleteUser(user.id)}
+                      aria-label={`Delete user ${user.email}`}
                       className="p-2 hover:bg-stamp-red/10 text-ink-muted hover:text-stamp-red transition-colors"
                     >
                       <Trash2 className="w-4 h-4" />

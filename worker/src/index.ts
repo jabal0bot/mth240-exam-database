@@ -296,6 +296,8 @@ registerPublicMiscRoutes(app, {
 registerAdminManagementRoutes(app, {
   requireAdmin,
   nowTs,
+  sendEmailViaResend,
+  getResendFromAddress,
   logCreditTransaction,
 });
 

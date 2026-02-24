@@ -18,7 +18,20 @@
     "coverage:report": "tsx scripts/generate-midterm-coverage-report.ts",
     "test:e2e": "playwright test",
     "test:e2e:headed": "playwright test --headed",
-    "quality:check": "npm run coverage:report && npm run lint && npm run test && npm run test:e2e && npm run build"
+    "quality:check": "npm run coverage:report && npm run lint && npm run test && npm run test:e2e && npm run build",
+    "visual:clean": "tsx scripts/visual-clean.ts",
+    "visual:registry": "tsx scripts/validate-visual-registry.ts",
+    "visual:preflight": "tsx scripts/visual-preflight.ts",
+    "visual:report": "tsx scripts/visual-report.ts",
+    "visual:core": "npm run validate:latex && npm run visual:clean && npm run visual:registry && VISUAL_SCOPE=core npm run visual:preflight && VISUAL_SCOPE=core playwright test --config=automated-tests/visual/playwright.visual.config.ts && VISUAL_SCOPE=core npm run visual:report",
+    "visual:full": "npm run validate:latex && npm run visual:clean && npm run visual:registry && VISUAL_SCOPE=full npm run visual:preflight && VISUAL_SCOPE=full playwright test --config=automated-tests/visual/playwright.visual.config.ts && VISUAL_SCOPE=full npm run visual:report",
+    "screenshot:setup": "echo \"Deprecated. Use visual:* scripts under automated-tests/visual.\"",
+    "screenshot:auth": "npm run visual:core",
+    "screenshot:dashboard": "npm run visual:core",
+    "screenshot:course": "npm run visual:core",
+    "screenshot:midterm": "npm run visual:core",
+    "screenshot:technique": "npm run visual:core",
+    "screenshot:all": "npm run visual:full"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

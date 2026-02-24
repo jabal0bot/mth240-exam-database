@@ -50,11 +50,12 @@ interface TopicApiRecord {
 }
 
 type SortOption = 'newest' | 'difficulty' | 'topic';
+type QuestionBrowseContext = { questionIds: string[]; index: number; loop?: boolean };
 
 export interface QuestionLibraryProps {
   readonly courseId: string;
   readonly examId?: string | null;
-  readonly onQuestionClick: (questionId: string) => void;
+  readonly onQuestionClick: (questionId: string, context?: QuestionBrowseContext) => void;
 }
 
 /**
@@ -124,6 +125,7 @@ export function QuestionLibrary({ courseId, examId = null, onQuestionClick }: Qu
   const [selectedTopics, setSelectedTopics] = useState<string[]>([]);
   const [selectedDifficulties, setSelectedDifficulties] = useState<string[]>([]);
   const [sortBy, setSortBy] = useState<SortOption>('newest');
+  const [drawCursor, setDrawCursor] = useState(0);
 
   // Debounced search
   const debouncedSearch = useDebounce(searchQuery, 300);
@@ -258,6 +260,21 @@ export function QuestionLibrary({ courseId, examId = null, onQuestionClick }: Qu
     return result;
   }, [questions, debouncedSearch, selectedTopics, selectedDifficulties, sortBy]);
 
+  const filteredQuestionIds = useMemo(
+    () => filteredQuestions.map((question) => question.id),
+    [filteredQuestions]
+  );
+
+  useEffect(() => {
+    if (filteredQuestions.length === 0) {
+      setDrawCursor(0);
+      return;
+    }
+    if (drawCursor >= filteredQuestions.length) {
+      setDrawCursor(0);
+    }
+  }, [drawCursor, filteredQuestions.length]);
+
   // Clear all filters
   const clearAllFilters = useCallback(() => {
     setSearchQuery('');
@@ -267,6 +284,18 @@ export function QuestionLibrary({ courseId, examId = null, onQuestionClick }: Qu
 
   const hasActiveFilters =
     searchQuery || selectedTopics.length > 0 || selectedDifficulties.length > 0;
+
+  const handleDrawNext = useCallback(() => {
+    if (filteredQuestions.length === 0) return;
+    const nextIndex = drawCursor % filteredQuestions.length;
+    const nextQuestion = filteredQuestions[nextIndex];
+    onQuestionClick(nextQuestion.id, {
+      questionIds: filteredQuestionIds,
+      index: nextIndex,
+      loop: true,
+    });
+    setDrawCursor((prev) => (prev + 1) % filteredQuestions.length);
+  }, [drawCursor, filteredQuestionIds, filteredQuestions, onQuestionClick]);
 
   // Loading state
   if (isLoading) {
@@ -384,6 +413,26 @@ export function QuestionLibrary({ courseId, examId = null, onQuestionClick }: Qu
         </div>
       )}
 
+      {/* Infinite draw control */}
+      {filteredQuestions.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-sm border border-blueprint-navy/20 bg-paper-aged/70 px-4 py-3">
+          <div>
+            <p className="font-condensed text-[10px] uppercase tracking-[0.16em] text-blueprint-navy">
+              Continuous Study Flow
+            </p>
+            <p className="font-sans text-sm text-pencil-gray">
+              Keep drawing the next question continuously from your current filtered set.
+            </p>
+          </div>
+          <button
+            onClick={handleDrawNext}
+            className="btn-blueprint min-w-[180px]"
+          >
+            Next Drawing
+          </button>
+        </div>
+      )}
+
       {/* Question Grid */}
       <motion.div
         className="space-y-4"
@@ -391,12 +440,16 @@ export function QuestionLibrary({ courseId, examId = null, onQuestionClick }: Qu
         animate="visible"
         variants={containerVariants}
       >
-        {filteredQuestions.map((question) => (
+        {filteredQuestions.map((question, index) => (
           <motion.div key={question.id} variants={itemVariants}>
             <QuestionCard
               question={question}
               onClick={() =>
-                onQuestionClick(question.id)
+                onQuestionClick(question.id, {
+                  questionIds: filteredQuestionIds,
+                  index,
+                  loop: true,
+                })
               }
             />
           </motion.div>

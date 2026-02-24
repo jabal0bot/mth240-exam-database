@@ -41,7 +41,7 @@ const splitSolutionSteps = (rawSolution: string): string[] => {
   return [normalized];
 };
 
-type BrowseContext = { questionIds: string[]; index: number; examId?: string | null; courseId?: string };
+type BrowseContext = { questionIds: string[]; index: number; loop?: boolean; examId?: string | null; courseId?: string };
 
 export default function QuestionPage() {
   const { id, slug } = useParams<{ id: string; slug: string }>();
@@ -96,13 +96,18 @@ export default function QuestionPage() {
   const questionIds = browseContext?.questionIds ?? questions.map((q: any) => q.id);
   const totalQuestions = questionIds.length;
   const currentQuestionNum = currentIndex + 1;
+  const loopNavigation = Boolean(browseContext?.loop && totalQuestions > 1);
+  const isAtLastQuestion = totalQuestions > 0 && currentIndex >= totalQuestions - 1;
 
   const handleToggleSolution = () => {
     setShowSolution(!showSolution);
   };
 
   const handlePrevious = () => {
-    const prevIndex = Math.max(0, currentIndex - 1);
+    if (totalQuestions === 0) return;
+    const prevIndex = loopNavigation
+      ? (currentIndex - 1 + totalQuestions) % totalQuestions
+      : Math.max(0, currentIndex - 1);
     const prevId = questionIds[prevIndex];
     setCurrentIndex(prevIndex);
     setShowSolution(false);
@@ -111,7 +116,10 @@ export default function QuestionPage() {
   };
 
   const handleNext = () => {
-    const nextIndex = Math.min(questionIds.length - 1, currentIndex + 1);
+    if (totalQuestions === 0) return;
+    const nextIndex = loopNavigation
+      ? (currentIndex + 1) % totalQuestions
+      : Math.min(questionIds.length - 1, currentIndex + 1);
     const nextId = questionIds[nextIndex];
     setCurrentIndex(nextIndex);
     setShowSolution(false);
@@ -261,6 +269,7 @@ export default function QuestionPage() {
         <div className="flex items-center justify-between mb-6">
           <button
             onClick={handleToggleSolution}
+            data-testid="solution-reveal-button"
             className={`
               group flex items-center gap-3 px-6 py-3 font-condensed text-sm uppercase tracking-widest
               transition-all duration-300 border-2
@@ -293,6 +302,7 @@ export default function QuestionPage() {
         {/* Solution Panel - Blueprint Unfold */}
         <div
           ref={solutionRef}
+          data-testid="solution-panel"
           className={`
             relative overflow-hidden transition-all duration-500 ease-out origin-top
             ${showSolution ? 'max-h-[2000px] opacity-100' : 'max-h-0 opacity-0'}
@@ -423,7 +433,7 @@ export default function QuestionPage() {
         <div className="mt-10 flex items-center justify-between pt-6 border-t border-blueprint-navy/10">
           <button
             onClick={handlePrevious}
-            disabled={currentIndex === 0}
+            disabled={!loopNavigation && currentIndex === 0}
             className="group flex items-center gap-3 font-sans text-pencil-gray hover:text-blueprint-navy disabled:opacity-30 disabled:hover:text-pencil-gray transition-colors"
           >
             <div className="w-10 h-10 border border-blueprint-navy/20 flex items-center justify-center group-hover:border-blueprint-navy group-hover:bg-blueprint-navy/5 transition-all">
@@ -461,7 +471,7 @@ export default function QuestionPage() {
             </div>
           )}
 
-          {currentIndex >= questionIds.length - 1 ? (
+          {!loopNavigation && isAtLastQuestion ? (
             <button
               onClick={() => {
                 sessionStorage.removeItem('question_set');
@@ -490,8 +500,8 @@ export default function QuestionPage() {
               className="group flex items-center gap-3 font-sans text-pencil-gray hover:text-blueprint-navy transition-colors"
             >
               <div className="text-right hidden sm:block">
-                <span className="font-mono text-[10px] uppercase tracking-widest block">Next</span>
-                <span className="text-sm">Drawing</span>
+                <span className="font-mono text-[10px] uppercase tracking-widest block">{loopNavigation ? 'Draw' : 'Next'}</span>
+                <span className="text-sm">{loopNavigation ? 'Next Loop' : 'Drawing'}</span>
               </div>
               <div className="w-10 h-10 border border-blueprint-navy/20 flex items-center justify-center group-hover:border-blueprint-navy group-hover:bg-blueprint-navy/5 transition-all">
                 <ChevronRight className="w-5 h-5" />

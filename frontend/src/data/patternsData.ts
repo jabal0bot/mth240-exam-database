@@ -18,10 +18,10 @@ export function getAllPatterns(): Pattern[] {
 }
 
 export function getFrequencyBadgeColor(frequency: string): string {
-  if (frequency.includes('Very High')) return 'bg-stamp-red text-white';
-  if (frequency.includes('High')) return 'bg-amber-500 text-white';
-  if (frequency.includes('Medium')) return 'bg-blue-500 text-white';
-  return 'bg-pencil-gray text-white';
+  if (frequency.includes('Very High')) return 'bg-stamp-red text-white border border-stamp-red/80';
+  if (frequency.includes('High')) return 'bg-[#8b6f3a] text-paper-cream border border-[#5b461f]';
+  if (frequency.includes('Medium')) return 'bg-blueprint-navy text-paper-cream border border-blueprint-navy/80';
+  return 'bg-pencil-gray text-paper-cream border border-pencil-gray/80';
 }
 
 // Local storage keys for progress

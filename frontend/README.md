@@ -135,3 +135,50 @@ Midterm review progress uses scoped localStorage keys to avoid cross-module coll
 - Mock studio scope: `arkived:midterm-progress:v1:<courseSlug>:mock-midterm-2026`
 
 `useMidtermProgress(courseSlug, scopeId)` handles persistence per module scope.
+
+## Visual Capture Testing (Swarm-Ready)
+
+Canonical suite root:
+
+- `/Users/muadhsambul/exam-prep-platform/frontend/automated-tests/visual`
+
+Required environment variables:
+
+- `E2E_SEEDED_EMAIL`
+- `E2E_SEEDED_PASSWORD`
+
+`E2E_BASE_URL` supports fallback to `VITE_API_URL` loaded from `.env.local` / `.env`.
+
+Optional:
+
+- `E2E_SEEDED_COURSE_SLUG` (default `mth240`)
+- `VISUAL_RUN_ID` (default `latest`)
+- `VISUAL_SCOPE` (`core` or `full`)
+
+Commands:
+
+```bash
+cd frontend
+npm run visual:preflight
+npm run visual:core
+npm run visual:full
+npm run visual:report
+npm run visual:clean
+```
+
+Troubleshooting:
+
+- If `visual:full` fails before tests start, run `npm run visual:preflight` and fix missing envs.
+- At minimum, set seeded auth creds:
+  - `E2E_SEEDED_EMAIL`
+  - `E2E_SEEDED_PASSWORD`
+
+Artifacts (overwritten per run-id) are generated in:
+
+- `/Users/muadhsambul/exam-prep-platform/frontend/test-results/visual/<run-id>/`
+
+Key files for agent analysis:
+
+- `manifest.json`
+- `failures.json`
+- `SUMMARY.md`

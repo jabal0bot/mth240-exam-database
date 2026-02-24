@@ -9,6 +9,15 @@ type AdminEnv = {
 interface AdminManagementDeps {
   requireAdmin: MiddlewareHandler<AdminEnv>;
   nowTs: () => number;
+  sendEmailViaResend: (input: {
+    apiKey: string;
+    from: string;
+    to: string;
+    subject: string;
+    html: string;
+    text: string;
+  }) => Promise<void>;
+  getResendFromAddress: (env: { RESEND_FROM_EMAIL?: string }) => string;
   logCreditTransaction: (
     db: D1Database,
     userId: string,
@@ -19,7 +28,7 @@ interface AdminManagementDeps {
 }
 
 export function registerAdminManagementRoutes(app: Hono<AdminEnv>, deps: AdminManagementDeps): void {
-  const { requireAdmin, nowTs, logCreditTransaction } = deps;
+  const { requireAdmin, nowTs, sendEmailViaResend, getResendFromAddress, logCreditTransaction } = deps;
 
   app.get('/api/admin/contact-forms', requireAdmin, async (c) => {
     try {
@@ -174,6 +183,48 @@ export function registerAdminManagementRoutes(app: Hono<AdminEnv>, deps: AdminMa
         return c.json({ error: 'Contact form submission not found' }, 404);
       }
 
+      const escapeHtml = (value: string): string =>
+        value
+          .replaceAll('&', '&amp;')
+          .replaceAll('<', '&lt;')
+          .replaceAll('>', '&gt;')
+          .replaceAll('"', '&quot;')
+          .replaceAll("'", '&#39;');
+
+      let emailSent = false;
+      let warning: string | null = null;
+      const hasResendKey = typeof c.env.RESEND_API_KEY === 'string' && c.env.RESEND_API_KEY.trim().length > 0;
+
+      if (hasResendKey) {
+        const safeName = escapeHtml(submission.name || 'there');
+        const safeReply = escapeHtml(replyMessage).replaceAll('\n', '<br/>');
+        const subjectPrefix = submission.subject?.trim() ? `Re: ${submission.subject.trim()}` : 'Re: Your Arkived contact submission';
+
+        try {
+          await sendEmailViaResend({
+            apiKey: c.env.RESEND_API_KEY,
+            from: getResendFromAddress(c.env),
+            to: submission.email,
+            subject: subjectPrefix,
+            html: `
+              <p>Hi ${safeName},</p>
+              <p>Thanks for contacting Arkived. Here is our reply:</p>
+              <div style="padding:12px;border-left:3px solid #1E3A5F;background:#F5F1E8;">
+                ${safeReply}
+              </div>
+              <p style="margin-top:16px;">Best,<br/>Arkived Support</p>
+            `,
+            text: `Hi ${submission.name || 'there'},\n\nThanks for contacting Arkived. Here is our reply:\n\n${replyMessage}\n\nBest,\nArkived Support`,
+          });
+          emailSent = true;
+        } catch (emailError) {
+          console.error('Contact form reply email delivery failed:', emailError);
+          return c.json({ error: 'Reply email failed to send. Submission was not updated. Please retry.' }, 502);
+        }
+      } else {
+        warning = 'Reply saved, but RESEND_API_KEY is not configured so no email was sent.';
+      }
+
       const repliedAt = new Date().toISOString();
       const repliedBy = (c.get('userId') as string | undefined) || 'admin';
 
@@ -189,7 +240,9 @@ export function registerAdminManagementRoutes(app: Hono<AdminEnv>, deps: AdminMa
 
       return c.json({
         success: true,
-        message: 'Reply recorded successfully',
+        message: emailSent ? 'Reply sent successfully' : (warning ?? 'Reply recorded successfully'),
+        email_sent: emailSent,
+        warning,
         submission: {
           id: submission.id,
           email: submission.email,

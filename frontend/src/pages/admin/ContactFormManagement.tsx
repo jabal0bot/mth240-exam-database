@@ -28,24 +28,55 @@ function ReplyModal({ form, open, onClose, onReply }: ReplyModalProps) {
   const [replyMessage, setReplyMessage] = useState('');
   const [loading, setLoading] = useState(false);
   const [sending, setSending] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submitNotice, setSubmitNotice] = useState<string | null>(null);
 
   useEffect(() => {
     if (form && open) {
       setLoading(true);
+      setSubmitError(null);
+      setSubmitNotice(null);
       getAdminContactForm(form.id)
-        .then((data) => setDetails(data.submission))
+        .then((data) => {
+          setDetails(data.submission);
+        })
+        .catch((err) => {
+          if (err instanceof ApiError) {
+            setSubmitError(err.message);
+          } else {
+            setSubmitError('Failed to load submission details.');
+          }
+          setDetails(null);
+        })
         .finally(() => setLoading(false));
+    } else if (!open) {
+      setReplyMessage('');
+      setSubmitError(null);
+      setSubmitNotice(null);
     }
   }, [form, open]);
 
   const handleSendReply = async () => {
     if (!form || !replyMessage.trim()) return;
     setSending(true);
+    setSubmitError(null);
+    setSubmitNotice(null);
     try {
-      await replyToContactForm(form.id, replyMessage.trim());
+      const response = await replyToContactForm(form.id, replyMessage.trim());
       setReplyMessage('');
+      if (response.warning) {
+        setSubmitNotice(response.warning);
+        onReply();
+        return;
+      }
       onReply();
       onClose();
+    } catch (err) {
+      if (err instanceof ApiError) {
+        setSubmitError(err.message);
+      } else {
+        setSubmitError('Failed to send reply. Please try again.');
+      }
     } finally {
       setSending(false);
     }
@@ -54,16 +85,31 @@ function ReplyModal({ form, open, onClose, onReply }: ReplyModalProps) {
   if (!form) return null;
 
   return (
-    <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+    <Dialog
+      open={open}
+      onOpenChange={(nextOpen) => {
+        if (!nextOpen) onClose();
+      }}
+    >
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto border border-blueprint-navy/35 bg-paper-cream text-ink-black shadow-[0_20px_48px_rgba(26,26,46,0.28)]">
         <DialogHeader>
-          <DialogTitle className="font-serif text-xl">Contact Form Reply</DialogTitle>
+          <DialogTitle className="font-serif text-xl text-ink-black">Contact Form Reply</DialogTitle>
         </DialogHeader>
 
         {loading ? (
           <LoadingState message="Loading submission..." />
         ) : details ? (
           <div className="space-y-6">
+            {submitError && (
+              <div className="rounded-sm border border-stamp-red/40 bg-stamp-red/10 px-4 py-3">
+                <p className="font-sans text-sm text-stamp-red">{submitError}</p>
+              </div>
+            )}
+            {submitNotice && (
+              <div className="rounded-sm border border-gold/40 bg-gold/10 px-4 py-3">
+                <p className="font-sans text-sm text-ink-black">{submitNotice}</p>
+              </div>
+            )}
             <div className="bg-paper-cream p-4 space-y-2">
               <div className="flex justify-between">
                 <span className="font-mono text-[10px] uppercase text-ink-muted">From</span>
@@ -99,9 +145,12 @@ function ReplyModal({ form, open, onClose, onReply }: ReplyModalProps) {
               <Label className="font-mono text-[10px] uppercase">Your Reply</Label>
               <Textarea
                 value={replyMessage}
-                onChange={(e) => setReplyMessage(e.target.value)}
+                onChange={(e) => {
+                  setReplyMessage(e.target.value);
+                  if (submitError) setSubmitError(null);
+                }}
                 placeholder="Type your response..."
-                className="mt-1 min-h-[150px]"
+                className="mt-1 min-h-[150px] border-pencil-gray/45 bg-white text-ink-black placeholder:text-pencil-gray/70"
               />
               <Button
                 onClick={handleSendReply}
@@ -241,6 +290,7 @@ export default function ContactFormManagement() {
                       setSelectedForm(form);
                       setModalOpen(true);
                     }}
+                    aria-label={`Reply to ${form.email}`}
                     className="p-2 hover:bg-blueprint-navy/10 text-ink-muted hover:text-blueprint-navy transition-colors"
                     title="Reply"
                   >
@@ -248,6 +298,7 @@ export default function ContactFormManagement() {
                   </button>
                   <button
                     onClick={() => handleDelete(form.id)}
+                    aria-label={`Delete submission from ${form.email}`}
                     className="p-2 hover:bg-stamp-red/10 text-ink-muted hover:text-stamp-red transition-colors"
                     title="Delete"
                   >
