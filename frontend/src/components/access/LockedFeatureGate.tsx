@@ -27,9 +27,9 @@ export function LockedFeatureGate({
   return (
     <div className={cn('relative', className)}>
       <div className="pointer-events-none select-none blur-[2px] opacity-45">{children}</div>
-      <div className="absolute inset-0 flex items-start justify-center p-4 sm:p-6">
+      <div className="absolute inset-0 flex items-start justify-center p-4 sm:p-6 pointer-events-none">
         <div
-          className="w-full max-w-sm border border-stamp-red/35 bg-paper-cream/95 p-4 text-center shadow-sm"
+          className="w-full max-w-sm border border-stamp-red/35 bg-paper-cream/95 p-4 text-center shadow-sm pointer-events-auto"
           role="status"
           aria-live="polite"
         >

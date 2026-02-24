@@ -18,6 +18,17 @@ export function registerPublicMiscRoutes(app: Hono<AppEnv>, deps: PublicMiscRout
     assertFeatureAccess,
   } = deps;
 
+  // Normalize course ID aliases (e.g., mth240 -> calc2)
+  function normalizeCourseId(raw: string | undefined): string {
+    const value = (raw || 'calc2').toLowerCase();
+    const aliases: Record<string, string> = {
+      mth240: 'calc2',
+      'calculus-2': 'calc2',
+      calculus2: 'calc2',
+    };
+    return aliases[value] || value;
+  }
+
 // Public featured question (no auth required)
 app.get('/api/featured-question', async (c) => {
   const question = await c.env.DB.prepare(`
@@ -76,7 +87,7 @@ app.post('/api/contact', async (c) => {
 
 // Get exams for a course (excludes Practice exams and exams with 0 questions)
 app.get('/api/courses/:id/exams', requireAuth, async (c) => {
-  const courseId = c.req.param('id');
+  const courseId = normalizeCourseId(c.req.param('id'));
   const exams = await c.env.DB.prepare(`
     SELECT e.*, COUNT(q.id) as question_count,
       CASE WHEN LOWER(COALESCE(e.exam_type, '')) LIKE '%mock%' THEN 1 ELSE 0 END as is_mock
@@ -108,7 +119,7 @@ app.get('/api/exams/:examId/questions', requireAuth, async (c) => {
 
 // Get exam stats for course home
 app.get('/api/courses/:id/stats', requireAuth, async (c) => {
-  const courseId = c.req.param('id');
+  const courseId = normalizeCourseId(c.req.param('id'));
 
   const examCount = await c.env.DB.prepare(`
     SELECT COUNT(*) as count FROM exams WHERE course_id = ?
@@ -132,7 +143,7 @@ app.get('/api/courses/:id/questions', requireAuth, async (c) => {
   const featureGate = assertFeatureAccess(c, user, 'question_library');
   if (featureGate) return featureGate;
 
-  const courseId = c.req.param('id');
+  const courseId = normalizeCourseId(c.req.param('id'));
   const limit = Number(c.req.query('limit') ?? 50);
 
   const results = await c.env.DB.prepare(

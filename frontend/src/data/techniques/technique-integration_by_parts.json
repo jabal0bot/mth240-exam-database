@@ -3,7 +3,7 @@
   "displayName": "Integration by Parts (Standard)",
   "recognition": {
     "visualSignals": [
-      "Integrand is a product of two dissimilar function types (e.g., polynomial × exponential, polynomial × trig)",
+      "Integrand is a product of two dissimilar function types (e.g., polynomial $\times$ exponential, polynomial $\times$ trig)",
       "Single logarithmic function: $\\ln(x)$, $\\ln(x^2+1)$",
       "Single inverse trig function: $\\arctan(x)$, $\\arcsin(x)$",
       "Integrand looks like it came from the product rule: $\\int u\\,dv$ where differentiating $u$ simplifies the product"
@@ -243,7 +243,7 @@
   "cheatSheet": {
     "oneLiner": "LIATE picks u. Differentiate u, integrate dv. Formula: uv − ∫v du. The new integral must be simpler.",
     "whenToUse": [
-      "Polynomial × Exp/Trig",
+      "Polynomial $\times$ Exp/Trig",
       "Logarithms (use hidden 1)",
       "Inverse Trig (use hidden 1)"
     ],

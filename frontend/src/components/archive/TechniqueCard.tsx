@@ -87,6 +87,7 @@ export function TechniqueCard({ technique, progress, onClick }: TechniqueCardPro
   return (
     <button
       onClick={onClick}
+      data-testid="technique-card"
       className="technique-card group relative w-full text-left"
       style={{
         '--card-rotation': `${rotation}deg`,

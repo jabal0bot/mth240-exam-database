@@ -41,7 +41,7 @@
       },
       {
         "stepNumber": 3,
-        "instruction": "Multiply **diagonally** (down-right): each D entry × the I entry one row below it, with the corresponding sign. Sum all products. Stop at the row where D = 0.",
+        "instruction": "Multiply **diagonally** (down-right): each D entry $\times$ the I entry one row below it, with the corresponding sign. Sum all products. Stop at the row where D = 0.",
         "pitfall": "Multiplying straight across (same row) instead of diagonally. Fix: draw arrows from each D entry to the I entry one row below.",
         "check": "Did you multiply diagonally and sum with alternating signs?"
       }
@@ -81,7 +81,7 @@
         {
           "step": 2,
           "math": "(+)(x^2)(e^x) + (-)(2x)(e^x) + (+)(2)(e^x)",
-          "explanation": "Multiply diagonally: each D entry × the I entry one row below, with the corresponding sign. The row with D = 0 contributes nothing."
+          "explanation": "Multiply diagonally: each D entry $\times$ the I entry one row below, with the corresponding sign. The row with D = 0 contributes nothing."
         },
         {
           "step": 3,
@@ -184,7 +184,7 @@
     "Cyclic Integration"
   ],
   "masteryCriteria": {
-    "recognitionSpeed": "Recognize tabular opportunity within 2 seconds: polynomial × transcendental",
+    "recognitionSpeed": "Recognize tabular opportunity within 2 seconds: polynomial $\times$ transcendental",
     "executionSpeed": "Complete in under 4 minutes (including verification)",
     "accuracyTarget": "100% signs and coefficients — no missed $1/k$ factors",
     "selfCheckQuestions": [

@@ -68,7 +68,7 @@ export default function OverviewTab({
   };
 
   return (
-    <motion.div variants={containerVariants} initial="hidden" animate="visible" className="p-6 lg:p-8 space-y-8">
+    <motion.div variants={containerVariants} initial="hidden" animate="visible" className="p-4 sm:p-6 lg:p-8 space-y-6 lg:space-y-8">
       <motion.section variants={itemVariants} className="border border-ink-black/12 bg-paper-aged/30 p-5 rounded-sm">
         <div className="flex items-start justify-between gap-4">
           <div>
@@ -83,7 +83,7 @@ export default function OverviewTab({
           </div>
           <LibraryBig className="w-6 h-6 text-blueprint-navy/70" />
         </div>
-        <div className="mt-4 grid gap-3 sm:grid-cols-3">
+        <div className="mt-4 grid gap-3 grid-cols-1 sm:grid-cols-3">
           <div className="bg-white border border-ink-black/10 rounded-sm p-3" data-testid="overview-progress-activities">
             <p className="font-mono text-[10px] uppercase tracking-widest text-pencil-gray">Activities</p>
             <p className="font-sans text-sm text-ink-black mt-1">
@@ -115,9 +115,9 @@ export default function OverviewTab({
             <motion.div
               key={`${objective}-${index}`}
               variants={itemVariants}
-              className="flex items-start gap-3 p-4 bg-white border border-ink-black/10 rounded-sm"
+              className="flex items-start gap-2 sm:gap-3 p-3 sm:p-4 bg-white border border-ink-black/10 rounded-sm"
             >
-              <span className="flex-shrink-0 w-6 h-6 flex items-center justify-center font-mono text-xs font-semibold bg-highlighter-yellow/30 text-ink-black rounded-sm">
+              <span className="flex-shrink-0 w-5 h-5 sm:w-6 sm:h-6 flex items-center justify-center font-mono text-[10px] sm:text-xs font-semibold bg-highlighter-yellow/30 text-ink-black rounded-sm">
                 {index + 1}
               </span>
               <p className="font-sans text-sm text-ink-black leading-relaxed">{objective}</p>
@@ -133,7 +133,7 @@ export default function OverviewTab({
           </div>
           <h2 className="font-serif text-xl text-ink-black">Navigation Tips</h2>
         </div>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="p-4 bg-paper-aged/30 border border-ink-black/10 rounded-sm">
             <div className="flex items-center gap-2 mb-2">
               <BookOpen className="w-4 h-4 text-blueprint-navy" />

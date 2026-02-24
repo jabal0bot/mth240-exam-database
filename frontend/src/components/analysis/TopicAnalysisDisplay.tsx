@@ -105,7 +105,7 @@ const ErrorState: React.FC<{ error: AnalysisError; onRetry: () => void; entitlem
   onRetry,
   entitlementPayload,
 }) => {
-  const isCreditError = isInsufficientCredits(entitlementPayload);
+  const isCreditError = isInsufficientCredits(entitlementPayload ?? null);
 
   return (
     <div className="topic-analysis-display error">

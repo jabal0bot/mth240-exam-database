@@ -19,6 +19,7 @@ export function PatternCard({ pattern, onClick }: PatternCardProps) {
   return (
     <button
       onClick={onClick}
+      data-testid="pattern-card"
       className="pattern-card group relative w-full text-left"
       style={{ transform: `rotate(${rotation}deg)` }}
     >

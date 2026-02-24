@@ -35,6 +35,17 @@ export function registerCourseAnalysisRoutes(app: Hono<AppEnv>, deps: CourseAnal
     | { ok: true; transactionId: string; creditsRemaining: number }
     | { ok: false; reason: 'insufficient' | 'failed' };
 
+  // Normalize course ID aliases (e.g., mth240 -> calc2)
+  function normalizeCourseId(raw: string | undefined): string {
+    const value = (raw || 'calc2').toLowerCase();
+    const aliases: Record<string, string> = {
+      mth240: 'calc2',
+      'calculus-2': 'calc2',
+      calculus2: 'calc2',
+    };
+    return aliases[value] || value;
+  }
+
 // Courses (public endpoint - no auth required for discovery)
 app.get('/api/courses', async (c) => {
   const courses = await c.env.DB.prepare('SELECT * FROM courses WHERE is_active = 1').all();
@@ -52,7 +63,7 @@ const isFirstWeekUser = (createdAt: number | string | null): boolean => {
 
 app.get('/api/courses/:id/analysis', requireAuth, async (c) => {
   const userId = c.get('userId') as string;
-  const courseId = c.req.param('id');
+  const courseId = normalizeCourseId(c.req.param('id'));
   const db = c.env.DB;
   const user = await ensureMonthlyCredits(db, userId);
   if (!user) return c.json({ error: 'Not found' }, 404);
@@ -332,7 +343,7 @@ const buildDetailedAnalysisChapters = async (db: D1Database, courseId: string) =
 // Detailed Analysis (unified topic analysis hub - costs 2 credits)
 app.get('/api/courses/:id/analysis-detailed', requireAuth, async (c) => {
   const userId = c.get('userId') as string;
-  const courseId = c.req.param('id');
+  const courseId = normalizeCourseId(c.req.param('id'));
   const db = c.env.DB;
 
   const user = await ensureMonthlyCredits(db, userId);
@@ -378,7 +389,7 @@ app.get('/api/courses/:id/analysis-detailed', requireAuth, async (c) => {
 
 // Public detailed analysis payload (no auth, no credit charge)
 app.get('/api/courses/:id/analysis-detailed/public', async (c) => {
-  const courseId = c.req.param('id');
+  const courseId = normalizeCourseId(c.req.param('id'));
   try {
     const chapters = await buildDetailedAnalysisChapters(c.env.DB, courseId);
     return c.json({
@@ -395,7 +406,7 @@ app.get('/api/courses/:id/analysis-detailed/public', async (c) => {
 // Public topics list (no auth) - MUST be before /api/courses/:id/topics
 // Only returns topics that have questions
 app.get('/api/courses/:id/topics/public', async (c) => {
-  const courseId = c.req.param('id');
+  const courseId = normalizeCourseId(c.req.param('id'));
   const topics = await c.env.DB.prepare(`
     SELECT t.*, COUNT(q.id) as question_count
     FROM topics t
@@ -457,7 +468,7 @@ const resolveTechniqueTokens = (techniqueId: string): string[] => (
 );
 
 app.get('/api/courses/:id/techniques/:techniqueId/count', async (c) => {
-  const courseId = c.req.param('id');
+  const courseId = normalizeCourseId(c.req.param('id'));
   const techniqueId = c.req.param('techniqueId');
   const tokens = resolveTechniqueTokens(techniqueId);
   const tokenPredicate = tokens.map(() => 'techniques LIKE ?').join(' OR ');
@@ -486,7 +497,7 @@ app.get('/api/courses/:id/techniques/:techniqueId/count', async (c) => {
 // Used by Technique Mastery Phase 3 to avoid template-only local drill solutions.
 app.get('/api/courses/:id/techniques/:techniqueId/practice', requireAuth, async (c) => {
   const userId = c.get('userId') as string;
-  const courseId = c.req.param('id');
+  const courseId = normalizeCourseId(c.req.param('id'));
   const techniqueId = c.req.param('techniqueId');
   const limit = Math.min(8, Math.max(1, Number(c.req.query('limit') ?? 4)));
 
@@ -549,7 +560,7 @@ app.get('/api/courses/:id/techniques/:techniqueId/practice', requireAuth, async 
 // Returns question stems only and intentionally omits full solutions.
 app.get('/api/courses/:id/techniques/:techniqueId/practice-preview', requireAuth, async (c) => {
   const userId = c.get('userId') as string;
-  const courseId = c.req.param('id');
+  const courseId = normalizeCourseId(c.req.param('id'));
   const techniqueId = c.req.param('techniqueId');
   const limit = Math.min(8, Math.max(1, Number(c.req.query('limit') ?? 4)));
 
@@ -597,14 +608,14 @@ app.get('/api/courses/:id/techniques/:techniqueId/practice-preview', requireAuth
 
 // Topics (auth required)
 app.get('/api/courses/:id/topics', requireAuth, async (c) => {
-  const courseId = c.req.param('id');
+  const courseId = normalizeCourseId(c.req.param('id'));
   const topics = await c.env.DB.prepare('SELECT * FROM topics WHERE course_id = ?').bind(courseId).all();
   return c.json({ topics: topics.results ?? [] });
 });
 
 // Topic detail with full CODEX-compliant analysis (study briefing)
 app.get('/api/courses/:courseId/topics/:topicId', requireAuth, async (c) => {
-  const courseId = c.req.param('courseId');
+  const courseId = normalizeCourseId(c.req.param('courseId'));
   const topicId = c.req.param('topicId');
   const db = c.env.DB;
 
@@ -728,7 +739,7 @@ app.get('/api/courses/:courseId/topics/:topicId', requireAuth, async (c) => {
 
 // GET /api/courses/:courseId/topics/:topicId/ibp-types - Get 3-Type IBP content
 app.get('/api/courses/:courseId/topics/:topicId/ibp-types', async (c) => {
-  const courseId = c.req.param('courseId');
+  const courseId = normalizeCourseId(c.req.param('courseId'));
   const topicId = c.req.param('topicId');
 
   if (topicId !== 'integration_by_parts') {
@@ -743,7 +754,8 @@ app.get('/api/courses/:courseId/topics/:topicId/ibp-types', async (c) => {
 app.post('/api/questions/bundle', requireAuth, async (c) => {
   const body = await json<{ course_id?: string; topic_id?: string; count?: number }>(c);
   const count = body.count ?? 3;
-  if (!body.course_id) return c.json({ error: 'Missing course_id' }, 400);
+  const courseId = normalizeCourseId(body.course_id);
+  if (!courseId) return c.json({ error: 'Missing course_id' }, 400);
 
   const userId = c.get('userId') as string;
   const user = await ensureMonthlyCredits(c.env.DB, userId);
@@ -759,8 +771,8 @@ app.post('/api/questions/bundle', requireAuth, async (c) => {
     ? 'SELECT q.*, t.name as topic_name FROM exam_questions q LEFT JOIN topics t ON q.topic_id = t.id WHERE q.course_id = ? AND q.topic_id = ? LIMIT ?'
     : 'SELECT q.*, t.name as topic_name FROM exam_questions q LEFT JOIN topics t ON q.topic_id = t.id WHERE q.course_id = ? LIMIT ?';
   const stmt = body.topic_id
-    ? c.env.DB.prepare(query).bind(body.course_id, body.topic_id, count)
-    : c.env.DB.prepare(query).bind(body.course_id, count);
+    ? c.env.DB.prepare(query).bind(courseId, body.topic_id, count)
+    : c.env.DB.prepare(query).bind(courseId, count);
   const results = await stmt.all();
 
   let creditsRemaining: number | null = null;
@@ -782,7 +794,8 @@ app.post('/api/questions/bundle', requireAuth, async (c) => {
 app.post('/api/questions/practice', requireAuth, async (c) => {
   const body = await json<{ course_id?: string; topic_ids?: string[]; technique?: string; count?: number }>(c);
   const count = body.count ?? 3;
-  if (!body.course_id) return c.json({ error: 'Missing course_id' }, 400);
+  const courseId = normalizeCourseId(body.course_id);
+  if (!courseId) return c.json({ error: 'Missing course_id' }, 400);
 
   const userId = c.get('userId') as string;
   const user = await ensureMonthlyCredits(c.env.DB, userId);
@@ -805,18 +818,18 @@ app.post('/api/questions/practice', requireAuth, async (c) => {
       WHERE q.course_id = ? AND q.techniques LIKE ?
       ORDER BY RANDOM()
       LIMIT ?
-    `).bind(body.course_id, `%"${body.technique}"%`, count);
+    `).bind(courseId, `%"${body.technique}"%`, count);
     results = await stmt.all();
   }
   else if (body.topic_ids && body.topic_ids.length > 0) {
     const placeholders = body.topic_ids.map(() => '?').join(',');
     const stmt = c.env.DB.prepare(
       `SELECT q.*, t.name as topic_name FROM exam_questions q LEFT JOIN topics t ON q.topic_id = t.id WHERE q.course_id = ? AND q.topic_id IN (${placeholders}) ORDER BY RANDOM() LIMIT ?`
-    ).bind(body.course_id, ...body.topic_ids, count);
+    ).bind(courseId, ...body.topic_ids, count);
     results = await stmt.all();
   } else {
     results = await c.env.DB.prepare('SELECT q.*, t.name as topic_name FROM exam_questions q LEFT JOIN topics t ON q.topic_id = t.id WHERE q.course_id = ? ORDER BY RANDOM() LIMIT ?')
-      .bind(body.course_id, count)
+      .bind(courseId, count)
       .all();
   }
 
@@ -843,11 +856,11 @@ app.get('/api/questions', requireAuth, async (c) => {
   const featureGate = assertFeatureAccess(c, user, 'question_library');
   if (featureGate) return featureGate;
 
-  const courseId = c.req.query('course_id');
+  const courseId = normalizeCourseId(c.req.query('course_id'));
+  if (!courseId) return c.json({ error: 'Missing course_id' }, 400);
   const topicId = c.req.query('topic_id');
   const examId = c.req.query('exam_id');
   const limit = Number(c.req.query('limit') ?? 20);
-  if (!courseId) return c.json({ error: 'Missing course_id' }, 400);
 
   const whereClauses = ['q.course_id = ?'];
   const bindValues: Array<string | number> = [courseId];

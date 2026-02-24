@@ -136,6 +136,7 @@ export function QuestionCard({ question, onClick }: QuestionCardProps) {
       animate="rest"
       onClick={onClick}
       variants={cardVariants}
+      data-testid="question-card"
       className="
         index-card p-6 cursor-pointer
         bg-paper-aged

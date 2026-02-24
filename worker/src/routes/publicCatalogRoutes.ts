@@ -36,6 +36,17 @@ export function registerPublicCatalogRoutes(app: Hono<AppEnv>, deps: PublicCatal
     toPatternWorkbenchDto,
   } = deps;
 
+  // Normalize course ID aliases (e.g., mth240 -> calc2)
+  function normalizeCourseId(raw: string | undefined): string {
+    const value = (raw || 'calc2').toLowerCase();
+    const aliases: Record<string, string> = {
+      mth240: 'calc2',
+      'calculus-2': 'calc2',
+      calculus2: 'calc2',
+    };
+    return aliases[value] || value;
+  }
+
 // Health check (API only)
 app.get('/api/health', (c) => {
   return c.json({
@@ -64,7 +75,7 @@ app.get('/api/topics', async (c) => {
 // Public stats for landing page (no auth required)
 app.get('/api/stats', async (c) => {
   const db = c.env.DB;
-  const courseId = c.req.query('course_id') || 'calc2';
+  const courseId = normalizeCourseId(c.req.query('course_id'));
 
   try {
     // Get total questions count
@@ -131,7 +142,7 @@ app.get('/api/stats', async (c) => {
 // Public questions for landing page (no auth required)
 app.get('/api/questions/public', async (c) => {
   const limit = Number(c.req.query('limit') ?? 20);
-  const courseId = c.req.query('course_id') || 'calc2';
+  const courseId = normalizeCourseId(c.req.query('course_id'));
   const topicId = c.req.query('topic_id');
   const examId = c.req.query('exam_id');
   const whereClauses = ['q.course_id = ?'];
@@ -160,7 +171,7 @@ app.get('/api/questions/public', async (c) => {
 
 // Public pattern workbench catalog (no auth required)
 app.get('/api/pattern-workbench/patterns', async (c) => {
-  const courseId = c.req.query('course_id') || 'calc2';
+  const courseId = normalizeCourseId(c.req.query('course_id'));
   await ensurePatternWorkbenchSeeded(c.env.DB, courseId);
 
   const results = await c.env.DB.prepare(`
@@ -176,7 +187,7 @@ app.get('/api/pattern-workbench/patterns', async (c) => {
 
 // Public single pattern for workbench route (no auth required)
 app.get('/api/pattern-workbench/patterns/:patternId', async (c) => {
-  const courseId = c.req.query('course_id') || 'calc2';
+  const courseId = normalizeCourseId(c.req.query('course_id'));
   const patternId = c.req.param('patternId');
   await ensurePatternWorkbenchSeeded(c.env.DB, courseId);
 

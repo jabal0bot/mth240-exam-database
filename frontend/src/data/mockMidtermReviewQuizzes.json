@@ -257,19 +257,19 @@
               "distractorReason": null
             },
             {
-              "label": "C",
-              "latex": "-$x=\\tfrac32\\tan\\theta,\\; dx=\\tfrac32\\sec^2\\theta\\,d\\theta$",
+              "label": "B",
+              "latex": "$x=-\\tfrac32\\tan\\theta,\\; dx=-\\tfrac32\\sec^2\\theta\\,d\\theta$",
               "distractorReason": "Sign error from algebra or IBP subtraction."
             },
             {
-              "label": "D",
+              "label": "C",
               "latex": "0",
               "distractorReason": "Incorrect cancellation / treating the integral as trivial."
             },
             {
               "label": "D",
-              "latex": "$x=\\tfrac32\\tan\\theta,\\; dx=\\tfrac32\\sec^2\\theta\\,d\\theta$",
-              "distractorReason": "Placeholder"
+              "latex": "$x=\\tfrac32\\sec\\theta,\\; dx=\\tfrac32\\sec\\theta\\tan\\theta\\,d\\theta$",
+              "distractorReason": "Using sec substitution instead of tan for a \\(\\sqrt{x^2+a^2}\\)-type pattern."
             }
           ],
           "correctOption": "A",
@@ -349,19 +349,19 @@
               "distractorReason": null
             },
             {
-              "label": "C",
+              "label": "B",
               "latex": "$(x+1)^2(x-1)$",
               "distractorReason": "Sign error from algebra or IBP subtraction."
             },
             {
-              "label": "D",
+              "label": "C",
               "latex": "0",
               "distractorReason": "Incorrect cancellation / treating the integral as trivial."
             },
             {
               "label": "D",
-              "latex": "$(x-1)^2(x+1)$",
-              "distractorReason": "Placeholder"
+              "latex": "$(x-1)(x+1)$",
+              "distractorReason": "Missing the repeated factor from the full factorization."
             }
           ],
           "correctOption": "A",
@@ -981,25 +981,25 @@
         "options": [
           {
             "label": "A",
-            "latex": "\\ln\\left|x-4\\right|+C",
+            "latex": "$\\ln\\left|x-4\\right|+C$",
             "isCorrect": true,
             "mistakeModel": "Correct template recognition"
           },
           {
             "label": "B",
-            "latex": "\\ln\\left|x\\right|-4+C",
+            "latex": "$\\ln\\left|x\\right|-4+C$",
             "isCorrect": false,
             "mistakeModel": "Treating \\(x-4\\) as \\(x\\) and subtracting 4 outside the log"
           },
           {
             "label": "C",
-            "latex": "\\frac{1}{x-4}+C",
+            "latex": "$\\frac{1}{x-4}+C$",
             "isCorrect": false,
             "mistakeModel": "Confusing derivative with antiderivative"
           },
           {
             "label": "D",
-            "latex": "\\ln\\left(x-4\\right)+C",
+            "latex": "$\\ln\\left(x-4\\right)+C$",
             "isCorrect": false,
             "mistakeModel": "Forgetting absolute value bars"
           }
@@ -1084,25 +1084,25 @@
         "options": [
           {
             "label": "A",
-            "latex": "\\sin(3x)+C",
+            "latex": "$\\sin(3x)+C$",
             "isCorrect": false,
             "mistakeModel": "Chain rule confusion (missing the \\(1/3\\))"
           },
           {
             "label": "B",
-            "latex": "\\frac{1}{3}\\sin(3x)+C",
+            "latex": "$\\frac{1}{3}\\sin(3x)+C$",
             "isCorrect": true,
             "mistakeModel": "Correct chain rule handling"
           },
           {
             "label": "C",
-            "latex": "\\cos(3x)+C",
+            "latex": "$\\cos(3x)+C$",
             "isCorrect": false,
             "mistakeModel": "Treating derivative and antiderivative as the same"
           },
           {
             "label": "D",
-            "latex": "3\\sin(3x)+C",
+            "latex": "$3\\sin(3x)+C$",
             "isCorrect": false,
             "mistakeModel": "Multiplying instead of dividing by inner derivative"
           }
@@ -1138,25 +1138,25 @@
         "options": [
           {
             "label": "A",
-            "latex": "\\frac{1}{1+x^{2}}",
+            "latex": "$\\frac{1}{1+x^{2}}$",
             "isCorrect": true,
             "mistakeModel": "Correct inverse trig derivative"
           },
           {
             "label": "B",
-            "latex": "\\frac{1}{\\sqrt{1-x^{2}}}",
+            "latex": "$\\frac{1}{\\sqrt{1-x^{2}}}$",
             "isCorrect": false,
             "mistakeModel": "Confusing arctan with arcsin"
           },
           {
             "label": "C",
-            "latex": "\\frac{1}{x}",
+            "latex": "$\\frac{1}{x}$",
             "isCorrect": false,
             "mistakeModel": "Confusing with ln"
           },
           {
             "label": "D",
-            "latex": "\\sec^{2}x",
+            "latex": "$\\sec^{2}x$",
             "isCorrect": false,
             "mistakeModel": "Confusing tan derivative with arctan derivative"
           }
@@ -1181,25 +1181,25 @@
         "options": [
           {
             "label": "A",
-            "latex": "\\tan^{-1}\\left(\\frac{x}{4}\\right)+C",
+            "latex": "$\\tan^{-1}\\left(\\frac{x}{4}\\right)+C$",
             "isCorrect": false,
             "mistakeModel": "Missing the \\(1/4\\) coefficient"
           },
           {
             "label": "B",
-            "latex": "\\frac{1}{4}\\tan^{-1}\\left(\\frac{x}{4}\\right)+C",
+            "latex": "$\\frac{1}{4}\\tan^{-1}\\left(\\frac{x}{4}\\right)+C$",
             "isCorrect": true,
             "mistakeModel": "Correct arctan scaling"
           },
           {
             "label": "C",
-            "latex": "\\ln\\left|x^{2}+16\\right|+C",
+            "latex": "$\\ln\\left|x^{2}+16\\right|+C$",
             "isCorrect": false,
             "mistakeModel": "Wrong template (log instead of arctan)"
           },
           {
             "label": "D",
-            "latex": "\\sin^{-1}\\left(\\frac{x}{4}\\right)+C",
+            "latex": "$\\sin^{-1}\\left(\\frac{x}{4}\\right)+C$",
             "isCorrect": false,
             "mistakeModel": "Using arcsin template incorrectly"
           }
@@ -1235,25 +1235,25 @@
         "options": [
           {
             "label": "A",
-            "latex": "1+\\tan^{2}x=\\sec^{2}x",
+            "latex": "$1+\\tan^{2}x=\\sec^{2}x$",
             "isCorrect": true,
             "mistakeModel": "Correct identity"
           },
           {
             "label": "B",
-            "latex": "1-\\tan^{2}x=\\sec^{2}x",
+            "latex": "$1-\\tan^{2}x=\\sec^{2}x$",
             "isCorrect": false,
             "mistakeModel": "Wrong sign"
           },
           {
             "label": "C",
-            "latex": "\\sin^{2}x-\\cos^{2}x=1",
+            "latex": "$\\sin^{2}x-\\cos^{2}x=1$",
             "isCorrect": false,
             "mistakeModel": "Misremembering Pythagorean identity"
           },
           {
             "label": "D",
-            "latex": "1+\\sin^{2}x=\\cos^{2}x",
+            "latex": "$1+\\sin^{2}x=\\cos^{2}x$",
             "isCorrect": false,
             "mistakeModel": "Swapping terms and sign"
           }
@@ -1278,27 +1278,27 @@
         "options": [
           {
             "label": "A",
-            "latex": "\\frac{A}{x-2}+\\frac{B}{x+1}",
+            "latex": "$\\frac{A}{x-2}+\\frac{B}{x+1}$",
             "isCorrect": false,
             "mistakeModel": "Missing the repeated-factor term"
           },
           {
             "label": "B",
-            "latex": "\\frac{A}{x-2}+\\frac{B}{(x-2)^{2}}+\\frac{C}{x+1}",
+            "latex": "$\\frac{A}{x-2}+\\frac{B}{(x-2)^{2}}+\\frac{C}{x+1}$",
             "isCorrect": true,
             "mistakeModel": "Correct repeated linear setup"
           },
           {
             "label": "C",
-            "latex": "\\frac{Ax+B}{x-2}+\\frac{C}{x+1}",
+            "latex": "$\\frac{Ax+B}{x-2}+\\frac{C}{x+1}$",
             "isCorrect": false,
             "mistakeModel": "Using linear numerator unnecessarily and still missing (x-2)^2 term"
           },
           {
             "label": "D",
-            "latex": "\\frac{A}{(x-2)^{2}}+\\frac{B}{(x+1)^{2}}",
+            "latex": "$\\frac{A}{(x-2)^{2}}+\\frac{B}{(x+1)^{2}}$",
             "isCorrect": false,
-            "mistakeModel": "Inventing a repeated factor that doesn’t exist"
+            "mistakeModel": "Inventing a repeated factor that doesn't exist"
           }
         ],
         "correctAnswer": "B",
@@ -1332,25 +1332,25 @@
         "options": [
           {
             "label": "A",
-            "latex": "\\frac{A}{x-1}+\\frac{B}{x^{2}+4}",
+            "latex": "$\\frac{A}{x-1}+\\frac{B}{x^{2}+4}$",
             "isCorrect": false,
             "mistakeModel": "Wrong numerator for irreducible quadratic (needs Ax+B)"
           },
           {
             "label": "B",
-            "latex": "\\frac{A}{x-1}+\\frac{Bx+C}{x^{2}+4}",
+            "latex": "$\\frac{A}{x-1}+\\frac{Bx+C}{x^{2}+4}$",
             "isCorrect": true,
             "mistakeModel": "Correct irreducible quadratic setup"
           },
           {
             "label": "C",
-            "latex": "\\frac{Ax+B}{x-1}+\\frac{C}{x^{2}+4}",
+            "latex": "$\\frac{Ax+B}{x-1}+\\frac{C}{x^{2}+4}$",
             "isCorrect": false,
             "mistakeModel": "Wrong numerator for linear factor"
           },
           {
             "label": "D",
-            "latex": "\\frac{A}{(x-1)^{2}}+\\frac{Bx+C}{x^{2}+4}",
+            "latex": "$\\frac{A}{(x-1)^{2}}+\\frac{Bx+C}{x^{2}+4}$",
             "isCorrect": false,
             "mistakeModel": "Inventing a repeated factor"
           }
@@ -1380,25 +1380,25 @@
         "options": [
           {
             "label": "A",
-            "latex": "\\sin x=\\frac{2t}{1+t^{2}},\\;\\cos x=\\frac{1-t^{2}}{1+t^{2}},\\;dx=\\frac{2}{1+t^{2}}dt",
+            "latex": "$\\sin x=\\frac{2t}{1+t^{2}},\\;\\cos x=\\frac{1-t^{2}}{1+t^{2}},\\;dx=\\frac{2}{1+t^{2}}dt$",
             "isCorrect": true,
             "mistakeModel": "Correct identity set"
           },
           {
             "label": "B",
-            "latex": "\\sin x=\\frac{1-t^{2}}{1+t^{2}},\\;\\cos x=\\frac{2t}{1+t^{2}},\\;dx=\\frac{2}{1+t^{2}}dt",
+            "latex": "$\\sin x=\\frac{1-t^{2}}{1+t^{2}},\\;\\cos x=\\frac{2t}{1+t^{2}},\\;dx=\\frac{2}{1+t^{2}}dt$",
             "isCorrect": false,
             "mistakeModel": "Swapping sin and cos"
           },
           {
             "label": "C",
-            "latex": "\\sin x=\\frac{2t}{1+t^{2}},\\;\\cos x=\\frac{1-t^{2}}{1+t^{2}},\\;dx=\\frac{1+t^{2}}{2}dt",
+            "latex": "$\\sin x=\\frac{2t}{1+t^{2}},\\;\\cos x=\\frac{1-t^{2}}{1+t^{2}},\\;dx=\\frac{1+t^{2}}{2}dt$",
             "isCorrect": false,
             "mistakeModel": "Inverting dx incorrectly"
           },
           {
             "label": "D",
-            "latex": "\\sin x=\\frac{2}{1+t^{2}},\\;\\cos x=\\frac{t}{1+t^{2}},\\;dx=\\frac{2}{1+t^{2}}dt",
+            "latex": "$\\sin x=\\frac{2}{1+t^{2}},\\;\\cos x=\\frac{t}{1+t^{2}},\\;dx=\\frac{2}{1+t^{2}}dt$",
             "isCorrect": false,
             "mistakeModel": "Incorrect trig conversions"
           }
@@ -1429,25 +1429,25 @@
         "options": [
           {
             "label": "A",
-            "latex": "\\int \\frac{2x+3}{x^{2}+3x+5}\\,dx",
+            "latex": "$\\int \\frac{2x+3}{x^{2}+3x+5}\\,dx$",
             "isCorrect": true,
             "mistakeModel": "Correct derivative-over-function recognition"
           },
           {
             "label": "B",
-            "latex": "\\int \\frac{2x+3}{x^{2}+16}\\,dx",
+            "latex": "$\\int \\frac{2x+3}{x^{2}+16}\\,dx$",
             "isCorrect": false,
             "mistakeModel": "Derivative-over-function mismatch; denominator derivative is 2x not 2x+3"
           },
           {
             "label": "C",
-            "latex": "\\int \\frac{1}{x^{2}+9}\\,dx",
+            "latex": "$\\int \\frac{1}{x^{2}+9}\\,dx$",
             "isCorrect": false,
             "mistakeModel": "This is arctan template, not log"
           },
           {
             "label": "D",
-            "latex": "\\int \\frac{1}{x-4}\\,dx",
+            "latex": "$\\int \\frac{1}{x-4}\\,dx$",
             "isCorrect": false,
             "mistakeModel": "This is log too, but the question asks for the derivative-over-function pattern specifically"
           }
