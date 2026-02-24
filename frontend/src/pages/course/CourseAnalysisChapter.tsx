@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { ArrowLeft, BookOpen, Brain, ChevronRight, Target, Clock, BarChart3 } from 'lucide-react';
+import { ArrowLeft, BookOpen, Brain, ChevronRight, Target, Clock, BarChart3, CreditCard } from 'lucide-react';
 import { API_URL, publishCreditBalance } from '../../lib/api';
 import LatexRenderer from '../../components/LatexRenderer';
 import { getTechniqueMetadata } from '../../data/techniqueMetadata';
@@ -11,6 +11,7 @@ import {
   isFeatureLocked,
   isInsufficientCredits,
   parseEntitlementPayload,
+  type EntitlementErrorPayload,
 } from '../../lib/entitlements';
 
 export default function CourseAnalysisChapter() {
@@ -20,6 +21,7 @@ export default function CourseAnalysisChapter() {
   const [chapter, setChapter] = useState<Chapter | null>(null);
   const [activeSectionId, setActiveSectionId] = useState<string>('');
   const [error, setError] = useState<string | null>(null);
+  const [entitlementPayload, setEntitlementPayload] = useState<EntitlementErrorPayload | null>(null);
 
   useEffect(() => {
     const load = async () => {
@@ -47,6 +49,7 @@ export default function CourseAnalysisChapter() {
             data = await loadPublicAnalysis();
             setHasAccess(false);
           } else if (isInsufficientCredits(payload)) {
+            setEntitlementPayload(payload);
             setError(buildInsufficientCreditsMessage(payload, 'You need more credits to open chapter analysis.'));
             setIsLoading(false);
             return;
@@ -107,14 +110,60 @@ export default function CourseAnalysisChapter() {
   }
 
   if (!chapter) {
+    const isCreditError = isInsufficientCredits(entitlementPayload);
+
     return (
       <div className="min-h-screen bg-paper-cream p-8 lg:p-16">
         <div className="max-w-7xl mx-auto text-center py-16">
-          <p className="font-serif text-xl text-ink-black mb-4">{error || 'Chapter not found.'}</p>
-          <Link to={routeWithDemo(`/course/${slug}/analysis`)} className="inline-flex items-center gap-2 text-blueprint-navy hover:underline font-mono text-sm uppercase tracking-widest focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blueprint-navy">
-            <ArrowLeft className="w-4 h-4" />
-            Back to Analysis
-          </Link>
+          <div className="max-w-md mx-auto">
+            <div className="border-2 border-stamp-red p-1 mb-8">
+              <div className="border border-stamp-red/30 p-8 text-center">
+                <div className="font-mono text-xs text-stamp-red/50 uppercase tracking-widest mb-6">
+                  {isCreditError ? 'INSUFFICIENT CREDITS' : 'Error No. CHAPTER-404'}
+                </div>
+
+                <div className="w-16 h-16 border-2 border-stamp-red flex items-center justify-center mx-auto mb-4">
+                  {isCreditError ? (
+                    <CreditCard className="w-8 h-8 text-stamp-red" strokeWidth={1.5} />
+                  ) : (
+                    <BookOpen className="w-8 h-8 text-stamp-red" strokeWidth={1.5} />
+                  )}
+                </div>
+
+                <h2 className="font-serif text-xl text-ink-black mb-3">
+                  {isCreditError ? 'More Credits Needed' : 'Chapter Not Found'}
+                </h2>
+
+                <p className="font-sans text-sm text-pencil-gray leading-relaxed">
+                  {error || 'Chapter not found.'}
+                </p>
+              </div>
+            </div>
+
+            {isCreditError ? (
+              <div className="space-y-3">
+                <Link
+                  to="/upgrade"
+                  className="w-full inline-flex items-center justify-center gap-2 bg-blueprint-navy text-paper-cream font-mono text-sm uppercase tracking-widest py-4 hover:bg-ink-black transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blueprint-navy"
+                >
+                  <CreditCard className="w-4 h-4" />
+                  Get More Credits
+                </Link>
+                <Link
+                  to={routeWithDemo(`/course/${slug}/analysis`)}
+                  className="w-full inline-flex items-center justify-center gap-2 bg-transparent border border-ink-black/30 text-ink-black font-mono text-sm uppercase tracking-widest py-3 hover:bg-ink-black/5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blueprint-navy"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                  Back to Analysis
+                </Link>
+              </div>
+            ) : (
+              <Link to={routeWithDemo(`/course/${slug}/analysis`)} className="inline-flex items-center gap-2 text-blueprint-navy hover:underline font-mono text-sm uppercase tracking-widest focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blueprint-navy">
+                <ArrowLeft className="w-4 h-4" />
+                Back to Analysis
+              </Link>
+            )}
+          </div>
         </div>
       </div>
     );

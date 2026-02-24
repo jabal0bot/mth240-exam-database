@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowRight, BookOpen, Compass, Grid3X3, AlertCircle } from 'lucide-react';
+import { ArrowRight, BookOpen, Compass, Grid3X3, AlertCircle, CreditCard } from 'lucide-react';
 import ManilaFolderCard from '../../components/MidtermReview/ManilaFolderCard';
 import { API_URL, publishCreditBalance } from '../../lib/api';
 import type { Chapter, DetailedAnalysisResponse } from '../../types/analysis';
@@ -18,6 +18,7 @@ import {
   isFeatureLocked,
   isInsufficientCredits,
   parseEntitlementPayload,
+  type EntitlementErrorPayload,
 } from '../../lib/entitlements';
 
 // Helper to determine stamp based on chapter frequency
@@ -80,6 +81,7 @@ export default function CourseAnalysis() {
   const [chapters, setChapters] = useState<Chapter[]>([]);
   const [hoveredChapter, setHoveredChapter] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [entitlementPayload, setEntitlementPayload] = useState<EntitlementErrorPayload | null>(null);
   const [reducedMotion] = useState(() => prefersReducedMotion());
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -111,6 +113,7 @@ export default function CourseAnalysis() {
             return;
           }
           if (isInsufficientCredits(payload)) {
+            setEntitlementPayload(payload);
             setError(buildInsufficientCreditsMessage(payload, 'You need more credits to load detailed analysis.'));
             setIsLoading(false);
             return;
@@ -180,13 +183,15 @@ export default function CourseAnalysis() {
   }
 
   if (error) {
+    const isCreditError = isInsufficientCredits(entitlementPayload);
+
     return (
       <div className="min-h-screen bg-paper-cream flex items-center justify-center p-8">
         <div className="max-w-md w-full">
           <div className="border-2 border-stamp-red p-1">
             <div className="border border-stamp-red/30 p-8 text-center">
               <div className="font-mono text-xs text-stamp-red/50 uppercase tracking-widest mb-8">
-                Error No. ANALYSIS-ERROR
+                {isCreditError ? 'INSUFFICIENT CREDITS' : 'Error No. ANALYSIS-ERROR'}
               </div>
 
               <div className="w-20 h-20 border-2 border-stamp-red flex items-center justify-center mx-auto mb-6">
@@ -194,19 +199,37 @@ export default function CourseAnalysis() {
               </div>
 
               <h2 className="font-serif text-2xl text-ink-black mb-3">
-                Analysis Error
+                {isCreditError ? 'More Credits Needed' : 'Analysis Error'}
               </h2>
 
               <p className="font-sans text-sm text-pencil-gray mb-8 leading-relaxed">
                 {error}
               </p>
 
-              <button
-                onClick={() => window.location.reload()}
-                className="w-full bg-blueprint-navy text-paper-cream font-mono text-sm uppercase tracking-widest py-4 hover:bg-ink-black transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blueprint-navy"
-              >
-                Retry
-              </button>
+              {isCreditError ? (
+                <div className="space-y-3">
+                  <Link
+                    to="/upgrade"
+                    className="w-full inline-flex items-center justify-center gap-2 bg-blueprint-navy text-paper-cream font-mono text-sm uppercase tracking-widest py-4 hover:bg-ink-black transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blueprint-navy"
+                  >
+                    <CreditCard className="w-4 h-4" />
+                    Get More Credits
+                  </Link>
+                  <button
+                    onClick={() => navigate(`/course/${slug}`)}
+                    className="w-full bg-transparent border border-ink-black/30 text-ink-black font-mono text-sm uppercase tracking-widest py-3 hover:bg-ink-black/5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blueprint-navy"
+                  >
+                    Back to Course
+                  </button>
+                </div>
+              ) : (
+                <button
+                  onClick={() => window.location.reload()}
+                  className="w-full bg-blueprint-navy text-paper-cream font-mono text-sm uppercase tracking-widest py-4 hover:bg-ink-black transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blueprint-navy"
+                >
+                  Retry
+                </button>
+              )}
             </div>
           </div>
         </div>

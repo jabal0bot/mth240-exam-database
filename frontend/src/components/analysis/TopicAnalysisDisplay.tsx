@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useMemo } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
+import { CreditCard } from 'lucide-react';
 import { TechnicalStamp } from './TechnicalStamp';
 import { API_URL, publishCreditBalance } from '../../lib/api';
 import { humanizeIdentifier, toTeachingLine, toTeachingSentence } from '../../lib/teachingCopy';
@@ -8,6 +9,7 @@ import {
   isFeatureLocked,
   isInsufficientCredits,
   parseEntitlementPayload,
+  type EntitlementErrorPayload,
 } from '../../lib/entitlements';
 import LatexRenderer from '../LatexRenderer';
 import type {
@@ -98,48 +100,64 @@ const LoadingState: React.FC = () => (
 /**
  * Error State Component
  */
-const ErrorState: React.FC<{ error: AnalysisError; onRetry: () => void }> = ({
+const ErrorState: React.FC<{ error: AnalysisError; onRetry: () => void; entitlementPayload?: EntitlementErrorPayload | null }> = ({
   error,
   onRetry,
-}) => (
-  <div className="topic-analysis-display error">
-    <div className="error-container">
-      <div className="error-icon">
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 24 24"
-          fill="currentColor"
-          aria-hidden="true"
-        >
-          <path
-            fillRule="evenodd"
-            d="M9.401 3.003c1.155-2 4.043-2 5.197 0l7.355 12.748c1.154 2-.29 4.5-2.599 4.5H4.645c-2.309 0-3.752-2.5-2.598-4.5L9.4 3.003zM12 8.25a.75.75 0 01.75.75v3.75a.75.75 0 01-1.5 0V9a.75.75 0 01.75-.75zm0 8.25a.75.75 0 100-1.5.75.75 0 000 1.5z"
-            clipRule="evenodd"
-          />
-        </svg>
-      </div>
-      <h2 className="error-title">Analysis Unavailable</h2>
-      <p className="error-message">{error.message}</p>
-      {error.retryable && (
-        <button className="retry-button" onClick={onRetry}>
+  entitlementPayload,
+}) => {
+  const isCreditError = isInsufficientCredits(entitlementPayload);
+
+  return (
+    <div className="topic-analysis-display error">
+      <div className="error-container">
+        <div className="error-icon">
           <svg
             xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 20 20"
+            viewBox="0 0 24 24"
             fill="currentColor"
             aria-hidden="true"
           >
             <path
               fillRule="evenodd"
-              d="M15.312 11.424a5.5 5.5 0 01-9.201 2.466l-.312-.311h2.433a.75.75 0 000-1.5H3.989a.75.75 0 00-.75.75v4.242a.75.75 0 001.5 0v-2.43l.31.31a7 7 0 0011.712-3.138.75.75 0 00-1.449-.39zm1.23-3.723a.75.75 0 00.219-.53V2.929a.75.75 0 00-1.5 0V5.36l-.31-.31A7 7 0 003.239 8.188a.75.75 0 101.448.389 5.5 5.5 0 019.2-2.466l.31.31h-2.433a.75.75 0 000 1.5h4.242a.75.75 0 00.75-.75z"
+              d="M9.401 3.003c1.155-2 4.043-2 5.197 0l7.355 12.748c1.154 2-.29 4.5-2.599 4.5H4.645c-2.309 0-3.752-2.5-2.598-4.5L9.4 3.003zM12 8.25a.75.75 0 01.75.75v3.75a.75.75 0 01-1.5 0V9a.75.75 0 01.75-.75zm0 8.25a.75.75 0 100-1.5.75.75 0 000 1.5z"
               clipRule="evenodd"
             />
           </svg>
-          Try Again
-        </button>
-      )}
+        </div>
+        <h2 className="error-title">{isCreditError ? 'More Credits Needed' : 'Analysis Unavailable'}</h2>
+        <p className="error-message">{error.message}</p>
+        {isCreditError ? (
+          <div className="error-actions" style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%', maxWidth: '300px' }}>
+            <Link
+              to="/upgrade"
+              className="retry-button"
+              style={{ textDecoration: 'none', textAlign: 'center', backgroundColor: '#1E3A5F' }}
+            >
+              <CreditCard className="w-4 h-4" />
+              Get More Credits
+            </Link>
+          </div>
+        ) : error.retryable && (
+          <button className="retry-button" onClick={onRetry}>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              <path
+                fillRule="evenodd"
+                d="M15.312 11.424a5.5 5.5 0 01-9.201 2.466l-.312-.311h2.433a.75.75 0 000-1.5H3.989a.75.75 0 00-.75.75v4.242a.75.75 0 001.5 0v-2.43l.31.31a7 7 0 0011.712-3.138.75.75 0 00-1.449-.39zm1.23-3.723a.75.75 0 00.219-.53V2.929a.75.75 0 00-1.5 0V5.36l-.31-.31A7 7 0 003.239 8.188a.75.75 0 101.448.389 5.5 5.5 0 019.2-2.466l.31.31h-2.433a.75.75 0 000 1.5h4.242a.75.75 0 00.75-.75z"
+                clipRule="evenodd"
+              />
+            </svg>
+            Try Again
+          </button>
+        )}
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 /**
  * Empty State Component
@@ -487,6 +505,7 @@ export const TopicAnalysisDisplay: React.FC<TopicAnalysisDisplayProps> = ({
   const [data, setData] = useState<AnalysisDetailedResponse | null>(null);
   const [loadingState, setLoadingState] = useState<LoadingStateType>('idle');
   const [error, setError] = useState<AnalysisError | null>(null);
+  const [entitlementPayload, setEntitlementPayload] = useState<EntitlementErrorPayload | null>(null);
   const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set());
 
   // Fetch data from API
@@ -523,6 +542,7 @@ export const TopicAnalysisDisplay: React.FC<TopicAnalysisDisplayProps> = ({
             return;
           }
           if (isInsufficientCredits(payload)) {
+            setEntitlementPayload(payload);
             setError({
               type: 'payment_required',
               message: buildInsufficientCreditsMessage(payload, 'You need more credits to load detailed analysis.'),
@@ -611,7 +631,7 @@ export const TopicAnalysisDisplay: React.FC<TopicAnalysisDisplayProps> = ({
 
   // Render error state
   if (loadingState === 'error' && error) {
-    return <ErrorState error={error} onRetry={handleRetry} />;
+    return <ErrorState error={error} onRetry={handleRetry} entitlementPayload={entitlementPayload} />;
   }
 
   // Render empty state
