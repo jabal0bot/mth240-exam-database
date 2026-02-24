@@ -93,7 +93,7 @@ export default function SpotItGrid({ items, techniqueName, onComplete }: SpotItG
         {items.map((item, index) => {
           const status = getItemStatus(item);
           const cardClassName = [
-            'tm-question-card relative flex h-full min-h-[204px] items-center justify-center overflow-hidden p-4 text-center transition-all duration-200',
+            'tm-question-card relative flex h-full min-h-[224px] items-center justify-center overflow-hidden p-4 text-center transition-all duration-200',
             status === 'selected' ? 'border-blueprint-navy bg-[#efe5d3] ring-2 ring-blueprint-navy/20' : '',
             status === 'correct' ? 'border-forest-green bg-[#e8f2e8]' : '',
             status === 'incorrect' ? 'border-stamp-red bg-[#f8e7e3]' : '',
@@ -114,12 +114,12 @@ export default function SpotItGrid({ items, techniqueName, onComplete }: SpotItG
               transition={{ delay: index * 0.05, duration: 0.3 }}
               whileHover={!hasChecked ? { scale: 1.02 } : {}}
               whileTap={!hasChecked ? { scale: 0.98 } : {}}
-              className={`${cardClassName} h-44 w-full max-w-[320px] basis-full sm:h-48 sm:basis-[calc(50%-0.75rem)] lg:basis-[calc(33.333%-0.75rem)]`}
+              className={`${cardClassName} h-56 w-full max-w-full basis-full sm:h-48 sm:max-w-[320px] sm:basis-[calc(50%-0.75rem)] lg:basis-[calc(33.333%-0.75rem)]`}
             >
-              <div className="relative z-10 flex h-full w-full items-center justify-center overflow-hidden px-2 text-center">
+              <div className="relative z-10 flex h-full w-full min-h-[44px] items-center justify-center overflow-hidden px-4 text-center">
                 <LatexRenderer
                   tex={item.latex}
-                  className="text-base leading-relaxed text-ink-black sm:text-lg"
+                  className="text-lg leading-relaxed text-ink-black sm:text-lg"
                 />
               </div>
 
