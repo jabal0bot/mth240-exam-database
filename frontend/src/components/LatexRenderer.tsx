@@ -39,45 +39,179 @@ const normalizeEscapedLineBreaks = (text: string): string => {
 const fixMalformedLatex = (text: string): string => {
   let fixed = text;
 
-  // Fix 1: Recover \frac that became "rac" (missing backslash)
+  // ============================================
+  // FIX GROUP 1: Missing backslash on common commands
+  // ============================================
+
+  // Fix 1.1: Recover \frac that became "rac" (missing backslash)
   // Pattern: "rac{" at word boundary or after space, not preceded by backslash
   fixed = fixed.replace(/(?<!\\)\brac\s*\{/g, '\\frac{');
 
-  // Fix 2: Fix " rac{" with leading space
+  // Fix 1.2: Fix " rac{" with leading space
   fixed = fixed.replace(/\srac\s*\{/g, ' \\frac{');
 
-  // Fix 3: Handle concatenated text-math like "dx—Useu−sub" or "dx—Directintegration"
-  // Split these with proper spacing and math delimiters
-  fixed = fixed.replace(/(dx|dy|du|dt|d\\theta)\s*[—\-]\s*(Use|Direct|Apply|Try)/g, '$1` — $2');
-
-  // Fix 4: Wrap bare math fragments that lost their delimiters
-  // Common integral fragments
-  fixed = fixed.replace(/\b(int\s+\w+\s*dx)\b/g, '$$$1$$');
-
-  // Fix 5: Fix broken sqrt commands
+  // Fix 1.3: Fix broken sqrt commands
   fixed = fixed.replace(/(?<!\\)\bsqrt\s*\{/g, '\\sqrt{');
 
-  // Fix 6: Fix broken int commands
+  // Fix 1.4: Fix broken sqrt without brace (e.g., "sqrt x" -> "\sqrt{x}")
+  fixed = fixed.replace(/(?<!\\)\bsqrt\s+([a-zA-Z0-9])/g, '\\sqrt{$1');
+
+  // Fix 1.5: Fix broken int commands
   fixed = fixed.replace(/(?<!\\)\bint\s+([a-zA-Z])/g, '\\int $1');
 
-  // Fix 7: Handle double-escaped backslashes from JSON serialization
-  // \\frac should become \frac, but \\\\ should stay as \
-  fixed = fixed.replace(/\\\\([a-zA-Z]+)/g, '\\$1');
+  // Fix 1.6: Fix lim without backslash
+  fixed = fixed.replace(/(?<!\\)\blim_/g, '\\lim_');
+  fixed = fixed.replace(/(?<!\\)\blim\s*\{/g, '\\lim{');
 
-  // Fix 8: Fix common trig functions without backslash
-  const trigFuncs = ['sin', 'cos', 'tan', 'sec', 'csc', 'cot', 'ln', 'log', 'exp', 'lim'];
+  // Fix 1.7: Fix sum and prod without backslash
+  fixed = fixed.replace(/(?<!\\)\bsum_/g, '\\sum_');
+  fixed = fixed.replace(/(?<!\\)\bprod_/g, '\\prod_');
+
+  // ============================================
+  // FIX GROUP 2: Trig and log functions without backslash
+  // ============================================
+
+  // Fix 2.1: Fix sin, cos, tan, etc. without backslash
+  const trigFuncs = ['sin', 'cos', 'tan', 'sec', 'csc', 'cot'];
   trigFuncs.forEach(func => {
-    // Only match if not preceded by backslash and followed by space or (
+    // Match if not preceded by backslash and followed by ( or space then (
     const regex = new RegExp(`(?<!\\\\)\\b${func}(?=\\s*\\()`, 'g');
     fixed = fixed.replace(regex, `\\${func}`);
   });
 
-  // Fix 9: Handle "—" (em-dash) used as separator in explanations
+  // Fix 2.2: Fix ln and log without backslash
+  const logFuncs = ['ln', 'log', 'exp'];
+  logFuncs.forEach(func => {
+    const regex = new RegExp(`(?<!\\\\)\\b${func}(?=\\s*\\()`, 'g');
+    fixed = fixed.replace(regex, `\\${func}`);
+  });
+
+  // Fix 2.3: Fix inverse trig functions
+  const inverseTrig = ['arcsin', 'arccos', 'arctan'];
+  inverseTrig.forEach(func => {
+    const regex = new RegExp(`(?<!\\\\)\\b${func}(?=\\s*\\()`, 'g');
+    fixed = fixed.replace(regex, `\\${func}`);
+  });
+
+  // ============================================
+  // FIX GROUP 3: Double-escaped backslashes from JSON serialization
+  // ============================================
+
+  // Fix 3.1: \\frac -> \frac, \\sqrt -> \sqrt, etc.
+  // But preserve \\\\ which should become \
+  fixed = fixed.replace(/\\\\([a-zA-Z]+)/g, '\\$1');
+
+  // Fix 3.2: Handle triple backslash cases
+  fixed = fixed.replace(/\\\\\\([a-zA-Z]+)/g, '\\\\$1');
+
+  // ============================================
+  // FIX GROUP 4: Text-math concatenation issues
+  // ============================================
+
+  // Fix 4.1: Handle concatenated text-math like "dx—Useu−sub" or "dx—Directintegration"
+  // Split these with proper spacing and math delimiters
+  fixed = fixed.replace(/(dx|dy|du|dt|d\\theta)\s*[—\-]\s*(Use|Direct|Apply|Try)/g, '$1` — $2');
+
+  // Fix 4.2: Fix "dxUse" -> "dx Use" (missing space after differential)
+  fixed = fixed.replace(/\b(dx|dy|du|dt|d\\theta)([A-Z])/g, '$1 $2');
+
+  // Fix 4.3: Handle "—" (em-dash) used as separator in explanations
   fixed = fixed.replace(/\s*—\s*/g, ' — ');
 
-  // Fix 10: Fix concatenated words like "Useusubstitution" -> "Use u-substitution"
+  // Fix 4.4: Fix concatenated words like "Useusubstitution" -> "Use u-substitution"
   fixed = fixed.replace(/Useu\-?sub/gi, 'Use u-sub');
   fixed = fixed.replace(/u\-?substitution/gi, 'u-substitution');
+
+  // Fix 4.5: Fix "letu" -> "let u", "forx" -> "for x"
+  fixed = fixed.replace(/\blet([a-z])\b/gi, 'let $1');
+  fixed = fixed.replace(/\bfor([a-z])\b/gi, 'for $1');
+  fixed = fixed.replace(/\bwhere([a-z])\b/gi, 'where $1');
+
+  // ============================================
+  // FIX GROUP 5: Missing closing braces in \text{...} blocks
+  // ============================================
+
+  // Fix 5.1: Find \text{...} blocks and ensure they have closing braces
+  // Count opening and closing braces within the text block
+  fixed = fixed.replace(/\\text\{([^{}]*)$/g, (match, content) => {
+    // Count braces in the content
+    const openCount = (content.match(/\{/g) || []).length;
+    const closeCount = (content.match(/\}/g) || []).length;
+    const neededCloses = openCount - closeCount + 1; // +1 for the opening brace of \text{
+    return `\\text{${content}${'}'.repeat(Math.max(1, neededCloses))}`;
+  });
+
+  // Fix 5.2: Handle nested braces in \text blocks that are unbalanced
+  fixed = fixed.replace(/\\text\{([^{}]*)\}([^}]*?)(?=\\|$|\s\$)/g, (match, content, after) => {
+    // If there's an extra closing brace that should be inside
+    const openCount = (content.match(/\{/g) || []).length;
+    const closeCount = (content.match(/\}/g) || []).length;
+    if (openCount > closeCount) {
+      return `\\text{${content}${'}'.repeat(openCount - closeCount)}}${after}`;
+    }
+    return match;
+  });
+
+  // ============================================
+  // FIX GROUP 6: Raw math delimiter recovery
+  // ============================================
+
+  // Fix 6.1: When literal "$...$" is showing (escaped dollars)
+  // Pattern: text contains "\$...\$" which should be active math delimiters
+  fixed = fixed.replace(/\\\$([^$]+?)\\\$/g, '$$$1$$');
+
+  // Fix 6.2: When display math "$$...$$" is escaped
+  fixed = fixed.replace(/\\\$\\\$([\s\S]*?)\\\$\\\$/g, '$$$$$1$$$$');
+
+  // Fix 6.3: Wrap bare math fragments that lost their delimiters
+  // Common integral fragments like "int x^2 dx"
+  fixed = fixed.replace(/\b(int\s+\w+\s*dx)\b/g, '$$$1$$');
+
+  // Fix 6.4: Detect standalone LaTeX commands without delimiters and wrap them
+  // e.g., "frac{1}{2}" at start of string or after space
+  fixed = fixed.replace(/(?:^|\s)(frac\{[^{}]+\}\{[^{}]+\})/g, ' $\\$1$$');
+
+  // ============================================
+  // FIX GROUP 7: Common spacing and formatting issues
+  // ============================================
+
+  // Fix 7.1: Multiple consecutive spaces in math context
+  fixed = fixed.replace(/\$\s+/g, '$');
+  fixed = fixed.replace(/\s+\$/g, '$');
+
+  // Fix 7.2: Missing space after comma in math
+  fixed = fixed.replace(/\$,([^\s])/g, ', $1');
+
+  // Fix 7.3: Fix "\ " (backslash space) that should be just space outside math
+  fixed = fixed.replace(/(?<!\$)\s*\\\s+(?!\$)/g, ' ');
+
+  // ============================================
+  // FIX GROUP 8: Greek letters without backslash
+  // ============================================
+
+  const greekLetters = ['alpha', 'beta', 'gamma', 'delta', 'epsilon', 'zeta', 'eta',
+    'theta', 'iota', 'kappa', 'lambda', 'mu', 'nu', 'xi', 'pi', 'rho', 'sigma',
+    'tau', 'upsilon', 'phi', 'chi', 'psi', 'omega', 'Gamma', 'Delta', 'Theta',
+    'Lambda', 'Xi', 'Pi', 'Sigma', 'Upsilon', 'Phi', 'Psi', 'Omega'];
+
+  greekLetters.forEach(letter => {
+    // Only match if not preceded by backslash and followed by word boundary
+    const regex = new RegExp(`(?<!\\\\)\\b${letter}\\b`, 'g');
+    fixed = fixed.replace(regex, `\\${letter}`);
+  });
+
+  // ============================================
+  // FIX GROUP 9: Common derivative and prime notation
+  // ============================================
+
+  // Fix 9.1: f'(x) without proper formatting
+  fixed = fixed.replace(/([a-zA-Z])'\(([a-zA-Z])\)/g, '$1\\'($2)');
+
+  // Fix 9.2: Multiple primes
+  fixed = fixed.replace(/([a-zA-Z])''+/g, (match, letter) => {
+    const primes = match.slice(1);
+    return `${letter}^{${primes}}`;
+  });
 
   return fixed;
 };

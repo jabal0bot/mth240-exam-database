@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, Loader2 } from 'lucide-react';
-import { HowToUsePanel, PhaseStepper, TechniqueContentReferencePanel } from './shared';
+import { HowToUsePanel, PhaseStepper } from './shared';
 import { RecognizePhase } from './Phase1-Recognize';
 import { UnderstandPhase } from './Phase2-Understand';
 import { MasterPhase } from './Phase3-Master';
@@ -457,7 +457,6 @@ export default function TechniqueMasteryContainer({
           </motion.div>
         </AnimatePresence>
 
-        {sourceContent && <TechniqueContentReferencePanel content={sourceContent} />}
       </div>
     </div>
   );

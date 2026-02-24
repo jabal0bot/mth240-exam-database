@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { Menu, X, Gift } from 'lucide-react';
+import { Menu, X, Gift, Crown } from 'lucide-react';
 import { Logo } from '../components/Logo';
 
 const PROMO_BANNER_HEIGHT_PX = 48;
@@ -10,27 +10,27 @@ export default function Navigation() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const rafId = useRef<number | undefined>(undefined);
 
-  // Promo banner for signup bonus
+  // Promo banner for launch special
   const PromoBanner = () => (
-    <div className="fixed top-0 inset-x-0 z-[140] border-b border-blueprint-navy/30 bg-paper-aged text-blueprint-navy shadow-sm">
+    <div className="fixed top-0 inset-x-0 z-[140] border-b border-amber-500/30 bg-gradient-to-r from-amber-50 via-yellow-50 to-amber-50 text-blueprint-navy shadow-sm">
       <div className="mx-auto flex h-12 max-w-[1600px] items-center justify-center gap-2 px-3 text-center sm:gap-3">
-        <span className="inline-flex items-center gap-1.5 rounded-sm border border-blueprint-navy/20 bg-paper-cream px-2 py-1">
-          <Gift className="h-3.5 w-3.5 shrink-0 text-gold" aria-hidden="true" />
-          <span className="font-condensed text-[10px] uppercase tracking-[0.16em] text-blueprint-navy">
-            First week bonus
+        <span className="inline-flex items-center gap-1.5 rounded-sm border border-amber-400 bg-white px-2 py-1">
+          <Gift className="h-3.5 w-3.5 shrink-0 text-amber-600" aria-hidden="true" />
+          <span className="font-condensed text-[10px] uppercase tracking-[0.16em] text-amber-800">
+            Launch Special
           </span>
         </span>
-        <span className="hidden font-sans text-sm text-blueprint-navy/90 sm:inline">
-          Get 10 free credits and full solution analysis.
+        <span className="hidden font-sans text-sm text-ink-black sm:inline">
+          First 30 students get <strong>Unlimited FREE</strong> — then just $10 first month!
         </span>
-        <span className="font-sans text-xs text-blueprint-navy/90 sm:hidden">
-          10 free credits + full analysis
+        <span className="font-sans text-xs text-ink-black sm:hidden">
+          First 30: Unlimited FREE!
         </span>
         <Link
-          to="/signup"
-          className="shrink-0 rounded-sm border border-blueprint-navy bg-blueprint-navy px-3 py-1 font-condensed text-[10px] uppercase tracking-[0.14em] text-paper-cream transition-all hover:bg-ink-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blueprint-navy/50"
+          to="/upgrade"
+          className="shrink-0 rounded-sm border border-amber-600 bg-amber-600 px-3 py-1 font-condensed text-[10px] uppercase tracking-[0.14em] text-white transition-all hover:bg-amber-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50"
         >
-          Claim offer
+          View Plans
         </Link>
       </div>
     </div>

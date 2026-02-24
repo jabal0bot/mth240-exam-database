@@ -70,8 +70,8 @@ const plans: readonly Plan[] = [
   {
     id: 'starter',
     name: 'Starter',
-    price: 10,
-    priceLabel: '$10',
+    price: 5,
+    priceLabel: '$5',
     description: 'Full library access for weekly prep',
     icon: Star,
     borderColor: 'border-blueprint-navy',
@@ -90,9 +90,9 @@ const plans: readonly Plan[] = [
   {
     id: 'unlimited',
     name: 'Unlimited',
-    price: 20,
-    priceLabel: '$20',
-    description: 'Everything. No restrictions.',
+    price: 10,
+    priceLabel: '$10',
+    description: 'Everything. No restrictions. First month promo!',
     icon: Crown,
     borderColor: 'border-stamp-red',
     features: [
@@ -258,7 +258,7 @@ export default function UpgradePage() {
                   Choose your access level. Paid plans unlock the full library, and billing runs monthly through Stripe.
                 </p>
                 <p className="font-sans text-xs text-blueprint-navy/70 italic mt-2">
-                  Unlimited costs less than a shawarma and saves hours of exam-prep grind.
+                  Starter costs less than a shawarma and saves hours of exam-prep grind.
                 </p>
               </div>
               <div className="flex flex-col items-start md:items-end gap-2">
@@ -273,6 +273,43 @@ export default function UpgradePage() {
             </div>
 
           </article>
+        </motion.section>
+
+        {/* Launch Promo Banner */}
+        <motion.section
+          initial="hidden"
+          animate="visible"
+          variants={sectionVariants}
+        >
+          <div className="bg-gradient-to-r from-amber-50 via-yellow-50 to-amber-50 border border-amber-200 p-4 sm:p-6 relative overflow-hidden">
+            {/* Decorative corner marks */}
+            <span className="absolute top-2 left-2 w-2 h-2 border-t border-l border-amber-400"></span>
+            <span className="absolute top-2 right-2 w-2 h-2 border-t border-r border-amber-400"></span>
+            <span className="absolute bottom-2 left-2 w-2 h-2 border-b border-l border-amber-400"></span>
+            <span className="absolute bottom-2 right-2 w-2 h-2 border-b border-r border-amber-400"></span>
+
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 bg-amber-100 border border-amber-300 flex items-center justify-center shrink-0">
+                  <Crown className="w-5 h-5 text-amber-700" />
+                </div>
+                <div>
+                  <h3 className="font-serif font-bold text-ink-black text-lg">
+                    Launch Special: First 30 Students Get Unlimited FREE
+                  </h3>
+                  <p className="font-sans text-sm text-pencil-gray">
+                    Be among the first 30 to sign up and get Unlimited access at no cost. After that, Unlimited is just $10 for your first month (normally $20).
+                  </p>
+                </div>
+              </div>
+              <div className="shrink-0">
+                <span className="inline-flex items-center gap-1.5 bg-amber-600 text-white px-4 py-2 font-mono text-xs uppercase tracking-wider">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  Limited Spots
+                </span>
+              </div>
+            </div>
+          </div>
         </motion.section>
 
         {/* Error Display */}
