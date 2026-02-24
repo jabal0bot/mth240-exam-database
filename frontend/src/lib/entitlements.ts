@@ -26,16 +26,16 @@ export const getEntitlementError = (error: unknown): EntitlementErrorPayload | n
   return parseEntitlementPayload(error.data);
 };
 
-export const isFeatureLocked = (payload: EntitlementErrorPayload | null): boolean => {
+export const isFeatureLocked = (payload: EntitlementErrorPayload | null | undefined): boolean => {
   return payload?.code === 'FEATURE_LOCKED';
 };
 
-export const isInsufficientCredits = (payload: EntitlementErrorPayload | null): boolean => {
+export const isInsufficientCredits = (payload: EntitlementErrorPayload | null | undefined): boolean => {
   return payload?.code === 'INSUFFICIENT_CREDITS';
 };
 
 export const buildInsufficientCreditsMessage = (
-  payload: EntitlementErrorPayload | null,
+  payload: EntitlementErrorPayload | null | undefined,
   fallback = 'You do not have enough credits for this action.'
 ): string => {
   if (!payload) return fallback;
