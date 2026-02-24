@@ -122,6 +122,14 @@ export default function Calc1Quiz({ quiz, className = '', onRecordAttempt }: Cal
   const isCorrect = state.answers[currentQuestion.id] === currentQuestion.correctAnswer;
   const selectedOption = state.answers[currentQuestion.id];
   const showSolution = state.showingSolution[currentQuestion.id];
+  const questionText =
+    currentQuestion.questionLatex?.trim() ||
+    currentQuestion.promptLatex?.trim() ||
+    'Not available';
+  const questionMath =
+    currentQuestion.promptLatex?.trim() ||
+    currentQuestion.questionLatex?.trim() ||
+    '';
 
   // Parse solution steps
   const steps = currentQuestion.solutionSteps || [];
@@ -269,12 +277,12 @@ export default function Calc1Quiz({ quiz, className = '', onRecordAttempt }: Cal
                     <p className="mt-2 font-sans text-sm text-pencil-gray">
                       {toTeachingLine(
                         'Prompt context',
-                        currentQuestion.questionLatex,
+                        questionText,
                         'Prompt context: identify what must be solved before choosing an option.'
                       )}
                     </p>
                     <div className="mt-4 overflow-x-auto rounded-sm border border-ink-black/10 bg-paper-cream py-4 px-3 text-center font-serif text-xl text-ink-black leading-relaxed lg:px-5 lg:py-6 lg:text-2xl">
-                      <LatexRenderer tex={currentQuestion.promptLatex} />
+                      <LatexRenderer tex={questionMath || 'Not available'} />
                     </div>
                   </div>
 
@@ -296,8 +304,8 @@ export default function Calc1Quiz({ quiz, className = '', onRecordAttempt }: Cal
                           animate={{ opacity: 1, y: 0 }}
                           transition={{ delay: oIndex * 0.05 }}
                           className={`
-                            flex items-center gap-4 p-4 rounded-sm border-2 text-left
-                            transition-all duration-200
+                            flex items-center gap-3 sm:gap-4 p-3 sm:p-4 rounded-sm border-2 text-left
+                            transition-all duration-200 min-h-[48px]
                             ${status === 'default' && !isSubmitted && 'border-ink-black/10 hover:border-blueprint-navy/50 bg-white'}
                             ${status === 'selected' && !isSubmitted && 'border-blueprint-navy bg-blueprint-navy/5'}
                             ${status === 'correct' && 'border-green-600 bg-green-50'}
@@ -309,7 +317,7 @@ export default function Calc1Quiz({ quiz, className = '', onRecordAttempt }: Cal
                           <span
                             className={`
                               flex-shrink-0
-                              w-10 h-10
+                              w-11 h-11
                               flex items-center justify-center
                               font-mono text-sm font-semibold
                               rounded-sm
@@ -323,8 +331,8 @@ export default function Calc1Quiz({ quiz, className = '', onRecordAttempt }: Cal
                           </span>
 
                           {/* Option Content */}
-                          <div className="flex-grow">
-                            <LatexRenderer tex={option.latex} className="text-base" />
+                          <div className="flex-grow min-w-0 overflow-x-auto">
+                            <LatexRenderer tex={option.latex} className="text-sm sm:text-base" />
                             {showMistakeModel && option.mistakeModel && (
                               <p className="mt-2 text-xs text-stamp-red/90">
                                 {toTeachingLine(
@@ -462,7 +470,7 @@ export default function Calc1Quiz({ quiz, className = '', onRecordAttempt }: Cal
               className="overflow-hidden"
               data-testid={`prereq-solution-${currentQuestion.id}`}
             >
-              <div className="bg-blueprint-navy/5 border border-blueprint-navy/20 p-6 lg:p-8 relative mb-8">
+              <div className="bg-blueprint-navy/5 border border-blueprint-navy/20 p-4 lg:p-8 relative mb-8">
                 {/* Solution Header Stamp */}
                 <div className="absolute top-4 right-4">
                   <div className="border-2 border-stamp-red/40 px-3 py-1 rotate-[-8deg]">
@@ -493,10 +501,12 @@ export default function Calc1Quiz({ quiz, className = '', onRecordAttempt }: Cal
                         <div className="absolute left-8 top-6 w-3 h-px bg-blueprint-navy/20" />
 
                         {/* Step Content */}
-                          <div className="space-y-2">
-                            <div className="font-sans text-ink-black leading-relaxed">
-                              <WorkbenchTextBlock text={step.latex} className="text-ink-black" />
+                        <div className="space-y-2">
+                          {step.latex && (
+                            <div className="bg-paper-cream border border-ink-black/10 rounded-sm p-3 overflow-x-auto">
+                              <LatexRenderer tex={step.latex} className="text-ink-black text-base" />
                             </div>
+                          )}
                           <WorkbenchTextBlock
                             text={step.explanation}
                             className="text-sm text-pencil-gray leading-relaxed space-y-1"

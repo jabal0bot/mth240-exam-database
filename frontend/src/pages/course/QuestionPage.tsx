@@ -154,7 +154,7 @@ export default function QuestionPage() {
   const remainingCount = Math.max(0, steps.length - 2);
 
   // Get question text with unescaped newlines
-  const questionText = unescapeNewlines(question.question_text ?? question.text ?? '');
+  const questionText = unescapeNewlines(question.question_text ?? 'Not available');
 
   return (
     <div className="min-h-screen bg-paper-cream relative overflow-hidden">

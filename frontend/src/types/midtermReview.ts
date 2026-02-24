@@ -138,6 +138,9 @@ export interface WorkedExample {
   patternHint?: PatternHint;
   topics: string[];
   questionLatex: string;
+  questionText?: string;
+  prompt?: string;
+  stem?: string;
   educationalNotes: EducationalNotes;
   solutionStrategy: string;
   steps: SolutionStep[];
@@ -220,6 +223,10 @@ export interface ActivityQuizQuestion {
   questionType: string;
   prompt: string;
   promptLatex: string;
+  questionLatex?: string;
+  question?: string;
+  stem?: string;
+  title?: string;
   options: QuizOption[];
   correctOption: string;
   solutionSteps: QuizSolutionStep[];

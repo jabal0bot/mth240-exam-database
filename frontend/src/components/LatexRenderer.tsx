@@ -123,6 +123,16 @@ function restoreTextBlocks(masked: string, placeholders: string[]): string {
 const preprocessLatex = (tex: string): string => {
   let processed = tex;
   try {
+  // Recover common malformed JSON escapes:
+  // - `\\command` persisted into content where `\command` was intended
+  // - single-escaped command fragments that became control chars (\f, \t, ...)
+  processed = processed
+    .replace(/\f/g, '\\f')
+    .replace(/\t/g, '\\t')
+    .replace(/\r/g, '\\r')
+    .replace(/\v/g, '\\v')
+    .replace(/\\\\([A-Za-z]+)/g, '\\$1');
+
   const { masked, placeholders } = maskTextBlocks(processed);
   processed = masked;
 
@@ -167,16 +177,23 @@ const preprocessLatex = (tex: string): string => {
   }
 };
 
+const coerceLatexInput = (value: unknown): string => {
+  if (typeof value === 'string') return value;
+  if (value === null || value === undefined) return '';
+  try {
+    return String(value);
+  } catch {
+    return '';
+  }
+};
+
 /**
- * Validate LaTeX has balanced braces and brackets
+ * Validate LaTeX has balanced braces.
+ * Parentheses/brackets are intentionally ignored because interval notation
+ * like [1, \infty) is valid math and should not be rejected early.
  */
 const hasBalancedDelimiters = (tex: string): boolean => {
-  const stack: string[] = [];
-  const pairs: Record<string, string> = {
-    '}': '{',
-    ']': '[',
-    ')': '(',
-  };
+  let braceDepth = 0;
 
   // Skip escaped characters (only single backslash escapes; \\ does not escape next char)
   for (let i = 0; i < tex.length; i++) {
@@ -186,17 +203,15 @@ const hasBalancedDelimiters = (tex: string): boolean => {
 
     if (prevChar === '\\' && prevPrevChar !== '\\') continue;
 
-    if (['{', '[', '('].includes(char)) {
-      stack.push(char);
-    } else if (['}', ']', ')'].includes(char)) {
-      if (stack.length === 0 || stack[stack.length - 1] !== pairs[char]) {
-        return false;
-      }
-      stack.pop();
+    if (char === '{') {
+      braceDepth += 1;
+    } else if (char === '}') {
+      if (braceDepth === 0) return false;
+      braceDepth -= 1;
     }
   }
 
-  return stack.length === 0;
+  return braceDepth === 0;
 };
 
 /**
@@ -596,6 +611,15 @@ const parseLatexText = (text: string): Array<{ type: 'text' | 'latex' | 'display
   return parts;
 };
 
+const safeParseLatexText = (text: string): Array<{ type: 'text' | 'latex' | 'display'; content: string }> => {
+  try {
+    return parseLatexText(text);
+  } catch (error) {
+    console.warn('[LaTeX Parser] Failed to parse content, falling back to raw text:', error);
+    return [{ type: 'text', content: text }];
+  }
+};
+
 const looksLikeStandaloneLatex = (text: string): boolean => {
   const trimmed = text.trim();
   if (!trimmed.startsWith('\\')) return false;
@@ -605,18 +629,57 @@ const looksLikeStandaloneLatex = (text: string): boolean => {
   return !/(?<!\\)\b[a-zA-Z]{3,}\b/.test(withoutTextBlocks);
 };
 
+const countUnescapedDollars = (text: string): number => {
+  let count = 0;
+  for (let i = 0; i < text.length; i += 1) {
+    if (text[i] !== '$') continue;
+    const prev = i > 0 ? text[i - 1] : '';
+    const prevPrev = i > 1 ? text[i - 2] : '';
+    if (prev === '\\' && prevPrev !== '\\') continue;
+    count += 1;
+  }
+  return count;
+};
+
+const repairMalformedStandaloneMath = (text: string, mode: 'inline' | 'display'): string => {
+  const trimmed = text.trim();
+  if (!trimmed.includes('$')) return text;
+
+  const dollarCount = countUnescapedDollars(trimmed);
+  if (dollarCount % 2 === 0) return text;
+
+  const cleaned = trimmed.replace(/(?<!\\)\$/g, '').trim();
+  if (!cleaned || !looksLikeStandaloneLatex(cleaned)) return text;
+  return mode === 'display' ? `$$${cleaned}$$` : `$${cleaned}$`;
+};
+
 
 const LatexRenderer = React.memo(function LatexRenderer({ tex, latex, mode = 'inline', className = '' }: LatexRendererProps) {
-  const sourceTex = latex ?? tex ?? '';
+  const sourceTex = coerceLatexInput(latex ?? tex ?? '');
   // Normalize literal \n to actual newlines for processing
   const preparedTex = normalizeLegacyMathDelimiters(sourceTex.replace(/\\n/g, '\n'));
-  const normalizedTex = preparedTex.includes('$')
+  const preNormalizedTex = preparedTex.includes('$')
     ? autoWrapBareLatexCommands(preparedTex)
     : looksLikeStandaloneLatex(preparedTex)
       ? `$${preparedTex.trim()}$`
       : autoWrapBareLatexCommands(preparedTex);
-  const hasLatexDelimiters = normalizedTex.includes('$');
-  const parts = useMemo(() => parseLatexText(normalizedTex), [normalizedTex]);
+  const normalizedTex = repairMalformedStandaloneMath(preNormalizedTex, 'inline');
+  const { renderableTex, parts } = useMemo(() => {
+    let nextTex = normalizedTex;
+    let parsed = safeParseLatexText(nextTex);
+    const hasMathParts = parsed.some((part) => part.type !== 'text');
+
+    if (nextTex.includes('$') && !hasMathParts) {
+      const cleaned = nextTex.replace(/(?<!\\)\$/g, '').trim();
+      if (looksLikeStandaloneLatex(cleaned)) {
+        nextTex = `$${cleaned}$`;
+        parsed = safeParseLatexText(nextTex);
+      }
+    }
+
+    return { renderableTex: nextTex, parts: parsed };
+  }, [normalizedTex]);
+  const hasLatexDelimiters = renderableTex.includes('$');
   if (!sourceTex) return null;
   if (mode === 'display') {
     return <LatexDisplay tex={sourceTex} className={className} />;
@@ -679,20 +742,35 @@ export { hasBalancedDelimiters, parseLatexText };
 
 // For display math (centered, larger)
 export function LatexDisplay({ tex, latex, className = '' }: LatexRendererProps) {
-  const sourceTex = latex ?? tex ?? '';
+  const sourceTex = coerceLatexInput(latex ?? tex ?? '');
   // Normalize literal \n to actual newlines
   const preparedTex = normalizeLegacyMathDelimiters(sourceTex.replace(/\\n/g, '\n'));
-  const normalizedTex = preparedTex.includes('$')
+  const preNormalizedTex = preparedTex.includes('$')
     ? autoWrapBareLatexCommands(preparedTex)
     : looksLikeStandaloneLatex(preparedTex)
       ? `$$${preparedTex.trim()}$$`
       : autoWrapBareLatexCommands(preparedTex);
-  const hasLatexDelimiters = normalizedTex.includes('$');
-  const parts = useMemo(() => parseLatexText(normalizedTex), [normalizedTex]);
+  const normalizedTex = repairMalformedStandaloneMath(preNormalizedTex, 'display');
+  const { renderableTex, parts } = useMemo(() => {
+    let nextTex = normalizedTex;
+    let parsed = safeParseLatexText(nextTex);
+    const hasMathParts = parsed.some((part) => part.type !== 'text');
+
+    if (nextTex.includes('$') && !hasMathParts) {
+      const cleaned = nextTex.replace(/(?<!\\)\$/g, '').trim();
+      if (looksLikeStandaloneLatex(cleaned)) {
+        nextTex = `$$${cleaned}$$`;
+        parsed = safeParseLatexText(nextTex);
+      }
+    }
+
+    return { renderableTex: nextTex, parts: parsed };
+  }, [normalizedTex]);
+  const hasLatexDelimiters = renderableTex.includes('$');
   if (!sourceTex) return null;
 
   // Check if it's a block equation (wrapped in $$)
-  const isBlock = normalizedTex.trim().startsWith('$$') && normalizedTex.trim().endsWith('$$');
+  const isBlock = renderableTex.trim().startsWith('$$') && renderableTex.trim().endsWith('$$');
 
   if (!hasLatexDelimiters) {
     // No LaTeX - just render with line breaks

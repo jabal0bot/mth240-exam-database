@@ -369,7 +369,7 @@ export default function CourseAnalysisChapter() {
                                         <span className="font-mono text-xs text-pencil-gray/60">DIFFICULTY {q.difficulty}/5</span>
                                       </div>
                                       <div className="font-serif text-sm text-ink-black line-clamp-2 group-hover:text-blueprint-navy transition-colors">
-                                        <LatexRenderer tex={q.question_text ?? ''} />
+                                        <LatexRenderer tex={q.question_text ?? 'Not available'} />
                                       </div>
                                     </div>
                                     <ChevronRight className="w-4 h-4 text-pencil-gray group-hover:text-blueprint-navy group-hover:translate-x-1 transition-all flex-shrink-0 mt-1" aria-hidden="true" />

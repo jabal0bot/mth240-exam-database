@@ -15,6 +15,13 @@ type CardType = 'pattern' | 'insight' | 'solution' | 'pitfalls' | 'verification'
 export default function WorkedExampleCycler({ example, activityNumber }: WorkedExampleCyclerProps) {
   const [currentCard, setCurrentCard] = useState<CardType>('pattern');
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
+  const questionNarrative =
+    example.questionText?.trim() ||
+    example.prompt?.trim() ||
+    example.stem?.trim() ||
+    example.title?.trim() ||
+    'Not available';
+  const questionExpression = example.questionLatex?.trim() || '';
 
   const cards: CardType[] = ['pattern', 'insight', 'solution', 'pitfalls', 'verification'];
   const currentIndex = cards.indexOf(currentCard);
@@ -88,23 +95,17 @@ export default function WorkedExampleCycler({ example, activityNumber }: WorkedE
         <div className="space-y-4">
           <div className="bg-amber-50 border-2 border-amber-200 rounded-sm p-5">
             <h4 className="font-serif text-base font-semibold text-amber-900 mb-2">What to Recognize</h4>
-            <p className="font-sans text-sm text-amber-800 leading-relaxed">
-              {example.educationalNotes.keyInsight}
-            </p>
+            <WorkbenchTextBlock text={example.educationalNotes.keyInsight} className="font-sans text-sm text-amber-800 leading-relaxed space-y-1" />
           </div>
 
           <div className="bg-white border border-ink-black/10 rounded-sm p-5">
             <h4 className="font-condensed text-[10px] uppercase tracking-[0.2em] text-pencil-gray mb-2">Concept Demonstrated</h4>
-            <p className="font-sans text-sm text-ink-black leading-relaxed">
-              {example.educationalNotes.conceptDemonstrated}
-            </p>
+            <WorkbenchTextBlock text={example.educationalNotes.conceptDemonstrated} className="font-sans text-sm text-ink-black leading-relaxed space-y-1" />
           </div>
 
           <div className="bg-red-50 border-2 border-red-200 rounded-sm p-5">
             <h4 className="font-serif text-base font-semibold text-red-900 mb-2">Common Misconception</h4>
-            <p className="font-sans text-sm text-red-800 leading-relaxed">
-              {example.educationalNotes.commonMisconception}
-            </p>
+            <WorkbenchTextBlock text={example.educationalNotes.commonMisconception} className="font-sans text-sm text-red-800 leading-relaxed space-y-1" />
           </div>
         </div>
       )}
@@ -148,11 +149,11 @@ export default function WorkedExampleCycler({ example, activityNumber }: WorkedE
         <div className="grid grid-cols-2 gap-3">
           <div className="bg-green-50 border border-green-200 rounded-sm p-3">
             <span className="font-condensed text-[10px] uppercase tracking-wider text-green-700 block mb-1">Key Concept</span>
-            <p className="font-sans text-xs text-green-800">{step.keyConcept}</p>
+            <WorkbenchTextBlock text={step.keyConcept} className="font-sans text-xs text-green-800 leading-relaxed" />
           </div>
           <div className="bg-amber-50 border border-amber-200 rounded-sm p-3">
             <span className="font-condensed text-[10px] uppercase tracking-wider text-amber-700 block mb-1">Watch Out For</span>
-            <p className="font-sans text-xs text-amber-800">{step.watchOutFor}</p>
+            <WorkbenchTextBlock text={step.watchOutFor} className="font-sans text-xs text-amber-800 leading-relaxed" />
           </div>
         </div>
       </div>
@@ -184,16 +185,14 @@ export default function WorkedExampleCycler({ example, activityNumber }: WorkedE
             <span className="flex-shrink-0 w-5 h-5 rounded-full bg-red-500 text-white flex items-center justify-center font-mono text-xs">
               {index + 1}
             </span>
-            <p className="font-sans text-sm text-red-800">{pitfall}</p>
+            <WorkbenchTextBlock text={pitfall} className="font-sans text-sm text-red-800 leading-relaxed" />
           </motion.div>
         ))}
       </div>
 
       <div className="bg-blueprint-navy/5 border-2 border-blueprint-navy/20 rounded-sm p-5">
         <h4 className="font-serif text-base font-semibold text-blueprint-navy mb-2">Professor&apos;s Emphasis</h4>
-        <p className="font-sans text-sm text-ink-black leading-relaxed">
-          {example.educationalNotes?.professorEmphasis}
-        </p>
+        <WorkbenchTextBlock text={example.educationalNotes?.professorEmphasis} className="font-sans text-sm text-ink-black leading-relaxed space-y-1" />
       </div>
     </div>
   );
@@ -220,9 +219,7 @@ export default function WorkedExampleCycler({ example, activityNumber }: WorkedE
 
       <div className="bg-white border border-ink-black/10 rounded-sm p-5">
         <h4 className="font-serif text-base font-semibold text-ink-black mb-2">Verification</h4>
-        <p className="font-sans text-sm text-pencil-gray mb-3">
-          {example.professorSolution}
-        </p>
+        <WorkbenchTextBlock text={example.professorSolution} className="font-sans text-sm text-pencil-gray mb-3 leading-relaxed space-y-1" />
       </div>
 
       {example.tricksToMakeItFaster.length > 0 && (
@@ -240,7 +237,7 @@ export default function WorkedExampleCycler({ example, activityNumber }: WorkedE
               className="flex items-start gap-2 bg-amber-50 border border-amber-200 rounded-sm p-3"
             >
               <span className="text-amber-500 font-mono text-xs">▸</span>
-              <p className="font-sans text-sm text-amber-800">{tip}</p>
+              <WorkbenchTextBlock text={tip} className="font-sans text-sm text-amber-800 leading-relaxed" />
             </motion.div>
           ))}
         </div>
@@ -285,9 +282,10 @@ export default function WorkedExampleCycler({ example, activityNumber }: WorkedE
           className="bg-paper-cream border border-ink-black/10 rounded-sm p-4 lg:p-5"
           data-testid={`worked-example-question-${example.activityNumber}`}
         >
-          <p className="font-condensed text-[10px] uppercase tracking-[0.2em] text-pencil-gray">Question to Solve</p>
-          <div className="mt-3 overflow-x-auto text-ink-black">
-            <LatexRenderer tex={example.questionLatex} />
+          <p className="font-condensed text-[10px] uppercase tracking-[0.2em] text-pencil-gray">Full Problem Statement</p>
+          <WorkbenchTextBlock text={questionNarrative} className="mt-2 font-sans text-sm text-ink-black leading-relaxed space-y-2" />
+          <div className="mt-3 overflow-x-auto text-ink-black rounded-sm border border-ink-black/10 bg-white p-3 lg:p-4">
+            {questionExpression ? <LatexRenderer tex={questionExpression} /> : <WorkbenchTextBlock text="Not available" className="font-sans text-sm text-pencil-gray" />}
           </div>
         </div>
       </div>

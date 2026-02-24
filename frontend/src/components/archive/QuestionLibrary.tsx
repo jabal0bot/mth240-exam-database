@@ -132,7 +132,7 @@ export function QuestionLibrary({ courseId, examId = null, onQuestionClick }: Qu
 
   const toQuestion = (q: QuestionApiRecord): Question => ({
     id: q.id,
-    text: q.question_text ?? q.text ?? '',
+    text: q.question_text ?? 'Not available',
     topicId: q.topic_id ?? q.topic ?? 'unknown',
     topicName: q.topic_name ?? q.topic ?? 'Unknown Topic',
     difficulty: (q.difficulty ?? 3) >= 4 ? 'Hard' : (q.difficulty ?? 3) <= 2 ? 'Easy' : 'Medium',

@@ -163,6 +163,13 @@ export default function QuestionDetail({
   }, [firstStep?.keyConcept, lastStep?.keyConcept, secondStep?.keyConcept]);
 
   const canonicalForm = activity.patternHint?.katex ?? activity.questionLatex;
+  const questionNarrative =
+    activity.questionText?.trim() ||
+    activity.prompt?.trim() ||
+    activity.stem?.trim() ||
+    activity.title?.trim() ||
+    'Not available';
+  const questionExpression = activity.questionLatex?.trim() || '';
   const keyInsight = useMemo(() => {
     const primary = secondStep?.keyConcept ?? firstStep?.keyConcept ?? 'the first structural check';
     return `The key insight is to anchor the method to ${primary.toLowerCase()} before doing heavy algebra.`;
@@ -302,7 +309,12 @@ export default function QuestionDetail({
 
       <div className="bg-paper-cream/60 p-5 rounded-sm border border-pencil-gray/25 mb-5">
         <p className="font-mono text-[10px] uppercase tracking-widest text-pencil-gray mb-2">Prompt</p>
-        <LatexRenderer tex={activity.questionLatex} className="text-lg" />
+        <WorkbenchTextBlock text={questionNarrative} className="font-sans text-sm text-ink-black leading-relaxed mb-3 space-y-2" />
+        {questionExpression ? (
+          <LatexRenderer tex={questionExpression} className="text-lg" />
+        ) : (
+          <WorkbenchTextBlock text="Not available" className="font-sans text-sm text-pencil-gray" />
+        )}
       </div>
 
       <div className="flex flex-wrap items-center gap-4 mb-3">

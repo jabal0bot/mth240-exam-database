@@ -266,6 +266,16 @@ export default function QuizResults({
               const userAnswer = answers[question.id];
               const isCorrect = userAnswer === question.correctOption;
               const isExpanded = expandedQuestions[question.id];
+              const questionText =
+                question.prompt?.trim() ||
+                question.stem?.trim() ||
+                question.title?.trim() ||
+                'Not available';
+              const questionMath =
+                question.promptLatex?.trim() ||
+                question.questionLatex?.trim() ||
+                question.question?.trim() ||
+                '';
 
               return (
                 <motion.div
@@ -304,11 +314,11 @@ export default function QuizResults({
                         </span>
                       </div>
                       <p className="font-serif text-ink-black line-clamp-2">
-                        {question.prompt}
+                        {questionText}
                       </p>
-                      {question.promptLatex && (
+                      {questionMath && (
                         <div className="mt-2 text-sm">
-                          <LatexRenderer tex={question.promptLatex} />
+                          <LatexRenderer tex={questionMath} />
                         </div>
                       )}
                     </div>

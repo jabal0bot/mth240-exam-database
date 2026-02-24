@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { hasBalancedDelimiters, parseLatexText } from '../src/components/LatexRenderer';
 
-const REPO_ROOT = path.resolve(process.cwd(), '..', '..');
+const THIS_FILE = fileURLToPath(import.meta.url);
+const FRONTEND_ROOT = path.resolve(path.dirname(THIS_FILE), '..');
+const REPO_ROOT = path.resolve(FRONTEND_ROOT, '..');
 const REPORT_PATH = path.join(REPO_ROOT, 'docs', 'latex-validation-failures.md');
 
 const LATEX_KEYS = new Set([

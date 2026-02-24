@@ -471,7 +471,7 @@
           "watchOutFor": "Keep track of constants and signs."
         }
       ],
-      "finalAnswerLatex": "(a) $\\tfrac12\\arctan(2\\tan x)+C$;  (b) $\\tfrac{1}{2\\sqrt3}\\arctan\\big(\\tfrac{\\sqrt3}{2}\\tan x\\big)+C",
+      "finalAnswerLatex": "(a) $\\tfrac12\\arctan(2\\tan x)+C$;  (b) $\\tfrac{1}{2\\sqrt3}\\arctan\\big(\\tfrac{\\sqrt3}{2}\\tan x\\big)+C$",
       "commonPitfalls": [
         "Losing a constant factor during substitution or chain rule",
         "Sign mistakes when simplifying or integrating",
@@ -829,7 +829,7 @@
           "watchOutFor": "Keep track of constants and signs."
         }
       ],
-      "finalAnswerLatex": "\\displaystyle \\frac{\\pi}{4}$ (convergent)",
+      "finalAnswerLatex": "$\\displaystyle \\frac{\\pi}{4}$ (convergent)",
       "commonPitfalls": [
         "Losing a constant factor during substitution or chain rule",
         "Sign mistakes when simplifying or integrating",
@@ -932,7 +932,7 @@
           "watchOutFor": "Keep track of constants and signs."
         }
       ],
-      "finalAnswerLatex": "(a) Separable.\n\n(b) $\\displaystyle \\frac{x^3}{3}\\ln x-\\frac{x^3}{9}=\\frac{y^2}{2}+2y+\\ln y-\\frac{47}{18}",
+      "finalAnswerLatex": "(a) Separable.\n\n(b) $\\displaystyle \\frac{x^3}{3}\\ln x-\\frac{x^3}{9}=\\frac{y^2}{2}+2y+\\ln y-\\frac{47}{18}$",
       "commonPitfalls": [
         "Losing a constant factor during substitution or chain rule",
         "Sign mistakes when simplifying or integrating",
@@ -1040,7 +1040,7 @@
           "watchOutFor": "Keep track of constants and signs."
         }
       ],
-      "finalAnswerLatex": "(a) $\\displaystyle \\frac{e^x}{2}\\big(x\\sin x+x\\cos x-\\sin x\\big)+C$\n\n(b) $A=\\tfrac12,\\;B=-\\tfrac12",
+      "finalAnswerLatex": "(a) $\\displaystyle \\frac{e^x}{2}\\big(x\\sin x+x\\cos x-\\sin x\\big)+C$\n\n(b) $A=\\tfrac12,\\;B=-\\tfrac12$",
       "commonPitfalls": [
         "Losing a constant factor during substitution or chain rule",
         "Sign mistakes when simplifying or integrating",
@@ -1146,7 +1146,7 @@
           "watchOutFor": "Keep track of constants and signs."
         }
       ],
-      "finalAnswerLatex": "\\displaystyle \\frac12$ (convergent)",
+      "finalAnswerLatex": "$\\displaystyle \\frac12$ (convergent)",
       "commonPitfalls": [
         "Losing a constant factor during substitution or chain rule",
         "Sign mistakes when simplifying or integrating",

@@ -14,6 +14,13 @@ This folder is the single home for automated testing architecture and operationa
 - Location: `frontend/src/test/`
 - Command: `npm run test`
 
+1.5. LaTeX JSON integrity scan (repo content)
+- Command: `npm run validate:latex:json-all`
+- Output:
+  - `frontend/test-results/latex/latest/report.json`
+  - `frontend/test-results/latex/latest/SUMMARY.md`
+- Behavior: overwrites previous `latest` artifacts on every run.
+
 2. Behavior E2E tests (Playwright)
 - Location: `frontend/e2e/`
 - Commands:

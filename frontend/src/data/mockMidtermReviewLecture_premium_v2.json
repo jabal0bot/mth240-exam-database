@@ -318,7 +318,7 @@
           "watchOutFor": "Track constants and signs; if a substitution is used, transform *everything* (including dx and bounds)."
         }
       ],
-      "finalAnswerLatex": "(a) $\\tfrac12\\arctan(2\\tan x)+C$;  (b) $\\tfrac{1}{2\\sqrt3}\\arctan\\big(\\tfrac{\\sqrt3}{2}\\tan x\\big)+C",
+      "finalAnswerLatex": "(a) $\\tfrac12\\arctan(2\\tan x)+C$;  (b) $\\tfrac{1}{2\\sqrt3}\\arctan\\big(\\tfrac{\\sqrt3}{2}\\tan x\\big)+C$",
       "commonPitfalls": [
         "Using sin^2= u^2 instead of u^2/(1+u^2).",
         "Forgetting dx=du/(1+u^2)."
@@ -787,7 +787,7 @@
           "watchOutFor": "Track constants and signs; if a substitution is used, transform *everything* (including dx and bounds)."
         }
       ],
-      "finalAnswerLatex": "\\displaystyle \\frac{\\pi}{4}$ (convergent)",
+      "finalAnswerLatex": "$\\displaystyle \\frac{\\pi}{4}$ (convergent)",
       "commonPitfalls": [
         "Treating ∞ as a plug-in value.",
         "Not stating convergence/divergence explicitly."
@@ -923,7 +923,7 @@
           "watchOutFor": "Track constants and signs; if a substitution is used, transform *everything* (including dx and bounds)."
         }
       ],
-      "finalAnswerLatex": "(a) Separable.\n\n(b) $\\displaystyle \\frac{x^3}{3}\\ln x-\\frac{x^3}{9}=\\frac{y^2}{2}+2y+\\ln y-\\frac{47}{18}",
+      "finalAnswerLatex": "(a) Separable.\n\n(b) $\\displaystyle \\frac{x^3}{3}\\ln x-\\frac{x^3}{9}=\\frac{y^2}{2}+2y+\\ln y-\\frac{47}{18}$",
       "commonPitfalls": [
         "Losing the minus sign in IBP.",
         "Not solving for the original integral in cyclic problems.",
@@ -944,7 +944,7 @@
       "title": "Mock Midterm ECE — Question Bonus 10",
       "patternHint": {
         "title": "Separable Check",
-        "katex": "\\text{Try to rearrange into }F(x)\\,dx=G(y)\\,dy\\text{ (one side all x, other all y)."
+        "katex": "\\text{Try to rearrange into }F(x)\\,dx=G(y)\\,dy\\text{ (one side all x, other all y).}"
       },
       "topics": [
         "Mock Midterm – ECE",
@@ -1072,7 +1072,7 @@
           "watchOutFor": "Track constants and signs; if a substitution is used, transform *everything* (including dx and bounds)."
         }
       ],
-      "finalAnswerLatex": "(a) $\\displaystyle \\frac{e^x}{2}\\big(x\\sin x+x\\cos x-\\sin x\\big)+C$\n\n(b) $A=\\tfrac12,\\;B=-\\tfrac12",
+      "finalAnswerLatex": "(a) $\\displaystyle \\frac{e^x}{2}\\big(x\\sin x+x\\cos x-\\sin x\\big)+C$\n\n(b) $A=\\tfrac12,\\;B=-\\tfrac12$",
       "commonPitfalls": [
         "Losing the minus sign in IBP.",
         "Not solving for the original integral in cyclic problems."
@@ -1192,7 +1192,7 @@
           "watchOutFor": "Track constants and signs; if a substitution is used, transform *everything* (including dx and bounds)."
         }
       ],
-      "finalAnswerLatex": "\\displaystyle \\frac12$ (convergent)",
+      "finalAnswerLatex": "$\\displaystyle \\frac12$ (convergent)",
       "commonPitfalls": [
         "Treating ∞ as a plug-in value.",
         "Not stating convergence/divergence explicitly."

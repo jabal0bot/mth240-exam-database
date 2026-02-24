@@ -41,6 +41,16 @@ export default function QuizQuestion({
 }: QuizQuestionProps) {
   const [showSolution, setShowSolution] = useState(false);
   const [showStepByStep, setShowStepByStep] = useState(false);
+  const questionText =
+    question.prompt?.trim() ||
+    question.stem?.trim() ||
+    question.title?.trim() ||
+    'Not available';
+  const questionMath =
+    question.promptLatex?.trim() ||
+    question.questionLatex?.trim() ||
+    question.question?.trim() ||
+    '';
 
   useEffect(() => {
     setShowSolution(false);
@@ -76,13 +86,13 @@ export default function QuizQuestion({
       <div className="p-6">
         <div className="mb-6 rounded-sm border border-ink-black/10 bg-paper-cream p-4 lg:p-5" data-testid={`activity-question-stem-${question.id}`}>
           <p className="font-condensed text-[10px] uppercase tracking-[0.2em] text-pencil-gray">Question to Solve</p>
-          {question.prompt && (
-            <WorkbenchTextBlock text={question.prompt} className="mt-2 font-serif text-lg text-ink-black leading-relaxed space-y-2" />
-          )}
-          {question.promptLatex && (
+          <WorkbenchTextBlock text={questionText} className="mt-2 font-serif text-lg text-ink-black leading-relaxed space-y-2" />
+          {questionMath ? (
             <div className="mt-3 overflow-x-auto rounded-sm border border-pencil-gray/20 bg-white p-4">
-              <LatexRenderer tex={question.promptLatex} />
+              <LatexRenderer tex={questionMath} />
             </div>
+          ) : (
+            <WorkbenchTextBlock text="Not available" className="mt-3 font-sans text-sm text-pencil-gray" />
           )}
         </div>
 
