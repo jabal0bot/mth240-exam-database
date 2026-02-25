@@ -7,6 +7,13 @@ import type {
   WorkedExample,
 } from '../types/midtermReview';
 
+function requireField(value: string, field: string, context: string): string {
+  if (!value.trim()) {
+    throw new Error(`[midterm-content] Missing required field "${field}" in ${context}`);
+  }
+  return value.trim();
+}
+
 function coerceText(value: unknown): string {
   if (typeof value === 'string') return value.trim();
   if (value === null || value === undefined) return '';
@@ -87,13 +94,24 @@ function normalizeQuizStep(step: QuizSolutionStep): QuizSolutionStep {
 }
 
 function normalizeWorkedExample(example: WorkedExample): WorkedExample {
-  const normalizedQuestionLatex = sanitizeLatex(example.questionLatex);
+  const exampleContext = `workedExamples[id=${coerceText(example.id) || 'unknown'}]`;
+  const normalizedQuestionLatex = requireField(
+    sanitizeLatex(example.questionLatex),
+    'questionLatex',
+    exampleContext
+  );
   const normalizedFinalAnswer = sanitizeLatex(example.finalAnswerLatex);
+  const normalizedQuestionText = requireField(
+    coerceText(example.questionText),
+    'questionText',
+    exampleContext
+  );
 
   return {
     ...example,
+    id: requireField(coerceText(example.id), 'id', exampleContext),
     title: coerceText(example.title) || 'Not available',
-    questionText: coerceText(example.questionText) || coerceText(example.prompt) || coerceText(example.stem),
+    questionText: normalizedQuestionText,
     questionLatex: normalizedQuestionLatex,
     solutionStrategy: coerceText(example.solutionStrategy),
     finalAnswerLatex: normalizedFinalAnswer,
@@ -119,19 +137,17 @@ function normalizeWorkedExample(example: WorkedExample): WorkedExample {
 }
 
 function normalizeActivityQuizQuestion(question: ActivityQuizQuestion): ActivityQuizQuestion {
-  const prompt =
-    coerceText(question.prompt) ||
-    coerceText(question.stem) ||
-    coerceText(question.title) ||
-    'Not available';
-
-  const promptLatex =
-    sanitizeLatex(question.promptLatex) ||
-    sanitizeLatex(question.questionLatex) ||
-    sanitizeLatex(question.question);
+  const questionContext = `activitiesQuiz.questions[id=${coerceText(question.id) || 'unknown'}]`;
+  const prompt = requireField(coerceText(question.prompt), 'prompt', questionContext);
+  const promptLatex = requireField(
+    sanitizeLatex(question.promptLatex),
+    'promptLatex',
+    questionContext
+  );
 
   return {
     ...question,
+    id: requireField(coerceText(question.id), 'id', questionContext),
     prompt,
     promptLatex,
     questionLatex: sanitizeLatex(question.questionLatex),

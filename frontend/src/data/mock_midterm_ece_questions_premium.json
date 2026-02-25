@@ -1,0 +1,1215 @@
+{
+  "metadata": {
+    "title": "Mock Midterm – ECE (Designed by ECE, Approved by Professor)",
+    "description": "Engineering Concepts and Applications midterm practice questions",
+    "totalQuestions": 20,
+    "estimatedTimeMinutes": 211,
+    "difficultyDistribution": {
+      "easy": 4,
+      "medium": 7,
+      "hard": 9
+    }
+  },
+  "workedExamples": [
+    {
+      "id": "mock_midterm_ece_1",
+      "activityNumber": 1,
+      "title": "Mock Midterm ECE — Question 1",
+      "patternHint": {
+        "title": "First 10 Seconds",
+        "katex": "\\text{Trig Integrals - product\\_to\\_single\\_angle / basic\\_substitution}"
+      },
+      "topics": [
+        "product_to_single_angle"
+      ],
+      "questionLatex": "\\displaystyle \\int \\sin(x)\\cos(x)\\,dx",
+      "questionText": "Evaluate the following indefinite integral:",
+      "educationalNotes": {
+        "conceptDemonstrated": "Trig Integrals",
+        "keyInsight": "Difficulty: Easy, Points: 6",
+        "commonMisconception": "",
+        "professorEmphasis": "pattern_trig_reduction"
+      },
+      "solutionStrategy": "Approach using pattern_trig_reduction",
+      "steps": [
+        {
+          "stepNumber": 1,
+          "action": "Step 1: Recognize a convenient identity or substitution.",
+          "latex": "",
+          "explanation": "Step 1: Recognize a convenient identity or substitution.\n\nBecause $\\sin(x)\\cos(x)$ is a product of sine and cosine, you have two clean options:\n\n- Use the identity $\\sin(x)\\cos(x)=\\tfrac12\\sin(2x)$, or\n- Use substitution with $u=\\sin x$ (since $du=\\cos x\\,dx$).\n\nWe’ll do substitution because it’s the fastest to justify.",
+          "keyConcept": "",
+          "watchOutFor": ""
+        },
+        {
+          "stepNumber": 2,
+          "action": "Step 2: Substitute.",
+          "latex": "$\n\\int \\sin x\\cos x\\,dx = \\int u\\,du.\n$",
+          "explanation": "Step 2: Substitute.\n\nLet $u=\\sin x$. Then $du=\\cos x\\,dx$.\n\nSo:",
+          "keyConcept": "",
+          "watchOutFor": ""
+        },
+        {
+          "stepNumber": 3,
+          "action": "Step 3: Integrate and back-substitute.",
+          "latex": "$\n\\int u\\,du = \\frac{u^2}{2}+C.\n$\n$\n\\boxed{\\int \\sin x\\cos x\\,dx=\\frac{\\sin^2 x}{2}+C.}\n$",
+          "explanation": "Step 3: Integrate and back-substitute.\n\n\n\nBack-substitute $u=\\sin x$:",
+          "keyConcept": "",
+          "watchOutFor": ""
+        },
+        {
+          "stepNumber": 4,
+          "action": "Quick check (differentiate):",
+          "latex": "",
+          "explanation": "Quick check (differentiate):\n\\(\\frac{d}{dx}\\big(\\tfrac12\\sin^2 x\\big)=\\sin x\\cos x\\), correct.",
+          "keyConcept": "",
+          "watchOutFor": ""
+        }
+      ],
+      "finalAnswerLatex": "$\\displaystyle \\frac{\\sin^2 x}{2}+C$",
+      "commonPitfalls": [],
+      "tricksToMakeItFaster": []
+    },
+    {
+      "id": "mock_midterm_ece_bonus_1",
+      "activityNumber": 2,
+      "title": "Mock Midterm ECE — Question Bonus 1",
+      "patternHint": {
+        "title": "First 10 Seconds",
+        "katex": "\\text{IBP (concept) - integration\\_by\\_parts}"
+      },
+      "topics": [
+        "integration_by_parts"
+      ],
+      "questionLatex": "\\displaystyle \\int \\sin(x)\\cos(x)\\,dx",
+      "questionText": "Bonus: Evaluate  using integration by parts, and explain why your constant  may look different from other methods.",
+      "educationalNotes": {
+        "conceptDemonstrated": "IBP (concept)",
+        "keyInsight": "Difficulty: Medium, Points: 0",
+        "commonMisconception": "",
+        "professorEmphasis": "pattern_ibp_presub, pattern_trig_reduction"
+      },
+      "solutionStrategy": "Approach using pattern_ibp_presub, pattern_trig_reduction",
+      "steps": [
+        {
+          "stepNumber": 1,
+          "action": "Goal:",
+          "latex": "",
+          "explanation": "Goal: Use IBP even though substitution is easier.",
+          "keyConcept": "",
+          "watchOutFor": ""
+        },
+        {
+          "stepNumber": 2,
+          "action": "Step 1: Pick $u$ and $dv$.",
+          "latex": "",
+          "explanation": "Step 1: Pick $u$ and $dv$.\n\nChoose:\n- $u=\\sin x \\Rightarrow du=\\cos x\\,dx$\n- $dv=\\cos x\\,dx \\Rightarrow v=\\sin x$",
+          "keyConcept": "",
+          "watchOutFor": ""
+        },
+        {
+          "stepNumber": 3,
+          "action": "Step 2: Apply IBP.",
+          "latex": "$\n\\int u\\,dv = uv-\\int v\\,du\n$\n$\n\\int \\sin x\\cos x\\,dx = (\\sin x)(\\sin x) - \\int (\\sin x)(\\cos x)\\,dx.\n$\n$\nI = \\sin^2 x - I \\quad \\Rightarrow\\quad 2I=\\sin^2 x \\Rightarrow I=\\frac{\\sin^2 x}{2}+C.\n$",
+          "explanation": "Step 2: Apply IBP.\n\n\nSo:\n\nThat is:",
+          "keyConcept": "",
+          "watchOutFor": ""
+        },
+        {
+          "stepNumber": 4,
+          "action": "Why constants can look different:",
+          "latex": "$\n\\frac{\\sin^2 x}{2} = -\\frac{\\cos(2x)}{4}+\\frac14.\n$",
+          "explanation": "Why constants can look different:\nDifferent methods can produce answers that differ by a constant. For example,\n\nThose two antiderivatives differ only by $\\tfrac14$, which is absorbed into $C$.",
+          "keyConcept": "",
+          "watchOutFor": ""
+        }
+      ],
+      "finalAnswerLatex": "$\\displaystyle \\frac{\\sin^2 x}{2}+C$",
+      "commonPitfalls": [],
+      "tricksToMakeItFaster": []
+    },
+    {
+      "id": "mock_midterm_ece_2",
+      "activityNumber": 3,
+      "title": "Mock Midterm ECE — Question 2",
+      "patternHint": {
+        "title": "First 10 Seconds",
+        "katex": "\\text{Trig Substitution - tan\\_substitution}"
+      },
+      "topics": [
+        "tan_substitution"
+      ],
+      "questionLatex": "u=\\tan x",
+      "questionText": "Using the substitution , evaluate:\n(a) \n\n(b)",
+      "educationalNotes": {
+        "conceptDemonstrated": "Trig Substitution",
+        "keyInsight": "Difficulty: Medium, Points: 12",
+        "commonMisconception": "",
+        "professorEmphasis": "tan_substitution"
+      },
+      "solutionStrategy": "Approach using tan_substitution",
+      "steps": [
+        {
+          "stepNumber": 1,
+          "action": "Step 1: Substitute $u=\\tan x$.",
+          "latex": "$\n\\sin^2 x=\\frac{u^2}{1+u^2},\\quad dx=\\frac{du}{1+u^2}.\n$",
+          "explanation": "Step 1: Substitute $u=\\tan x$.\n\nRecall:",
+          "keyConcept": "",
+          "watchOutFor": ""
+        },
+        {
+          "stepNumber": 2,
+          "action": "Step 2: Rewrite the denominator.",
+          "latex": "$\n1+3\\sin^2 x = 1+3\\cdot\\frac{u^2}{1+u^2} = \\frac{1+u^2+3u^2}{1+u^2}=\\frac{1+4u^2}{1+u^2}.\n$",
+          "explanation": "Step 2: Rewrite the denominator.",
+          "keyConcept": "",
+          "watchOutFor": ""
+        },
+        {
+          "stepNumber": 3,
+          "action": "Step 3: Simplify the integral.",
+          "latex": "$\n\\int \\frac{1}{1+3\\sin^2 x}\\,dx\n=\\int \\frac{1}{\\frac{1+4u^2}{1+u^2}}\\cdot \\frac{du}{1+u^2}\n=\\int \\frac{du}{1+4u^2}.\n$",
+          "explanation": "Step 3: Simplify the integral.",
+          "keyConcept": "",
+          "watchOutFor": ""
+        },
+        {
+          "stepNumber": 4,
+          "action": "Step 4: Integrate.",
+          "latex": "$\n\\int \\frac{du}{1+(2u)^2} = \\frac12\\arctan(2u)+C.\n$\n$\n\\boxed{\\int \\frac{1}{1+3\\sin^2 x}\\,dx = \\frac12\\arctan\\big(2\\tan x\\big)+C.}\n$",
+          "explanation": "Step 4: Integrate.\n\n\nBack-substitute $u=\\tan x$:\n\n\n---\n\n### Part (b)",
+          "keyConcept": "",
+          "watchOutFor": ""
+        },
+        {
+          "stepNumber": 5,
+          "action": "Step 1: Same substitution $u=\\tan x$.",
+          "latex": "$\n\\sin^2 x=\\frac{u^2}{1+u^2},\\quad \\cos^2 x=\\frac{1}{1+u^2},\\quad dx=\\frac{du}{1+u^2}.\n$",
+          "explanation": "Step 1: Same substitution $u=\\tan x$.",
+          "keyConcept": "",
+          "watchOutFor": ""
+        },
+        {
+          "stepNumber": 6,
+          "action": "Step 2: Rewrite denominator.",
+          "latex": "$\n3\\sin^2 x+4\\cos^2 x\n=3\\frac{u^2}{1+u^2}+4\\frac{1}{1+u^2}\n=\\frac{3u^2+4}{1+u^2}.\n$",
+          "explanation": "Step 2: Rewrite denominator.",
+          "keyConcept": "",
+          "watchOutFor": ""
+        },
+        {
+          "stepNumber": 7,
+          "action": "Step 3: Simplify integral.",
+          "latex": "$\n\\int \\frac{1}{3\\sin^2 x+4\\cos^2 x}\\,dx\n=\\int \\frac{1}{\\frac{3u^2+4}{1+u^2}}\\cdot\\frac{du}{1+u^2}\n=\\int \\frac{du}{3u^2+4}.\n$",
+          "explanation": "Step 3: Simplify integral.",
+          "keyConcept": "",
+          "watchOutFor": ""
+        },
+        {
+          "stepNumber": 8,
+          "action": "Step 4: Integrate.",
+          "latex": "$\n\\boxed{\\int \\frac{1}{3\\sin^2 x+4\\cos^2 x}\\,dx=\\frac{1}{2\\sqrt3}\\arctan\\Big(\\frac{\\sqrt3}{2}\\tan x\\Big)+C.}\n$",
+          "explanation": "Step 4: Integrate.\n\nUse $\\int \\frac{du}{au^2+b}=\\frac{1}{\\sqrt{ab}}\\arctan\\big(u\\sqrt{a/b}\\big)+C$ for $a,b>0$.\nHere $a=3,\\,b=4$ so $\\sqrt{ab}=2\\sqrt3$ and $\\sqrt{a/b}=\\sqrt3/2$:",
+          "keyConcept": "",
+          "watchOutFor": ""
+        },
+        {
+          "stepNumber": 9,
+          "action": "Quick check idea:",
+          "latex": "",
+          "explanation": "Quick check idea: after you finish, differentiate using chain rule and $\\frac{d}{dx}(\\tan x)=\\sec^2 x$.",
+          "keyConcept": "",
+          "watchOutFor": ""
+        }
+      ],
+      "finalAnswerLatex": "(a) $\\tfrac12\\arctan(2\\tan x)+C$;  (b) $\\tfrac{1}{2\\sqrt3}\\arctan\\big(\\tfrac{\\sqrt3}{2}\\tan x\\big)+C$",
+      "commonPitfalls": [],
+      "tricksToMakeItFaster": []
+    },
+    {
+      "id": "mock_midterm_ece_3",
+      "activityNumber": 4,
+      "title": "Mock Midterm ECE — Question 3",
+      "patternHint": {
+        "title": "First 10 Seconds",
+        "katex": "\\text{Trig Substitution - weierstrass\\_substitution}"
+      },
+      "topics": [
+        "weierstrass_substitution"
+      ],
+      "questionLatex": "u=\\tan\\left(\\frac{x}{2}\\right)",
+      "questionText": "Using the substitution , evaluate:",
+      "educationalNotes": {
+        "conceptDemonstrated": "Trig Substitution",
+        "keyInsight": "Difficulty: Hard, Points: 8",
+        "commonMisconception": "",
+        "professorEmphasis": "weierstrass_substitution"
+      },
+      "solutionStrategy": "Approach using weierstrass_substitution",
+      "steps": [
+        {
+          "stepNumber": 1,
+          "action": "Step 1: Use the Weierstrass substitution.",
+          "latex": "$\n\\sin x=\\frac{2u}{1+u^2},\\quad\n\\cos x=\\frac{1-u^2}{1+u^2},\\quad\n\\tan x=\\frac{2u}{1-u^2},\\quad\ndx=\\frac{2}{1+u^2}\\,du.\n$",
+          "explanation": "Step 1: Use the Weierstrass substitution.\n\nLet $u=\\tan\\left(\\frac{x}{2}\\right)$. Then:",
+          "keyConcept": "",
+          "watchOutFor": ""
+        },
+        {
+          "stepNumber": 2,
+          "action": "Step 2: Substitute into the integrand.",
+          "latex": "$\n\\sin x+\\tan x = \\frac{2u}{1+u^2}+\\frac{2u}{1-u^2}\n=2u\\left(\\frac{1}{1+u^2}+\\frac{1}{1-u^2}\\right)\n=2u\\left(\\frac{(1-u^2)+(1+u^2)}{(1+u^2)(1-u^2)}\\right)\n=\\frac{4u}{1-u^4}.\n$\n$\n\\frac{dx}{\\sin x+\\tan x}\n=\\frac{\\frac{2}{1+u^2}du}{\\frac{4u}{1-u^4}}\n=\\frac{2}{1+u^2}\\cdot\\frac{1-u^4}{4u}\\,du\n=\\frac{1-u^2}{2u}\\,du.\n$",
+          "explanation": "Step 2: Substitute into the integrand.\n\nCompute $\\sin x+\\tan x$:\n\n\nSo:",
+          "keyConcept": "",
+          "watchOutFor": ""
+        },
+        {
+          "stepNumber": 3,
+          "action": "Step 3: Integrate in $u$.",
+          "latex": "$\n\\int \\frac{1-u^2}{2u}\\,du\n=\\int \\left(\\frac{1}{2u}-\\frac{u}{2}\\right)du\n=\\frac12\\ln|u|-\\frac{u^2}{4}+C.\n$",
+          "explanation": "Step 3: Integrate in $u$.",
+          "keyConcept": "",
+          "watchOutFor": ""
+        },
+        {
+          "stepNumber": 4,
+          "action": "Step 4: Back-substitute $u=\\tan(x/2)$.",
+          "latex": "$\n\\boxed{\\int \\frac{1}{\\sin x+\\tan x}\\,dx\n=\\frac12\\ln\\left|\\tan\\left(\\frac{x}{2}\\right)\\right|-\\frac14\\tan^2\\left(\\frac{x}{2}\\right)+C.}\n$",
+          "explanation": "Step 4: Back-substitute $u=\\tan(x/2)$.",
+          "keyConcept": "",
+          "watchOutFor": ""
+        },
+        {
+          "stepNumber": 5,
+          "action": "Quick check idea:",
+          "latex": "",
+          "explanation": "Quick check idea: Differentiate the final expression using $\\frac{d}{dx}\\tan(x/2)=\\tfrac12\\sec^2(x/2)$ and simplify.",
+          "keyConcept": "",
+          "watchOutFor": ""
+        }
+      ],
+      "finalAnswerLatex": "$\\displaystyle \\frac12\\ln\\left|\\tan\\left(\\frac{x}{2}\\right)\\right|-\\frac14\\tan^2\\left(\\frac{x}{2}\\right)+C$",
+      "commonPitfalls": [],
+      "tricksToMakeItFaster": []
+    },
+    {
+      "id": "mock_midterm_ece_4",
+      "activityNumber": 5,
+      "title": "Mock Midterm ECE — Question 4",
+      "patternHint": {
+        "title": "First 10 Seconds",
+        "katex": "\\text{Trig Substitution - trig\\_sub\\_definite}"
+      },
+      "topics": [
+        "trig_sub_definite"
+      ],
+      "questionLatex": "\\displaystyle \\int_{0}^{\\frac{3\\sqrt3}{2}} \\frac{x^3}{\\left(4x^2+9\\right)^{3/2}}\\,dx",
+      "questionText": "Evaluate the definite integral using a trigonometric substitution:",
+      "educationalNotes": {
+        "conceptDemonstrated": "Trig Substitution",
+        "keyInsight": "Difficulty: Hard, Points: 10",
+        "commonMisconception": "",
+        "professorEmphasis": "pattern_trig_sub_complete_square"
+      },
+      "solutionStrategy": "Approach using pattern_trig_sub_complete_square",
+      "steps": [
+        {
+          "stepNumber": 1,
+          "action": "Step 1: Spot the trig-sub pattern.",
+          "latex": "$\n4x^2+9=9\\left(1+\\left(\\frac{2x}{3}\\right)^2\\right).\n$\n$\nu=\\frac{2x}{3}\\quad\\Rightarrow\\quad x=\\frac{3}{2}u,\\; dx=\\frac{3}{2}du.\n$",
+          "explanation": "Step 1: Spot the trig-sub pattern.\n\n$\\sqrt{4x^2+9}$ matches the form $\\sqrt{a^2+u^2}$ after factoring:\n\nA clean substitution is:",
+          "keyConcept": "",
+          "watchOutFor": ""
+        },
+        {
+          "stepNumber": 2,
+          "action": "Step 2: Convert the limits.",
+          "latex": "$\n u=\\frac{2}{3}\\cdot\\frac{3\\sqrt3}{2}=\\sqrt3.\n$",
+          "explanation": "Step 2: Convert the limits.\n\nWhen $x=0$, $u=0$.\n\nWhen $x=\\frac{3\\sqrt3}{2}$,",
+          "keyConcept": "",
+          "watchOutFor": ""
+        },
+        {
+          "stepNumber": 3,
+          "action": "Step 3: Substitute and simplify.",
+          "latex": "$\n4x^2+9=9(1+u^2)\\Rightarrow (4x^2+9)^{3/2}=\\big(9(1+u^2)\\big)^{3/2}=27(1+u^2)^{3/2}.\n$\n$\n x^3=\\left(\\frac{3}{2}u\\right)^3=\\frac{27}{8}u^3,\n\\quad dx=\\frac{3}{2}du.\n$\n$\n\\int_0^{\\sqrt3} \\frac{\\frac{27}{8}u^3}{27(1+u^2)^{3/2}}\\cdot\\frac{3}{2}du\n=\\frac{3}{16}\\int_0^{\\sqrt3}\\frac{u^3}{(1+u^2)^{3/2}}\\,du.\n$",
+          "explanation": "Step 3: Substitute and simplify.\n\nCompute pieces:\n\nAlso:\n\nSo the integral becomes:",
+          "keyConcept": "",
+          "watchOutFor": ""
+        },
+        {
+          "stepNumber": 4,
+          "action": "Step 4: Use $w=1+u^2$.",
+          "latex": "$\n\\frac{3}{16}\\int_1^4 \\frac{(w-1)\\frac{dw}{2}}{w^{3/2}}\n=\\frac{3}{32}\\int_1^4 \\left(w^{-1/2}-w^{-3/2}\\right)dw.\n$\n$\n\\int w^{-1/2}dw=2w^{1/2},\\qquad \\int w^{-3/2}dw=-2w^{-1/2}.\n$\n$\n\\frac{3}{32}\\Big[2w^{1/2}+2w^{-1/2}\\Big]_1^4\n=\\frac{3}{16}\\Big[\\sqrt w+\\frac{1}{\\sqrt w}\\Big]_1^4.\n$\n$\n\\boxed{\\text{Integral}=\\frac{3}{16}\\cdot\\frac12=\\frac{3}{32}.}\n$",
+          "explanation": "Step 4: Use $w=1+u^2$.\n\nLet $w=1+u^2\\Rightarrow dw=2u\\,du$.\nWrite $u^3du=u^2(u\\,du)=(w-1)\\frac{dw}{2}$.\n\nLimits: $u=0\\Rightarrow w=1$; $u=\\sqrt3\\Rightarrow w=4$.\n\nThen:\n\n\nIntegrate:\n\nSo:\n\nEvaluate:\nAt $w=4$: $\\sqrt4+1/\\sqrt4 =2+1/2=5/2$.\nAt $w=1$: $1+1=2$.\nDifference: $5/2-2=1/2$.",
+          "keyConcept": "",
+          "watchOutFor": ""
+        },
+        {
+          "stepNumber": 5,
+          "action": "Quick check:",
+          "latex": "",
+          "explanation": "Quick check: this is positive and small, which matches the integrand behavior (bounded and decays like $1/x^0$ over the interval).",
+          "keyConcept": "",
+          "watchOutFor": ""
+        }
+      ],
+      "finalAnswerLatex": "$\\displaystyle \\frac{3}{32}$",
+      "commonPitfalls": [],
+      "tricksToMakeItFaster": []
+    },
+    {
+      "id": "mock_midterm_ece_bonus_4",
+      "activityNumber": 6,
+      "title": "Mock Midterm ECE — Question Bonus 4",
+      "patternHint": {
+        "title": "First 10 Seconds",
+        "katex": "\\text{Trig Substitution - trig\\_sub\\_setup}"
+      },
+      "topics": [
+        "trig_sub_setup"
+      ],
+      "questionLatex": "\\sqrt{4x^2+9}",
+      "questionText": "Bonus: For , identify a trigonometric substitution  and compute  in terms of .",
+      "educationalNotes": {
+        "conceptDemonstrated": "Trig Substitution",
+        "keyInsight": "Difficulty: Easy, Points: 0",
+        "commonMisconception": "",
+        "professorEmphasis": "pattern_trig_sub_complete_square"
+      },
+      "solutionStrategy": "Approach using pattern_trig_sub_complete_square",
+      "steps": [
+        {
+          "stepNumber": 1,
+          "action": "Solve the problem",
+          "latex": "",
+          "explanation": "Factor out $9$:\n$\n\\sqrt{4x^2+9}=\\sqrt{9\\left(1+\\left(\\frac{2x}{3}\\right)^2\\right)}=3\\sqrt{1+\\left(\\frac{2x}{3}\\right)^2}.\n$\nTo match $\\sqrt{1+\\tan^2\\theta}=\\sec\\theta$, set:\n$\n\\frac{2x}{3}=\\tan\\theta \\quad\\Rightarrow\\quad x=\\frac{3}{2}\\tan\\theta.\n$\nDifferentiate:\n$\n dx=\\frac{3}{2}\\sec^2\\theta\\,d\\theta.\n$\nThen $\\sqrt{4x^2+9}=3\\sec\\theta$.",
+          "keyConcept": "",
+          "watchOutFor": ""
+        }
+      ],
+      "finalAnswerLatex": "$x=\\tfrac32\\tan\\theta,\\; dx=\\tfrac32\\sec^2\\theta\\,d\\theta$",
+      "commonPitfalls": [],
+      "tricksToMakeItFaster": []
+    },
+    {
+      "id": "mock_midterm_ece_5",
+      "activityNumber": 7,
+      "title": "Mock Midterm ECE — Question 5",
+      "patternHint": {
+        "title": "First 10 Seconds",
+        "katex": "\\text{Partial Fractions - partial\\_fractions\\_long\\_division}"
+      },
+      "topics": [
+        "partial_fractions_long_division"
+      ],
+      "questionLatex": "\\displaystyle \\int \\frac{x^4-2x^2+4x+1}{x^3-x^2-x+1}\\,dx",
+      "questionText": "Evaluate the following indefinite integral using partial fractions (hint: long division first):",
+      "educationalNotes": {
+        "conceptDemonstrated": "Partial Fractions",
+        "keyInsight": "Difficulty: Hard, Points: 6",
+        "commonMisconception": "",
+        "professorEmphasis": "pattern_pfd_form_only"
+      },
+      "solutionStrategy": "Approach using pattern_pfd_form_only",
+      "steps": [
+        {
+          "stepNumber": 1,
+          "action": "Step 1: Long division (because degree 4 over degree 3).",
+          "latex": "$\n(x^4-2x^2+4x+1)-(x^4-x^3-x^2+x)=x^3-x^2+3x+1.\n$\n$\n(x^3-x^2+3x+1)-(x^3-x^2-x+1)=4x.\n$\n$\n\\frac{x^4-2x^2+4x+1}{x^3-x^2-x+1}=x+1+\\frac{4x}{x^3-x^2-x+1}.\n$",
+          "explanation": "Step 1: Long division (because degree 4 over degree 3).\n\nDivide $x^4-2x^2+4x+1$ by $x^3-x^2-x+1$:\n- Leading term: $x^4/x^3=x$.\n- Subtract $x(x^3-x^2-x+1)=x^4-x^3-x^2+x$.\nRemainder after first subtraction:\n\nNow divide $x^3-x^2+3x+1$ by $x^3-x^2-x+1$:\n- Leading term: $1$.\n- Subtract $(x^3-x^2-x+1)$.\nRemainder:\n\nSo:",
+          "keyConcept": "",
+          "watchOutFor": ""
+        },
+        {
+          "stepNumber": 2,
+          "action": "Step 2: Factor the denominator.",
+          "latex": "$\n x^3-x^2-x+1=(x-1)^2(x+1).\n$\n$\n\\frac{4x}{(x-1)^2(x+1)}=\\frac{A}{x+1}+\\frac{B}{x-1}+\\frac{C}{(x-1)^2}.\n$\n$\n4x=A(x-1)^2+B(x-1)(x+1)+C(x+1).\n$\n$\nA=-1,\\quad B=1,\\quad C=2.\n$\n$\n\\frac{4x}{(x-1)^2(x+1)}=-\\frac{1}{x+1}+\\frac{1}{x-1}+\\frac{2}{(x-1)^2}.\n$",
+          "explanation": "Step 2: Factor the denominator.\n\n\nSo:\n\nMultiply both sides by $(x-1)^2(x+1)$:\n\nExpanding and matching coefficients gives:\n\nThus:",
+          "keyConcept": "",
+          "watchOutFor": ""
+        },
+        {
+          "stepNumber": 3,
+          "action": "Step 3: Integrate term-by-term.",
+          "latex": "$\n\\int (x+1)dx=\\frac{x^2}{2}+x.\n$\n$\n\\int\\left(-\\frac{1}{x+1}\\right)dx=-\\ln|x+1|.\n$\n$\n\\int\\frac{1}{x-1}dx=\\ln|x-1|.\n$\n$\n\\int\\frac{2}{(x-1)^2}dx=2\\int (x-1)^{-2}dx=-\\frac{2}{x-1}.\n$\n$\n\\boxed{\\int \\frac{x^4-2x^2+4x+1}{x^3-x^2-x+1}dx\n=\\frac{x^2}{2}+x-\\ln|x+1|+\\ln|x-1|-\\frac{2}{x-1}+C.}\n$",
+          "explanation": "Step 3: Integrate term-by-term.\n\n\n\n\n\n\nCombine:",
+          "keyConcept": "",
+          "watchOutFor": ""
+        },
+        {
+          "stepNumber": 4,
+          "action": "Quick check idea:",
+          "latex": "",
+          "explanation": "Quick check idea: Differentiate your final answer. The derivative of $-2/(x-1)$ gives $2/(x-1)^2$, and the logs give the simple fractions.",
+          "keyConcept": "",
+          "watchOutFor": ""
+        }
+      ],
+      "finalAnswerLatex": "$\\displaystyle \\frac{x^2}{2}+x-\\ln|x+1|+\\ln|x-1|-\\frac{2}{x-1}+C$",
+      "commonPitfalls": [],
+      "tricksToMakeItFaster": []
+    },
+    {
+      "id": "mock_midterm_ece_bonus_5",
+      "activityNumber": 8,
+      "title": "Mock Midterm ECE — Question Bonus 5",
+      "patternHint": {
+        "title": "First 10 Seconds",
+        "katex": "\\text{Algebra - factoring}"
+      },
+      "topics": [
+        "factoring"
+      ],
+      "questionLatex": "x^3-x^2-x+1",
+      "questionText": "Bonus: Factor the denominator completely:\nGiven , factor into linear and/or irreducible quadratic factors.",
+      "educationalNotes": {
+        "conceptDemonstrated": "Algebra",
+        "keyInsight": "Difficulty: Easy, Points: 0",
+        "commonMisconception": "",
+        "professorEmphasis": "pattern_pfd_form_only"
+      },
+      "solutionStrategy": "Approach using pattern_pfd_form_only",
+      "steps": [
+        {
+          "stepNumber": 1,
+          "action": "Solve the problem",
+          "latex": "",
+          "explanation": "Group terms:\n$\n(x^3-x^2)+(-x+1)=x^2(x-1)-1(x-1)=(x-1)(x^2-1).\n$\nThen factor the difference of squares:\n$\n(x^2-1)=(x-1)(x+1).\n$\nSo:\n$\n\\boxed{x^3-x^2-x+1=(x-1)^2(x+1).}\n$",
+          "keyConcept": "",
+          "watchOutFor": ""
+        }
+      ],
+      "finalAnswerLatex": "$(x-1)^2(x+1)$",
+      "commonPitfalls": [],
+      "tricksToMakeItFaster": []
+    },
+    {
+      "id": "mock_midterm_ece_6",
+      "activityNumber": 9,
+      "title": "Mock Midterm ECE — Question 6",
+      "patternHint": {
+        "title": "First 10 Seconds",
+        "katex": "\\text{Integration by Parts - ibp\\_log\\_power}"
+      },
+      "topics": [
+        "ibp_log_power"
+      ],
+      "questionLatex": "\\displaystyle \\int x^2\\ln(x)\\,dx",
+      "questionText": "Evaluate the following indefinite integral:",
+      "educationalNotes": {
+        "conceptDemonstrated": "Integration by Parts",
+        "keyInsight": "Difficulty: Medium, Points: 6",
+        "commonMisconception": "",
+        "professorEmphasis": "pattern_ibp_presub"
+      },
+      "solutionStrategy": "Approach using pattern_ibp_presub",
+      "steps": [
+        {
+          "stepNumber": 1,
+          "action": "Step 1: Integration by parts setup.",
+          "latex": "",
+          "explanation": "Step 1: Integration by parts setup.\n\nChoose:\n- $u=\\ln x \\Rightarrow du=\\frac{1}{x}dx$\n- $dv=x^2dx \\Rightarrow v=\\frac{x^3}{3}$",
+          "keyConcept": "",
+          "watchOutFor": ""
+        },
+        {
+          "stepNumber": 2,
+          "action": "Step 2: Apply IBP.",
+          "latex": "$\n\\int x^2\\ln x\\,dx = uv-\\int v\\,du\n=\\frac{x^3}{3}\\ln x-\\int \\frac{x^3}{3}\\cdot\\frac{1}{x}\\,dx.\n$\n$\n=\\frac{x^3}{3}\\ln x-\\frac13\\int x^2\\,dx.\n$",
+          "explanation": "Step 2: Apply IBP.\n\n\nSimplify:",
+          "keyConcept": "",
+          "watchOutFor": ""
+        },
+        {
+          "stepNumber": 3,
+          "action": "Step 3: Finish the remaining integral.",
+          "latex": "$\n\\int x^2dx=\\frac{x^3}{3}.\n$\n$\n\\boxed{\\int x^2\\ln x\\,dx=\\frac{x^3}{3}\\ln x-\\frac{x^3}{9}+C.}\n$",
+          "explanation": "Step 3: Finish the remaining integral.\n\n\nSo:",
+          "keyConcept": "",
+          "watchOutFor": ""
+        },
+        {
+          "stepNumber": 4,
+          "action": "Quick check:",
+          "latex": "",
+          "explanation": "Quick check: Differentiate using product rule:\n$\\frac{d}{dx}(\\tfrac{x^3}{3}\\ln x)=x^2\\ln x+\\tfrac{x^2}{3}$, and $\\frac{d}{dx}(-\\tfrac{x^3}{9})=-\\tfrac{x^2}{3}$, so the extras cancel.",
+          "keyConcept": "",
+          "watchOutFor": ""
+        }
+      ],
+      "finalAnswerLatex": "$\\displaystyle \\frac{x^3}{3}\\ln x-\\frac{x^3}{9}+C$",
+      "commonPitfalls": [],
+      "tricksToMakeItFaster": []
+    },
+    {
+      "id": "mock_midterm_ece_7",
+      "activityNumber": 10,
+      "title": "Mock Midterm ECE — Question 7",
+      "patternHint": {
+        "title": "First 10 Seconds",
+        "katex": "\\text{Applications of Integration - arc\\_length}"
+      },
+      "topics": [
+        "arc_length"
+      ],
+      "questionLatex": "\\displaystyle y=\\frac{x^3}{6}+\\frac{1}{2x}",
+      "questionText": "Find the arc length of the curve  over the interval .",
+      "educationalNotes": {
+        "conceptDemonstrated": "Applications of Integration",
+        "keyInsight": "Difficulty: Hard, Points: 6",
+        "commonMisconception": "",
+        "professorEmphasis": "arc_length"
+      },
+      "solutionStrategy": "Approach using arc_length",
+      "steps": [
+        {
+          "stepNumber": 1,
+          "action": "Step 1: Arc length formula.",
+          "latex": "$\nL=\\int_a^b \\sqrt{1+(y')^2}\\,dx.\n$",
+          "explanation": "Step 1: Arc length formula.\n\nFor $y=f(x)$ on $[a,b]$:",
+          "keyConcept": "",
+          "watchOutFor": ""
+        },
+        {
+          "stepNumber": 2,
+          "action": "Step 2: Differentiate.",
+          "latex": "$\n y=\\frac{x^3}{6}+\\frac{1}{2x}=\\frac{x^3}{6}+\\frac12 x^{-1}.\n$\n$\n y' = \\frac{3x^2}{6}-\\frac12 x^{-2}=\\frac{x^2}{2}-\\frac{1}{2x^2}=\n\\frac{x^4-1}{2x^2}.\n$",
+          "explanation": "Step 2: Differentiate.",
+          "keyConcept": "",
+          "watchOutFor": ""
+        },
+        {
+          "stepNumber": 3,
+          "action": "Step 3: Simplify $\\sqrt{1+(y')^2}$.",
+          "latex": "$\n1+(y')^2=1+\\frac{(x^4-1)^2}{4x^4}\n=\\frac{4x^4+(x^4-1)^2}{4x^4}\n=\\frac{(x^4+1)^2}{4x^4}.\n$\n$\n\\sqrt{1+(y')^2}=\\frac{x^4+1}{2x^2}\n\\quad (\\text{positive on }[1,3]).\n$",
+          "explanation": "Step 3: Simplify $\\sqrt{1+(y')^2}$.\n\n\nSo:",
+          "keyConcept": "",
+          "watchOutFor": ""
+        },
+        {
+          "stepNumber": 4,
+          "action": "Step 4: Integrate.",
+          "latex": "$\nL=\\int_1^3 \\frac{x^4+1}{2x^2}dx\n=\\frac12\\int_1^3 \\left(x^2+x^{-2}\\right)dx.\n$\n$\n\\int x^2dx=\\frac{x^3}{3},\\qquad \\int x^{-2}dx=-\\frac{1}{x}.\n$\n$\nL=\\frac12\\left[\\frac{x^3}{3}-\\frac{1}{x}\\right]_1^3.\n$\n$\n\\boxed{L=\\frac12\\cdot\\frac{28}{3}=\\frac{14}{3}.}\n$",
+          "explanation": "Step 4: Integrate.\n\n\nCompute:\n\nSo:\n\nEvaluate:\nAt $3$: $\\frac{27}{3}-\\frac13=9-\\frac13=\\frac{26}{3}$.\nAt $1$: $\\frac13-1=-\\frac23$.\nDifference: $\\frac{26}{3}-\\left(-\\frac{2}{3}\\right)=\\frac{28}{3}$.\nThen:",
+          "keyConcept": "",
+          "watchOutFor": ""
+        },
+        {
+          "stepNumber": 5,
+          "action": "Quick check:",
+          "latex": "",
+          "explanation": "Quick check: arc length should be bigger than the straight-line distance (which is 2). $14/3\\approx 4.67$, reasonable for a curve that rises fast.",
+          "keyConcept": "",
+          "watchOutFor": ""
+        }
+      ],
+      "finalAnswerLatex": "$\\displaystyle \\frac{14}{3}$",
+      "commonPitfalls": [],
+      "tricksToMakeItFaster": []
+    },
+    {
+      "id": "mock_midterm_ece_8",
+      "activityNumber": 11,
+      "title": "Mock Midterm ECE — Question 8",
+      "patternHint": {
+        "title": "First 10 Seconds",
+        "katex": "\\text{Improper Integrals - improper\\_infinite\\_limit}"
+      },
+      "topics": [
+        "improper_infinite_limit"
+      ],
+      "questionLatex": "\\displaystyle \\int_{1}^{\\infty}\\frac{1}{x^2+1}\\,dx",
+      "questionText": "Determine whether the improper integral converges or diverges. If it converges, find its value:",
+      "educationalNotes": {
+        "conceptDemonstrated": "Improper Integrals",
+        "keyInsight": "Difficulty: Easy, Points: 6",
+        "commonMisconception": "",
+        "professorEmphasis": "pattern_improper_stealth"
+      },
+      "solutionStrategy": "Approach using pattern_improper_stealth",
+      "steps": [
+        {
+          "stepNumber": 1,
+          "action": "Step 1: Identify why it’s improper.",
+          "latex": "$\n\\int_{1}^{\\infty}\\frac{1}{x^2+1}dx\n=\\lim_{b\\to\\infty}\\int_{1}^{b}\\frac{1}{x^2+1}dx.\n$",
+          "explanation": "Step 1: Identify why it’s improper.\n\nThe upper limit is $\\infty$, so we rewrite as a limit:",
+          "keyConcept": "",
+          "watchOutFor": ""
+        },
+        {
+          "stepNumber": 2,
+          "action": "Step 2: Integrate.",
+          "latex": "$\n\\int \\frac{1}{x^2+1}dx = \\arctan x + C.\n$",
+          "explanation": "Step 2: Integrate.",
+          "keyConcept": "",
+          "watchOutFor": ""
+        },
+        {
+          "stepNumber": 3,
+          "action": "Step 3: Apply the limit.",
+          "latex": "$\n\\lim_{b\\to\\infty}\\big(\\arctan b-\\arctan 1\\big)\n=\\left(\\frac{\\pi}{2}\\right)-\\left(\\frac{\\pi}{4}\\right)\n=\\frac{\\pi}{4}.\n$",
+          "explanation": "Step 3: Apply the limit.\n\n\n\nSo it",
+          "keyConcept": "",
+          "watchOutFor": ""
+        },
+        {
+          "stepNumber": 4,
+          "action": "converges",
+          "latex": "$\n\\boxed{\\int_{1}^{\\infty}\\frac{1}{x^2+1}dx=\\frac{\\pi}{4}.}\n$",
+          "explanation": "converges and:",
+          "keyConcept": "",
+          "watchOutFor": ""
+        },
+        {
+          "stepNumber": 5,
+          "action": "Quick check:",
+          "latex": "",
+          "explanation": "Quick check: $\\frac{1}{x^2+1}\\le \\frac{1}{x^2}$ for $x\\ge1$, and $\\int_1^{\\infty}\\frac{1}{x^2}dx$ converges, so convergence makes sense.",
+          "keyConcept": "",
+          "watchOutFor": ""
+        }
+      ],
+      "finalAnswerLatex": "$\\displaystyle \\frac{\\pi}{4}$ (convergent)",
+      "commonPitfalls": [],
+      "tricksToMakeItFaster": []
+    },
+    {
+      "id": "mock_midterm_ece_9",
+      "activityNumber": 12,
+      "title": "Mock Midterm ECE — Question 9",
+      "patternHint": {
+        "title": "First 10 Seconds",
+        "katex": "\\text{Trig Substitution - sec\\_substitution}"
+      },
+      "topics": [
+        "sec_substitution"
+      ],
+      "questionLatex": "\\displaystyle \\int \\frac{dx}{x^2\\sqrt{x^2-1}}",
+      "questionText": "Evaluate:",
+      "educationalNotes": {
+        "conceptDemonstrated": "Trig Substitution",
+        "keyInsight": "Difficulty: Medium, Points: 8",
+        "commonMisconception": "",
+        "professorEmphasis": "trig_substitution"
+      },
+      "solutionStrategy": "Approach using trig_substitution",
+      "steps": [
+        {
+          "stepNumber": 1,
+          "action": "Step 1: Recognize the trig substitution.",
+          "latex": "$\n x=\\sec\\theta\\quad (|x|\\ge1),\\qquad dx=\\sec\\theta\\tan\\theta\\,d\\theta.\n$\n$\n\\sqrt{x^2-1}=\\sqrt{\\sec^2\\theta-1}=\\tan\\theta.\n$",
+          "explanation": "Step 1: Recognize the trig substitution.\n\n$\\sqrt{x^2-1}$ suggests $x=\\sec\\theta$ (because $\\sec^2\\theta-1=\\tan^2\\theta$).\n\nLet:\n\nAlso:",
+          "keyConcept": "",
+          "watchOutFor": ""
+        },
+        {
+          "stepNumber": 2,
+          "action": "Step 2: Substitute into the integral.",
+          "latex": "$\n\\int \\frac{dx}{x^2\\sqrt{x^2-1}}\n=\\int \\frac{\\sec\\theta\\tan\\theta\\,d\\theta}{\\sec^2\\theta\\cdot\\tan\\theta}\n=\\int \\frac{1}{\\sec\\theta}\\,d\\theta\n=\\int \\cos\\theta\\,d\\theta.\n$",
+          "explanation": "Step 2: Substitute into the integral.",
+          "keyConcept": "",
+          "watchOutFor": ""
+        },
+        {
+          "stepNumber": 3,
+          "action": "Step 3: Integrate and convert back.",
+          "latex": "$\n\\int \\cos\\theta\\,d\\theta=\\sin\\theta+C.\n$\n$\n\\sin\\theta=\\sqrt{1-\\cos^2\\theta}=\\sqrt{1-\\frac{1}{x^2}}=\\frac{\\sqrt{x^2-1}}{|x|}.\n$\n$\n\\boxed{\\int \\frac{dx}{x^2\\sqrt{x^2-1}}=\\frac{\\sqrt{x^2-1}}{x}+C.}\n$",
+          "explanation": "Step 3: Integrate and convert back.\n\n\nNow relate $\\sin\\theta$ to $x$.\nSince $x=\\sec\\theta$, we have $\\cos\\theta=1/x$.\nThen\n\nFor $x>0$ (common convention in these problems), this is $\\sqrt{x^2-1}/x$.",
+          "keyConcept": "",
+          "watchOutFor": ""
+        },
+        {
+          "stepNumber": 4,
+          "action": "Quick check:",
+          "latex": "",
+          "explanation": "Quick check: Differentiate $\\sqrt{x^2-1}/x$ using quotient rule; it collapses to $1/(x^2\\sqrt{x^2-1})$.",
+          "keyConcept": "",
+          "watchOutFor": ""
+        }
+      ],
+      "finalAnswerLatex": "$\\displaystyle \\frac{\\sqrt{x^2-1}}{x}+C$",
+      "commonPitfalls": [],
+      "tricksToMakeItFaster": []
+    },
+    {
+      "id": "mock_midterm_ece_10",
+      "activityNumber": 13,
+      "title": "Mock Midterm ECE — Question 10",
+      "patternHint": {
+        "title": "First 10 Seconds",
+        "katex": "\\text{Differential Equations - separable\\_de (with dx/dy form)}"
+      },
+      "topics": [
+        "separable_de (with dx"
+      ],
+      "questionLatex": "\\displaystyle y\\ln(x)\\,\\frac{dx}{dy}=\\left(\\frac{y+1}{x}\\right)^2",
+      "questionText": "Consider the differential equation:\n\n\n(a) Classify the DE as separable, first-order linear, or directly integrable.\n\n(b) Solve the IVP given .",
+      "educationalNotes": {
+        "conceptDemonstrated": "Differential Equations",
+        "keyInsight": "Difficulty: Hard, Points: 10",
+        "commonMisconception": "",
+        "professorEmphasis": "separation_of_variables"
+      },
+      "solutionStrategy": "Approach using separation_of_variables",
+      "steps": [
+        {
+          "stepNumber": 1,
+          "action": "separable",
+          "latex": "",
+          "explanation": "separable (left depends only on $x$ and $dx/dy$, right only on $y$).\n\nSo:",
+          "keyConcept": "",
+          "watchOutFor": ""
+        },
+        {
+          "stepNumber": 2,
+          "action": "Separable DE.",
+          "latex": "",
+          "explanation": "Separable DE.\n\n---\n\n### (b) Solve the IVP",
+          "keyConcept": "",
+          "watchOutFor": ""
+        },
+        {
+          "stepNumber": 3,
+          "action": "Step 1: Separate and integrate.",
+          "latex": "$\n x^2\\ln(x)\\,dx = \\frac{(y+1)^2}{y}\\,dy.\n$\n$\n\\int x^2\\ln(x)\\,dx = \\int \\frac{(y+1)^2}{y}\\,dy.\n$\n$\n\\int x^2\\ln x\\,dx=\\frac{x^3}{3}\\ln x-\\frac{x^3}{9}+C.\n$\n$\n\\frac{(y+1)^2}{y}=\\frac{y^2+2y+1}{y}=y+2+\\frac{1}{y}.\n$\n$\n\\int\\left(y+2+\\frac{1}{y}\\right)dy=\\frac{y^2}{2}+2y+\\ln|y|+C.\n$\n$\n\\frac{x^3}{3}\\ln x-\\frac{x^3}{9}=\\frac{y^2}{2}+2y+\\ln|y|+C.\n$",
+          "explanation": "Step 1: Separate and integrate.\n\nMultiply by $dy$:\n\nIntegrate both sides:\n\nLeft side (IBP result):\n\nRight side: expand:\n\nSo:\n\n\nCombine into one implicit equation:",
+          "keyConcept": "",
+          "watchOutFor": ""
+        },
+        {
+          "stepNumber": 4,
+          "action": "Step 2: Use $y(1)=1$ to find $C$.",
+          "latex": "$\n\\text{LHS}=-\\frac{1}{9}.\n$\n$\n\\text{RHS}=\\frac{1}{2}+2+\\ln 1 + C = \\frac{5}{2}+C.\n$\n$\n-\\frac{1}{9}=\\frac{5}{2}+C\n\\Rightarrow C=-\\frac{1}{9}-\\frac{5}{2}=-\\frac{47}{18}.\n$",
+          "explanation": "Step 2: Use $y(1)=1$ to find $C$.\n\nAt $x=1$, $\\ln 1=0$:\n\nAt $y=1$:\n\nSo:",
+          "keyConcept": "",
+          "watchOutFor": ""
+        },
+        {
+          "stepNumber": 5,
+          "action": "Final implicit solution (with $y>0$ near the IC):",
+          "latex": "$\n\\boxed{\\frac{x^3}{3}\\ln x-\\frac{x^3}{9}=\\frac{y^2}{2}+2y+\\ln y-\\frac{47}{18}.}\n$",
+          "explanation": "Final implicit solution (with $y>0$ near the IC):",
+          "keyConcept": "",
+          "watchOutFor": ""
+        },
+        {
+          "stepNumber": 6,
+          "action": "Quick check idea:",
+          "latex": "",
+          "explanation": "Quick check idea: Differentiate implicitly w.r.t. $y$ (since the original uses $dx/dy$) and verify you recover the DE.",
+          "keyConcept": "",
+          "watchOutFor": ""
+        }
+      ],
+      "finalAnswerLatex": "(a) Separable.\n\n(b) $\\displaystyle \\frac{x^3}{3}\\ln x-\\frac{x^3}{9}=\\frac{y^2}{2}+2y+\\ln y-\\frac{47}{18}$",
+      "commonPitfalls": [],
+      "tricksToMakeItFaster": []
+    },
+    {
+      "id": "mock_midterm_ece_bonus_10",
+      "activityNumber": 14,
+      "title": "Mock Midterm ECE — Question Bonus 10",
+      "patternHint": {
+        "title": "First 10 Seconds",
+        "katex": "\\text{Differential Equations - nonlinear\\_de\\_scaling\\_substitution}"
+      },
+      "topics": [
+        "nonlinear_de_scaling_substitution"
+      ],
+      "questionLatex": "\\displaystyle y' - \\frac{4x}{y} - 4y^5 = 0",
+      "questionText": "Bonus: Find an implicit general solution of:",
+      "educationalNotes": {
+        "conceptDemonstrated": "Differential Equations",
+        "keyInsight": "Difficulty: Very Hard, Points: 0",
+        "commonMisconception": "",
+        "professorEmphasis": "nonlinear_de"
+      },
+      "solutionStrategy": "Approach using nonlinear_de",
+      "steps": [
+        {
+          "stepNumber": 1,
+          "action": "Step 1: Rewrite the ODE.",
+          "latex": "$\n y' - \\frac{4x}{y} - 4y^5=0\n\\quad\\Rightarrow\\quad\n\\frac{dy}{dx}=\\frac{4x}{y}+4y^5.\n$",
+          "explanation": "Step 1: Rewrite the ODE.\n\n\n\nThis is not separable as-is, but it becomes separable after a scaling substitution.",
+          "keyConcept": "",
+          "watchOutFor": ""
+        },
+        {
+          "stepNumber": 2,
+          "action": "Step 2: Substitute $x=y^6 w$ (i.e., $w=\\frac{x}{y^6}$).",
+          "latex": "$\n w=\\frac{x}{y^6}\\quad\\Rightarrow\\quad x=y^6 w.\n$\n$\n\\frac{dx}{dy}=6y^5 w+y^6\\frac{dw}{dy}.\n$\n$\n\\frac{dx}{dy}=\\frac{1}{dy/dx}=\\frac{1}{\\frac{4x}{y}+4y^5}=\\frac{y}{4(x+y^6)}.\n$\n$\n\\frac{dx}{dy}=\\frac{y}{4\\big(y^6 w+y^6\\big)}=\\frac{1}{4y^5(w+1)}.\n$\n$\n6y^5 w+y^6\\frac{dw}{dy}=\\frac{1}{4y^5(w+1)}.\n$\n$\n6w+y\\frac{dw}{dy}=\\frac{1}{4(w+1)}.\n$\n$\n\\frac{dw}{\\frac{1}{4(w+1)}-6w}=\\frac{dy}{y}.\n$",
+          "explanation": "Step 2: Substitute $x=y^6 w$ (i.e., $w=\\frac{x}{y^6}$).\n\nLet:\n\nDifferentiate with respect to $y$ (treating $x$ as a function of $y$):\n\nAlso, from the original ODE:\n\nSubstitute $x=y^6 w$:\n\nSo we have:\n\nDivide by $y^5$:\n\nRearrange (now separable):",
+          "keyConcept": "",
+          "watchOutFor": ""
+        },
+        {
+          "stepNumber": 3,
+          "action": "Step 3: Integrate (implicit).",
+          "latex": "$\n w_{1,2}=-\\frac12\\pm\\frac{\\sqrt{42}}{12}.\n$\n$\n\\left(\\frac{1}{12}-\\frac{\\sqrt{42}}{84}\\right)\\ln|w-w_1|+\n\\left(\\frac{1}{12}+\\frac{\\sqrt{42}}{84}\\right)\\ln|w-w_2|\n=\\ln|y|+C.\n$",
+          "explanation": "Step 3: Integrate (implicit).\n\nThe left side is a rational function in $w$ and integrates to logarithms. One clean way to present it is using the roots of\n\\(24w^2+24w-1=0\\):\n\nAn equivalent implicit antiderivative is:\n\nFinally substitute back $w=x/y^6$.",
+          "keyConcept": "",
+          "watchOutFor": ""
+        },
+        {
+          "stepNumber": 4,
+          "action": "Note:",
+          "latex": "",
+          "explanation": "Note: This is intentionally left",
+          "keyConcept": "",
+          "watchOutFor": ""
+        },
+        {
+          "stepNumber": 5,
+          "action": "implicit",
+          "latex": "",
+          "explanation": "implicit (as the problem requests).",
+          "keyConcept": "",
+          "watchOutFor": ""
+        }
+      ],
+      "finalAnswerLatex": "Implicit log relation in $w=x/y^6$ as shown.",
+      "commonPitfalls": [],
+      "tricksToMakeItFaster": []
+    },
+    {
+      "id": "mock_midterm_ece_11",
+      "activityNumber": 15,
+      "title": "Mock Midterm ECE — Question 11",
+      "patternHint": {
+        "title": "First 10 Seconds",
+        "katex": "\\text{Integration by Parts / Exponential-Trig - ibp\\_exp\\_trig}"
+      },
+      "topics": [
+        "ibp_exp_trig"
+      ],
+      "questionLatex": "\\displaystyle \\int x e^{x}\\cos x\\,dx",
+      "questionText": "(a) Evaluate .\n\n(b) Without re-evaluating any integrals, find constants  and  such that\n$\n\\int x e^x \\cos x\\,dx = e^x\\big(Ax\\cos x+Ax\\sin x+B\\sin x\\big)+C.\n$",
+      "educationalNotes": {
+        "conceptDemonstrated": "Integration by Parts / Exponential-Trig",
+        "keyInsight": "Difficulty: Hard, Points: 10",
+        "commonMisconception": "",
+        "professorEmphasis": "pattern_ibp_presub"
+      },
+      "solutionStrategy": "Approach using pattern_ibp_presub",
+      "steps": [
+        {
+          "stepNumber": 1,
+          "action": "Step 1: Let the polynomial be the part you differentiate.",
+          "latex": "",
+          "explanation": "Step 1: Let the polynomial be the part you differentiate.\n\nTake $u=x$ and $dv=e^x\\cos x\\,dx$.\nThen $du=dx$ and we need $v=\\int e^x\\cos x\\,dx$.",
+          "keyConcept": "",
+          "watchOutFor": ""
+        },
+        {
+          "stepNumber": 2,
+          "action": "Step 2: Compute $v=\\int e^x\\cos x\\,dx$.",
+          "latex": "$\n\\int e^x\\cos x\\,dx=\\frac{e^x}{2}(\\sin x+\\cos x)+C.\n$",
+          "explanation": "Step 2: Compute $v=\\int e^x\\cos x\\,dx$.\n\nThis is the classic pair:\n\n(You can verify by differentiating.)\n\nSo take $v=\\frac{e^x}{2}(\\sin x+\\cos x)$.",
+          "keyConcept": "",
+          "watchOutFor": ""
+        },
+        {
+          "stepNumber": 3,
+          "action": "Step 3: Apply IBP.",
+          "latex": "$\n\\int x e^x\\cos x\\,dx = x\\cdot \\frac{e^x}{2}(\\sin x+\\cos x)-\\int 1\\cdot \\frac{e^x}{2}(\\sin x+\\cos x)\\,dx.\n$\n$\n\\int e^x\\sin x\\,dx=\\frac{e^x}{2}(\\sin x-\\cos x),\n\\quad\n\\int e^x\\cos x\\,dx=\\frac{e^x}{2}(\\sin x+\\cos x).\n$\n$\n\\int \\frac{e^x}{2}(\\sin x+\\cos x)dx\n=\\frac12\\left(\\frac{e^x}{2}(\\sin x-\\cos x)+\\frac{e^x}{2}(\\sin x+\\cos x)\\right)\n=\\frac{e^x}{2}\\sin x.\n$\n$\n\\boxed{\\int x e^x\\cos x\\,dx\n=\\frac{e^x}{2}\\big(x\\sin x+x\\cos x-\\sin x\\big)+C.}\n$\n$\n\\frac{e^x}{2}\\big(x\\sin x+x\\cos x-\\sin x\\big)\n=e^x\\big(Ax\\cos x+Ax\\sin x+B\\sin x\\big).\n$\n$\n\\boxed{A=\\frac12,\\quad B=-\\frac12.}\n$",
+          "explanation": "Step 3: Apply IBP.\n\n\nNow use the standard integrals:\n\nSo:\n\nTherefore:\n\n\n---\n\n### (b) Match the requested form\n\nWe want:\n\nDivide by $e^x$ and match coefficients:\n- $x\\cos x$ term: $A=\\tfrac12$\n- $x\\sin x$ term: $A=\\tfrac12$ (consistent)\n- $\\sin x$ term: $B=-\\tfrac12$\n\nSo:",
+          "keyConcept": "",
+          "watchOutFor": ""
+        }
+      ],
+      "finalAnswerLatex": "(a) $\\displaystyle \\frac{e^x}{2}\\big(x\\sin x+x\\cos x-\\sin x\\big)+C$\n\n(b) $A=\\tfrac12,\\;B=-\\tfrac12$",
+      "commonPitfalls": [],
+      "tricksToMakeItFaster": []
+    },
+    {
+      "id": "mock_midterm_ece_bonus_11",
+      "activityNumber": 16,
+      "title": "Mock Midterm ECE — Question Bonus 11",
+      "patternHint": {
+        "title": "First 10 Seconds",
+        "katex": "\\text{Exponential-Trig Integrals - exp\\_trig\\_poly}"
+      },
+      "topics": [
+        "exp_trig_poly"
+      ],
+      "questionLatex": "\\displaystyle \\int (x-1)e^x(\\cos x-\\sin x)\\,dx",
+      "questionText": "Bonus:\nGiven \n\n(a) Evaluate.\n\n(b) Without performing any new integration, write your answer in the form\n$\ne^x(Ax\\cos x+Ax\\sin x+B\\cos x+D\\sin x)+C\n$\nand determine the constants .",
+      "educationalNotes": {
+        "conceptDemonstrated": "Exponential-Trig Integrals",
+        "keyInsight": "Difficulty: Very Hard, Points: 0",
+        "commonMisconception": "",
+        "professorEmphasis": "pattern_ibp_presub"
+      },
+      "solutionStrategy": "Approach using pattern_ibp_presub",
+      "steps": [
+        {
+          "stepNumber": 1,
+          "action": "Quick check:",
+          "latex": "",
+          "explanation": "Quick check: Differentiate $e^x( x\\cos x-\\tfrac32\\cos x-\\tfrac12\\sin x)$ and simplify; it returns $(x-1)e^x(\\cos x-\\sin x)$.\n\n---\n\n### (b) Match constants\n\nThe statement’s template uses the same constant $A$ in both $Ax\\cos x$ and $Ax\\sin x$. The antiderivative above has an $x\\cos x$ term but",
+          "keyConcept": "",
+          "watchOutFor": ""
+        },
+        {
+          "stepNumber": 2,
+          "action": "no",
+          "latex": "$\ne^x\\big((1)\\,x\\cos x+(0)\\,x\\sin x+(-\\tfrac32)\\cos x+(-\\tfrac12)\\sin x\\big)+C\n$\n$\n\\boxed{A=1\\text{ (for }x\\cos x\\text{)},\\; B=-\\frac32,\\; D=-\\frac12.}\n$",
+          "explanation": "no $x\\sin x$ term, so the only consistent interpretation is that the coefficient of $x\\sin x$ is $0$.\n\nMatching to:\n\nwe get:\n\n(And the coefficient of $x\\sin x$ is $0$.)",
+          "keyConcept": "",
+          "watchOutFor": ""
+        }
+      ],
+      "finalAnswerLatex": "(a) $e^x\\left(x\\cos x-\\frac{3}{2}\\cos x-\\frac{1}{2}\\sin x\\right)+C$\n\n(b) $A=1,\\;B=-\\tfrac32,\\;D=-\\tfrac12$ (and $x\\sin x$ coefficient is $0$)",
+      "commonPitfalls": [],
+      "tricksToMakeItFaster": []
+    },
+    {
+      "id": "mock_midterm_ece_12",
+      "activityNumber": 17,
+      "title": "Mock Midterm ECE — Question 12",
+      "patternHint": {
+        "title": "First 10 Seconds",
+        "katex": "\\text{Improper Integrals - improper\\_u\\_sub}"
+      },
+      "topics": [
+        "improper_u_sub"
+      ],
+      "questionLatex": "I=\\int_0^{\\infty}\\frac{x}{(x^2+1)^2}\\,dx.",
+      "questionText": "Evaluate the following improper integral. Determine its type, show all steps, and state whether it converges or diverges. If it converges, find its exact value:\n$\nI=\\int_0^{\\infty}\\frac{x}{(x^2+1)^2}\\,dx.\n$",
+      "educationalNotes": {
+        "conceptDemonstrated": "Improper Integrals",
+        "keyInsight": "Difficulty: Medium, Points: 10",
+        "commonMisconception": "",
+        "professorEmphasis": "pattern_improper_log_power"
+      },
+      "solutionStrategy": "Approach using pattern_improper_log_power",
+      "steps": [
+        {
+          "stepNumber": 1,
+          "action": "Step 1: Identify why it’s improper.",
+          "latex": "$\nI=\\lim_{b\\to\\infty}\\int_0^{b}\\frac{x}{(x^2+1)^2}\\,dx.\n$",
+          "explanation": "Step 1: Identify why it’s improper.\n\nUpper limit is $\\infty$, so:\n\nThis is an",
+          "keyConcept": "",
+          "watchOutFor": ""
+        },
+        {
+          "stepNumber": 2,
+          "action": "improper integral of Type I",
+          "latex": "",
+          "explanation": "improper integral of Type I (infinite interval).",
+          "keyConcept": "",
+          "watchOutFor": ""
+        },
+        {
+          "stepNumber": 3,
+          "action": "Step 2: Use substitution.",
+          "latex": "$\n\\int_0^{b}\\frac{x}{(x^2+1)^2}dx\n=\\frac12\\int_{1}^{b^2+1}u^{-2}\\,du.\n$",
+          "explanation": "Step 2: Use substitution.\n\nLet $u=x^2+1$. Then $du=2x\\,dx$ so $x\\,dx=\\tfrac12 du$.\n\nWhen $x=0$, $u=1$.\nWhen $x=b$, $u=b^2+1$.\n\nSo:",
+          "keyConcept": "",
+          "watchOutFor": ""
+        },
+        {
+          "stepNumber": 4,
+          "action": "Step 3: Integrate and take the limit.",
+          "latex": "$\n\\frac12\\int u^{-2}du\n=\\frac12\\left(-u^{-1}\\right).\n$\n$\nI=\\lim_{b\\to\\infty}\\frac12\\left[-\\frac{1}{u}\\right]_{1}^{b^2+1}\n=\\lim_{b\\to\\infty}\\frac12\\left( -\\frac{1}{b^2+1}+1\\right)\n=\\frac12.\n$\n$\n\\boxed{I=\\frac12\\text{ (convergent)}.}\n$",
+          "explanation": "Step 3: Integrate and take the limit.\n\n\nSo:",
+          "keyConcept": "",
+          "watchOutFor": ""
+        },
+        {
+          "stepNumber": 5,
+          "action": "Quick check:",
+          "latex": "",
+          "explanation": "Quick check: For large $x$, integrand behaves like $x/x^4=1/x^3$, which is integrable on $[1,\\infty)$, so convergence is expected.",
+          "keyConcept": "",
+          "watchOutFor": ""
+        }
+      ],
+      "finalAnswerLatex": "$\\displaystyle \\frac12$ (convergent)",
+      "commonPitfalls": [],
+      "tricksToMakeItFaster": []
+    },
+    {
+      "id": "mock_midterm_ece_bonus_12",
+      "activityNumber": 18,
+      "title": "Mock Midterm ECE — Question Bonus 12",
+      "patternHint": {
+        "title": "First 10 Seconds",
+        "katex": "\\text{Improper Integrals - improper\\_comparison}"
+      },
+      "topics": [
+        "improper_comparison"
+      ],
+      "questionLatex": "I=\\int_0^{\\infty}\\frac{x^3}{(x^2+1)^2}\\,dx.",
+      "questionText": "Bonus (Harder Version): Determine the type and whether the integral converges or diverges:\n$\nI=\\int_0^{\\infty}\\frac{x^3}{(x^2+1)^2}\\,dx.\n$",
+      "educationalNotes": {
+        "conceptDemonstrated": "Improper Integrals",
+        "keyInsight": "Difficulty: Medium, Points: 0",
+        "commonMisconception": "",
+        "professorEmphasis": "pattern_improper_comparison"
+      },
+      "solutionStrategy": "Approach using pattern_improper_comparison",
+      "steps": [
+        {
+          "stepNumber": 1,
+          "action": "Step 1: Type.",
+          "latex": "",
+          "explanation": "Step 1: Type.\n\nUpper limit is $\\infty$, so it’s improper of",
+          "keyConcept": "",
+          "watchOutFor": ""
+        },
+        {
+          "stepNumber": 2,
+          "action": "Type I",
+          "latex": "",
+          "explanation": "Type I.",
+          "keyConcept": "",
+          "watchOutFor": ""
+        },
+        {
+          "stepNumber": 3,
+          "action": "Step 2: Check end behavior (comparison test).",
+          "latex": "$\n\\frac{x^3}{(x^2+1)^2}\\sim \\frac{x^3}{x^4}=\\frac{1}{x}.\n$\n$\n\\int_1^{\\infty}\\frac{1}{x}dx\\text{ diverges (log divergence).}\n$",
+          "explanation": "Step 2: Check end behavior (comparison test).\n\nFor large $x$:\n\nBut:\n\nSo by comparison, the given integral",
+          "keyConcept": "",
+          "watchOutFor": ""
+        },
+        {
+          "stepNumber": 4,
+          "action": "diverges",
+          "latex": "",
+          "explanation": "diverges.",
+          "keyConcept": "",
+          "watchOutFor": ""
+        },
+        {
+          "stepNumber": 5,
+          "action": "Optional algebra confirmation (shows the log):",
+          "latex": "$\n\\int_0^{\\infty}\\frac{x^3}{(x^2+1)^2}dx\n=\\frac12\\int_0^{\\infty}\\frac{u}{(u+1)^2}du\n=\\frac12\\int_0^{\\infty}\\left(\\frac{1}{u+1}-\\frac{1}{(u+1)^2}\\right)du.\n$",
+          "explanation": "Optional algebra confirmation (shows the log):\nLet $u=x^2$, then $du=2x\\,dx$ and $x^3dx=x^2(xdx)=u\\frac{du}{2}$:\n\nThe $\\int_0^{\\infty}\\frac{1}{u+1}du$ term diverges like $\\ln(u+1)$, so the whole integral diverges.",
+          "keyConcept": "",
+          "watchOutFor": ""
+        }
+      ],
+      "finalAnswerLatex": "Diverges",
+      "commonPitfalls": [],
+      "tricksToMakeItFaster": []
+    },
+    {
+      "id": "mock_midterm_ece_13",
+      "activityNumber": 19,
+      "title": "Mock Midterm ECE — Question 13",
+      "patternHint": {
+        "title": "First 10 Seconds",
+        "katex": "\\text{Partial Fractions - partial\\_fractions\\_distinct\\_linears}"
+      },
+      "topics": [
+        "partial_fractions_distinct_linears"
+      ],
+      "questionLatex": "\\displaystyle \\int \\frac{3x^2+5x-4}{x(x-2)(x+3)}\\,dx",
+      "questionText": "Evaluate the following integral using partial fractions:",
+      "educationalNotes": {
+        "conceptDemonstrated": "Partial Fractions",
+        "keyInsight": "Difficulty: Medium, Points: 10",
+        "commonMisconception": "",
+        "professorEmphasis": "pattern_pfd_form_only"
+      },
+      "solutionStrategy": "Approach using pattern_pfd_form_only",
+      "steps": [
+        {
+          "stepNumber": 1,
+          "action": "Step 1: Set up partial fractions.",
+          "latex": "$\n\\frac{3x^2+5x-4}{x(x-2)(x+3)}=\\frac{A}{x}+\\frac{B}{x-2}+\\frac{C}{x+3}.\n$\n$\n3x^2+5x-4=A(x-2)(x+3)+Bx(x+3)+Cx(x-2).\n$",
+          "explanation": "Step 1: Set up partial fractions.\n\nSince the denominator factors into distinct linear factors, write:\n\nMultiply through by $x(x-2)(x+3)$:",
+          "keyConcept": "",
+          "watchOutFor": ""
+        },
+        {
+          "stepNumber": 2,
+          "action": "Step 2: Solve for $A,B,C$ using smart $x$ values.",
+          "latex": "$\n-4=A(-2)(3)=-6A\\Rightarrow A=\\frac{2}{3}.\n$\n$\n3(4)+5(2)-4=12+10-4=18=B\\cdot2\\cdot5=10B\\Rightarrow B=\\frac{9}{5}.\n$\n$\n3(9)+5(-3)-4=27-15-4=8=C\\cdot(-3)\\cdot(-5)=15C\\Rightarrow C=\\frac{8}{15}.\n$\n$\n\\frac{3x^2+5x-4}{x(x-2)(x+3)}=\\frac{2}{3x}+\\frac{9}{5(x-2)}+\\frac{8}{15(x+3)}.\n$",
+          "explanation": "Step 2: Solve for $A,B,C$ using smart $x$ values.\n\n- Plug $x=0$:\n\n- Plug $x=2$:\n\n- Plug $x=-3$:\n\n\nSo:",
+          "keyConcept": "",
+          "watchOutFor": ""
+        },
+        {
+          "stepNumber": 3,
+          "action": "Step 3: Integrate term-by-term.",
+          "latex": "$\n\\int \\frac{2}{3x}dx=\\frac{2}{3}\\ln|x|.\n$\n$\n\\int \\frac{9}{5(x-2)}dx=\\frac{9}{5}\\ln|x-2|.\n$\n$\n\\int \\frac{8}{15(x+3)}dx=\\frac{8}{15}\\ln|x+3|.\n$\n$\n\\boxed{\\int \\frac{3x^2+5x-4}{x(x-2)(x+3)}dx\n=\\frac{2}{3}\\ln|x|+\\frac{9}{5}\\ln|x-2|+\\frac{8}{15}\\ln|x+3|+C.}\n$",
+          "explanation": "Step 3: Integrate term-by-term.\n\n\n\n\n\nCombine:",
+          "keyConcept": "",
+          "watchOutFor": ""
+        },
+        {
+          "stepNumber": 4,
+          "action": "Quick check:",
+          "latex": "",
+          "explanation": "Quick check: Differentiate your result. Each log gives a reciprocal term, and combining over a common denominator returns the original rational function.",
+          "keyConcept": "",
+          "watchOutFor": ""
+        }
+      ],
+      "finalAnswerLatex": "$\\displaystyle \\frac{2}{3}\\ln|x|+\\frac{9}{5}\\ln|x-2|+\\frac{8}{15}\\ln|x+3|+C$",
+      "commonPitfalls": [],
+      "tricksToMakeItFaster": []
+    },
+    {
+      "id": "mock_midterm_ece_bonus_13",
+      "activityNumber": 20,
+      "title": "Mock Midterm ECE — Question Bonus 13",
+      "patternHint": {
+        "title": "First 10 Seconds",
+        "katex": "\\text{Partial Fractions - partial\\_fractions\\_repeated\\_quadratic}"
+      },
+      "topics": [
+        "partial_fractions_repeated_quadratic"
+      ],
+      "questionLatex": "\\int \\frac{4x^3-x^2-7x+6}{(x-1)^2(x^2+4)}\\,dx.",
+      "questionText": "Bonus (Partial Fractions with Repeated and Quadratic Factors): Evaluate\n$\n\\int \\frac{4x^3-x^2-7x+6}{(x-1)^2(x^2+4)}\\,dx.\n$",
+      "educationalNotes": {
+        "conceptDemonstrated": "Partial Fractions",
+        "keyInsight": "Difficulty: Hard, Points: 0",
+        "commonMisconception": "",
+        "professorEmphasis": "pattern_pfd_form_only"
+      },
+      "solutionStrategy": "Approach using pattern_pfd_form_only",
+      "steps": [
+        {
+          "stepNumber": 1,
+          "action": "Step 1: Decompose using the factor types.",
+          "latex": "$\n\\frac{4x^3-x^2-7x+6}{(x-1)^2(x^2+4)}\n=\\frac{A}{x-1}+\\frac{B}{(x-1)^2}+\\frac{Cx+D}{x^2+4}.\n$\n$\nA=\\frac{11}{25},\\quad B=\\frac{2}{5},\\quad C=\\frac{89}{25},\\quad D=\\frac{154}{25}.\n$\n$\n\\frac{4x^3-x^2-7x+6}{(x-1)^2(x^2+4)}\n=\\frac{11}{25(x-1)}+\\frac{2}{5(x-1)^2}+\\frac{89x+154}{25(x^2+4)}.\n$",
+          "explanation": "Step 1: Decompose using the factor types.\n\nBecause $(x-1)^2$ is a repeated linear factor and $(x^2+4)$ is an irreducible quadratic, the general form is:\n\nSolving for constants (by multiplying through and matching coefficients) gives:\n\nSo:",
+          "keyConcept": "",
+          "watchOutFor": ""
+        },
+        {
+          "stepNumber": 2,
+          "action": "Step 2: Integrate term-by-term.",
+          "latex": "$\n\\int \\frac{89x}{25(x^2+4)}dx=\\frac{89}{50}\\ln(x^2+4).\n$\n$\n\\int \\frac{1}{x^2+4}dx=\\frac12\\arctan\\left(\\frac{x}{2}\\right).\n$\n$\n\\int \\frac{154}{25(x^2+4)}dx=\\frac{154}{25}\\cdot\\frac12\\arctan\\left(\\frac{x}{2}\\right)=\\frac{77}{25}\\arctan\\left(\\frac{x}{2}\\right).\n$",
+          "explanation": "Step 2: Integrate term-by-term.\n\n1) \\(\\displaystyle \\int \\frac{11}{25(x-1)}dx = \\frac{11}{25}\\ln|x-1|\\).\n\n2) \\(\\displaystyle \\int \\frac{2}{5(x-1)^2}dx = \\frac{2}{5}\\int (x-1)^{-2}dx = -\\frac{2}{5(x-1)}\\).\n\n3) For \\(\\int \\frac{89x}{25(x^2+4)}dx\\): use $u=x^2+4$, $du=2x dx$:\n\n\n4) For \\(\\int \\frac{154}{25(x^2+4)}dx\\):\n\nSo:",
+          "keyConcept": "",
+          "watchOutFor": ""
+        },
+        {
+          "stepNumber": 3,
+          "action": "Final answer:",
+          "latex": "$\n\\boxed{\\int \\frac{4x^3-x^2-7x+6}{(x-1)^2(x^2+4)}dx\n=\\frac{89}{50}\\ln(x^2+4)+\\frac{77}{25}\\arctan\\left(\\frac{x}{2}\\right)+\\frac{11}{25}\\ln|x-1|-\\frac{2}{5(x-1)}+C.}\n$",
+          "explanation": "Final answer:",
+          "keyConcept": "",
+          "watchOutFor": ""
+        },
+        {
+          "stepNumber": 4,
+          "action": "Quick check idea:",
+          "latex": "",
+          "explanation": "Quick check idea: Differentiate. The arctan term differentiates to something over $(x^2+4)$, and the $-2/(5(x-1))$ differentiates to $2/(5(x-1)^2)$, matching the repeated-factor piece.",
+          "keyConcept": "",
+          "watchOutFor": ""
+        }
+      ],
+      "finalAnswerLatex": "$\\displaystyle \\frac{89}{50}\\ln(x^2+4)+\\frac{77}{25}\\arctan\\left(\\frac{x}{2}\\right)+\\frac{11}{25}\\ln|x-1|-\\frac{2}{5(x-1)}+C$",
+      "commonPitfalls": [],
+      "tricksToMakeItFaster": []
+    }
+  ]
+}

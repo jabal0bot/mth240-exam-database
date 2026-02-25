@@ -1,5 +1,6 @@
 import type { Hono, MiddlewareHandler } from 'hono';
 import type { Bindings } from '../index';
+import { normalizeQuestionRows } from '../lib/questionPayload';
 
 type AppEnv = {
   Bindings: Bindings;
@@ -11,6 +12,8 @@ interface MidtermRouteDeps {
   requireAuth: MiddlewareHandler<AppEnv>;
   json: <T>(c: any) => Promise<T>;
 }
+
+const MAX_IN_PROGRESS_MIDTERMS = 3;
 
 export function registerMidtermRoutes(app: Hono<AppEnv>, deps: MidtermRouteDeps): void {
   const {
@@ -124,6 +127,25 @@ app.post('/api/midterm/generate', requireAuth, async (c) => {
   const user = await ensureMonthlyCredits(c.env.DB, userId);
   if (!user) return c.json({ error: 'Not found' }, 404);
   await ensureUserMidtermsTable(c.env.DB);
+
+  const inProgressCountRow = await c.env.DB.prepare(
+    `SELECT COUNT(*) as count
+     FROM user_midterms
+     WHERE user_id = ? AND course_id = ? AND status = 'in_progress'`
+  ).bind(userId, courseId).first<{ count: number | string | null }>();
+
+  const inProgressCount = Number(inProgressCountRow?.count ?? 0);
+  if (Number.isFinite(inProgressCount) && inProgressCount >= MAX_IN_PROGRESS_MIDTERMS) {
+    return c.json(
+      {
+        error: `You already have ${MAX_IN_PROGRESS_MIDTERMS} midterms in progress. Resume or delete one before creating a new session.`,
+        code: 'MIDTERM_IN_PROGRESS_LIMIT',
+        max_allowed: MAX_IN_PROGRESS_MIDTERMS,
+        current_in_progress: inProgressCount,
+      },
+      409
+    );
+  }
 
   const featureRequirement = getMidtermFeatureRequirement(config, templateId);
   const entitlementGate = assertEntitled(c, user, {
@@ -262,7 +284,7 @@ app.post('/api/midterm/generate', requireAuth, async (c) => {
       }
     }
 
-    const questions = candidates.map((q) => ({
+    const questions = normalizeQuestionRows(candidates.map((q) => ({
       id: q.id,
       question_text: q.question_text,
       solution_steps: q.solution_steps,
@@ -274,7 +296,7 @@ app.post('/api/midterm/generate', requireAuth, async (c) => {
       points: q.points,
       source_exam_year: q.source_exam_year,
       source_exam_type: q.source_exam_type,
-    }));
+    })) as Record<string, unknown>[]);
 
     const midtermId = generateId();
     const templateType = config?.id || body.difficulty || 'exam';
@@ -287,7 +309,7 @@ app.post('/api/midterm/generate', requireAuth, async (c) => {
     };
 
     try {
-      await persistMidtermSession(midtermId, questions.map((q) => q.id), templateType, resolvedConfig);
+      await persistMidtermSession(midtermId, questions.map((q) => String(q.id ?? '')), templateType, resolvedConfig);
     } catch (error) {
       console.error('Failed to persist full-exam midterm session', error);
       return c.json({ error: 'Unable to save this midterm session' }, 500);
@@ -480,7 +502,7 @@ app.post('/api/midterm/generate', requireAuth, async (c) => {
 
   return c.json({
     midterm_id: midtermId,
-    questions: selectedQuestions,
+    questions: normalizeQuestionRows(selectedQuestions as Record<string, unknown>[]),
     config: config || { id: body.difficulty || 'custom', name: body.difficulty || 'Custom' },
     credits_remaining: isUnlimitedPlan(user) ? null : creditsRemaining,
   });

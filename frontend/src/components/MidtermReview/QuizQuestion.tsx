@@ -41,16 +41,8 @@ export default function QuizQuestion({
 }: QuizQuestionProps) {
   const [showSolution, setShowSolution] = useState(false);
   const [showStepByStep, setShowStepByStep] = useState(false);
-  const questionText =
-    question.prompt?.trim() ||
-    question.stem?.trim() ||
-    question.title?.trim() ||
-    'Not available';
-  const questionMath =
-    question.promptLatex?.trim() ||
-    question.questionLatex?.trim() ||
-    question.question?.trim() ||
-    '';
+  const questionText = question.prompt?.trim() || 'Not available';
+  const questionMath = question.promptLatex?.trim() || '';
 
   useEffect(() => {
     setShowSolution(false);

@@ -1,5 +1,6 @@
 import type { Hono, MiddlewareHandler } from 'hono';
 import type { Bindings } from '../index';
+import { normalizeQuestionRow, normalizeQuestionRows } from '../lib/questionPayload';
 
 type AppEnv = {
   Bindings: Bindings;
@@ -553,7 +554,7 @@ app.get('/api/courses/:id/techniques/:techniqueId/practice', requireAuth, async 
     }
   }
 
-  return c.json({ questions: result.results ?? [] });
+  return c.json({ questions: normalizeQuestionRows((result.results ?? []) as Record<string, unknown>[]) });
 });
 
 // Authenticated technique preview feed used for locked overlays.
@@ -603,7 +604,7 @@ app.get('/api/courses/:id/techniques/:techniqueId/practice-preview', requireAuth
     }
   }
 
-  return c.json({ questions: result.results ?? [] });
+  return c.json({ questions: normalizeQuestionRows((result.results ?? []) as Record<string, unknown>[]) });
 });
 
 // Topics (auth required)
@@ -787,7 +788,10 @@ app.post('/api/questions/bundle', requireAuth, async (c) => {
     creditsRemaining = chargeResult.creditsRemaining;
   }
 
-  return c.json({ questions: results.results ?? [], credits_remaining: creditsRemaining });
+  return c.json({
+    questions: normalizeQuestionRows((results.results ?? []) as Record<string, unknown>[]),
+    credits_remaining: creditsRemaining,
+  });
 });
 
 // Practice questions (1 credit per question)
@@ -845,7 +849,10 @@ app.post('/api/questions/practice', requireAuth, async (c) => {
     creditsRemaining = chargeResult.creditsRemaining;
   }
 
-  return c.json({ questions: results.results ?? [], credits_remaining: creditsRemaining });
+  return c.json({
+    questions: normalizeQuestionRows((results.results ?? []) as Record<string, unknown>[]),
+    credits_remaining: creditsRemaining,
+  });
 });
 
 // Questions list (browse)
@@ -883,7 +890,7 @@ app.get('/api/questions', requireAuth, async (c) => {
     LIMIT ?
   `;
   const results = await c.env.DB.prepare(query).bind(...bindValues, limit).all();
-  return c.json({ questions: results.results ?? [] });
+  return c.json({ questions: normalizeQuestionRows((results.results ?? []) as Record<string, unknown>[]) });
 });
 
 // Single question
@@ -898,5 +905,5 @@ app.get('/api/questions/:id', requireAuth, async (c) => {
     .bind(c.req.param('id'))
     .first();
   if (!q) return c.json({ error: 'Not found' }, 404);
-  return c.json({ question: q });
+  return c.json({ question: normalizeQuestionRow(q as Record<string, unknown>) });
 });}

@@ -1,13 +1,15 @@
 import { useEffect, useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { Menu, X, Gift, Crown } from 'lucide-react';
+import { Menu, X, Gift } from 'lucide-react';
 import { Logo } from '../components/Logo';
 
 const PROMO_BANNER_HEIGHT_PX = 48;
+const PROMO_DISMISS_KEY = 'arkived:promo-banner-dismissed:v2';
 
 export default function Navigation() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [promoVisible, setPromoVisible] = useState(() => localStorage.getItem(PROMO_DISMISS_KEY) !== '1');
   const rafId = useRef<number | undefined>(undefined);
 
   // Promo banner for launch special
@@ -32,6 +34,17 @@ export default function Navigation() {
         >
           View Plans
         </Link>
+        <button
+          type="button"
+          onClick={() => {
+            localStorage.setItem(PROMO_DISMISS_KEY, '1');
+            setPromoVisible(false);
+          }}
+          className="shrink-0 rounded-sm border border-blueprint-navy/20 bg-white/80 p-1 text-blueprint-navy hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blueprint-navy/40"
+          aria-label="Dismiss promotion banner"
+        >
+          <X className="h-3.5 w-3.5" aria-hidden="true" />
+        </button>
       </div>
     </div>
   );
@@ -63,14 +76,14 @@ export default function Navigation() {
 
   return (
     <>
-      <PromoBanner />
+      {promoVisible && <PromoBanner />}
       <nav
       className={`fixed left-0 right-0 z-[130] transition-all duration-300 ${
         scrolled
           ? 'bg-paper-cream/95 border-b border-pencil-gray/20 shadow-sm'
           : 'bg-paper-cream/80 backdrop-blur-sm border-b border-pencil-gray/10'
       }`}
-      style={{ top: `${PROMO_BANNER_HEIGHT_PX}px` }}
+      style={{ top: `${promoVisible ? PROMO_BANNER_HEIGHT_PX : 0}px` }}
     >
       <div className="flex items-center justify-between px-6 lg:px-12 py-4">
         {/* Logo */}
@@ -174,7 +187,7 @@ export default function Navigation() {
         </div>
       )}
     </nav>
-      <div aria-hidden="true" style={{ height: `${PROMO_BANNER_HEIGHT_PX + 64}px` }} />
+      <div aria-hidden="true" style={{ height: `${(promoVisible ? PROMO_BANNER_HEIGHT_PX : 0) + 64}px` }} />
     </>
   );
 }

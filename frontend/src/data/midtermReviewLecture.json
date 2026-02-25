@@ -286,7 +286,8 @@
       "tricksToMakeItFaster": [
         "Before doing any antiderivative work, scan the denominator: if x=4 is inside the bounds, immediately mark it as improper and split.",
         "You only need one side to diverge to conclude divergence—once ln|t-4| appears with t→4, you can stop."
-      ]
+      ],
+      "questionText": "Solve this worked example: FTC Misuse on an Improper Integral"
     },
     {
       "id": "activity-2",
@@ -386,7 +387,8 @@
       "tricksToMakeItFaster": [
         "Write I on line 1. Write J on the first line where it appears. This prevents messy re-substitution.",
         "When the original integral returns, immediately move it to the left and factor (e.g., I+9I=10I)."
-      ]
+      ],
+      "questionText": "Solve this worked example: Cyclic Integration by Parts: e^x cos(3x+1)"
     },
     {
       "id": "activity-3",
@@ -478,7 +480,8 @@
       "tricksToMakeItFaster": [
         "Translate radicals to exponents immediately; it makes the substitution path obvious.",
         "Do not expand (1-u^2)^2 until after substitution—expanding in theta increases error risk."
-      ]
+      ],
+      "questionText": "Solve this worked example: Trig Integral with Cube Root: (sin^2)^(1/3) cos^5"
     },
     {
       "id": "activity-4",
@@ -553,7 +556,8 @@
       "tricksToMakeItFaster": [
         "Write the three Weierstrass identities as a mini-reference before you start; it prevents missing a piece.",
         "After substitution, immediately multiply out 3(1+u^2)+4(1-u^2) to see the cancellation to 7-u^2."
-      ]
+      ],
+      "questionText": "Solve this worked example: Weierstrass Substitution: 1/(3+4 cos x)"
     },
     {
       "id": "activity-5",
@@ -637,7 +641,8 @@
       "tricksToMakeItFaster": [
         "Use the plug-in method at the roots (x=2, x=-3) instead of solving a system.",
         "Combine logs at the end to reduce clutter and minimize sign mistakes."
-      ]
+      ],
+      "questionText": "Solve this worked example: Partial Fractions: 1/(x^2+x-6)"
     },
     {
       "id": "activity-6",
@@ -721,7 +726,8 @@
       "tricksToMakeItFaster": [
         "Quick check: if b^2−4ac<0, commit to completing the square immediately.",
         "Rewrite 3/4 as (\\sqrt3/2)^2 so the arctan template is visible instantly."
-      ]
+      ],
+      "questionText": "Solve this worked example: Irreducible Quadratic: Complete the Square → arctan"
     },
     {
       "id": "activity-7",
@@ -809,7 +815,8 @@
       "tricksToMakeItFaster": [
         "Keep the solution implicit until the end; many exam questions accept it and it reduces algebra errors.",
         "Write the arctan template once and plug in a=2 and a=4 directly to avoid scaling mistakes."
-      ]
+      ],
+      "questionText": "Solve this worked example: Separable IVP with arctan on both sides"
     },
     {
       "id": "activity-8",
@@ -889,7 +896,8 @@
       "tricksToMakeItFaster": [
         "When you see y' coefficient t^3 and the next term 3t^2 y, suspect it is already (t^3 y)'—that recognition skips the IF computation.",
         "After multiplying by μ, simplify q(t)·μ immediately; here it collapses to cos t."
-      ]
+      ],
+      "questionText": "Solve this worked example: Linear IVP: t^3 y' + 3 t^2 y = cos t"
     },
     {
       "id": "activity-9a",
@@ -979,7 +987,8 @@
       "tricksToMakeItFaster": [
         "Memorize the steady+transient structure for constant-coefficient linear DEs: v = v_{ss}+A e^{-kt}. Here v_{ss}=mg/c and k=c/m.",
         "If you separate variables, keep the log step tight: ln|g-(c/m)v| becomes exponential quickly once you apply v(0)=0."
-      ]
+      ],
+      "questionText": "Solve this worked example: Linear Drag Model: Solve for v(t)"
     },
     {
       "id": "activity-9b",
@@ -1035,7 +1044,8 @@
       "tricksToMakeItFaster": [
         "Any solution written as (constant)(1 - e^{-kt}) has terminal value equal to the constant.",
         "Write ‘as t→∞, e^{-kt}→0’ as a one-line justification."
-      ]
+      ],
+      "questionText": "Solve this worked example: Terminal Velocity from the Limit"
     },
     {
       "id": "activity-10",
@@ -1107,7 +1117,8 @@
       "tricksToMakeItFaster": [
         "When you see P' = k(M-P), immediately think ‘approach to equilibrium’: solution is M + (initial offset) e^{-kt}.",
         "For graphing, pick sample constants (e.g., M=1, k=1, C=-1) to visualize the leveling behavior quickly."
-      ]
+      ],
+      "questionText": "Solve this worked example: Learning Curve Model: P' = k(M - P)"
     }
   ],
   "algebraicManipulation": {

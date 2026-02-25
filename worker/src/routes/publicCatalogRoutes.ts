@@ -1,5 +1,6 @@
 import type { Hono } from 'hono';
 import type { Bindings } from '../index';
+import { normalizeQuestionRows } from '../lib/questionPayload';
 
 type AppEnv = {
   Bindings: Bindings;
@@ -166,7 +167,7 @@ app.get('/api/questions/public', async (c) => {
     LIMIT ?
   `).bind(...bindValues, limit).all();
 
-  return c.json({ questions: results.results ?? [] });
+  return c.json({ questions: normalizeQuestionRows((results.results ?? []) as Record<string, unknown>[]) });
 });
 
 // Public pattern workbench catalog (no auth required)
@@ -244,7 +245,7 @@ app.get('/api/topics/:topicId/public', async (c) => {
       avgDifficulty: Math.round(stats?.avg_difficulty ?? 3),
       avgPoints: Math.round(stats?.avg_points ?? 10),
     },
-    questions: questionsResult.results ?? [],
+    questions: normalizeQuestionRows((questionsResult.results ?? []) as Record<string, unknown>[]),
     analysis: {
       frequency: topicAppearances?.count ?? 0,
       avgDifficulty: Math.round(stats?.avg_difficulty ?? 3),

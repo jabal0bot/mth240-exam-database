@@ -32,187 +32,28 @@ const normalizeEscapedLineBreaks = (text: string): string => {
     .replace(new RegExp(`\\\\n(?!${preservedNCommands})`, 'g'), '\n');
 };
 
+const normalizeEscapedDollarDelimiters = (text: string): string => {
+  return text
+    .replace(/\\\$\\\$([\s\S]*?)\\\$\\\$/g, (_match, inner: string) => `$$${inner}$$`)
+    .replace(/\\\$([^$]+?)\\\$/g, (_match, inner: string) => `$${inner}$`);
+};
+
+const escapeUnderscoresInTextBlocks = (text: string): string => {
+  return text.replace(/\\text\{([^{}]*)\}/g, (_match, inner: string) => {
+    const escaped = inner.replace(/(?<!\\)_/g, '\\_');
+    return `\\text{${escaped}}`;
+  });
+};
+
 /**
- * Comprehensive fix for malformed LaTeX from database
- * Handles common corruption patterns in stored content
+ * Keep LaTeX normalization conservative to avoid mutating educational content.
  */
 const fixMalformedLatex = (text: string): string => {
-  let fixed = text;
-
-  // ============================================
-  // FIX GROUP 1: Missing backslash on common commands
-  // ============================================
-
-  // Fix 1.1: Recover \frac that became "rac" (missing backslash)
-  // Pattern: "rac{" at word boundary or after space, not preceded by backslash
-  fixed = fixed.replace(/(?<!\\)\brac\s*\{/g, '\\frac{');
-
-  // Fix 1.2: Fix " rac{" with leading space
-  fixed = fixed.replace(/\srac\s*\{/g, ' \\frac{');
-
-  // Fix 1.3: Fix broken sqrt commands
-  fixed = fixed.replace(/(?<!\\)\bsqrt\s*\{/g, '\\sqrt{');
-
-  // Fix 1.4: Fix broken sqrt without brace (e.g., "sqrt x" -> "\sqrt{x}")
-  fixed = fixed.replace(/(?<!\\)\bsqrt\s+([a-zA-Z0-9])/g, '\\sqrt{$1');
-
-  // Fix 1.5: Fix broken int commands
-  fixed = fixed.replace(/(?<!\\)\bint\s+([a-zA-Z])/g, '\\int $1');
-
-  // Fix 1.6: Fix lim without backslash
-  fixed = fixed.replace(/(?<!\\)\blim_/g, '\\lim_');
-  fixed = fixed.replace(/(?<!\\)\blim\s*\{/g, '\\lim{');
-
-  // Fix 1.7: Fix sum and prod without backslash
-  fixed = fixed.replace(/(?<!\\)\bsum_/g, '\\sum_');
-  fixed = fixed.replace(/(?<!\\)\bprod_/g, '\\prod_');
-
-  // ============================================
-  // FIX GROUP 2: Trig and log functions without backslash
-  // ============================================
-
-  // Fix 2.1: Fix sin, cos, tan, etc. without backslash
-  const trigFuncs = ['sin', 'cos', 'tan', 'sec', 'csc', 'cot'];
-  trigFuncs.forEach(func => {
-    // Match if not preceded by backslash and followed by ( or space then (
-    const regex = new RegExp(`(?<!\\\\)\\b${func}(?=\\s*\\()`, 'g');
-    fixed = fixed.replace(regex, `\\${func}`);
-  });
-
-  // Fix 2.2: Fix ln and log without backslash
-  const logFuncs = ['ln', 'log', 'exp'];
-  logFuncs.forEach(func => {
-    const regex = new RegExp(`(?<!\\\\)\\b${func}(?=\\s*\\()`, 'g');
-    fixed = fixed.replace(regex, `\\${func}`);
-  });
-
-  // Fix 2.3: Fix inverse trig functions
-  const inverseTrig = ['arcsin', 'arccos', 'arctan'];
-  inverseTrig.forEach(func => {
-    const regex = new RegExp(`(?<!\\\\)\\b${func}(?=\\s*\\()`, 'g');
-    fixed = fixed.replace(regex, `\\${func}`);
-  });
-
-  // ============================================
-  // FIX GROUP 3: Double-escaped backslashes from JSON serialization
-  // ============================================
-
-  // Fix 3.1: \\frac -> \frac, \\sqrt -> \sqrt, etc.
-  // But preserve \\\\ which should become \
+  let fixed = normalizeEscapedLineBreaks(text);
+  fixed = normalizeLegacyMathDelimiters(fixed);
+  fixed = normalizeEscapedDollarDelimiters(fixed);
   fixed = fixed.replace(/\\\\([a-zA-Z]+)/g, '\\$1');
-
-  // Fix 3.2: Handle triple backslash cases
-  fixed = fixed.replace(/\\\\\\([a-zA-Z]+)/g, '\\\\$1');
-
-  // ============================================
-  // FIX GROUP 4: Text-math concatenation issues
-  // ============================================
-
-  // Fix 4.1: Handle concatenated text-math like "dx—Useu−sub" or "dx—Directintegration"
-  // Split these with proper spacing and math delimiters
-  fixed = fixed.replace(/(dx|dy|du|dt|d\\theta)\s*[—\-]\s*(Use|Direct|Apply|Try)/g, '$1` — $2');
-
-  // Fix 4.2: Fix "dxUse" -> "dx Use" (missing space after differential)
-  fixed = fixed.replace(/\b(dx|dy|du|dt|d\\theta)([A-Z])/g, '$1 $2');
-
-  // Fix 4.3: Handle "—" (em-dash) used as separator in explanations
-  fixed = fixed.replace(/\s*—\s*/g, ' — ');
-
-  // Fix 4.4: Fix concatenated words like "Useusubstitution" -> "Use u-substitution"
-  fixed = fixed.replace(/Useu\-?sub/gi, 'Use u-sub');
-  fixed = fixed.replace(/u\-?substitution/gi, 'u-substitution');
-
-  // Fix 4.5: Fix "letu" -> "let u", "forx" -> "for x"
-  fixed = fixed.replace(/\blet([a-z])\b/gi, 'let $1');
-  fixed = fixed.replace(/\bfor([a-z])\b/gi, 'for $1');
-  fixed = fixed.replace(/\bwhere([a-z])\b/gi, 'where $1');
-
-  // ============================================
-  // FIX GROUP 5: Missing closing braces in \text{...} blocks
-  // ============================================
-
-  // Fix 5.1: Find \text{...} blocks and ensure they have closing braces
-  // Count opening and closing braces within the text block
-  fixed = fixed.replace(/\\text\{([^{}]*)$/g, (match, content) => {
-    // Count braces in the content
-    const openCount = (content.match(/\{/g) || []).length;
-    const closeCount = (content.match(/\}/g) || []).length;
-    const neededCloses = openCount - closeCount + 1; // +1 for the opening brace of \text{
-    return `\\text{${content}${'}'.repeat(Math.max(1, neededCloses))}`;
-  });
-
-  // Fix 5.2: Handle nested braces in \text blocks that are unbalanced
-  fixed = fixed.replace(/\\text\{([^{}]*)\}([^}]*?)(?=\\|$|\s\$)/g, (match, content, after) => {
-    // If there's an extra closing brace that should be inside
-    const openCount = (content.match(/\{/g) || []).length;
-    const closeCount = (content.match(/\}/g) || []).length;
-    if (openCount > closeCount) {
-      return `\\text{${content}${'}'.repeat(openCount - closeCount)}}${after}`;
-    }
-    return match;
-  });
-
-  // ============================================
-  // FIX GROUP 6: Raw math delimiter recovery
-  // ============================================
-
-  // Fix 6.1: When literal "$...$" is showing (escaped dollars)
-  // Pattern: text contains "\$...\$" which should be active math delimiters
-  fixed = fixed.replace(/\\\$([^$]+?)\\\$/g, '$$$1$$');
-
-  // Fix 6.2: When display math "$$...$$" is escaped
-  fixed = fixed.replace(/\\\$\\\$([\s\S]*?)\\\$\\\$/g, '$$$$$1$$$$');
-
-  // Fix 6.3: Wrap bare math fragments that lost their delimiters
-  // Common integral fragments like "int x^2 dx"
-  fixed = fixed.replace(/\b(int\s+\w+\s*dx)\b/g, '$$$1$$');
-
-  // Fix 6.4: Detect standalone LaTeX commands without delimiters and wrap them
-  // e.g., "frac{1}{2}" at start of string or after space
-  fixed = fixed.replace(/(?:^|\s)(frac\{[^{}]+\}\{[^{}]+\})/g, ' $\\$1$$');
-
-  // ============================================
-  // FIX GROUP 7: Common spacing and formatting issues
-  // ============================================
-
-  // Fix 7.1: Multiple consecutive spaces in math context
-  fixed = fixed.replace(/\$\s+/g, '$');
-  fixed = fixed.replace(/\s+\$/g, '$');
-
-  // Fix 7.2: Missing space after comma in math
-  fixed = fixed.replace(/\$,([^\s])/g, ', $1');
-
-  // Fix 7.3: Fix "\ " (backslash space) that should be just space outside math
-  fixed = fixed.replace(/(?<!\$)\s*\\\s+(?!\$)/g, ' ');
-
-  // ============================================
-  // FIX GROUP 8: Greek letters without backslash
-  // ============================================
-
-  const greekLetters = ['alpha', 'beta', 'gamma', 'delta', 'epsilon', 'zeta', 'eta',
-    'theta', 'iota', 'kappa', 'lambda', 'mu', 'nu', 'xi', 'pi', 'rho', 'sigma',
-    'tau', 'upsilon', 'phi', 'chi', 'psi', 'omega', 'Gamma', 'Delta', 'Theta',
-    'Lambda', 'Xi', 'Pi', 'Sigma', 'Upsilon', 'Phi', 'Psi', 'Omega'];
-
-  greekLetters.forEach(letter => {
-    // Only match if not preceded by backslash and followed by word boundary
-    const regex = new RegExp(`(?<!\\\\)\\b${letter}\\b`, 'g');
-    fixed = fixed.replace(regex, `\\${letter}`);
-  });
-
-  // ============================================
-  // FIX GROUP 9: Common derivative and prime notation
-  // ============================================
-
-  // Fix 9.1: f'(x) without proper formatting
-  fixed = fixed.replace(/([a-zA-Z])'\(([a-zA-Z])\)/g, '$1\\'($2)');
-
-  // Fix 9.2: Multiple primes
-  fixed = fixed.replace(/([a-zA-Z])''+/g, (match, letter) => {
-    const primes = match.slice(1);
-    return `${letter}^{${primes}}`;
-  });
-
+  fixed = escapeUnderscoresInTextBlocks(fixed);
   return fixed;
 };
 
@@ -315,58 +156,10 @@ function restoreTextBlocks(masked: string, placeholders: string[]): string {
  * Preprocess LaTeX to fix common calculus notation issues
  */
 const preprocessLatex = (tex: string): string => {
-  let processed = tex;
   try {
-  // Step 1: Fix malformed LaTeX from database (missing backslashes, etc.)
-  processed = fixMalformedLatex(processed);
-
-  // Step 2: Recover common malformed JSON escapes:
-  // - `\\command` persisted into content where `\command` was intended
-  // - single-escaped command fragments that became control chars (\f, \t, ...)
-  processed = processed
-    .replace(/\f/g, '\\f')
-    .replace(/\t/g, '\\t')
-    .replace(/\r/g, '\\r')
-    .replace(/\v/g, '\\v')
-    .replace(/\\\\([A-Za-z]+)/g, '\\$1');
-
-  const { masked, placeholders } = maskTextBlocks(processed);
-  processed = masked;
-
-  const mathFunctions = [
-    'sin', 'cos', 'tan', 'sec', 'csc', 'cot',
-    'ln', 'log', 'exp', 'sinh', 'cosh', 'tanh',
-    'arcsin', 'arccos', 'arctan', 'sin^{-1}', 'cos^{-1}', 'tan^{-1}',
-    'int', 'frac', 'lim', 'sum', 'prod', 'sqrt'
-  ];
-
-  mathFunctions.forEach(func => {
-    const regex = new RegExp(`(?<!\\\\)\\b${func}\\b`, 'g');
-    processed = processed.replace(regex, `\\${func}`);
-  });
-
-  processed = restoreTextBlocks(processed, placeholders);
-
-  // Fix spacing before differentials (ensure \, before dx, dy, du, dt, d\theta)
-  // But don't add if already has proper spacing
-  processed = processed.replace(/(?<!\\[,; ])(?<![\\\s])(dx|dy|du|dt|d\\theta|d\\phi|d\\alpha)\b/g, '\\,$1');
-
-  // Fix multiple spaces in math mode
-  processed = processed.replace(/\$\s+/g, '$');
-  processed = processed.replace(/\s+\$/g, '$');
-
-  // Fix common typos
-  processed = processed.replace(/\\implies\b/g, '\\Rightarrow');
-  processed = processed.replace(/\\therefore\b/g, '\\mathrm{therefore}');
-  processed = processed.replace(/\\because\b/g, '\\mathrm{because}');
-
-  // Ensure limits have braces
-  processed = processed.replace(/\\lim_(?!\{)([^\s{}]+)/g, '\\lim_{$1}');
-
-  // Fix improper fraction formatting with / instead of \frac
-  // Only fix simple cases like 1/2, x/y (not complex expressions)
-  // processed = processed.replace(/(?<!\\frac\{[^}]*)\b(\d+|\w)\/(\d+|\w)\b(?!\})/g, '\\frac{$1}{$2}');
-
+    let processed = fixMalformedLatex(tex);
+    const { masked, placeholders } = maskTextBlocks(processed);
+    processed = restoreTextBlocks(masked, placeholders);
     return processed;
   } catch (error) {
     console.warn('[LaTeX Preprocess] LaTeX preprocessing failed, using raw expression:', error);
@@ -413,10 +206,29 @@ const hasBalancedDelimiters = (tex: string): boolean => {
 
 /**
  * Check if text is a standalone price/amount (not LaTeX)
+ * Only matches simple numeric prices, not math expressions
  */
 const isPrice = (text: string): boolean => {
-  // Patterns like $5, $10.50, $1,000
-  return /^\$\d{1,3}(,\d{3})*(\.\d{2})?$/.test(text) || /^\$\d+\.?\d*$/.test(text);
+  // Patterns like $5, $10.50, $1,000 - but NOT $x$, $\frac{1}{2}$, etc.
+  // Must be: $ followed by digits (with optional comma separators and decimal)
+  const pricePattern = /^\$\d{1,3}(,\d{3})*(\.\d{2})?$/;
+  const simpleDecimalPattern = /^\$\d+\.?\d*$/;
+
+  // If it contains backslashes or letters, it's likely LaTeX math, not a price
+  if (/[\\a-zA-Z]/.test(text)) return false;
+
+  return pricePattern.test(text) || simpleDecimalPattern.test(text);
+};
+
+const INLINE_MATH_SIGNAL =
+  /\\[A-Za-z]+|[=^_{}]|\\left|\\right|\\frac|\\sqrt|\\int|\\lim|\\sum|\\prod|[A-Za-z0-9]\s*[+\-*/]\s*[A-Za-z0-9]/;
+
+const looksLikeInlineMathContent = (text: string): boolean => {
+  const trimmed = text.trim();
+  if (!trimmed) return false;
+  if (INLINE_MATH_SIGNAL.test(trimmed)) return true;
+  if (/^[A-Za-z]$/.test(trimmed)) return true;
+  return false;
 };
 
 /**
@@ -603,18 +415,24 @@ interface LatexErrorFallbackProps {
 
 function LatexErrorFallback({ math, displayMode = false, errorMessage = 'Invalid LaTeX', errorType = 'unknown' }: LatexErrorFallbackProps) {
   const baseClasses = displayMode
-    ? 'font-mono text-sm text-stamp-red/80 bg-stamp-red/5 px-3 py-2 rounded my-2 border border-stamp-red/20'
-    : 'font-mono text-sm text-stamp-red/80 bg-stamp-red/5 px-1.5 py-0.5 rounded border border-stamp-red/20';
+    ? 'font-mono text-sm text-stamp-red bg-[#fff3f0] px-3 py-2 rounded my-2 border border-stamp-red/45'
+    : 'font-mono text-sm text-stamp-red bg-[#fff3f0] px-1.5 py-0.5 rounded border border-stamp-red/45';
 
   const displayMath = displayMode ? `$$${math}$$` : `$${math}$`;
+  const visibleReason = errorType === 'delimiter'
+    ? 'LaTeX delimiter mismatch'
+    : 'LaTeX render error';
 
   return (
-    <span className={`inline-flex items-center gap-1.5 group ${displayMode ? 'block w-full' : ''}`}>
+    <span className={`inline-flex flex-wrap items-center gap-1.5 group ${displayMode ? 'block w-full' : ''}`}>
       <span
-        className="font-mono text-[10px] uppercase tracking-widest text-stamp-red/80"
+        className="font-mono text-[10px] uppercase tracking-widest text-stamp-red"
         data-testid="math-render-fallback"
       >
-        Render issue
+        {visibleReason}
+      </span>
+      <span className="font-sans text-xs text-stamp-red/90" data-testid="math-render-fallback-reason">
+        {errorMessage}
       </span>
       <code
         className={baseClasses}
@@ -788,6 +606,11 @@ const parseLatexText = (text: string): Array<{ type: 'text' | 'latex' | 'display
           type: 'text',
           content: fullMatch,
         });
+      } else if (!looksLikeInlineMathContent(trimmed)) {
+        parts.push({
+          type: 'text',
+          content: fullMatch,
+        });
       } else {
         parts.push({
           type: 'latex',
@@ -840,6 +663,8 @@ const countUnescapedDollars = (text: string): number => {
   return count;
 };
 
+const stripUnescapedDollars = (text: string): string => text.replace(/(?<!\\)\$/g, '');
+
 const repairMalformedStandaloneMath = (text: string, mode: 'inline' | 'display'): string => {
   const trimmed = text.trim();
   if (!trimmed.includes('$')) return text;
@@ -855,27 +680,34 @@ const repairMalformedStandaloneMath = (text: string, mode: 'inline' | 'display')
 
 const LatexRenderer = React.memo(function LatexRenderer({ tex, latex, mode = 'inline', className = '' }: LatexRendererProps) {
   const sourceTex = coerceLatexInput(latex ?? tex ?? '');
-  const preparedTex = normalizeLegacyMathDelimiters(normalizeEscapedLineBreaks(sourceTex));
-  const preNormalizedTex = preparedTex.includes('$')
-    ? autoWrapBareLatexCommands(preparedTex)
-    : looksLikeStandaloneLatex(preparedTex)
-      ? `$${preparedTex.trim()}$`
-      : autoWrapBareLatexCommands(preparedTex);
+  const preparedTex = normalizeEscapedDollarDelimiters(
+    normalizeLegacyMathDelimiters(normalizeEscapedLineBreaks(sourceTex))
+  );
+
+  // Always apply autoWrapBareLatexCommands first to catch bare LaTeX commands
+  let preNormalizedTex = autoWrapBareLatexCommands(preparedTex);
+
+  // If still no delimiters and looks like standalone LaTeX, wrap it
+  if (!preNormalizedTex.includes('$') && looksLikeStandaloneLatex(preNormalizedTex)) {
+    preNormalizedTex = `$${preNormalizedTex.trim()}$`;
+  }
+
   const normalizedTex = repairMalformedStandaloneMath(preNormalizedTex, 'inline');
   const { renderableTex, parts } = useMemo(() => {
     let nextTex = normalizedTex;
     let parsed = safeParseLatexText(nextTex);
     const hasMathParts = parsed.some((part) => part.type !== 'text');
+    const hasDanglingDollar = countUnescapedDollars(nextTex) % 2 !== 0;
 
     if (nextTex.includes('$') && !hasMathParts) {
-      const cleaned = nextTex.replace(/(?<!\\)\$/g, '').trim();
+      const cleaned = stripUnescapedDollars(nextTex).trim();
       if (looksLikeStandaloneLatex(cleaned)) {
         nextTex = `$${cleaned}$`;
         parsed = safeParseLatexText(nextTex);
       }
     }
 
-    return { renderableTex: nextTex, parts: parsed };
+    return { renderableTex: nextTex, parts: parsed, hasDanglingDollar };
   }, [normalizedTex]);
   const hasLatexDelimiters = renderableTex.includes('$');
   if (!sourceTex) return null;
@@ -886,6 +718,11 @@ const LatexRenderer = React.memo(function LatexRenderer({ tex, latex, mode = 'in
   // Check if the text contains LaTeX delimiters
   if (!hasLatexDelimiters) {
     return <span className={className}>{renderTextWithLineBreaks(normalizedTex)}</span>;
+  }
+
+  const hasMathParts = parts.some((part) => part.type !== 'text');
+  if (!hasMathParts && countUnescapedDollars(renderableTex) % 2 !== 0) {
+    return <span className={className}>{renderTextWithLineBreaks(stripUnescapedDollars(renderableTex))}</span>;
   }
 
   return (
@@ -941,12 +778,18 @@ export { hasBalancedDelimiters, parseLatexText };
 // For display math (centered, larger)
 export function LatexDisplay({ tex, latex, className = '' }: LatexRendererProps) {
   const sourceTex = coerceLatexInput(latex ?? tex ?? '');
-  const preparedTex = normalizeLegacyMathDelimiters(normalizeEscapedLineBreaks(sourceTex));
-  const preNormalizedTex = preparedTex.includes('$')
-    ? autoWrapBareLatexCommands(preparedTex)
-    : looksLikeStandaloneLatex(preparedTex)
-      ? `$$${preparedTex.trim()}$$`
-      : autoWrapBareLatexCommands(preparedTex);
+  const preparedTex = normalizeEscapedDollarDelimiters(
+    normalizeLegacyMathDelimiters(normalizeEscapedLineBreaks(sourceTex))
+  );
+
+  // In display mode, prefer preserving full equations over command-level auto-wrapping.
+  let preNormalizedTex = preparedTex;
+
+  // If still no delimiters and looks like standalone LaTeX, wrap it in display mode
+  if (!preNormalizedTex.includes('$') && looksLikeStandaloneLatex(preNormalizedTex)) {
+    preNormalizedTex = `$$${preNormalizedTex.trim()}$$`;
+  }
+
   const normalizedTex = repairMalformedStandaloneMath(preNormalizedTex, 'display');
   const { renderableTex, parts } = useMemo(() => {
     let nextTex = normalizedTex;
@@ -954,7 +797,7 @@ export function LatexDisplay({ tex, latex, className = '' }: LatexRendererProps)
     const hasMathParts = parsed.some((part) => part.type !== 'text');
 
     if (nextTex.includes('$') && !hasMathParts) {
-      const cleaned = nextTex.replace(/(?<!\\)\$/g, '').trim();
+      const cleaned = stripUnescapedDollars(nextTex).trim();
       if (looksLikeStandaloneLatex(cleaned)) {
         nextTex = `$$${cleaned}$$`;
         parsed = safeParseLatexText(nextTex);
@@ -974,6 +817,15 @@ export function LatexDisplay({ tex, latex, className = '' }: LatexRendererProps)
     return (
       <div className={className}>
         {renderTextWithLineBreaks(normalizedTex)}
+      </div>
+    );
+  }
+
+  const hasMathParts = parts.some((part) => part.type !== 'text');
+  if (!hasMathParts && countUnescapedDollars(renderableTex) % 2 !== 0) {
+    return (
+      <div className={className}>
+        {renderTextWithLineBreaks(stripUnescapedDollars(renderableTex))}
       </div>
     );
   }

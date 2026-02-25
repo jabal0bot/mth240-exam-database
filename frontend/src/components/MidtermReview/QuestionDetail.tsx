@@ -163,12 +163,7 @@ export default function QuestionDetail({
   }, [firstStep?.keyConcept, lastStep?.keyConcept, secondStep?.keyConcept]);
 
   const canonicalForm = activity.patternHint?.katex ?? activity.questionLatex;
-  const questionNarrative =
-    activity.questionText?.trim() ||
-    activity.prompt?.trim() ||
-    activity.stem?.trim() ||
-    activity.title?.trim() ||
-    'Not available';
+  const questionNarrative = activity.questionText?.trim() || 'Not available';
   const questionExpression = activity.questionLatex?.trim() || '';
   const keyInsight = useMemo(() => {
     const primary = secondStep?.keyConcept ?? firstStep?.keyConcept ?? 'the first structural check';

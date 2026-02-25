@@ -15,12 +15,7 @@ type CardType = 'pattern' | 'insight' | 'solution' | 'pitfalls' | 'verification'
 export default function WorkedExampleCycler({ example, activityNumber }: WorkedExampleCyclerProps) {
   const [currentCard, setCurrentCard] = useState<CardType>('pattern');
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
-  const questionNarrative =
-    example.questionText?.trim() ||
-    example.prompt?.trim() ||
-    example.stem?.trim() ||
-    example.title?.trim() ||
-    'Not available';
+  const questionNarrative = example.questionText?.trim() || 'Not available';
   const questionExpression = example.questionLatex?.trim() || '';
 
   const cards: CardType[] = ['pattern', 'insight', 'solution', 'pitfalls', 'verification'];

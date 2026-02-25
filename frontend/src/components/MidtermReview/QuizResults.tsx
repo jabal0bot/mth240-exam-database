@@ -266,16 +266,8 @@ export default function QuizResults({
               const userAnswer = answers[question.id];
               const isCorrect = userAnswer === question.correctOption;
               const isExpanded = expandedQuestions[question.id];
-              const questionText =
-                question.prompt?.trim() ||
-                question.stem?.trim() ||
-                question.title?.trim() ||
-                'Not available';
-              const questionMath =
-                question.promptLatex?.trim() ||
-                question.questionLatex?.trim() ||
-                question.question?.trim() ||
-                '';
+              const questionText = question.prompt?.trim() || 'Not available';
+              const questionMath = question.promptLatex?.trim() || '';
 
               return (
                 <motion.div

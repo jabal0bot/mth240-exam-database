@@ -1,5 +1,6 @@
 import type { Hono, MiddlewareHandler } from 'hono';
 import type { Bindings } from '../index';
+import { normalizeQuestionRow, normalizeQuestionRows } from '../lib/questionPayload';
 
 type AppEnv = {
   Bindings: Bindings;
@@ -42,7 +43,7 @@ app.get('/api/featured-question', async (c) => {
   `).first();
 
   if (!question) return c.json({ error: 'No questions available' }, 404);
-  return c.json({ question });
+  return c.json({ question: normalizeQuestionRow(question as Record<string, unknown>) });
 });
 
 // Public contact form submission (no auth required)
@@ -114,7 +115,7 @@ app.get('/api/exams/:examId/questions', requireAuth, async (c) => {
     ORDER BY q.question_number ASC
   `).bind(examId).all();
 
-  return c.json({ questions: questions.results ?? [] });
+  return c.json({ questions: normalizeQuestionRows((questions.results ?? []) as Record<string, unknown>[]) });
 });
 
 // Get exam stats for course home
@@ -150,5 +151,5 @@ app.get('/api/courses/:id/questions', requireAuth, async (c) => {
     'SELECT q.*, t.name as topic_name FROM exam_questions q LEFT JOIN topics t ON q.topic_id = t.id WHERE q.course_id = ? LIMIT ?'
   ).bind(courseId, limit).all();
 
-  return c.json({ questions: results.results ?? [] });
+  return c.json({ questions: normalizeQuestionRows((results.results ?? []) as Record<string, unknown>[]) });
 });}

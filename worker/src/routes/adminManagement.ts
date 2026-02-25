@@ -219,7 +219,7 @@ export function registerAdminManagementRoutes(app: Hono<AdminEnv>, deps: AdminMa
           emailSent = true;
         } catch (emailError) {
           console.error('Contact form reply email delivery failed:', emailError);
-          return c.json({ error: 'Reply email failed to send. Submission was not updated. Please retry.' }, 502);
+          warning = 'Reply was saved, but email delivery failed. Please retry delivery or contact the user directly.';
         }
       } else {
         warning = 'Reply saved, but RESEND_API_KEY is not configured so no email was sent.';

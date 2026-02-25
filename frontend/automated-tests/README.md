@@ -21,6 +21,13 @@ This folder is the single home for automated testing architecture and operationa
   - `frontend/test-results/latex/latest/SUMMARY.md`
 - Behavior: overwrites previous `latest` artifacts on every run.
 
+1.6. Midterm/Mock content contract (strict keys used by UI)
+- Command: `npm run validate:midterm-content`
+- Fails when required fields used by components are missing:
+  - worked examples: `questionText`, `questionLatex`, `steps[*].latex`
+  - quiz items: `prompt`, `promptLatex`, `options[*].latex`
+- Purpose: prevent silent key drift and broken question rendering in review modules.
+
 2. Behavior E2E tests (Playwright)
 - Location: `frontend/e2e/`
 - Commands:

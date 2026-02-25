@@ -23,6 +23,6 @@ describe('technique mastery math contract', () => {
 
   it('shows a visible render issue marker when math is malformed', () => {
     const { getByText } = render(<LatexRenderer tex={'Broken expression: $\\frac{1}{2$'} />);
-    expect(getByText(/Render issue/i)).toBeInTheDocument();
+    expect(getByText(/LaTeX render error|LaTeX delimiter mismatch/i)).toBeInTheDocument();
   });
 });

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Check, X, Lightbulb } from 'lucide-react';
+import WorkbenchTextBlock from '../../../components/pattern-workbench/WorkbenchTextBlock';
 
 interface ComprehensionQuestion {
   id: string;
@@ -24,6 +25,16 @@ export default function ComprehensionQuiz({ questions, onComplete }: Comprehensi
   const [isComplete, setIsComplete] = useState(false);
 
   const question = questions[currentQuestion];
+
+  // Handle empty questions array
+  if (!question) {
+    return (
+      <div className="w-full text-center py-8">
+        <p className="text-pencil-gray">No comprehension questions available</p>
+      </div>
+    );
+  }
+
   const isCorrect = selectedOption === question.correctIndex;
 
   const handleSelect = (index: number) => {
@@ -133,7 +144,11 @@ export default function ComprehensionQuiz({ questions, onComplete }: Comprehensi
           exit={{ opacity: 0, y: -10 }}
           transition={{ duration: 0.3 }}
         >
-          <h4 className="font-serif text-base text-ink-black mb-4">{question.question}</h4>
+          <div className="rounded-sm border border-blueprint-navy/18 bg-paper-cream/80 p-3 mb-4">
+            <h4 className="font-serif text-base text-ink-black">
+              <WorkbenchTextBlock text={question.question} className="space-y-2 leading-relaxed" />
+            </h4>
+          </div>
 
           {/* Options */}
           <div className="space-y-2 mb-4">
@@ -149,7 +164,7 @@ export default function ComprehensionQuiz({ questions, onComplete }: Comprehensi
                   buttonClass = 'tm-choice-card border-stamp-red bg-[#f6e3de]';
                 }
               } else if (isSelected) {
-                buttonClass = 'tm-choice-card border-amber-700 bg-[#f3e4b8]';
+                buttonClass = 'tm-choice-card border-amber-800 bg-[#f2dfad] text-ink-black shadow-[0_0_0_1px_rgba(120,80,20,0.06)]';
               }
 
               return (
@@ -183,7 +198,7 @@ export default function ComprehensionQuiz({ questions, onComplete }: Comprehensi
                         String.fromCharCode(65 + index)
                       )}
                     </span>
-                    <span className="text-sm text-ink-black">{option}</span>
+                    <span className="text-sm text-ink-black"><WorkbenchTextBlock text={option} className="leading-relaxed" /></span>
                   </div>
                 </motion.button>
               );
@@ -213,7 +228,7 @@ export default function ComprehensionQuiz({ questions, onComplete }: Comprehensi
                   >
                     {isCorrect ? 'Correct!' : 'Not quite.'}
                   </p>
-                  <p className="text-sm text-pencil-gray">{question.explanation}</p>
+                  <p className="text-sm text-pencil-gray"><WorkbenchTextBlock text={question.explanation} className="leading-relaxed" /></p>
                 </div>
 
                 <div className="tm-alert-info p-3">
@@ -223,7 +238,7 @@ export default function ComprehensionQuiz({ questions, onComplete }: Comprehensi
                       <span className="font-condensed text-[10px] uppercase tracking-wider text-amber-700">
                         Key Insight
                       </span>
-                      <p className="text-sm text-ink-black mt-0.5">{question.insight}</p>
+                      <p className="text-sm text-ink-black mt-0.5"><WorkbenchTextBlock text={question.insight} className="leading-relaxed" /></p>
                     </div>
                   </div>
                 </div>
