@@ -6,7 +6,7 @@ const PRESERVED_N_COMMANDS =
 function collapseDoubleEscapesForDelimiters(text: string): string {
   // Imported JSON and DB payloads can arrive with doubled escape slashes
   // before math delimiters, so collapse those first.
-  return text.replace(/\\\\(?=[\[\]\(\)\$])/g, '\\');
+  return text.replace(/\\\\(?=\\[|\\]|\\(|\\)|\\$)/g, '\\');
 }
 
 export function normalizeEscapedNewlines(text: string): string {

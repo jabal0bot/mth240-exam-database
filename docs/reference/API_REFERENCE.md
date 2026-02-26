@@ -4,61 +4,163 @@ description: "Complete REST API documentation with endpoints, request/response e
 category: reference
 status: current
 created: 2026-02-10
-updated: 2026-02-15
-version: "1.0"
+updated: 2026-02-24
+version: "1.1"
 ---
 
 # API Reference
 
-> **Last Updated:** February 10, 2026
-> **Base URL:** `https://arkived.clawdbotinstaller.workers.dev`
-> **API Version:** 1.0
+> **Last Updated:** February 24, 2026
+> **Last Verified:** February 24, 2026
+> **Base URL:** \`https://arkived.org\` (Production) / \`https://arkived.clawdbotinstaller.workers.dev\` (Staging)
+> **API Version:** 1.1
 
 ---
 
 ## Overview
 
-The Arkived API is a REST API built on Cloudflare Workers using the Hono framework. All responses are JSON-formatted. Authentication uses Bearer tokens in the Authorization header.
+The Arkived API is a REST API built on Cloudflare Workers using the Hono framework. All responses are JSON-formatted. Authentication uses Bearer tokens in the Authorization header OR session cookies.
 
-**Note on Technique Content:** The Technique Mastery System (26 techniques) is implemented entirely client-side with JSON files in `frontend/src/data/techniques/`. No API endpoints are needed for technique content loading.
+**Note on Technique Content:** The Technique Mastery System (29 techniques) is implemented entirely client-side with JSON files in \`frontend/src/data/techniques/\`. No API endpoints are needed for technique content loading.
+
+---
+
+## Agent Context
+
+**For AI Agents Working in This Codebase:**
+
+This document describes the backend API for the Arkived exam prep platform. Key architectural notes:
+
+- **Backend Location:** \`worker/src/\` - Modular route architecture (9 route files, not monolithic)
+- **Main Router:** \`worker/src/index.ts\` - Route registration and middleware
+- **Route Modules:** Located in \`worker/src/routes/\`
+  - authUserRoutes.ts - Authentication, user management, credits
+  - courseAnalysisRoutes.ts - Course analysis, topics, techniques
+  - midtermRoutes.ts - Midterm generation and sessions
+  - stripeRoutes.ts - Payment processing
+  - adminManagement.ts - Admin user/content management
+  - adminSeedAnalyticsRoutes.ts - Analytics and seeding
+  - publicCatalogRoutes.ts - Public course/topic data
+  - publicMiscRoutes.ts - Health, stats, misc endpoints
+  - dashboard.ts - Dashboard data
+- **Database:** Cloudflare D1 SQLite - Schema in \`db/schema.sql\` and runtime checks in \`db/runtimeSchema.ts\`
+- **Auth Pattern:** Bearer tokens via \`Authorization\` header OR session cookies
+- **Credit System:** Most endpoints check credits via middleware. Check \`CREDIT_COSTS\` in \`worker/src/index.ts\` for current costs.
+- **CORS:** Configured for trusted origins only (arkived.org, localhost:5173)
+
+**When Adding Endpoints:**
+1. Add to appropriate route file in \`worker/src/routes/\`
+2. Add credit cost to \`CREDIT_COSTS\` in \`worker/src/index.ts\`
+3. Update this documentation
+4. Add Zod validation schemas
 
 ---
 
 ## Authentication
 
+**Rate Limiting:** Login attempts are limited to 5 per 60 seconds per IP+email combination.
+
 ### Register
 
-Create a new user account with 5 free credits.
+Create a new user account with 10 free credits using two-phase registration with email verification.
 
-**Endpoint:** `POST /api/auth/register`
+**Step 1 - Request Verification Code:**
+**Endpoint:** \`POST /api/auth/register/request-code\`
 
 **Request Body:**
-```json
+\`\`\`json
 {
   "name": "John Doe",
   "email": "john@example.com",
   "password": "securepass123"
 }
-```
+\`\`\`
 
-**Response:** `200 OK`
-```json
+**Response:** \`200 OK\`
+\`\`\`json
+{
+  "success": true,
+  "message": "Verification code sent to your email"
+}
+\`\`\`
+
+**Step 2 - Complete Registration:**
+**Endpoint:** \`POST /api/auth/register\`
+
+**Request Body:**
+\`\`\`json
+{
+  "name": "John Doe",
+  "email": "john@example.com",
+  "password": "securepass123",
+  "code": "123456"
+}
+\`\`\`
+
+**Response:** \`200 OK\`
+\`\`\`json
 {
   "token": "sess_abc123xyz",
   "user": {
     "id": "usr_123",
     "email": "john@example.com",
     "name": "John Doe",
-    "credits": 5,
+    "credits": 10,
     "plan": "free"
   }
 }
-```
+\`\`\`
 
 **Errors:**
-- `400` - Email already exists
-- `400` - Invalid email format
-- `400` - Password too short (min 8 characters)
+- \`400\` - Email already exists
+- \`400\` - Invalid email format
+- \`400\` - Password too short (min 8 characters)
+- \`400\` - Invalid or expired verification code
+
+---
+
+### Request Verification Code
+Request email verification code for signup.
+
+**Endpoint:** \`POST /api/auth/register/request-code\`
+
+**Request Body:**
+\`\`\`json
+{
+  "name": "John Doe",
+  "email": "john@example.com",
+  "password": "securepass123"
+}
+\`\`\`
+
+**Response:** \`200 OK\`
+\`\`\`json
+{
+  "success": true,
+  "message": "Verification code sent to your email"
+}
+\`\`\`
+
+---
+
+### Verify Reset Token
+Validate password reset token validity.
+
+**Endpoint:** \`POST /api/auth/reset-password/verify\`
+
+**Request Body:**
+\`\`\`json
+{
+  "token": "reset_token_xyz"
+}
+\`\`\`
+
+**Response:** \`200 OK\`
+\`\`\`json
+{
+  "valid": true
+}
+\`\`\`
 
 ---
 
@@ -66,33 +168,34 @@ Create a new user account with 5 free credits.
 
 Authenticate existing user and create session.
 
-**Endpoint:** `POST /api/auth/login`
+**Endpoint:** \`POST /api/auth/login\`
 
 **Request Body:**
-```json
+\`\`\`json
 {
   "email": "john@example.com",
   "password": "securepass123"
 }
-```
+\`\`\`
 
-**Response:** `200 OK`
-```json
+**Response:** \`200 OK\`
+\`\`\`json
 {
   "token": "sess_abc123xyz",
   "user": {
     "id": "usr_123",
     "email": "john@example.com",
     "name": "John Doe",
-    "credits": 5,
+    "credits": 10,
     "plan": "free"
   }
 }
-```
+\`\`\`
 
 **Errors:**
-- `401` - Invalid credentials
-- `400` - Missing email or password
+- \`401\` - Invalid credentials
+- \`400\` - Missing email or password
+- \`429\` - Too many requests (rate limited)
 
 ---
 
@@ -100,15 +203,15 @@ Authenticate existing user and create session.
 
 Get authenticated user information.
 
-**Endpoint:** `GET /api/auth/me`
+**Endpoint:** \`GET /api/auth/me\`
 
 **Headers:**
-```
+\`\`\`
 Authorization: Bearer sess_abc123xyz
-```
+\`\`\`
 
-**Response:** `200 OK`
-```json
+**Response:** \`200 OK\`
+\`\`\`json
 {
   "user": {
     "id": "usr_123",
@@ -121,10 +224,10 @@ Authorization: Bearer sess_abc123xyz
     "has_unlimited": 0
   }
 }
-```
+\`\`\`
 
 **Errors:**
-- `401` - Invalid or expired token
+- \`401\` - Invalid or expired token
 
 ---
 
@@ -132,20 +235,20 @@ Authorization: Bearer sess_abc123xyz
 
 Invalidate current session.
 
-**Endpoint:** `POST /api/auth/logout`
+**Endpoint:** \`POST /api/auth/logout\`
 
 **Headers:**
-```
+\`\`\`
 Authorization: Bearer sess_abc123xyz
-```
+\`\`\`
 
-**Response:** `200 OK`
-```json
+**Response:** \`200 OK\`
+\`\`\`json
 {
   "success": true,
   "message": "Logged out successfully"
 }
-```
+\`\`\`
 
 ---
 
@@ -155,17 +258,17 @@ Authorization: Bearer sess_abc123xyz
 
 Check API status.
 
-**Endpoint:** `GET /api/health`
+**Endpoint:** \`GET /api/health\`
 
-**Response:** `200 OK`
-```json
+**Response:** \`200 OK\`
+\`\`\`json
 {
   "name": "Arkived API",
   "version": "1.0.0",
   "environment": "production",
   "status": "healthy"
 }
-```
+\`\`\`
 
 ---
 
@@ -173,13 +276,13 @@ Check API status.
 
 Get public statistics for a course (now dynamic, fetched from database).
 
-**Endpoint:** `GET /api/stats`
+**Endpoint:** \`GET /api/stats\`
 
 **Query Parameters:**
-- `course_id` (optional) - Course ID (default: 'calc2')
+- \`course_id\` (optional) - Course ID (default: 'calc2')
 
-**Response:** `200 OK`
-```json
+**Response:** \`200 OK\`
+\`\`\`json
 {
   "total_questions": 33,
   "exam_count": 5,
@@ -198,7 +301,7 @@ Get public statistics for a course (now dynamic, fetched from database).
     "count": 8
   }
 }
-```
+\`\`\`
 
 **Note:** This endpoint now returns real database-derived statistics, not hardcoded values.
 
@@ -208,10 +311,10 @@ Get public statistics for a course (now dynamic, fetched from database).
 
 Get list of topics with question counts.
 
-**Endpoint:** `GET /api/topics`
+**Endpoint:** \`GET /api/topics\`
 
-**Response:** `200 OK`
-```json
+**Response:** \`200 OK\`
+\`\`\`json
 {
   "topics": [
     {
@@ -228,7 +331,7 @@ Get list of topics with question counts.
     }
   ]
 }
-```
+\`\`\`
 
 ---
 
@@ -236,10 +339,10 @@ Get list of topics with question counts.
 
 Get detailed information about a specific topic.
 
-**Endpoint:** `GET /api/topics/:topicId/public`
+**Endpoint:** \`GET /api/topics/:topicId/public\`
 
-**Response:** `200 OK`
-```json
+**Response:** \`200 OK\`
+\`\`\`json
 {
   "topic": {
     "id": "integration_by_parts",
@@ -254,7 +357,7 @@ Get detailed information about a specific topic.
   "questions": [
     {
       "id": "q_2023_m1_4",
-      "question_text": "Evaluate $\\int x e^x \\, dx$",
+      "question_text": "Evaluate $\\\\int x e^x \\\\, dx$",
       "difficulty": 3,
       "year": 2023,
       "semester": "Fall",
@@ -271,7 +374,7 @@ Get detailed information about a specific topic.
     ]
   }
 }
-```
+\`\`\`
 
 ---
 
@@ -279,19 +382,19 @@ Get detailed information about a specific topic.
 
 Get sample questions for landing page.
 
-**Endpoint:** `GET /api/questions/public`
+**Endpoint:** \`GET /api/questions/public\`
 
 **Query Parameters:**
-- `limit` (optional) - Number of questions (default: 20)
-- `course_id` (optional) - Course ID (default: 'calc2')
+- \`limit\` (optional) - Number of questions (default: 20)
+- \`course_id\` (optional) - Course ID (default: 'calc2')
 
-**Response:** `200 OK`
-```json
+**Response:** \`200 OK\`
+\`\`\`json
 {
   "questions": [
     {
       "id": "q_2023_m1_4",
-      "question_text": "Evaluate $\\int x e^x \\, dx$",
+      "question_text": "Evaluate $\\\\int x e^x \\\\, dx$",
       "difficulty": 3,
       "topic_id": "integration_by_parts",
       "topic_name": "Integration by Parts",
@@ -301,34 +404,34 @@ Get sample questions for landing page.
     }
   ]
 }
-```
+\`\`\`
 
 ---
 ### List Pattern Workbench Patterns
 
 Get all available pattern workbench patterns for a course.
 
-**Endpoint:** `GET /api/pattern-workbench/patterns`
+**Endpoint:** \`GET /api/pattern-workbench/patterns\`
 
 **Query Parameters:**
-- `courseId` (optional) - Course ID (default: 'calc2')
+- \`courseId\` (optional) - Course ID (default: 'calc2')
 
-**Response:** `200 OK`
-```json
+**Response:** \`200 OK\`
+\`\`\`json
 {
   "patterns": [
     {
       "id": "polynomial-times-exponential",
       "name": "Polynomial × Exponential",
       "description": "Integration by parts with polynomial and exponential functions",
-      "canonicalFormLatex": "\\int x^n e^{ax} dx",
+      "canonicalFormLatex": "\\\\int x^n e^{ax} dx",
       "identificationSignal": "Look for x^n multiplied by e^(ax)",
       "frequency": "high",
       "relatedTechniques": ["integration_by_parts", "tabular_integration"]
     }
   ]
 }
-```
+\`\`\`
 
 ---
 
@@ -336,21 +439,21 @@ Get all available pattern workbench patterns for a course.
 
 Get detailed information about a specific pattern.
 
-**Endpoint:** `GET /api/pattern-workbench/patterns/:patternId`
+**Endpoint:** \`GET /api/pattern-workbench/patterns/:patternId\`
 
 **Parameters:**
-- `patternId` - Pattern identifier (e.g., 'polynomial-times-exponential')
+- \`patternId\` - Pattern identifier (e.g., 'polynomial-times-exponential')
 
 **Query Parameters:**
-- `courseId` (optional) - Course ID (default: 'calc2')
+- \`courseId\` (optional) - Course ID (default: 'calc2')
 
-**Response:** `200 OK`
-```json
+**Response:** \`200 OK\`
+\`\`\`json
 {
   "id": "polynomial-times-exponential",
   "name": "Polynomial × Exponential",
   "description": "Integration by parts with polynomial and exponential functions",
-  "canonicalFormLatex": "\\int x^n e^{ax} dx",
+  "canonicalFormLatex": "\\\\int x^n e^{ax} dx",
   "identificationSignal": "Look for x^n multiplied by e^(ax)",
   "frequency": "high",
   "strategy": {
@@ -367,10 +470,10 @@ Get detailed information about a specific pattern.
   ],
   "relatedTechniques": ["integration_by_parts", "tabular_integration"]
 }
-```
+\`\`\`
 
 **Errors:**
-- `404` - Pattern not found
+- \`404\` - Pattern not found
 
 ---
 
@@ -379,26 +482,26 @@ Get detailed information about a specific pattern.
 
 Get a random featured question for homepage.
 
-**Endpoint:** `GET /api/featured-question`
+**Endpoint:** \`GET /api/featured-question\`
 
-**Response:** `200 OK`
-```json
+**Response:** \`200 OK\`
+\`\`\`json
 {
   "question": {
     "id": "q_2023_m1_4",
-    "question_text": "Evaluate $\\int x e^x \\, dx$",
-    "solution_steps": "[{\"step\":1,\"description\":\"Apply integration by parts\",\"latex\":\"...\"}]",
+    "question_text": "Evaluate $\\\\int x e^x \\\\, dx$",
+    "solution_steps": "[{\\"step\\":1,\\"description\\":\\"Apply integration by parts\\",\\"latex\\":\\"...\\"}]",
     "answer": "$xe^x - e^x + C$",
     "difficulty": 3,
     "topic_name": "Integration by Parts",
-    "techniques": "[\"integration_by_parts\"]",
+    "techniques": "[\\"integration_by_parts\\"]",
     "estimated_time": 8,
     "source_exam_year": 2023,
     "source_exam_type": "midterm",
     "source_points": 12
   }
 }
-```
+\`\`\`
 
 ---
 
@@ -406,20 +509,20 @@ Get a random featured question for homepage.
 
 Get count of questions for a specific technique.
 
-**Endpoint:** `GET /api/courses/:id/techniques/:techniqueId/count`
+**Endpoint:** \`GET /api/courses/:id/techniques/:techniqueId/count\`
 
 **Headers:**
-```
+\`\`\`
 Authorization: Bearer sess_abc123xyz
-```
+\`\`\`
 
-**Response:** `200 OK`
-```json
+**Response:** \`200 OK\`
+\`\`\`json
 {
   "count": 8,
   "technique_id": "integration_by_parts"
 }
-```
+\`\`\`
 
 ---
 
@@ -427,10 +530,10 @@ Authorization: Bearer sess_abc123xyz
 
 Submit a contact form message.
 
-**Endpoint:** `POST /api/contact`
+**Endpoint:** \`POST /api/contact\`
 
 **Request Body:**
-```json
+\`\`\`json
 {
   "name": "Jane Smith",
   "email": "jane@example.com",
@@ -439,15 +542,15 @@ Submit a contact form message.
   "pageUrl": "https://arkived.org/",
   "userAgent": "Mozilla/5.0..."
 }
-```
+\`\`\`
 
-**Response:** `200 OK`
-```json
+**Response:** \`200 OK\`
+\`\`\`json
 {
   "success": true,
   "message": "Message sent successfully"
 }
-```
+\`\`\`
 
 ---
 
@@ -457,15 +560,15 @@ Submit a contact form message.
 
 Get list of available courses.
 
-**Endpoint:** `GET /api/courses`
+**Endpoint:** \`GET /api/courses\`
 
 **Headers:**
-```
+\`\`\`
 Authorization: Bearer sess_abc123xyz
-```
+\`\`\`
 
-**Response:** `200 OK`
-```json
+**Response:** \`200 OK\`
+\`\`\`json
 {
   "courses": [
     {
@@ -478,7 +581,7 @@ Authorization: Bearer sess_abc123xyz
     }
   ]
 }
-```
+\`\`\`
 
 ---
 
@@ -486,19 +589,19 @@ Authorization: Bearer sess_abc123xyz
 
 Get comprehensive topic analysis for a course (now uses real DB-derived data).
 
-**Endpoint:** `GET /api/courses/:id/analysis-detailed`
+**Endpoint:** \`GET /api/courses/:id/analysis-detailed\`
 
 **Headers:**
-```
+\`\`\`
 Authorization: Bearer sess_abc123xyz
-```
+\`\`\`
 
 **Cost:** 2 credits
 
 **Scope:** Midterm topics only (Ch 3: 3.1-3.4, 3.7 + Ch 4: 4.1, 4.2, 4.5). Series topics (Ch 5-7) excluded but expandable later.
 
-**Response:** `200 OK`
-```json
+**Response:** \`200 OK\`
+\`\`\`json
 {
   "chapters": [
     {
@@ -530,7 +633,7 @@ Authorization: Bearer sess_abc123xyz
               "sampleQuestions": [
                 {
                   "id": "q_2023_m1_4",
-                  "text": "Evaluate $\\int x e^x \\, dx$",
+                  "text": "Evaluate $\\\\int x e^x \\\\, dx$",
                   "year": 2023,
                   "points": 12
                 }
@@ -547,11 +650,11 @@ Authorization: Bearer sess_abc123xyz
     "recommendation": "Focus on high-frequency sections first"
   }
 }
-```
+\`\`\`
 
 **Errors:**
-- `401` - Unauthorized
-- `402` - Insufficient credits (returns `credits_needed` and `current_credits`)
+- \`401\` - Unauthorized
+- \`402\` - Insufficient credits (returns \`credits_needed\` and \`current_credits\`)
 
 **Note:** Analysis now uses real database queries for topic distribution, difficulty stats, and high-value topics.
 
@@ -561,15 +664,15 @@ Authorization: Bearer sess_abc123xyz
 
 Get all topics for a course with statistics.
 
-**Endpoint:** `GET /api/topics`
+**Endpoint:** \`GET /api/topics\`
 
 **Headers:**
-```
+\`\`\`
 Authorization: Bearer sess_abc123xyz
-```
+\`\`\`
 
-**Response:** `200 OK`
-```json
+**Response:** \`200 OK\`
+\`\`\`json
 {
   "topics": [
     {
@@ -583,7 +686,68 @@ Authorization: Bearer sess_abc123xyz
     }
   ]
 }
-```
+\`\`\`
+
+---
+
+### Get Public Topics
+Public topics list for a course (no auth/credits required).
+
+**Endpoint:** \`GET /api/courses/:id/topics/public\`
+
+**Response:** \`200 OK\`
+\`\`\`json
+{
+  "topics": [
+    {
+      "id": "integration-by-parts",
+      "name": "Integration by Parts",
+      "slug": "integration-by-parts",
+      "questionCount": 42
+    }
+  ]
+}
+\`\`\`
+
+---
+
+### Get Practice Questions
+Get practice questions for a technique with solutions.
+
+**Endpoint:** \`GET /api/courses/:id/techniques/:techniqueId/practice\`
+
+**Query:** \`?limit=4\`
+
+**Auth:** Required
+
+**Credit Cost:** 1 credit
+
+**Response:** \`200 OK\`
+\`\`\`json
+{
+  "questions": [
+    {
+      "id": "q123",
+      "question_text": "\\\\int x^2 e^x dx",
+      "solution_steps": [...],
+      "answer": "..."
+    }
+  ]
+}
+\`\`\`
+
+---
+
+### Get Practice Preview
+Get question stems only (no solutions) for locked overlays.
+
+**Endpoint:** \`GET /api/courses/:id/techniques/:techniqueId/practice-preview\`
+
+**Query:** \`?limit=4\`
+
+**Auth:** Required
+
+**Credit Cost:** 0 (preview only)
 
 ---
 
@@ -591,15 +755,15 @@ Authorization: Bearer sess_abc123xyz
 
 Get detailed analysis for a specific topic.
 
-**Endpoint:** `GET /api/courses/:courseId/topics/:topicId`
+**Endpoint:** \`GET /api/courses/:courseId/topics/:topicId\`
 
 **Headers:**
-```
+\`\`\`
 Authorization: Bearer sess_abc123xyz
-```
+\`\`\`
 
-**Response:** `200 OK`
-```json
+**Response:** \`200 OK\`
+\`\`\`json
 {
   "topic": {
     "id": "integration_by_parts",
@@ -628,13 +792,13 @@ Authorization: Bearer sess_abc123xyz
   "questions": [
     {
       "id": "q_2023_m1_4",
-      "question_text": "Evaluate $\\int x e^x \\, dx$",
+      "question_text": "Evaluate $\\\\int x e^x \\\\, dx$",
       "difficulty": 3,
       "year": 2023
     }
   ]
 }
-```
+\`\`\`
 
 ---
 
@@ -642,15 +806,15 @@ Authorization: Bearer sess_abc123xyz
 
 Get comprehensive 14-element study briefing for a specific topic.
 
-**Endpoint:** `GET /api/courses/:courseId/topics/:topicId`
+**Endpoint:** \`GET /api/courses/:courseId/topics/:topicId\`
 
 **Headers:**
-```
+\`\`\`
 Authorization: Bearer sess_abc123xyz
-```
+\`\`\`
 
-**Response:** `200 OK`
-```json
+**Response:** \`200 OK\`
+\`\`\`json
 {
   "topic": {
     "id": "integration_by_parts",
@@ -680,7 +844,7 @@ Authorization: Bearer sess_abc123xyz
     {
       "pattern_id": "int_poly_exp",
       "name": "Polynomial times exponential",
-      "canonical_form": "\\int v1^{c1} e^{v1} dv1",
+      "canonical_form": "\\\\int v1^{c1} e^{v1} dv1",
       "appearance_count": 6,
       "appearance_rate": 0.67,
       "example_question_ids": ["q_2023_m1_4", "q_2021_m1_3"]
@@ -709,7 +873,7 @@ Authorization: Bearer sess_abc123xyz
   "examples": [
     {
       "id": "q_2023_m1_4",
-      "question_text": "Evaluate $\\int x e^x \\, dx$",
+      "question_text": "Evaluate $\\\\int x e^x \\\\, dx$",
       "difficulty": 3,
       "points": 12,
       "exam": {
@@ -741,7 +905,7 @@ Authorization: Bearer sess_abc123xyz
     "Can handle cyclic integration patterns"
   ]
 }
-```
+\`\`\`
 
 **14 Elements:**
 1. Topic overview (description)
@@ -765,15 +929,15 @@ Authorization: Bearer sess_abc123xyz
 
 Get comprehensive IBP (Integrated Briefing Package) Premium content with 3-Type classification system.
 
-**Endpoint:** `GET /api/courses/:courseId/topics/:topicId/ibp-types`
+**Endpoint:** \`GET /api/courses/:courseId/topics/:topicId/ibp-types\`
 
 **Headers:**
-```
+\`\`\`
 Authorization: Bearer sess_abc123xyz
-```
+\`\`\`
 
-**Response:** `200 OK`
-```json
+**Response:** \`200 OK\`
+\`\`\`json
 {
   "topic": {
     "id": "integration_by_parts",
@@ -806,9 +970,9 @@ Authorization: Bearer sess_abc123xyz
     "common_mistakes": [...]
   }
 }
-```
+\`\`\`
 
-**Note:** IBP Premium features an Engineering Binder aesthetic with tab navigation (Overview, Type 1, Type 2, Type 3, Finder) and curated content from `worker/src/data/ibp-content.json`.
+**Note:** IBP Premium features an Engineering Binder aesthetic with tab navigation (Overview, Type 1, Type 2, Type 3, Finder) and curated content from \`worker/src/data/ibp-content.json\`.
 
 ---
 
@@ -816,15 +980,15 @@ Authorization: Bearer sess_abc123xyz
 
 Get list of exams for a course.
 
-**Endpoint:** `GET /api/courses/:id/exams`
+**Endpoint:** \`GET /api/courses/:id/exams\`
 
 **Headers:**
-```
+\`\`\`
 Authorization: Bearer sess_abc123xyz
-```
+\`\`\`
 
-**Response:** `200 OK`
-```json
+**Response:** \`200 OK\`
+\`\`\`json
 {
   "exams": [
     {
@@ -838,7 +1002,7 @@ Authorization: Bearer sess_abc123xyz
     }
   ]
 }
-```
+\`\`\`
 
 ---
 
@@ -848,37 +1012,37 @@ Authorization: Bearer sess_abc123xyz
 
 Get practice questions based on selected topics (index card UI).
 
-**Endpoint:** `POST /api/questions/practice`
+**Endpoint:** \`POST /api/questions/practice\`
 
 **Headers:**
-```
+\`\`\`
 Authorization: Bearer sess_abc123xyz
-```
+\`\`\`
 
 **Request Body:**
-```json
+\`\`\`json
 {
   "topic_ids": ["integration_by_parts", "trig_substitution"],
   "difficulty": 3,
   "count": 3
 }
-```
+\`\`\`
 
 **Cost:** 1 credit per question
 
-**Response:** `200 OK`
-```json
+**Response:** \`200 OK\`
+\`\`\`json
 {
   "questions": [
     {
       "id": "q_2023_m1_4",
-      "question_text": "Evaluate $\\int x e^x \\, dx$",
+      "question_text": "Evaluate $\\\\int x e^x \\\\, dx$",
       "solution_steps": "[...]",
       "answer": "$xe^x - e^x + C$",
       "difficulty": 3,
       "topic_id": "integration_by_parts",
       "topic_name": "Integration by Parts",
-      "techniques": "[\"integration_by_parts\"]",
+      "techniques": "[\\"integration_by_parts\\"]",
       "estimated_time": 8,
       "source_exam_year": 2023,
       "source_exam_type": "midterm",
@@ -887,11 +1051,11 @@ Authorization: Bearer sess_abc123xyz
   ],
   "credits_remaining": 2
 }
-```
+\`\`\`
 
 **Errors:**
-- `401` - Unauthorized
-- `402` - Insufficient credits
+- \`401\` - Unauthorized
+- \`402\` - Insufficient credits
 
 **Note:** Frontend displays questions in index card UI with Engineering Library aesthetic. Credit is deducted per question selected.
 
@@ -901,30 +1065,30 @@ Authorization: Bearer sess_abc123xyz
 
 Get a bundle of practice questions for a specific topic.
 
-**Endpoint:** `POST /api/questions/bundle`
+**Endpoint:** \`POST /api/questions/bundle\`
 
 **Headers:**
-```
+\`\`\`
 Authorization: Bearer sess_abc123xyz
-```
+\`\`\`
 
 **Request Body:**
-```json
+\`\`\`json
 {
   "topic_id": "integration_by_parts",
-  "count": 5
+  "count": 3
 }
-```
+\`\`\`
 
-**Cost:** 1 credit per question (5 credits for 5 questions)
+**Cost:** 1 credit total (for 3 questions)
 
-**Response:** `200 OK`
-```json
+**Response:** \`200 OK\`
+\`\`\`json
 {
   "questions": [...],
   "credits_remaining": 0
 }
-```
+\`\`\`
 
 ---
 
@@ -932,34 +1096,34 @@ Authorization: Bearer sess_abc123xyz
 
 Get details for a specific question.
 
-**Endpoint:** `GET /api/questions/:id`
+**Endpoint:** \`GET /api/questions/:id\`
 
 **Headers:**
-```
+\`\`\`
 Authorization: Bearer sess_abc123xyz
-```
+\`\`\`
 
-**Response:** `200 OK`
-```json
+**Response:** \`200 OK\`
+\`\`\`json
 {
   "question": {
     "id": "q_2023_m1_4",
-    "question_text": "Evaluate $\\int x e^x \\, dx$",
-    "solution_steps": "[{\"step\":1,\"description\":\"Apply integration by parts\",\"latex\":\"...\"}]",
+    "question_text": "Evaluate $\\\\int x e^x \\\\, dx$",
+    "solution_steps": "[{\\"step\\":1,\\"description\\":\\"Apply integration by parts\\",\\"latex\\":\\"...\\"}]",
     "answer": "$xe^x - e^x + C$",
     "difficulty": 3,
     "topic_id": "integration_by_parts",
     "topic_name": "Integration by Parts",
-    "techniques": "[\"integration_by_parts\"]",
+    "techniques": "[\\"integration_by_parts\\"]",
     "estimated_time": 8,
     "source_exam_year": 2023,
     "source_exam_type": "midterm",
     "source_points": 12,
     "canonical_form": "int_x_exp",
-    "similar_to_exams": "[\"exam_2022_midterm_1\"]"
+    "similar_to_exams": "[\\"exam_2022_midterm_1\\"]"
   }
 }
-```
+\`\`\`
 
 ---
 
@@ -967,28 +1131,28 @@ Authorization: Bearer sess_abc123xyz
 
 Browse all questions with filters.
 
-**Endpoint:** `GET /api/questions`
+**Endpoint:** \`GET /api/questions\`
 
 **Headers:**
-```
+\`\`\`
 Authorization: Bearer sess_abc123xyz
-```
+\`\`\`
 
 **Query Parameters:**
-- `course_id` (optional) - Filter by course
-- `topic_id` (optional) - Filter by topic
-- `difficulty` (optional) - Filter by difficulty (1-5)
-- `exam_type` (optional) - Filter by exam type ('midterm', 'final')
-- `year` (optional) - Filter by year
-- `limit` (optional) - Number of results (default: 20)
+- \`course_id\` (optional) - Filter by course
+- \`topic_id\` (optional) - Filter by topic
+- \`difficulty\` (optional) - Filter by difficulty (1-5)
+- \`exam_type\` (optional) - Filter by exam type ('midterm', 'final')
+- \`year\` (optional) - Filter by year
+- \`limit\` (optional) - Number of results (default: 20)
 
-**Response:** `200 OK`
-```json
+**Response:** \`200 OK\`
+\`\`\`json
 {
   "questions": [
     {
       "id": "q_2023_m1_4",
-      "question_text": "Evaluate $\\int x e^x \\, dx$",
+      "question_text": "Evaluate $\\\\int x e^x \\\\, dx$",
       "difficulty": 3,
       "topic_name": "Integration by Parts",
       "source_exam_year": 2023,
@@ -998,7 +1162,7 @@ Authorization: Bearer sess_abc123xyz
   ],
   "total": 36
 }
-```
+\`\`\`
 
 ---
 
@@ -1008,15 +1172,15 @@ Authorization: Bearer sess_abc123xyz
 
 Get available midterm preset configurations (6 presets).
 
-**Endpoint:** `GET /api/midterm/presets`
+**Endpoint:** \`GET /api/midterm/presets\`
 
 **Headers:**
-```
+\`\`\`
 Authorization: Bearer sess_abc123xyz
-```
+\`\`\`
 
-**Response:** `200 OK`
-```json
+**Response:** \`200 OK\`
+\`\`\`json
 {
   "presets": [
     {
@@ -1093,7 +1257,7 @@ Authorization: Bearer sess_abc123xyz
     }
   ]
 }
-```
+\`\`\`
 
 **Note:** Credit costs range from 2-4 credits depending on preset complexity and question count.
 
@@ -1103,15 +1267,15 @@ Authorization: Bearer sess_abc123xyz
 
 Generate a customized practice midterm.
 
-**Endpoint:** `POST /api/midterm/generate`
+**Endpoint:** \`POST /api/midterm/generate\`
 
 **Headers:**
-```
+\`\`\`
 Authorization: Bearer sess_abc123xyz
-```
+\`\`\`
 
 **Request Body:**
-```json
+\`\`\`json
 {
   "preset": "sample",
   "courseId": "calc2",
@@ -1125,14 +1289,14 @@ Authorization: Bearer sess_abc123xyz
   "techniqueFilter": ["integration_by_parts", "trig_substitution"],
   "sections": ["3.1", "3.2", "4.2"]
 }
-```
+\`\`\`
 
-**Note:** The `sections` parameter allows filtering questions by specific textbook sections (e.g., ["4.1", "4.2", "4.5"] for differential equations only).
+**Note:** The \`sections\` parameter allows filtering questions by specific textbook sections (e.g., ["4.1", "4.2", "4.5"] for differential equations only).
 
 **Cost:** 2-4 credits (depends on preset)
 
-**Response:** `200 OK`
-```json
+**Response:** \`200 OK\`
+\`\`\`json
 {
   "midterm": {
     "id": "midterm_abc123",
@@ -1143,7 +1307,7 @@ Authorization: Bearer sess_abc123xyz
     "questions": [
       {
         "id": "q_2023_m1_4",
-        "question_text": "Evaluate $\\int x e^x \\, dx$",
+        "question_text": "Evaluate $\\\\int x e^x \\\\, dx$",
         "difficulty": 3,
         "points": 12,
         "topic_name": "Integration by Parts"
@@ -1167,12 +1331,96 @@ Authorization: Bearer sess_abc123xyz
   },
   "credits_remaining": 1
 }
-```
+\`\`\`
 
 **Errors:**
-- `401` - Unauthorized
-- `402` - Insufficient credits
-- `400` - Invalid preset or configuration
+- \`401\` - Unauthorized
+- \`402\` - Insufficient credits
+- \`400\` - Invalid preset or configuration
+
+---
+
+### List Saved Midterms
+Get user's saved midterm sessions.
+
+**Endpoint:** \`GET /api/midterm/saved\`
+
+**Query:** \`?course_id=calc2&status=in_progress&limit=20\`
+
+**Auth:** Required
+
+**Response:** \`200 OK\`
+\`\`\`json
+{
+  "sessions": [
+    {
+      "id": "mid_123",
+      "name": "Quick Review",
+      "questionCount": 5,
+      "completed": false,
+      "currentIndex": 2,
+      "createdAt": "2026-02-24T10:00:00Z"
+    }
+  ]
+}
+\`\`\`
+
+---
+
+### Get Midterm Session
+Get specific midterm session details.
+
+**Endpoint:** \`GET /api/midterm/:id\`
+
+**Auth:** Required
+
+**Response:** \`200 OK\`
+\`\`\`json
+{
+  "session": { ... },
+  "questions": [ ... ]
+}
+\`\`\`
+
+---
+
+### Update Midterm Progress
+Update midterm progress (auto-save).
+
+**Endpoint:** \`POST /api/midterm/:id/progress\`
+
+**Request Body:**
+\`\`\`json
+{
+  "current_question_index": 3,
+  "time_spent_seconds": 1200,
+  "status": "in_progress"
+}
+\`\`\`
+
+**Response:** \`200 OK\`
+\`\`\`json
+{
+  "success": true,
+  "updated": true
+}
+\`\`\`
+
+---
+
+### Delete Midterm
+Delete a saved midterm session.
+
+**Endpoint:** \`POST /api/midterm/:id/delete\`
+
+**Auth:** Required
+
+**Response:** \`200 OK\`
+\`\`\`json
+{
+  "success": true
+}
+\`\`\`
 
 ---
 
@@ -1182,15 +1430,15 @@ Authorization: Bearer sess_abc123xyz
 
 Get current credit balance and plan information.
 
-**Endpoint:** `GET /api/credits/balance`
+**Endpoint:** \`GET /api/credits/balance\`
 
 **Headers:**
-```
+\`\`\`
 Authorization: Bearer sess_abc123xyz
-```
+\`\`\`
 
-**Response:** `200 OK`
-```json
+**Response:** \`200 OK\`
+\`\`\`json
 {
   "credits": 3,
   "plan": "free",
@@ -1199,7 +1447,7 @@ Authorization: Bearer sess_abc123xyz
   "has_unlimited": 0,
   "unlimited_until": null
 }
-```
+\`\`\`
 
 ---
 
@@ -1207,29 +1455,88 @@ Authorization: Bearer sess_abc123xyz
 
 Initiate Stripe checkout for credit purchase.
 
-**Endpoint:** `POST /api/credits/purchase`
+**Endpoint:** \`POST /api/credits/purchase\`
 
 **Headers:**
-```
+\`\`\`
 Authorization: Bearer sess_abc123xyz
-```
+\`\`\`
 
 **Request Body:**
-```json
+\`\`\`json
 {
   "plan": "starter"
 }
-```
+\`\`\`
 
-**Response:** `200 OK`
-```json
+**Response:** \`200 OK\`
+\`\`\`json
 {
   "checkout_url": "https://checkout.stripe.com/...",
   "session_id": "cs_test_..."
 }
-```
+\`\`\`
 
 **Note:** This endpoint is a placeholder. Full Stripe integration is not yet implemented.
+
+---
+
+## Usage Tracking
+
+### Get Usage Limits
+Get feature usage limits for free plan users.
+
+**Endpoint:** \`GET /api/usage/limits\`
+
+**Auth:** Required
+
+**Response:** \`200 OK\`
+\`\`\`json
+{
+  "plan": "free",
+  "window_days": 30,
+  "limits": {
+    "technique": 3,
+    "pattern": 3
+  },
+  "usage": {
+    "technique": 1,
+    "pattern": 0
+  },
+  "remaining": {
+    "technique": 2,
+    "pattern": 3
+  }
+}
+\`\`\`
+
+---
+
+### Track Feature Usage
+Track feature usage for free tier limits.
+
+**Endpoint:** \`POST /api/usage/track\`
+
+**Request Body:**
+\`\`\`json
+{
+  "feature_type": "technique",
+  "feature_id": "cyclic_integration"
+}
+\`\`\`
+
+**Response:** \`200 OK\`
+\`\`\`json
+{
+  "tracked": true,
+  "feature_type": "technique",
+  "feature_id": "cyclic_integration",
+  "plan": "free",
+  "usage_in_window": 2,
+  "limit": 3,
+  "remaining": 1
+}
+\`\`\`
 
 ---
 
@@ -1239,24 +1546,24 @@ Authorization: Bearer sess_abc123xyz
 
 Generate a 6-digit verification code for password change.
 
-**Endpoint:** `POST /api/user/request-password-change`
+**Endpoint:** \`POST /api/user/request-password-change\`
 
 **Headers:**
-```
+\`\`\`
 Authorization: Bearer sess_abc123xyz
-```
+\`\`\`
 
-**Response:** `200 OK`
-```json
+**Response:** \`200 OK\`
+\`\`\`json
 {
-  "success": true,
+  "code_sent": true,
   "message": "Verification code sent to your email"
 }
-```
+\`\`\`
 
 **Errors:**
-- `401` - Unauthorized
-- `429` - Too many requests (rate limited)
+- \`401\` - Unauthorized
+- \`429\` - Too many requests (rate limited)
 
 ---
 
@@ -1264,35 +1571,33 @@ Authorization: Bearer sess_abc123xyz
 
 Verify 6-digit code and update password.
 
-**Endpoint:** `POST /api/user/change-password`
+**Endpoint:** \`POST /api/user/change-password\`
 
 **Headers:**
-```
+\`\`\`
 Authorization: Bearer sess_abc123xyz
-```
+\`\`\`
 
 **Request Body:**
-```json
+\`\`\`json
 {
   "code": "123456",
-  "currentPassword": "oldpass123",
-  "newPassword": "newsecurepass456"
+  "newPassword": "newSecurePass123"
 }
-```
+\`\`\`
 
-**Response:** `200 OK`
-```json
+**Response:** \`200 OK\`
+\`\`\`json
 {
   "success": true,
   "message": "Password changed successfully"
 }
-```
+\`\`\`
 
 **Errors:**
-- `400` - Invalid or expired verification code
-- `400` - Current password incorrect
-- `400` - New password too short (min 8 characters)
-- `401` - Unauthorized
+- \`400\` - Invalid or expired verification code
+- \`400\` - New password too short (min 8 characters)
+- \`401\` - Unauthorized
 
 ---
 
@@ -1300,33 +1605,33 @@ Authorization: Bearer sess_abc123xyz
 
 Securely delete user account with verification.
 
-**Endpoint:** `POST /api/user/delete-account`
+**Endpoint:** \`POST /api/user/delete-account\`
 
 **Headers:**
-```
+\`\`\`
 Authorization: Bearer sess_abc123xyz
-```
+\`\`\`
 
 **Request Body:**
-```json
+\`\`\`json
 {
   "password": "currentpass123",
   "confirmation": "DELETE"
 }
-```
+\`\`\`
 
-**Response:** `200 OK`
-```json
+**Response:** \`200 OK\`
+\`\`\`json
 {
   "success": true,
   "message": "Account deleted successfully"
 }
-```
+\`\`\`
 
 **Errors:**
-- `400` - Password incorrect
-- `400` - Confirmation text missing or incorrect
-- `401` - Unauthorized
+- \`400\` - Password incorrect
+- \`400\` - Confirmation text missing or incorrect
+- \`401\` - Unauthorized
 
 **Note:** This permanently deletes the user account, all sessions, and credit transaction history.
 
@@ -1336,32 +1641,32 @@ Authorization: Bearer sess_abc123xyz
 
 Mark a technique as mastered by the user.
 
-**Endpoint:** `POST /api/user/technique-mastered`
+**Endpoint:** \`POST /api/user/technique-mastered\`
 
 **Headers:**
-```
+\`\`\`
 Authorization: Bearer sess_abc123xyz
 Content-Type: application/json
-```
+\`\`\`
 
 **Request Body:**
-```json
+\`\`\`json
 {
   "techniqueId": "integration_by_parts"
 }
-```
+\`\`\`
 
-**Response:** `200 OK`
-```json
+**Response:** \`200 OK\`
+\`\`\`json
 {
   "success": true,
   "message": "Technique marked as mastered"
 }
-```
+\`\`\`
 
 **Errors:**
-- `400` - Invalid technique ID
-- `401` - Unauthorized
+- \`400\` - Invalid technique ID
+- \`401\` - Unauthorized
 
 ---
 
@@ -1369,27 +1674,45 @@ Content-Type: application/json
 
 Retrieve all mastered techniques for the current user.
 
-**Endpoint:** `GET /api/user/technique-mastery`
+**Endpoint:** \`GET /api/user/technique-mastery\`
 
 **Headers:**
-```
+\`\`\`
 Authorization: Bearer sess_abc123xyz
-```
+\`\`\`
 
-**Response:** `200 OK`
-```json
+**Response:** \`200 OK\`
+\`\`\`json
 {
   "masteredTechniques": ["integration_by_parts", "trig_identity", "partial_fractions"],
   "count": 3,
-  "totalAvailable": 26
+  "totalAvailable": 29
 }
-```
+\`\`\`
 
 **Errors:**
-- `401` - Unauthorized
+- \`401\` - Unauthorized
 
 ---
 
+### Get Referral Code
+Get user's referral code and stats.
+
+**Endpoint:** \`GET /api/user/referral-code\`
+
+**Auth:** Required
+
+**Response:** \`200 OK\`
+\`\`\`json
+{
+  "referral_code": "ABC123",
+  "referral_link": "https://arkived.org/signup?ref=ABC123",
+  "referrals_count": 5,
+  "total_credits_earned": 50
+}
+\`\`\`
+
+---
 
 ## Stripe Integration (Placeholders)
 
@@ -1397,33 +1720,33 @@ Authorization: Bearer sess_abc123xyz
 
 Initiate Stripe checkout for credit or subscription purchase.
 
-**Endpoint:** `POST /api/stripe/create-checkout`
+**Endpoint:** \`POST /api/stripe/create-checkout\`
 
 **Headers:**
-```
+\`\`\`
 Authorization: Bearer sess_abc123xyz
-```
+\`\`\`
 
 **Request Body:**
-```json
+\`\`\`json
 {
   "plan": "starter",
   "success_url": "https://arkived.org/success",
   "cancel_url": "https://arkived.org/cancel"
 }
-```
+\`\`\`
 
-**Response:** `200 OK`
-```json
+**Response:** \`200 OK\`
+\`\`\`json
 {
   "checkout_url": "https://checkout.stripe.com/...",
   "session_id": "cs_test_..."
 }
-```
+\`\`\`
 
 **Errors:**
-- `400` - Invalid plan specified
-- `401` - Unauthorized
+- \`400\` - Invalid plan specified
+- \`401\` - Unauthorized
 
 **Note:** This is a placeholder endpoint. Full Stripe integration pending.
 
@@ -1433,15 +1756,15 @@ Authorization: Bearer sess_abc123xyz
 
 Handle Stripe payment webhooks.
 
-**Endpoint:** `POST /api/stripe/webhook`
+**Endpoint:** \`POST /api/stripe/webhook\`
 
 **Headers:**
-```
+\`\`\`
 Stripe-Signature: <stripe_signature>
-```
+\`\`\`
 
 **Request Body:** (Stripe event payload)
-```json
+\`\`\`json
 {
   "id": "evt_...",
   "type": "checkout.session.completed",
@@ -1455,19 +1778,19 @@ Stripe-Signature: <stripe_signature>
     }
   }
 }
-```
+\`\`\`
 
-**Response:** `200 OK`
-```json
+**Response:** \`200 OK\`
+\`\`\`json
 {
   "received": true
 }
-```
+\`\`\`
 
 **Events Handled:**
-- `checkout.session.completed` - Payment successful, add credits/subscription
-- `invoice.payment_failed` - Payment failed, notify user
-- `customer.subscription.deleted` - Subscription cancelled
+- \`checkout.session.completed\` - Payment successful, add credits/subscription
+- \`invoice.payment_failed\` - Payment failed, notify user
+- \`customer.subscription.deleted\` - Subscription cancelled
 
 **Note:** This is a placeholder endpoint. Full Stripe integration pending.
 
@@ -1479,22 +1802,22 @@ Stripe-Signature: <stripe_signature>
 
 Create database tables and seed initial data.
 
-**Endpoint:** `POST /init`
+**Endpoint:** \`POST /init\`
 
 **Headers:**
-```
+\`\`\`
 x-admin-key: <admin_key>
-```
+\`\`\`
 
-**Response:** `200 OK`
-```json
+**Response:** \`200 OK\`
+\`\`\`json
 {
   "success": true,
   "message": "Database initialized successfully"
 }
-```
+\`\`\`
 
-**Note:** Requires admin authentication via `x-admin-key` header. Only available with valid admin key.
+**Note:** Requires admin authentication via \`x-admin-key\` header. Only available with valid admin key.
 
 ---
 
@@ -1502,21 +1825,21 @@ x-admin-key: <admin_key>
 
 Seed database with MTH240 exam questions (33 questions).
 
-**Endpoint:** `POST /api/admin/seed-mth240`
+**Endpoint:** \`POST /api/admin/seed-mth240\`
 
 **Headers:**
-```
+\`\`\`
 x-admin-key: <admin_key>
-```
+\`\`\`
 
-**Response:** `200 OK`
-```json
+**Response:** \`200 OK\`
+\`\`\`json
 {
   "success": true,
   "message": "MTH240 data seeded",
   "count": 36
 }
-```
+\`\`\`
 
 **Note:** Seeds 33 exam questions across 8 topics with 8 identified patterns.
 
@@ -1526,15 +1849,15 @@ x-admin-key: <admin_key>
 
 Create test user accounts for development.
 
-**Endpoint:** `POST /api/admin/create-test-users`
+**Endpoint:** \`POST /api/admin/create-test-users\`
 
 **Headers:**
-```
+\`\`\`
 x-admin-key: <admin_key>
-```
+\`\`\`
 
-**Response:** `200 OK`
-```json
+**Response:** \`200 OK\`
+\`\`\`json
 {
   "success": true,
   "users": [
@@ -1542,7 +1865,7 @@ x-admin-key: <admin_key>
       "email": "test@example.com",
       "password": "test123",
       "plan": "free",
-      "credits": 5
+      "credits": 10
     },
     {
       "email": "unlimited@example.com",
@@ -1552,9 +1875,9 @@ x-admin-key: <admin_key>
     }
   ]
 }
-```
+\`\`\`
 
-**Note:** Admin endpoints use `requireAdmin` middleware that checks for `x-admin-key` header.
+**Note:** Admin endpoints use \`requireAdmin\` middleware that checks for \`x-admin-key\` header.
 
 ---
 
@@ -1562,32 +1885,32 @@ x-admin-key: <admin_key>
 
 ### Standard Error Format
 
-```json
+\`\`\`json
 {
   "error": "Error message",
   "details": "Additional error details (optional)"
 }
-```
+\`\`\`
 
 ### HTTP Status Codes
 
-- `200` - Success
-- `400` - Bad Request (validation error)
-- `401` - Unauthorized (invalid/missing token)
-- `402` - Payment Required (insufficient credits)
-- `404` - Not Found
-- `500` - Internal Server Error
+- \`200\` - Success
+- \`400\` - Bad Request (validation error)
+- \`401\` - Unauthorized (invalid/missing token)
+- \`402\` - Payment Required (insufficient credits)
+- \`404\` - Not Found
+- \`500\` - Internal Server Error
 
 ### Insufficient Credits Error
 
-```json
+\`\`\`json
 {
   "error": "Insufficient credits",
   "credits_needed": 2,
   "current_credits": 0,
   "upgrade_url": "/upgrade"
 }
-```
+\`\`\`
 
 ---
 
@@ -1600,17 +1923,17 @@ Currently no rate limiting is implemented. Planned for future release.
 ## Pagination
 
 Endpoints that return lists support pagination via query parameters:
-- `limit` - Number of results per page (default: 20, max: 100)
-- `offset` - Number of results to skip (default: 0)
+- \`limit\` - Number of results per page (default: 20, max: 100)
+- \`offset\` - Number of results to skip (default: 0)
 
 ---
 
 ## CORS
 
 CORS is enabled for the following origins:
-- `http://localhost:5173` (development)
-- `https://arkived.org` (production)
-- `https://www.arkived.org` (production)
+- \`http://localhost:5173\` (development)
+- \`https://arkived.org\` (production)
+- \`https://www.arkived.org\` (production)
 
 ---
 

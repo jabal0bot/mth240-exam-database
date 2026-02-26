@@ -1,0 +1,22 @@
+{
+  "cookies": [],
+  "origins": [
+    {
+      "origin": "http://localhost:5173",
+      "localStorage": [
+        {
+          "name": "arkived-dashboard-todos",
+          "value": "[{\"id\":\"1\",\"label\":\"Review Integration by Parts briefing\",\"time\":\"15m\",\"checked\":false},{\"id\":\"2\",\"label\":\"Practice 3 questions from archive\",\"time\":\"30m\",\"checked\":false},{\"id\":\"3\",\"label\":\"Complete Pattern Workbench exercise\",\"time\":\"DONE\",\"checked\":true,\"highlight\":true},{\"id\":\"4\",\"label\":\"Generate practice midterm\",\"time\":\"URGENT\",\"checked\":false,\"urgent\":true}]"
+        },
+        {
+          "name": "arkived:study-streak",
+          "value": "{\"currentStreak\":1,\"longestStreak\":1,\"lastActiveDate\":\"2026-02-24\",\"streakGoal\":7,\"reward\":\"+5 bonus credits\"}"
+        },
+        {
+          "name": "session",
+          "value": "5c9b959b-17ee-4e1d-9bad-38aa15f3350c"
+        }
+      ]
+    }
+  ]
+}

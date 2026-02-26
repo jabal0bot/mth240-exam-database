@@ -1,5 +1,6 @@
 import patternsJson from './patterns.json';
 import type { Pattern } from '../types/pattern';
+import { canonicalizeTechniqueTag, canonicalizeTechniqueTags } from '../lib/techniqueAliases';
 
 export const PATTERNS: Pattern[] = patternsJson.patterns;
 
@@ -8,8 +9,9 @@ export function getPatternById(id: string): Pattern | undefined {
 }
 
 export function getPatternsByTechnique(techniqueId: string): Pattern[] {
+  const canonicalTechniqueId = canonicalizeTechniqueTag(techniqueId);
   return PATTERNS.filter(p =>
-    p.related_techniques?.includes(techniqueId)
+    canonicalizeTechniqueTags(p.related_techniques).includes(canonicalTechniqueId)
   );
 }
 

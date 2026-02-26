@@ -3,7 +3,7 @@
   "displayName": "Polynomial Long Division",
   "recognition": {
     "visualSignals": [
-      "Rational function $\frac{P(x)}{Q(x)}$ where $\\deg P \\geq \\deg Q$ (improper rational function)",
+      "Rational function $\\frac{P(x)}{Q(x)}$ where $\\\\deg P \\\\geq \\\\deg Q$ (improper rational function)",
       "Numerator has equal or higher degree than denominator: $x^3/(x^2+1)$, $x^2/(x-1)$, etc.",
       "Integration of rational functions where the fraction is 'top-heavy'",
       "Partial fraction decomposition prerequisite when degrees are wrong"
@@ -15,16 +15,16 @@
       "Polynomial plus proper fraction"
     ],
     "nonExamples": [
-      "$\frac{x}{x^2+1}$ — Proper rational ($\\deg 1 < \\deg 2$), proceed directly to partial fractions or u-substitution",
-      "$\frac{1}{x}$ — Already proper, integrates directly to $\\ln|x|$",
-      "$\frac{x^2+1}{x^3}$ — Proper rational, no division needed"
+      "$\\frac{x}{x^2+1}$ \u2014 Proper rational ($\\\\deg 1 < \\\\deg 2$), proceed directly to partial fractions or u-substitution",
+      "$\\frac{1}{x}$ \u2014 Already proper, integrates directly to $\\\\ln|x|$",
+      "$\\frac{x^2+1}{x^3}$ \u2014 Proper rational, no division needed"
     ]
   },
   "algorithm": {
     "decisionTree": [
       {
-        "question": "Is $\\deg(\text{Numerator}) \\geq \\deg(\text{Denominator})$?",
-        "ifYes": "Perform Polynomial Long Division — this is REQUIRED",
+        "question": "Is $\\\\deg(\\text{Numerator}) \\\\geq \\\\deg(\\text{Denominator})$?",
+        "ifYes": "Perform Polynomial Long Division \u2014 this is REQUIRED",
         "ifNo": "Proceed to Partial Fractions or other integration methods"
       }
     ],
@@ -37,8 +37,8 @@
       },
       {
         "stepNumber": 2,
-        "instruction": "Divide leading terms: $\frac{\text{lead}(P)}{\text{lead}(Q)}$ gives the first term of quotient. Multiply entire divisor by this term, subtract from dividend.",
-        "pitfall": "Sign errors during subtraction — especially with double negatives. Fix: Distribute the negative sign explicitly before combining like terms.",
+        "instruction": "Divide leading terms: $\\frac{\\text{lead}(P)}{\\text{lead}(Q)}$ gives the first term of quotient. Multiply entire divisor by this term, subtract from dividend.",
+        "pitfall": "Sign errors during subtraction \u2014 especially with double negatives. Fix: Distribute the negative sign explicitly before combining like terms.",
         "check": "Did the leading term cancel out? The new leading term should have lower degree."
       },
       {
@@ -49,8 +49,8 @@
       },
       {
         "stepNumber": 4,
-        "instruction": "Write final result: $\frac{P(x)}{Q(x)} = \text{Quotient}(x) + \frac{\text{Remainder}(x)}{Q(x)}$. Then integrate term by term.",
-        "pitfall": "Forgetting to integrate the polynomial quotient part. Fix: The quotient is a polynomial — integrate using power rule. The remainder fraction may need partial fractions.",
+        "instruction": "Write final result: $\\frac{P(x)}{Q(x)} = \\text{Quotient}(x) + \\frac{\\text{Remainder}(x)}{Q(x)}$. Then integrate term by term.",
+        "pitfall": "Forgetting to integrate the polynomial quotient part. Fix: The quotient is a polynomial \u2014 integrate using power rule. The remainder fraction may need partial fractions.",
         "check": "Did you integrate ALL terms including the polynomial quotient? Does remainder/quotient integrate easily or need further decomposition?"
       }
     ],
@@ -59,7 +59,7 @@
   "commonErrors": [
     {
       "symptom": "Wrong remainder or quotient",
-      "diagnosis": "Sign error during subtraction step — double negative not distributed correctly",
+      "diagnosis": "Sign error during subtraction step \u2014 double negative not distributed correctly",
       "fix": "Explicitly distribute the negative: $-(x^2 - 2x + 3) = -x^2 + 2x - 3$. Write out the sign flip before combining.",
       "example": "Subtracting $(x^2 - 2x)$: $x^2 - (x^2 - 2x) = x^2 - x^2 + 2x = 2x$, not $-2x$."
     },
@@ -72,55 +72,55 @@
     {
       "symptom": "Final answer doesn't differentiate back to original integrand",
       "diagnosis": "Arithmetic error in multiplication or subtraction steps",
-      "fix": "Verify: $\text{Quotient} \times \text{Divisor} + \text{Remainder} = \text{Original Numerator}$.",
-      "example": "After dividing $x^2$ by $x+1$, check: $(x-1)(x+1) + 1 = x^2 - 1 + 1 = x^2$ ✓"
+      "fix": "Verify: $\\text{Quotient} \times \\text{Divisor} + \\text{Remainder} = \\text{Original Numerator}$.",
+      "example": "After dividing $x^2$ by $x+1$, check: $(x-1)(x+1) + 1 = x^2 - 1 + 1 = x^2$ \u2713"
     },
     {
       "symptom": "Integration result is wrong even though division was correct",
       "diagnosis": "Forgot to integrate the polynomial quotient or mishandled the remainder fraction",
-      "fix": "Remember: $\\int \frac{P}{Q} = \\int \text{Quotient} + \\int \frac{\text{Remainder}}{Q}$. Both parts must be integrated.",
-      "example": "$\\int \frac{x^2}{x+1}\\,dx = \\int (x-1)\\,dx + \\int \frac{1}{x+1}\\,dx = \frac{x^2}{2} - x + \\ln|x+1| + C$"
+      "fix": "Remember: $\\\\int \\frac{P}{Q} = \\\\int \\text{Quotient} + \\\\int \\frac{\\text{Remainder}}{Q}$. Both parts must be integrated.",
+      "example": "$\\\\int \\frac{x^2}{x+1}\\,dx = \\\\int (x-1)\\,dx + \\\\int \\frac{1}{x+1}\\,dx = \\frac{x^2}{2} - x + \\\\ln|x+1| + C$"
     }
   ],
   "workedExamples": [
     {
       "difficulty": "Medium",
-      "problem": "\\int \frac{x^2}{x+1} \\, dx",
+      "problem": "\\\\int \\frac{x^2}{x+1} \\, dx",
       "solution": [
         {
           "step": 1,
-          "math": "\text{Degree check: } 2 \\geq 1. \text{ Division required.}",
+          "math": "\\text{Degree check: } 2 \\\\geq 1. \\text{ Division required.}",
           "explanation": "Verify improper rational: numerator degree 2 is greater than denominator degree 1."
         },
         {
           "step": 2,
-          "math": "x^2 \\div (x+1): \text{ leading term } x^2/x = x",
+          "math": "x^2 \\\\div (x+1): \\text{ leading term } x^2/x = x",
           "explanation": "Divide leading terms: $x^2$ divided by $x$ gives $x$. This is the first term of our quotient."
         },
         {
           "step": 3,
-          "math": "x \\cdot (x+1) = x^2 + x. \text{ Subtract: } x^2 - (x^2 + x) = -x",
+          "math": "x \\\\cdot (x+1) = x^2 + x. \\text{ Subtract: } x^2 - (x^2 + x) = -x",
           "explanation": "Multiply $x$ by divisor $(x+1)$, then subtract from dividend. Watch the sign: $x^2 - x^2 - x = -x$."
         },
         {
           "step": 4,
-          "math": "-x \\div (x+1): \text{ leading term } -x/x = -1",
+          "math": "-x \\\\div (x+1): \\text{ leading term } -x/x = -1",
           "explanation": "Bring down remaining terms (none here). Divide new leading term $-x$ by $x$ to get $-1$."
         },
         {
           "step": 5,
-          "math": "(-1) \\cdot (x+1) = -x - 1. \text{ Subtract: } -x - (-x - 1) = 1",
+          "math": "(-1) \\\\cdot (x+1) = -x - 1. \\text{ Subtract: } -x - (-x - 1) = 1",
           "explanation": "Multiply $-1$ by divisor, subtract. Double negative: $-x + x + 1 = 1$. Remainder is 1 (degree 0 $<$ degree 1)."
         },
         {
           "step": 6,
-          "math": "\frac{x^2}{x+1} = x - 1 + \frac{1}{x+1}",
+          "math": "\\frac{x^2}{x+1} = x - 1 + \\frac{1}{x+1}",
           "explanation": "Write result: Quotient $(x-1)$ plus remainder 1 over divisor $(x+1)$."
         },
         {
           "step": 7,
-          "math": "\\int \\left(x - 1 + \frac{1}{x+1}\right) dx = \frac{x^2}{2} - x + \\ln|x+1| + C",
-          "explanation": "Integrate term by term: power rule for $x$, power rule for $-1$, natural log for $\frac{1}{x+1}$."
+          "math": "\\\\int \\\\left(x - 1 + \\frac{1}{x+1}\\right) dx = \\frac{x^2}{2} - x + \\\\ln|x+1| + C",
+          "explanation": "Integrate term by term: power rule for $x$, power rule for $-1$, natural log for $\\frac{1}{x+1}$."
         }
       ],
       "keyInsight": "Turns an improper fraction into polynomial plus proper fraction. The polynomial integrates with power rule; the remainder may need partial fractions or is already simple.",
@@ -128,16 +128,16 @@
     },
     {
       "difficulty": "Hard",
-      "problem": "\\int \frac{x^3}{x^2+1} \\, dx",
+      "problem": "\\\\int \\frac{x^3}{x^2+1} \\, dx",
       "solution": [
         {
           "step": 1,
-          "math": "\text{Degree check: } 3 \\geq 2. \text{ Division required.}",
+          "math": "\\text{Degree check: } 3 \\\\geq 2. \\text{ Division required.}",
           "explanation": "Improper rational: degree 3 numerator, degree 2 denominator."
         },
         {
           "step": 2,
-          "math": "x^3 \\div x^2 = x. \\quad x \\cdot (x^2+1) = x^3 + x",
+          "math": "x^3 \\\\div x^2 = x. \\\\quad x \\\\cdot (x^2+1) = x^3 + x",
           "explanation": "First division step: $x^3/x^2 = x$. Multiply and prepare to subtract."
         },
         {
@@ -147,18 +147,18 @@
         },
         {
           "step": 4,
-          "math": "\text{Remainder } -x \text{ has degree 1} < \text{ divisor degree 2. Stop.}",
+          "math": "\\text{Remainder } -x \\text{ has degree 1} < \\text{ divisor degree 2. Stop.}",
           "explanation": "Division complete. Remainder degree (1) is less than divisor degree (2)."
         },
         {
           "step": 5,
-          "math": "\frac{x^3}{x^2+1} = x + \frac{-x}{x^2+1} = x - \frac{x}{x^2+1}",
+          "math": "\\frac{x^3}{x^2+1} = x + \\frac{-x}{x^2+1} = x - \\frac{x}{x^2+1}",
           "explanation": "Write result: quotient $x$ plus remainder $-x$ over divisor $x^2+1$."
         },
         {
           "step": 6,
-          "math": "\\int x\\,dx - \\int \frac{x}{x^2+1}\\,dx = \frac{x^2}{2} - \frac{1}{2}\\ln(x^2+1) + C",
-          "explanation": "First term: power rule. Second term: u-sub with $u = x^2+1$, $du = 2x\\,dx$, so $\\int \frac{x}{x^2+1}\\,dx = \frac{1}{2}\\ln(x^2+1)$."
+          "math": "\\\\int x\\,dx - \\\\int \\frac{x}{x^2+1}\\,dx = \\frac{x^2}{2} - \\frac{1}{2}\\\\ln(x^2+1) + C",
+          "explanation": "First term: power rule. Second term: u-sub with $u = x^2+1$, $du = 2x\\,dx$, so $\\\\int \\frac{x}{x^2+1}\\,dx = \\frac{1}{2}\\\\ln(x^2+1)$."
         }
       ],
       "keyInsight": "When remainder has derivative-like relationship to denominator ($x$ vs $x^2+1$), u-substitution works on the remainder fraction.",
@@ -166,42 +166,42 @@
     },
     {
       "difficulty": "Hard",
-      "problem": "\\int \frac{x^4}{x-1} \\, dx",
+      "problem": "\\\\int \\frac{x^4}{x-1} \\, dx",
       "solution": [
         {
           "step": 1,
-          "math": "\text{Setup: } x^4 + 0x^3 + 0x^2 + 0x + 0 \text{ divided by } x - 1",
+          "math": "\\text{Setup: } x^4 + 0x^3 + 0x^2 + 0x + 0 \\text{ divided by } x - 1",
           "explanation": "Add placeholders for all missing powers $x^3, x^2, x$ and constant term."
         },
         {
           "step": 2,
-          "math": "x^4/x = x^3. \\quad x^3(x-1) = x^4 - x^3. \\quad \text{Subtract: } x^3",
+          "math": "x^4/x = x^3. \\\\quad x^3(x-1) = x^4 - x^3. \\\\quad \\text{Subtract: } x^3",
           "explanation": "First term of quotient is $x^3$. After subtraction, we get $x^3$ (plus remaining placeholders)."
         },
         {
           "step": 3,
-          "math": "x^3/x = x^2. \\quad x^2(x-1) = x^3 - x^2. \\quad \text{Subtract: } x^2",
+          "math": "x^3/x = x^2. \\\\quad x^2(x-1) = x^3 - x^2. \\\\quad \\text{Subtract: } x^2",
           "explanation": "Continue division. New quotient term $x^2$, remainder becomes $x^2$ after subtraction."
         },
         {
           "step": 4,
-          "math": "x^2/x = x. \\quad x(x-1) = x^2 - x. \\quad \text{Subtract: } x",
+          "math": "x^2/x = x. \\\\quad x(x-1) = x^2 - x. \\\\quad \\text{Subtract: } x",
           "explanation": "Next quotient term is $x$. Remainder becomes $x$."
         },
         {
           "step": 5,
-          "math": "x/x = 1. \\quad 1(x-1) = x - 1. \\quad \text{Subtract: } 1",
+          "math": "x/x = 1. \\\\quad 1(x-1) = x - 1. \\\\quad \\text{Subtract: } 1",
           "explanation": "Final quotient term is $1$. Remainder is $1$ (constant, degree 0 $<$ degree 1)."
         },
         {
           "step": 6,
-          "math": "\frac{x^4}{x-1} = x^3 + x^2 + x + 1 + \frac{1}{x-1}",
+          "math": "\\frac{x^4}{x-1} = x^3 + x^2 + x + 1 + \\frac{1}{x-1}",
           "explanation": "Result: quotient $x^3+x^2+x+1$, remainder $1$, divisor $x-1$."
         },
         {
           "step": 7,
-          "math": "\\int = \frac{x^4}{4} + \frac{x^3}{3} + \frac{x^2}{2} + x + \\ln|x-1| + C",
-          "explanation": "Integrate polynomial with power rule, and $\frac{1}{x-1}$ gives $\\ln|x-1|$."
+          "math": "\\\\int = \\frac{x^4}{4} + \\frac{x^3}{3} + \\frac{x^2}{2} + x + \\\\ln|x-1| + C",
+          "explanation": "Integrate polynomial with power rule, and $\\frac{1}{x-1}$ gives $\\\\ln|x-1|$."
         }
       ],
       "keyInsight": "Multiple rounds of division produce a polynomial quotient. Placeholders are essential to keep track of all terms.",
@@ -213,13 +213,13 @@
       "title": "Need Division?",
       "questions": [
         {
-          "integral": "\frac{x^3}{x^2+1}",
+          "integral": "\\frac{x^3}{x^2+1}",
           "options": [
             "Yes",
             "No"
           ],
           "correctAnswer": 0,
-          "explanation": "$3 \\geq 2$. Improper rational function requires division."
+          "explanation": "$3 \\\\geq 2$. Improper rational function requires division."
         }
       ]
     },
@@ -228,8 +228,8 @@
       "problems": [
         {
           "problem": "$(x^2+1) / x$",
-          "answer": "$x + \frac{1}{x}$",
-          "hint": "Split: $\frac{x^2}{x} + \frac{1}{x}$",
+          "answer": "$x + \\frac{1}{x}$",
+          "hint": "Split: $\\frac{x^2}{x} + \\frac{1}{x}$",
           "difficulty": "Easy"
         }
       ]
@@ -238,7 +238,7 @@
       "title": "Improper PFD",
       "problems": [
         {
-          "problem": "\\int \frac{x^3}{x-1} \\, dx",
+          "problem": "\\\\int \\frac{x^3}{x-1} \\, dx",
           "context": "Step 1 is polynomial long division",
           "primaryTechnique": "polynomial_long_division",
           "secondaryTechnique": "power_rule"
@@ -249,10 +249,10 @@
   "cheatSheet": {
     "oneLiner": "Divide numerator by denominator until remainder degree is less than divisor degree. Result: Polynomial + Proper Fraction.",
     "whenToUse": [
-      "Degree of numerator $\\geq$ degree of denominator",
+      "Degree of numerator $\\\\geq$ degree of denominator",
       "Before partial fractions on improper rationals"
     ],
-    "formula": "$\frac{P(x)}{Q(x)} = \text{Quotient}(x) + \frac{\text{Remainder}(x)}{Q(x)}$ where $\\deg(R) < \\deg(Q)$",
+    "formula": "$\\frac{P(x)}{Q(x)} = \\text{Quotient}(x) + \\frac{\\text{Remainder}(x)}{Q(x)}$ where $\\\\deg(R) < \\\\deg(Q)$",
     "quickCheck": "Verify: Quotient $\times$ Divisor $+$ Remainder $=$ Original Numerator"
   },
   "patternConnections": [
@@ -264,7 +264,7 @@
     "executionSpeed": "Complete division and integration in 4-6 minutes",
     "accuracyTarget": "100% correct quotient and remainder, verified by multiplication check",
     "selfCheckQuestions": [
-      "Did I check that degree(numerator) $\\geq$ degree(denominator) before dividing?",
+      "Did I check that degree(numerator) $\\\\geq$ degree(denominator) before dividing?",
       "Did I include placeholder terms with coefficient 0 for any missing powers in the dividend?",
       "Is the remainder's degree strictly less than the denominator's degree?",
       "Did I verify by multiplying: quotient $\times$ divisor $+$ remainder $=$ original numerator?"

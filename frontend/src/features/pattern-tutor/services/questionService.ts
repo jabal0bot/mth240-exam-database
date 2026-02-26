@@ -1,4 +1,5 @@
 import { apiGet } from '../../../lib/api';
+import { canonicalizeTechniqueTags } from '../../../lib/techniqueAliases';
 import type { Pattern } from '../../../types/pattern';
 import type { PatternTutorContent } from '../types';
 
@@ -95,7 +96,7 @@ const GENERATED_STEMS: Record<string, string[]> = {
 
 function parseTechniques(raw: unknown): string[] {
   if (Array.isArray(raw)) {
-    return raw.filter((item): item is string => typeof item === 'string');
+    return canonicalizeTechniqueTags(raw.filter((item): item is string => typeof item === 'string'));
   }
   if (typeof raw !== 'string' || raw.length === 0) {
     return [];
@@ -104,16 +105,16 @@ function parseTechniques(raw: unknown): string[] {
   try {
     const parsed = JSON.parse(raw);
     if (Array.isArray(parsed)) {
-      return parsed.filter((item): item is string => typeof item === 'string');
+      return canonicalizeTechniqueTags(parsed.filter((item): item is string => typeof item === 'string'));
     }
   } catch {
     // ignore parse errors and continue with comma-split fallback
   }
 
-  return raw
+  return canonicalizeTechniqueTags(raw
     .split(',')
     .map((item) => item.trim())
-    .filter(Boolean);
+    .filter(Boolean));
 }
 
 function normalizeText(input: string): string {
@@ -173,7 +174,7 @@ export function scorePatternQuestion(
   const questionTokens = new Set(tokenize(questionText, 60));
 
   const questionTechniques = parseTechniques(question.techniques);
-  const patternTechniques = new Set(pattern.related_techniques ?? []);
+  const patternTechniques = new Set(canonicalizeTechniqueTags(pattern.related_techniques));
 
   const techniqueHits = questionTechniques.filter((technique) => patternTechniques.has(technique)).length;
   const techniqueScore = patternTechniques.size

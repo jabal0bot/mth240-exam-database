@@ -77,7 +77,7 @@
     {
       "symptom": "Used arctan when arcsin is needed (or vice versa)",
       "diagnosis": "Confused the two standard forms",
-      "fix": "Key distinction: **square root of a DIFFERENCE** → arcsin. **No root, SUM of squares** → arctan. Memorize: '$\\sqrt{a^2-u^2}$ gets $\\sin^{-1}$, $a^2+u^2$ gets $\\tan^{-1}$.'",
+      "fix": "Key distinction: square root of a DIFFERENCE → arcsin. No root, SUM of squares → arctan. Memorize: '$\\sqrt{a^2-u^2}$ gets $\\sin^{-1}$, $a^2+u^2$ gets $\\tan^{-1}$.'",
       "example": "$\\int \\frac{dx}{\\sqrt{1-x^2}} = \\arcsin x + C$ (NOT $\\arctan x$). $\\int \\frac{dx}{1+x^2} = \\arctan x + C$ (NOT $\\arcsin x$)."
     },
     {

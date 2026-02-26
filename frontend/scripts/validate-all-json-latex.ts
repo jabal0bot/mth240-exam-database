@@ -97,7 +97,7 @@ function looksLikeMathSegment(content: string): boolean {
   if (!trimmed) return false;
   if (MATH_COMMAND_RE.test(trimmed)) return true;
   if (/(\^|_|=|\\frac|\\sqrt|\\int|\\sum|\\prod|\\lim|[a-zA-Z]\s*[+\-*/^_=<>])/.test(trimmed)) return true;
-  if (/^[a-zA-Z0-9(){}\[\].,+\-*/^_=<>|\\\s]+$/.test(trimmed) && /[a-zA-Z]/.test(trimmed)) {
+  if (/^[a-zA-Z0-9(){}[\].,+\-*/^_=<>|\\\s]+$/.test(trimmed) && /[a-zA-Z]/.test(trimmed)) {
     return true;
   }
   return false;

@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import LatexRenderer from '../components/LatexRenderer';
 
 const LATEX_KEY_PATTERN = /(latex|katex)$/i;
+const CONTENT_KEY_PATTERN = /^(question_text|solution_steps|answer|text|solution|prompt|explanation)$/i;
 const MATH_LIKE_PATTERN = /\\[A-Za-z]+|\$|\^|_|\\left|\\right|\\frac|\\sqrt|\\int|\\lim|\\sum|\\prod/;
 const IGNORED_FILES = new Set(['rendererSpec.json']);
 
@@ -24,9 +25,12 @@ const collectLatexStrings = (value: unknown, bucket: Set<string>): void => {
   }
 
   Object.entries(value).forEach(([key, nestedValue]) => {
-    if (typeof nestedValue === 'string' && LATEX_KEY_PATTERN.test(key)) {
+    if (
+      typeof nestedValue === 'string' &&
+      (LATEX_KEY_PATTERN.test(key) || CONTENT_KEY_PATTERN.test(key))
+    ) {
       const trimmed = nestedValue.trim();
-      if (trimmed) {
+      if (trimmed && MATH_LIKE_PATTERN.test(trimmed)) {
         bucket.add(trimmed);
       }
       return;

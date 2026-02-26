@@ -44,7 +44,9 @@ export default function AlgorithmStep({
           <span className="font-condensed text-xs uppercase tracking-wider text-pencil-gray">
             Step {stepNumber} of {totalSteps}
           </span>
-          <h3 className="font-serif text-lg font-semibold text-ink-black">{title}</h3>
+          <h3 className="font-serif text-lg font-semibold text-ink-black">
+            <LatexRenderer tex={title} />
+          </h3>
         </div>
       </div>
 
@@ -84,9 +86,11 @@ export default function AlgorithmStep({
             <AlertTriangle className="w-5 h-5 text-stamp-red flex-shrink-0 mt-0.5" />
             <div>
               <h4 className="font-condensed text-xs uppercase tracking-wider text-stamp-red mb-1">
-                {commonError.title}
+                <LatexRenderer tex={commonError.title} />
               </h4>
-              <p className="text-sm text-pencil-gray mb-2">{commonError.description}</p>
+              <p className="text-sm text-pencil-gray mb-2">
+                <LatexRenderer tex={commonError.description} />
+              </p>
               {commonError.latexExample && (
                 <div className="rounded-sm border border-stamp-red/25 bg-white/70 p-2 inline-block">
                   {hasExplicitLatex ? (

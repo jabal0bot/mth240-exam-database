@@ -38,6 +38,7 @@ import {
 
 const MODE_STORAGE_KEY = 'epp_archive_mode';
 const DEFAULT_MODE: ModeId = 'technique';
+const MAX_IN_PROGRESS_MIDTERMS = 3;
 
 const parseArchiveMode = (value: string | null): ModeId | null => {
   if (value === 'technique' || value === 'patterns' || value === 'exam' || value === 'library') {
@@ -330,6 +331,7 @@ export default function CourseArchive() {
   const modeParam = searchParams.get('mode');
   const examIdParam = searchParams.get('exam')?.trim() || null;
   const pastExamIdParam = searchParams.get('pastExam')?.trim() || null;
+  const questionBrowseStorageKey = `arkived:question-browse:${slug ?? 'unknown'}`;
 
   // State
   const [activeMode, setActiveMode] = useState<ModeId>('technique');
@@ -439,6 +441,13 @@ export default function CourseArchive() {
     if (isStartingMidterm) {
       return;
     }
+
+    const inProgressCount = savedMidterms.filter((session) => session.status === 'in_progress').length;
+    if (inProgressCount >= MAX_IN_PROGRESS_MIDTERMS) {
+      alert('You already have 3 midterms in progress. Resume or delete one before starting a new session.');
+      return;
+    }
+
     try {
       setIsStartingMidterm(true);
       const resp = await apiPost<{ questions: any[]; midterm_id?: string; credits_remaining?: number | null }>(
@@ -481,7 +490,7 @@ export default function CourseArchive() {
     } finally {
       setIsStartingMidterm(false);
     }
-  }, [isStartingMidterm, navigate, slug]);
+  }, [isStartingMidterm, navigate, savedMidterms, slug]);
 
   useEffect(() => {
     if (!slug || !pastExamIdParam || isLoading || isStartingMidterm || pastExamAutoStarted) {
@@ -607,18 +616,21 @@ export default function CourseArchive() {
     context?: { questionIds: string[]; index: number; loop?: boolean }
   ) => {
     if (context) {
+      const persistedContext = {
+        questionIds: context.questionIds,
+        index: context.index,
+        loop: Boolean(context.loop),
+        examId: examIdParam,
+        courseId: slug,
+      };
+      sessionStorage.setItem(questionBrowseStorageKey, JSON.stringify(persistedContext));
       navigate(`/course/${slug}/question/${questionId}`, {
         state: {
-          browseContext: {
-            questionIds: context.questionIds,
-            index: context.index,
-            loop: Boolean(context.loop),
-            examId: examIdParam,
-            courseId: slug
-          }
+          browseContext: persistedContext,
         },
       });
     } else {
+      sessionStorage.removeItem(questionBrowseStorageKey);
       navigate(`/course/${slug}/question/${questionId}`);
     }
   };

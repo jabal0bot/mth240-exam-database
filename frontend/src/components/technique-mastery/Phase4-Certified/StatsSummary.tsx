@@ -129,7 +129,7 @@ export default function StatsSummary({
       </motion.div>
 
       {/* Time Spent */}
-      {timeSpentMinutes && (
+      {typeof timeSpentMinutes === 'number' && timeSpentMinutes > 0 && (
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}

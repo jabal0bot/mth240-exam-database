@@ -35,7 +35,7 @@
     "steps": [
       {
         "stepNumber": 1,
-        "instruction": "Choose $u$ and $dv$ using LIATE priority: **L**og > **I**nverse trig > **A**lgebraic > **T**rig > **E**xponential. The first function type present becomes $u$.",
+        "instruction": "Choose $u$ and $dv$ using LIATE priority: Log > Inverse trig > Algebraic > Trig > Exponential. The first function type present becomes $u$.",
         "pitfall": "Choosing $dv$ that you cannot integrate (e.g., $dv = \\ln x\\,dx$). Fix: if you cannot find $v$, swap your choice.",
         "check": "Is $u$ the highest-priority LIATE function in the integrand?"
       },

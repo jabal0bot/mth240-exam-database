@@ -1,0 +1,60 @@
+{
+  "tasks": [
+    {
+      "id": "FIX-001",
+      "priority": "P0",
+      "title": "Seed test user with unlimited credits",
+      "description": "Update seed-data.sql to give test user 100 credits and unlimited plan",
+      "files": ["worker/scripts/seed-data.sql"],
+      "solution": "UPDATE users SET credits = 100, plan = 'unlimited', has_unlimited = 1 WHERE email = 'test@example.com';"
+    },
+    {
+      "id": "FIX-002",
+      "priority": "P0",
+      "title": "Fix LockedFeatureGate pointer-events blocking clicks",
+      "description": "Add pointer-events-none to LockedFeatureGate overlay to allow clicks on tabs behind it",
+      "files": ["frontend/src/components/access/LockedFeatureGate.tsx"],
+      "solution": "Add pointer-events-none class to the overlay div, or restructure to gate at route level"
+    },
+    {
+      "id": "FIX-003",
+      "priority": "P0",
+      "title": "Seed technique mastery progress for test user",
+      "description": "Add user_technique_mastery records with completed phases for visual testing",
+      "files": ["worker/scripts/seed-data.sql"],
+      "solution": "INSERT INTO user_technique_mastery with phase=4 (certified) for test techniques"
+    },
+    {
+      "id": "FIX-004",
+      "priority": "P1",
+      "title": "Fix success page Stripe configuration error",
+      "description": "Configure Stripe mock or success state for visual tests",
+      "files": ["frontend/src/pages/SuccessPage.tsx"],
+      "solution": "Add mock success state for visual testing environment"
+    },
+    {
+      "id": "FIX-005",
+      "priority": "P1",
+      "title": "Fix browser-native validation tooltips",
+      "description": "Add novalidate to forms and implement custom validation",
+      "files": ["frontend/src/pages/SignupPage.tsx", "frontend/src/pages/LoginPage.tsx"],
+      "solution": "Add novalidate attribute to forms"
+    },
+    {
+      "id": "FIX-006",
+      "priority": "P2",
+      "title": "Fix test ID mismatch for algebra tab",
+      "description": "Update test to look for correct data-testid",
+      "files": ["frontend/automated-tests/visual/state-registry.ts"],
+      "solution": "Change midterm-tab-algebra to midterm-tab-algebraic-manipulation"
+    },
+    {
+      "id": "FIX-007",
+      "priority": "P2",
+      "title": "Remove duplicate account maintenance section",
+      "description": "Remove redundant delete account UI from profile settings",
+      "files": ["frontend/src/pages/ProfilePage.tsx"],
+      "solution": "Remove one of the duplicate delete account sections"
+    }
+  ]
+}

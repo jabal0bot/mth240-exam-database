@@ -76,7 +76,7 @@ const fixMalformedLatex = (text: string): string => {
   // ============================================
 
   // Fix 4.1: Handle concatenated text-math
-  fixed = fixed.replace(/(dx|dy|du|dt|d\\theta)\s*[—\-]\s*(Use|Direct|Apply|Try)/g, '$1` — $2');
+  fixed = fixed.replace(/(dx|dy|du|dt|d\\theta)\s*[—-]\s*(Use|Direct|Apply|Try)/g, '$1` — $2');
 
   // Fix 4.2: Fix "dxUse" -> "dx Use"
   fixed = fixed.replace(/\b(dx|dy|du|dt|d\\theta)([A-Z])/g, '$1 $2');
@@ -85,8 +85,8 @@ const fixMalformedLatex = (text: string): string => {
   fixed = fixed.replace(/\s*—\s*/g, ' — ');
 
   // Fix 4.4: Fix concatenated words
-  fixed = fixed.replace(/Useu\-?sub/gi, 'Use u-sub');
-  fixed = fixed.replace(/u\-?substitution/gi, 'u-substitution');
+  fixed = fixed.replace(/Useu-?sub/gi, 'Use u-sub');
+  fixed = fixed.replace(/u-?substitution/gi, 'u-substitution');
 
   // Fix 4.5: Fix "letu" -> "let u", "forx" -> "for x"
   fixed = fixed.replace(/\blet([a-z])\b/gi, 'let $1');

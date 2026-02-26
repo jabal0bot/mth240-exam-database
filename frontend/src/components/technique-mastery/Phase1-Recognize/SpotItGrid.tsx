@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Check, X } from 'lucide-react';
-import LatexRenderer from '../../../components/LatexRenderer';
+import WorkbenchTextBlock from '../../pattern-workbench/WorkbenchTextBlock';
 
 interface SpotItem {
   id: string;
@@ -117,9 +117,9 @@ export default function SpotItGrid({ items, techniqueName, onComplete }: SpotItG
               className={`${cardClassName} h-56 w-full max-w-full basis-full sm:h-48 sm:max-w-[320px] sm:basis-[calc(50%-0.75rem)] lg:basis-[calc(33.333%-0.75rem)]`}
             >
               <div className="relative z-10 flex h-full w-full min-h-[44px] items-center justify-center overflow-hidden px-4 text-center">
-                <LatexRenderer
-                  tex={item.latex}
-                  className="text-lg leading-relaxed text-ink-black sm:text-lg"
+                <WorkbenchTextBlock
+                  text={item.latex}
+                  className="text-lg leading-relaxed text-ink-black sm:text-lg text-center"
                 />
               </div>
 

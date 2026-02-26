@@ -29,7 +29,7 @@ export default function AlgorithmStepper({
           className="absolute top-1/2 left-0 h-0.5 bg-blueprint-navy -translate-y-1/2 z-0"
           initial={{ width: 0 }}
           animate={{
-            width: `${((currentStep - 1) / (steps.length - 1)) * 100}%`,
+            width: steps.length > 1 ? `${((currentStep - 1) / (steps.length - 1)) * 100}%` : '0%',
           }}
           transition={{ duration: 0.5, ease: [0.4, 0, 0.2, 1] }}
         />

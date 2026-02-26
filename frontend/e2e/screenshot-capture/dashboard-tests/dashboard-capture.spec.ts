@@ -6,8 +6,6 @@ import { ScreenshotHelper, waitForAnimations } from '../utils/screenshot-helper'
  * Captures: dashboard empty, dashboard with courses, profile, upgrade, success, transaction history
  */
 
-const BASE_URL = 'http://localhost:5173';
-
 // Helper to clear localStorage for empty state
 const clearStudyData = async (page: Page) => {
   await page.evaluate(() => {
@@ -48,30 +46,21 @@ const setupStudyData = async (page: Page) => {
   });
 };
 
-// Auth helper
-const login = async (page: Page) => {
-  await page.goto(`${BASE_URL}/login`);
-  await page.fill('input[type="email"]', 'test@example.com');
-  await page.fill('input[type="password"]', 'test123');
-  await page.click('button[type="submit"]');
-  await page.waitForURL(`${BASE_URL}/dashboard`, { timeout: 15000 });
-};
-
 test.describe('Dashboard Screenshots', () => {
   const helper = new ScreenshotHelper('02-dashboard-profile');
 
   test('01-dashboard-empty state', async ({ page, isMobile }) => {
-    await login(page);
+    await page.goto('/dashboard');
     await clearStudyData(page);
-    await page.goto(`${BASE_URL}/dashboard`);
+    await page.reload();
     await waitForAnimations(page, 1500);
     await helper.capture(page, '01-dashboard-empty', isMobile);
   });
 
   test('02-dashboard-with-courses', async ({ page, isMobile }) => {
-    await login(page);
+    await page.goto('/dashboard');
     await setupStudyData(page);
-    await page.goto(`${BASE_URL}/dashboard`);
+    await page.reload();
     await waitForAnimations(page, 1500);
     await helper.capture(page, '02-dashboard-with-courses', isMobile);
   });
@@ -81,15 +70,13 @@ test.describe('Profile Screenshots', () => {
   const helper = new ScreenshotHelper('02-dashboard-profile');
 
   test('03-profile-overview', async ({ page, isMobile }) => {
-    await login(page);
-    await page.goto(`${BASE_URL}/profile`);
+    await page.goto('/profile');
     await waitForAnimations(page, 1500);
     await helper.capture(page, '03-profile-overview', isMobile);
   });
 
   test('04-profile-settings', async ({ page, isMobile }) => {
-    await login(page);
-    await page.goto(`${BASE_URL}/profile`);
+    await page.goto('/profile');
     await waitForAnimations(page, 1000);
 
     // Scroll to bottom for settings
@@ -106,21 +93,19 @@ test.describe('Upgrade & Payment Screenshots', () => {
   const helper = new ScreenshotHelper('02-dashboard-profile');
 
   test('05-upgrade-page', async ({ page, isMobile }) => {
-    await login(page);
-    await page.goto(`${BASE_URL}/upgrade`);
+    await page.goto('/upgrade');
     await waitForAnimations(page, 1500);
     await helper.capture(page, '05-upgrade-page', isMobile);
   });
 
   test('06-success-page', async ({ page, isMobile }) => {
-    await page.goto(`${BASE_URL}/success?session_id=mock_session_123`);
+    await page.goto('/success?session_id=mock_session_123');
     await waitForAnimations(page, 1500);
     await helper.capture(page, '06-success-page', isMobile);
   });
 
   test('07-transaction-history', async ({ page, isMobile }) => {
-    await login(page);
-    await page.goto(`${BASE_URL}/profile`);
+    await page.goto('/profile');
     await waitForAnimations(page, 1000);
 
     // Scroll to middle for transaction history
@@ -135,18 +120,17 @@ test.describe('Additional Dashboard States', () => {
   const helper = new ScreenshotHelper('02-dashboard-profile');
 
   test('08-dashboard-credit-low', async ({ page, isMobile }) => {
-    await login(page);
+    await page.goto('/dashboard');
     await page.evaluate(() => {
       localStorage.setItem('arkived:low-credit-warning', 'true');
     });
-    await page.goto(`${BASE_URL}/dashboard`);
+    await page.reload();
     await waitForAnimations(page, 1500);
     await helper.capture(page, '08-dashboard-credit-low', isMobile);
   });
 
   test('09-dashboard-locked-course', async ({ page, isMobile }) => {
-    await login(page);
-    await page.goto(`${BASE_URL}/dashboard`);
+    await page.goto('/dashboard');
     await waitForAnimations(page, 1000);
 
     // Click on a locked course tab

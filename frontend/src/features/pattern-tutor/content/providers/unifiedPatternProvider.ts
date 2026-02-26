@@ -8,6 +8,7 @@ import legacyPatternsJson from '../../../../data/patterns.json';
 import dbPrimaryJson from '../db/patterns.primary.json';
 import dbBatch2Json from '../db/patterns.batch2.json';
 import { getDuahTutorDataset } from './duahProvider';
+import { canonicalizeTechniqueTags } from '../../../../lib/techniqueAliases';
 
 export type PatternSourceMeta = {
   from_db_patterns: boolean;
@@ -113,7 +114,7 @@ function asPattern(input: Pattern): Pattern {
   return {
     ...input,
     exam_references: uniqueStrings(input.exam_references),
-    related_techniques: uniqueStrings(input.related_techniques),
+    related_techniques: uniqueStrings(canonicalizeTechniqueTags(input.related_techniques)),
     workbench: input.workbench,
     variant_drills: input.variant_drills ?? [],
   };

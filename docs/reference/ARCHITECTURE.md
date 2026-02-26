@@ -4,21 +4,47 @@ description: "Technical architecture, tech stack, and component relationships fo
 category: reference
 status: current
 created: 2026-02-10
-updated: 2026-02-10
-version: "1.2"
+updated: 2026-02-24
+version: "1.3"
 ---
 
 # System Architecture
 
-> **Last Updated:** February 9, 2026
-> **Version:** 1.2
+> **Last Updated:** February 24, 2026
+> **Version:** 1.3
 > **Status:** Current Implementation
+> **Last Verified:** February 24, 2026
 
 ---
 
 ## Overview
 
 Arkived is built on a serverless architecture using Cloudflare's edge platform. The system consists of a React SPA frontend and a Cloudflare Worker backend with D1 SQLite database, all deployed globally at the edge.
+
+---
+
+## Agent Context
+
+**For AI Agents Working in This Codebase:**
+
+This document describes the system architecture for Arkived. Key locations:
+
+- **Frontend:** `frontend/src/` - React 19 SPA
+  - Components: `frontend/src/components/` (17 subdirectories)
+  - Pages: `frontend/src/pages/` (including course/ and admin/)
+  - Routes: Defined in `frontend/src/App.tsx`
+- **Backend:** `worker/src/` - Cloudflare Worker with Hono
+  - Modular routes in `worker/src/routes/` (9 files)
+  - Main router: `worker/src/index.ts`
+- **Database:** Cloudflare D1 SQLite
+  - Schema: `worker/src/db/schema.sql`
+  - Runtime validation: `worker/src/db/runtimeSchema.ts`
+- **Shared:** Data files in `frontend/src/data/` (techniques, patterns)
+
+**Key Architecture Patterns:**
+- Modular route architecture (migrated from monolithic)
+- Component-based frontend organization
+- Edge deployment on Cloudflare
 
 ---
 
@@ -51,6 +77,18 @@ Arkived is built on a serverless architecture using Cloudflare's edge platform. 
 │                              ▼                               │
 │  ┌────────────────────────────────────────────────────────┐ │
 │  │           Cloudflare Worker (Hono Framework)           │ │
+│  │  ┌─────────────────────────────────────────────────┐   │ │
+│  │  │  Modular Route Files (9 specialized modules)    │   │ │
+│  │  │  - authUserRoutes.ts                            │   │ │
+│  │  │  - courseAnalysisRoutes.ts                      │   │ │
+│  │  │  - midtermRoutes.ts                             │   │ │
+│  │  │  - stripeRoutes.ts                              │   │ │
+│  │  │  - adminSeedAnalyticsRoutes.ts                  │   │ │
+│  │  │  - adminManagement.ts                           │   │ │
+│  │  │  - publicCatalogRoutes.ts                       │   │ │
+│  │  │  - dashboard.ts                                 │   │ │
+│  │  │  - publicMiscRoutes.ts                          │   │ │
+│  │  └─────────────────────────────────────────────────┘   │ │
 │  │  - API endpoints (REST)                                │ │
 │  │  - Authentication middleware                           │ │
 │  │  - Credit deduction logic                              │ │
@@ -120,14 +158,15 @@ Arkived is built on a serverless architecture using Cloudflare's edge platform. 
 - Recharts 2.15.4 - Data visualization
 - DecisionTree component for technique selection
 
-**Animations: GSAP**
+**Animations: GSAP + Framer Motion**
 - GSAP 3.14.2 - Scroll-triggered animations
+- Framer Motion 12.34.0 - Component animations
 - Timeline-based sequences
 - Smooth transitions
 - Performance-optimized
 
-**UI Components: Radix UI**
-- Accessible primitives
+**UI Components: 54 shadcn/ui primitives**
+- Accessible primitives via Radix UI
 - Unstyled components
 - Keyboard navigation
 - ARIA attributes
@@ -139,13 +178,13 @@ Arkived is built on a serverless architecture using Cloudflare's edge platform. 
 - sessionStorage for temporary data
 
 **Technique Mastery System:**
-- 26 technique JSON files in `frontend/src/data/techniques/`
+- 29 technique JSON files in `frontend/src/data/techniques/`
 - Central loader with caching (`index.ts`)
 - TechniqueMastery page (1123 lines)
 - Progress tracking via localStorage
 - Mastery level calculation (not-started → learning → practicing → mastered)
 
-**Topic Analysis Data (NEW):**
+**Topic Analysis Data:**
 - 7 JSON files in `topic analysis data/`
 - Pattern recognition content
 - Curated examples and efficiency tricks
@@ -589,16 +628,35 @@ frontend/src/
 │   ├── LandingPage.tsx      # Public homepage
 │   ├── LoginPage.tsx        # Authentication
 │   ├── SignupPage.tsx       # Registration
+│   ├── ForgotPasswordPage.tsx  # Password reset request (new)
+│   ├── ResetPasswordPage.tsx   # Password reset completion (new)
+│   ├── TermsPage.tsx           # Terms of service (new)
+│   ├── PrivacyPage.tsx         # Privacy policy (new)
 │   ├── DashboardPage.tsx    # User dashboard
 │   ├── UpgradePage.tsx      # Pricing/paywall
+│   ├── SuccessPage.tsx      # Payment confirmation
 │   ├── ProfilePage.tsx      # User settings
-│   └── course/              # Course-specific pages
-│       ├── CourseHome.tsx
-│       ├── CourseAnalysis.tsx
-│       ├── CoursePractice.tsx
-│       ├── CourseArchive.tsx
-│       ├── CourseMidterm.tsx
-│       └── QuestionPage.tsx
+│   ├── course/              # Course-specific pages
+│   │   ├── CourseHome.tsx
+│   │   ├── CourseAnalysis.tsx
+│   │   ├── CourseAnalysisChapter.tsx
+│   │   ├── TopicAnalysisDetail.tsx
+│   │   ├── CourseArchive.tsx
+│   │   ├── CourseMidterm.tsx
+│   │   ├── CourseMidtermReview.tsx    # (new)
+│   │   ├── CourseMockMidtermStudio.tsx # (new)
+│   │   ├── CourseReviewWorkspace.tsx   # (new)
+│   │   ├── PastExams.tsx               # (new)
+│   │   ├── PatternWorkbench.tsx
+│   │   ├── TechniqueMastery.tsx
+│   │   └── QuestionPage.tsx
+│   └── admin/               # Admin pages (new)
+│       ├── AdminDashboard.tsx
+│       ├── UserManagement.tsx
+│       ├── ContactFormManagement.tsx
+│       ├── PlatformAnalytics.tsx
+│       ├── ContentManagement.tsx
+│       └── SystemHealth.tsx
 │
 ├── components/              # Reusable components
 │   ├── Navbar.tsx          # Global navigation
@@ -610,6 +668,7 @@ frontend/src/
 │   │   ├── ChapterCard.tsx
 │   │   ├── SectionTabs.tsx
 │   │   └── TopicAnalysisDisplay.tsx
+│   ├── archive/            # Question browser (13 files)
 │   ├── codex/              # Pattern Workbench - Master Craftsman's Codex
 │   │   ├── BlueprintSheet.tsx      # 3D unfold animation
 │   │   ├── HeatRevealText.tsx      # Click-to-reveal recognition
@@ -627,11 +686,20 @@ frontend/src/
 │   │   ├── IBPType2.tsx
 │   │   ├── IBPType3.tsx
 │   │   └── IBPFinder.tsx
-│   └── ui/                 # Radix UI wrappers
+│   ├── MidtermReview/      # Midterm review system (21 components, 17,000+ lines)
+│   ├── technique-mastery/  # 4-phase technique learning (28 files)
+│   ├── TopicBriefing/      # Topic analysis (10 files)
+│   ├── pattern-workbench/  # Pattern exploration (6 files)
+│   ├── IBP/                # Integration by Parts (9 files)
+│   ├── profile/            # Profile management (18 files)
+│   ├── codex/              # Pattern Workbench UI (9 files)
+│   ├── animations/         # Reusable animations (5 files)
+│   ├── access/             # Feature gating (1 file)
+│   └── ui/                 # 54 shadcn/ui primitives
 │       ├── button.tsx
 │       ├── card.tsx
 │       ├── dialog.tsx
-│       └── ... (50+ components)
+│       └── ... (50+ more components)
 │
 ├── contexts/               # Global state
 │   └── AuthContext.tsx    # Authentication state
@@ -647,40 +715,94 @@ frontend/src/
 │
 └── data/                 # Static data
     ├── midtermPresets.ts
-    └── techniqueMetadata.ts
+    ├── techniqueMetadata.ts
+    └── techniques/       # 29 technique JSON files
 ```
+
+### Component Organization
+
+The frontend components are organized into feature directories:
+
+**Core Components:**
+- `components/ui/` - 54 shadcn/ui primitives
+- `components/analysis/` - Analysis display components
+- `components/archive/` - Question browser (13 files)
+
+**Feature Modules:**
+- `components/MidtermReview/` - Midterm review system (21 components, 17,000+ lines)
+- `components/technique-mastery/` - 4-phase technique learning (28 files)
+- `components/TopicBriefing/` - Topic analysis (10 files)
+- `components/pattern-workbench/` - Pattern exploration (6 files)
+- `components/IBP/` - Integration by Parts (9 files)
+- `components/profile/` - Profile management (18 files)
+- `components/codex/` - Pattern Workbench UI (9 files)
+- `components/animations/` - Reusable animations (5 files)
+- `components/access/` - Feature gating (1 file)
+- `components/auth/` - Auth layout (1 file)
+
+### Pages
+
+**Public Pages:**
+- LandingPage
+- LoginPage
+- SignupPage
+- ForgotPasswordPage (new)
+- ResetPasswordPage (new)
+- TermsPage (new)
+- PrivacyPage (new)
+
+**Protected Pages:**
+- DashboardPage
+- ProfilePage
+- UpgradePage
+- SuccessPage
+
+**Course Pages:** (nested under /course/:slug)
+- CourseHome
+- CourseArchive
+- CourseAnalysis
+- CourseAnalysisChapter
+- TopicAnalysisDetail
+- PatternWorkbench
+- TechniqueMastery
+- CourseMidterm
+- CourseMidtermReview (new)
+- CourseMockMidtermStudio (new)
+- CourseReviewWorkspace (new)
+- PastExams (new)
+- QuestionPage
+
+**Admin Pages:** (nested under /admin)
+- AdminDashboard (new)
+- UserManagement (new)
+- ContactFormManagement (new)
+- PlatformAnalytics (new)
+- ContentManagement (new)
+- SystemHealth (new)
 
 ---
 
 ### Backend Architecture
 
-**Single-File Monolith** (`worker/src/index.ts` - 819 lines)
+The backend uses a modular route architecture with 9 specialized route files:
 
-```typescript
-// Middleware
-app.use('*', logger());
-app.use('*', cors());
+| Route File | Lines | Purpose |
+|------------|-------|---------|
+| authUserRoutes.ts | ~35,000 | Authentication, user management, credits, referrals |
+| courseAnalysisRoutes.ts | ~34,000 | Course analysis, topics, techniques, questions |
+| midtermRoutes.ts | ~23,000 | Midterm generation, sessions, progress tracking |
+| stripeRoutes.ts | ~20,000 | Payment processing, subscriptions |
+| adminSeedAnalyticsRoutes.ts | ~23,000 | Admin analytics, seeding, system health |
+| adminManagement.ts | ~16,000 | Admin user management, content moderation |
+| publicCatalogRoutes.ts | ~8,000 | Public course/topic catalog |
+| dashboard.ts | ~7,000 | Dashboard data and statistics |
+| publicMiscRoutes.ts | ~5,000 | Health checks, stats, contact forms |
 
-// Public routes
-app.get('/api/health', ...);
-app.get('/api/stats', ...);
-app.get('/api/topics', ...);
-
-// Auth routes
-app.post('/api/auth/register', ...);
-app.post('/api/auth/login', ...);
-app.get('/api/auth/me', requireAuth, ...);
-
-// Protected routes
-app.get('/api/courses/:id/analysis', requireAuth, ...);
-app.post('/api/questions/practice', requireAuth, ...);
-app.post('/api/midterm/generate', requireAuth, ...);
-
-// Static file serving (SPA fallback)
-app.get('*', async (c) => {
-  return c.env.ASSETS.fetch(c.req.raw);
-});
-```
+**Main Router:** `worker/src/index.ts` (348 lines)
+- Middleware registration
+- CORS configuration
+- Route mounting
+- Error handling
 
 **Middleware Stack:**
 1. Logger - Request logging
@@ -688,6 +810,28 @@ app.get('*', async (c) => {
 3. PoweredBy - X-Powered-By header
 4. requireAuth - Session validation
 5. ensureMonthlyCredits - Credit reset check
+
+---
+
+## Feature Modules
+
+### Technique Mastery System
+- 29 technique JSON files in `frontend/src/data/techniques/`
+- 4-phase learning: Recognize → Understand → Master → Certified
+- Progress tracking in `user_technique_mastery` table
+- Client-side state with localStorage backup
+
+### Pattern Workbench (Master Craftsman's Codex)
+- 4-phase journey: Recognition → Strategy → Practice → Mastery
+- Heat-reveal interactions for pattern recognition
+- Animated folding blueprint panels
+- Wax seal ceremony for completion
+
+### Midterm System
+- Question selection algorithms (5 presets)
+- Session persistence with auto-save
+- Progress tracking and review
+- Multiple midterm types: Quick, Standard, Deep, Custom
 
 ---
 
@@ -1012,7 +1156,7 @@ try {
 ## Future Architecture Improvements
 
 ### Short-Term
-1. Organize backend into separate route files
+1. ~~Organize backend into separate route files~~ ✅ COMPLETED
 2. Add request validation middleware
 3. Implement rate limiting
 4. Add caching layer (KV store)

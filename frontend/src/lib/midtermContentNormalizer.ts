@@ -37,7 +37,7 @@ function countUnescapedDollars(input: string): number {
 }
 
 function looksLikeMath(value: string): boolean {
-  return /\\[A-Za-z]+|\^|_|\{|\}|\int|\frac|\sqrt|\lim|\sum|\prod/.test(value);
+  return /\\[A-Za-z]+|\^|_|\{|\}|\\int|\\frac|\\sqrt|\\lim|\\sum|\\prod/.test(value);
 }
 
 function unwrapSingleMathDelimiter(value: string): string {

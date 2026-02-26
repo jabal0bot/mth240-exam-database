@@ -35,7 +35,7 @@
       {
         "stepNumber": 1,
         "instruction": "Identify the form and substitute: $a^2-x^2 \\to x = a\\sin\\theta$; $a^2+x^2 \\to x = a\\tan\\theta$; $x^2-a^2 \\to x = a\\sec\\theta$. Write $dx$ immediately.",
-        "pitfall": "Mixing up the cases (e.g., using $\\tan$ for $a^2-x^2$). Fix: remember **SOS** — **S**ine for **S**ubtraction ($a^2 - x^2$), **T**an for **a**ddition ($a^2 + x^2$), **S**ec for $x^2 - a^2$.",
+        "pitfall": "Mixing up the cases (e.g., using $\\tan$ for $a^2-x^2$). Fix: remember SOS — Sine for Subtraction ($a^2 - x^2$), Tan for addition ($a^2 + x^2$), Sec for $x^2 - a^2$.",
         "check": "Does the identity eliminate the radical? $a^2 - a^2\\sin^2\\theta = a^2\\cos^2\\theta$ ✓"
       },
       {

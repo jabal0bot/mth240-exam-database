@@ -36,7 +36,7 @@ interface NormalizedTopic {
   difficulty: number;
 }
 
-const DEFAULT_INPUT_PATH = '/Users/muadhsambul/exam-prep-platform/Exam database/mock_midterm_ece_questions_premium.json';
+const DEFAULT_INPUT_PATH = '/Users/muadhsambul/exam-prep-platform/frontend/src/data/mock_midterm_ece_questions_premium.json';
 const MOCK_EXAM_ID = '2026_winter_mock_midterm_ece';
 const MOCK_EXAM_TYPE = 'Mock Midterm';
 const MOCK_EXAM_YEAR = 2026;

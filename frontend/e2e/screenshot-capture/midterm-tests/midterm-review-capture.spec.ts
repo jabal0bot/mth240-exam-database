@@ -1,8 +1,5 @@
-import { test, expect, type Page } from '@playwright/test';
-import { ScreenshotHelper, waitForAnimations, AuthHelper } from '../utils/screenshot-helper';
-
-const TEST_EMAIL = 'test@example.com';
-const TEST_PASSWORD = 'test123';
+import { test } from '@playwright/test';
+import { ScreenshotHelper, waitForAnimations } from '../utils/screenshot-helper';
 
 // =============================================================================
 // MIDTERM REVIEW SCREENSHOT CAPTURE
@@ -11,8 +8,6 @@ const TEST_PASSWORD = 'test123';
 
 test.describe('Midterm Review - Overview Tab', () => {
   const helper = new ScreenshotHelper('04-midterm-review');
-  const auth = new AuthHelper();
-
   test.beforeAll(async () => {
     // Ensure directories exist before all tests
     const fs = await import('fs');
@@ -24,9 +19,6 @@ test.describe('Midterm Review - Overview Tab', () => {
     });
   });
 
-  test.beforeEach(async ({ page }) => {
-    await auth.login(page, TEST_EMAIL, TEST_PASSWORD);
-  });
 
   test('01-overview-initial', async ({ page, isMobile }) => {
     await page.goto('/course/calc2/midterm-review');
@@ -129,11 +121,7 @@ test.describe('Midterm Review - Overview Tab', () => {
 
 test.describe('Midterm Review - Quiz Section', () => {
   const helper = new ScreenshotHelper('04-midterm-review');
-  const auth = new AuthHelper();
 
-  test.beforeEach(async ({ page }) => {
-    await auth.login(page, TEST_EMAIL, TEST_PASSWORD);
-  });
 
   test('10-quiz-section-overview', async ({ page, isMobile }) => {
     await page.goto('/course/calc2/midterm-review');
@@ -233,11 +221,7 @@ test.describe('Midterm Review - Quiz Section', () => {
 
 test.describe('Midterm Review - Worked Examples Tab', () => {
   const helper = new ScreenshotHelper('04-midterm-review');
-  const auth = new AuthHelper();
 
-  test.beforeEach(async ({ page }) => {
-    await auth.login(page, TEST_EMAIL, TEST_PASSWORD);
-  });
 
   test('16-worked-examples-tab', async ({ page, isMobile }) => {
     await page.goto('/course/calc2/midterm-review?tab=worked');
@@ -327,11 +311,7 @@ test.describe('Midterm Review - Worked Examples Tab', () => {
 
 test.describe('Midterm Review - Mobile Specific', () => {
   const helper = new ScreenshotHelper('04-midterm-review');
-  const auth = new AuthHelper();
 
-  test.beforeEach(async ({ page }) => {
-    await auth.login(page, TEST_EMAIL, TEST_PASSWORD);
-  });
 
   test('23-mobile-sidebar-collapsed', async ({ page, isMobile }) => {
     if (!isMobile) test.skip();
@@ -384,11 +364,7 @@ test.describe('Midterm Review - Mobile Specific', () => {
 
 test.describe('Midterm Review - Tab Navigation', () => {
   const helper = new ScreenshotHelper('04-midterm-review');
-  const auth = new AuthHelper();
 
-  test.beforeEach(async ({ page }) => {
-    await auth.login(page, TEST_EMAIL, TEST_PASSWORD);
-  });
 
   test('27-algebraic-manipulation-tab', async ({ page, isMobile }) => {
     await page.goto('/course/calc2/midterm-review?tab=algebra');
@@ -412,11 +388,7 @@ test.describe('Midterm Review - Tab Navigation', () => {
 
 test.describe('Midterm Review - Progress States', () => {
   const helper = new ScreenshotHelper('04-midterm-review');
-  const auth = new AuthHelper();
 
-  test.beforeEach(async ({ page }) => {
-    await auth.login(page, TEST_EMAIL, TEST_PASSWORD);
-  });
 
   test('30-progress-stats-display', async ({ page, isMobile }) => {
     await page.goto('/course/calc2/midterm-review');

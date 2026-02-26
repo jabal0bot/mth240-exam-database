@@ -81,6 +81,23 @@ describe('LatexRenderer auto wrapping', () => {
       expect(container.textContent).toContain('$10.50');
     });
 
+    it('keeps price-like fragments as text and does not attempt math rendering', () => {
+      const { container } = render(
+        <LatexRenderer tex={'The cost is $5 and the upgrade is $10.50'} />
+      );
+      expect(container.textContent).toContain('$5');
+      expect(container.textContent).toContain('$10.50');
+      expect(container.querySelector('.katex')).toBeNull();
+    });
+
+    it('strips dangling delimiters from malformed prose instead of leaking raw $', () => {
+      const { container } = render(
+        <LatexRenderer tex={'Malformed solution note: use $u-sub carefully'} />
+      );
+      expect(container.textContent).toContain('Malformed solution note');
+      expect(container.textContent).not.toContain('$');
+    });
+
     it.skip('handles nested LaTeX commands in plain text (complex auto-wrap)', () => {
       // This tests advanced auto-wrapping of nested commands without explicit $ delimiters
       // Currently requires explicit math mode: $\sqrt{\frac{x}{y}}$

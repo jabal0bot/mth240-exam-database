@@ -1,974 +1,852 @@
 {
   "activitiesQuiz": {
     "quiz": {
-      "title": "Mock Midterm — ECE (Designed by ECE, Approved by Professor): Multiple Choice Review",
+      "title": "MTH240 Lecture 11 Midterm Review — Multiple Choice Quiz (Activities 1–10)",
       "instructions": [
         "Each question is multiple choice (A–D).",
-        "All math is written in KaTeX-safe LaTeX.",
-        "These questions are derived from the ECE-approved Mock Midterm. Distractors represent common mistakes."
+        "Each incorrect option is a realistic result of a common mistake.",
+        "All math is written in KaTeX-safe LaTeX."
       ],
       "questions": [
         {
-          "id": "mock-q-01",
+          "id": "q-activity-1",
           "activity": 1,
-          "questionType": "Mock Midterm ECE",
-          "techniqueIds": [
-            "u_substitution",
-            "trig_identity_double_angle"
-          ],
-          "patternIds": [],
-          "prompt": "Evaluate the expression from Mock Midterm ECE (Q1).",
-          "promptLatex": "\\displaystyle \\int \\sin(x)\\cos(x)\\,dx",
+          "questionType": "Improper Integral + FTC Failure",
+          "prompt": "James applied the Fundamental Theorem of Calculus to evaluate the integral. Which statement is correct?",
+          "promptLatex": "\\int_{1}^{6} \\frac{1}{x-4} \\, dx",
           "options": [
             {
               "label": "A",
-              "latex": "$\\displaystyle \\frac{\\sin^2 x}{2}+C$",
-              "distractorReason": null
+              "latex": "\\ln\\left|\\frac{2}{3}\\right|",
+              "distractorReason": "FTC used directly as if the integrand were continuous on \\([1,6]\\)."
             },
             {
               "label": "B",
-              "latex": "$\\displaystyle \\frac{\\sin^2 x}{2}$",
-              "distractorReason": "Missing a constant factor (common after substitution/IBP)."
+              "latex": "\\ln\\left|\\frac{3}{2}\\right|",
+              "distractorReason": "Same FTC mistake, with the log subtraction reversed."
             },
             {
               "label": "C",
-              "latex": "$\\displaystyle \\frac{\\sin^2 x}{2}-C$",
-              "distractorReason": "Sign error from algebra or IBP subtraction."
+              "latex": "0",
+              "distractorReason": "Incorrect cancellation assumption across the discontinuity at \\(x=4\\)."
             },
             {
               "label": "D",
-              "latex": "0",
-              "distractorReason": "Incorrect cancellation / treating the integral as trivial."
+              "latex": "\\text{The integral diverges (does not exist).}",
+              "distractorReason": null
             }
           ],
-          "correctOption": "A",
+          "correctOption": "D",
           "solutionSteps": [
             {
               "step": 1,
-              "latex": "\\[\n\\int \\sin x\\cos x\\,dx = \\int u\\,du.\n\\]",
-              "explanation": "Because $\\sin(x)\\cos(x)$ is a product of sine and cosine, you have two clean options:\n\n- Use the identity $\\sin(x)\\cos(x)=\\tfrac12\\sin(2x)$, or\n- Use substitution with $u=\\sin x$ (since $du=\\cos x\\,dx$).\n\nWe’ll do substitution because it’s the fastest to justify.\n\n**Step 2: Substitute.**\n\nLet $u=\\sin x$. Then $du=\\cos x\\,dx$.\n\nSo:\n\\[\n\\int \\sin x\\cos x\\,dx = \\int u\\,du.\n\\]\n\n**Step 3: Integrate and back-substitute.**\n\n\\[\n\\int u\\,du = \\frac{u^2}{2}+C.\n\\]\n\nBack-substitute $u=\\sin x$:\n\\[\n\\boxed{\\int \\sin x\\cos x\\,dx=\\frac{\\sin^2 x}{2}+C.}\n\\]\n\n**Quick check (differentiate):**\n\\(\\frac{d}{dx}\\big(\\tfrac12\\sin^2 x\\big)=\\sin x\\cos x\\), correct.",
-              "keyConcept": "Substitution",
-              "watchOutFor": "Keep track of constants and signs."
+              "latex": "\\text{The integrand } \\frac{1}{x-4} \\text{ is undefined at } x=4 \\in [1,6].",
+              "explanation": "FTC requires continuity on the entire closed interval. That condition fails here.",
+              "keyConcept": "FTC continuity requirement",
+              "watchOutFor": "Blindly integrating without checking discontinuities"
+            },
+            {
+              "step": 2,
+              "latex": "\\int_{1}^{6} \\frac{1}{x-4} \\, dx = \\int_{1}^{4} \\frac{1}{x-4} \\, dx + \\int_{4}^{6} \\frac{1}{x-4} \\, dx",
+              "explanation": "Improper integrals with an interior discontinuity must be split at the discontinuity.",
+              "keyConcept": "Definition of improper integrals",
+              "watchOutFor": "Using one antiderivative evaluation across \\(x=4\\)"
+            },
+            {
+              "step": 3,
+              "latex": "\\int \\frac{1}{x-4}\\,dx = \\ln|x-4| + C",
+              "explanation": "This is the antiderivative on each side, but limits must be used near \\(x=4\\).",
+              "keyConcept": "Log antiderivative",
+              "watchOutFor": "Dropping absolute values"
+            },
+            {
+              "step": 4,
+              "latex": "\\lim_{t\\to 4^-}\\left(\\ln|t-4| - \\ln|1-4|\\right) = \\lim_{t\\to 4^-}\\ln|t-4| - \\ln 3 = -\\infty",
+              "explanation": "The left-side limit diverges, so the whole integral diverges.",
+              "keyConcept": "Divergence via limits",
+              "watchOutFor": "Thinking the right-side integral can ‘save’ the left-side divergence"
             }
           ],
-          "finalAnswerLatex": "$\\displaystyle \\frac{\\sin^2 x}{2}+C$"
+          "finalAnswerLatex": "\\text{The integral diverges.}"
         },
         {
-          "id": "mock-q-02",
+          "id": "q-activity-2",
           "activity": 2,
-          "questionType": "Mock Midterm ECE",
-          "techniqueIds": [
-            "integration_by_parts",
-            "constants_of_integration_equivalence"
-          ],
-          "patternIds": [],
-          "prompt": "Evaluate the expression from Mock Midterm ECE (QBonus 1).",
-          "promptLatex": "\\displaystyle \\int \\sin(x)\\cos(x)\\,dx",
+          "questionType": "Repeated Integration by Parts (Cycle)",
+          "prompt": "Evaluate the integral.",
+          "promptLatex": "\\int e^{x}\\cos\\left(3x+1\\right)\\,dx",
           "options": [
             {
               "label": "A",
-              "latex": "$\\displaystyle \\frac{\\sin^2 x}{2}+C$",
+              "latex": "\\frac{e^{x}}{10}\\left(\\cos\\left(3x+1\\right)+3\\sin\\left(3x+1\\right)\\right)+C",
               "distractorReason": null
             },
             {
               "label": "B",
-              "latex": "$\\displaystyle \\frac{\\sin^2 x}{2}$",
-              "distractorReason": "Missing a constant factor (common after substitution/IBP)."
+              "latex": "\\frac{e^{x}}{10}\\left(\\cos\\left(3x+1\\right)-3\\sin\\left(3x+1\\right)\\right)+C",
+              "distractorReason": "Sign mistake when differentiating \\(\\cos\\) or carrying the minus through IBP."
             },
             {
               "label": "C",
-              "latex": "$\\displaystyle \\frac{\\sin^2 x}{2}-C$",
-              "distractorReason": "Sign error from algebra or IBP subtraction."
+              "latex": "\\frac{e^{x}}{8}\\left(\\cos\\left(3x+1\\right)+3\\sin\\left(3x+1\\right)\\right)+C",
+              "distractorReason": "Arithmetic error solving for the repeating integral (wrong coefficient)."
             },
             {
               "label": "D",
-              "latex": "0",
-              "distractorReason": "Incorrect cancellation / treating the integral as trivial."
+              "latex": "e^{x}\\sin\\left(3x+1\\right)+C",
+              "distractorReason": "Treating it like a simple \\(u\\)-substitution instead of IBP."
             }
           ],
           "correctOption": "A",
           "solutionSteps": [
             {
               "step": 1,
-              "latex": "\\[\n\\int u\\,dv = uv-\\int v\\,du\n\\]",
-              "explanation": "**Step 1: Pick $u$ and $dv$.**\n\nChoose:\n- $u=\\sin x \\Rightarrow du=\\cos x\\,dx$\n- $dv=\\cos x\\,dx \\Rightarrow v=\\sin x$\n\n**Step 2: Apply IBP.**\n\n\\[\n\\int u\\,dv = uv-\\int v\\,du\n\\]\nSo:\n\\[\n\\int \\sin x\\cos x\\,dx = (\\sin x)(\\sin x) - \\int (\\sin x)(\\cos x)\\,dx.\n\\]\nThat is:\n\\[\nI = \\sin^2 x - I \\quad \\Rightarrow\\quad 2I=\\sin^2 x \\Rightarrow I=\\frac{\\sin^2 x}{2}+C.\n\\]\n\n**Why constants can look different:**\nDifferent methods can produce answers that differ by a constant. For example,\n\\[\n\\frac{\\sin^2 x}{2} = -\\frac{\\cos(2x)}{4}+\\frac14.\n\\]\nThose two antiderivatives differ only by $\\tfrac14$, which is absorbed into $C$.",
-              "keyConcept": "Integration by Parts",
-              "watchOutFor": "Keep track of constants and signs."
+              "latex": "I=\\int e^{x}\\cos\\left(3x+1\\right)\\,dx",
+              "explanation": "Name the integral so you can solve for it after the cycle appears.",
+              "keyConcept": "Cyclic IBP strategy",
+              "watchOutFor": "Not labeling the integral (makes the cycle harder to manage)"
+            },
+            {
+              "step": 2,
+              "latex": "u=\\cos\\left(3x+1\\right),\\; dv=e^{x}dx \\Rightarrow du=-3\\sin\\left(3x+1\\right)dx,\\; v=e^{x}",
+              "explanation": "Differentiate trig (it cycles), integrate exponential (stays exponential).",
+              "keyConcept": "IBP setup",
+              "watchOutFor": "Forgetting the factor \\(3\\) from the chain rule"
+            },
+            {
+              "step": 3,
+              "latex": "I=e^{x}\\cos\\left(3x+1\\right)+3\\int e^{x}\\sin\\left(3x+1\\right)\\,dx",
+              "explanation": "Apply \\(\\int u\\,dv=uv-\\int v\\,du\\). The minus combines with \\(du\\) giving a plus.",
+              "keyConcept": "IBP execution",
+              "watchOutFor": "Sign errors"
+            },
+            {
+              "step": 4,
+              "latex": "J=\\int e^{x}\\sin\\left(3x+1\\right)\\,dx",
+              "explanation": "Introduce a second integral to manage the second IBP cleanly.",
+              "keyConcept": "Managing repeated structure",
+              "watchOutFor": "Trying to do everything in one line"
+            },
+            {
+              "step": 5,
+              "latex": "u=\\sin\\left(3x+1\\right),\\; dv=e^{x}dx \\Rightarrow du=3\\cos\\left(3x+1\\right)dx,\\; v=e^{x}",
+              "explanation": "Second IBP will return to \\(I\\).",
+              "keyConcept": "Cycle recognition",
+              "watchOutFor": "Missing the chain factor again"
+            },
+            {
+              "step": 6,
+              "latex": "J=e^{x}\\sin\\left(3x+1\\right)-3\\int e^{x}\\cos\\left(3x+1\\right)\\,dx = e^{x}\\sin\\left(3x+1\\right)-3I",
+              "explanation": "Now substitute back into the earlier equation for \\(I\\).",
+              "keyConcept": "Closing the cycle",
+              "watchOutFor": "Not rewriting the returning integral as \\(I\\)"
+            },
+            {
+              "step": 7,
+              "latex": "I=e^{x}\\cos\\left(3x+1\\right)+3\\left(e^{x}\\sin\\left(3x+1\\right)-3I\\right)=e^{x}\\cos\\left(3x+1\\right)+3e^{x}\\sin\\left(3x+1\\right)-9I",
+              "explanation": "Distribute and collect like terms.",
+              "keyConcept": "Solving for the original integral",
+              "watchOutFor": "Distribution/algebra mistakes"
+            },
+            {
+              "step": 8,
+              "latex": "10I=e^{x}\\left(\\cos\\left(3x+1\\right)+3\\sin\\left(3x+1\\right)\\right) \\Rightarrow I=\\frac{e^{x}}{10}\\left(\\cos\\left(3x+1\\right)+3\\sin\\left(3x+1\\right)\\right)+C",
+              "explanation": "Isolate \\(I\\) to finish.",
+              "keyConcept": "Final isolation",
+              "watchOutFor": "Forgetting \\(+C\\)"
             }
           ],
-          "finalAnswerLatex": "$\\displaystyle \\frac{\\sin^2 x}{2}+C$"
+          "finalAnswerLatex": "\\frac{e^{x}}{10}\\left(\\cos\\left(3x+1\\right)+3\\sin\\left(3x+1\\right)\\right)+C"
         },
         {
-          "id": "mock-q-03",
+          "id": "q-activity-3",
           "activity": 3,
-          "questionType": "Mock Midterm ECE",
-          "techniqueIds": [
-            "tan_substitution",
-            "trig_identity_sin_cos_tan"
-          ],
-          "patternIds": [],
-          "prompt": "Evaluate the expression from Mock Midterm ECE (Q2).",
-          "promptLatex": "u=\\tan x",
+          "questionType": "Trig Integral (Odd Power Strategy)",
+          "prompt": "Evaluate the integral.",
+          "promptLatex": "\\int 3\\sin^{2}\\theta\\cos^{5}\\theta\\,d\\theta",
           "options": [
             {
               "label": "A",
-              "latex": "(a) $\\tfrac12\\arctan(2\\tan x)+C$;  (b) $\\tfrac{1}{2\\sqrt3}\\arctan\\big(\\tfrac{\\sqrt3}{2}\\tan x\\big)+C$",
+              "latex": "\\sin^{3}\\theta-\\frac{6}{5}\\sin^{5}\\theta+\\frac{3}{7}\\sin^{7}\\theta+C",
               "distractorReason": null
             },
             {
               "label": "B",
-              "latex": "(a) $\\tfrac12\\arctan(2\\tan x)$;  (b) $\\tfrac{1}{2\\sqrt3}\\arctan\\big(\\tfrac{\\sqrt3}{2}\\tan x\\big)$",
-              "distractorReason": "Missing a constant factor (common after substitution/IBP)."
+              "latex": "\\frac{1}{3}\\sin^{3}\\theta-\\frac{2}{5}\\sin^{5}\\theta+\\frac{1}{7}\\sin^{7}\\theta+C",
+              "distractorReason": "Forgetting the outer factor \\(3\\)."
             },
             {
               "label": "C",
-              "latex": "(a) $\\tfrac12\\arctan(2\\tan x)-C$;  (b) $\\tfrac{1}{2\\sqrt3}\\arctan\\big(\\tfrac{\\sqrt3}{2}\\tan x\\big)+C$",
-              "distractorReason": "Sign error from algebra or IBP subtraction."
+              "latex": "-\\cos^{6}\\theta+\\frac{6}{5}\\cos^{8}\\theta-\\frac{3}{7}\\cos^{10}\\theta+C",
+              "distractorReason": "Using \\(u=\\cos\\theta\\) incorrectly after saving the wrong factor."
             },
             {
               "label": "D",
-              "latex": "0",
-              "distractorReason": "Incorrect cancellation / treating the integral as trivial."
+              "latex": "\\sin^{2}\\theta\\cos^{5}\\theta+C",
+              "distractorReason": "Not integrating (treating it like an identity simplification only)."
             }
           ],
           "correctOption": "A",
           "solutionSteps": [
             {
               "step": 1,
-              "latex": "\\[\n\\sin^2 x=\\frac{u^2}{1+u^2},\\quad dx=\\frac{du}{1+u^2}.\n\\]",
-              "explanation": "**Step 1: Substitute $u=\\tan x$.**\n\nRecall:\n\\[\n\\sin^2 x=\\frac{u^2}{1+u^2},\\quad dx=\\frac{du}{1+u^2}.\n\\]\n\n**Step 2: Rewrite the denominator.**\n\n\\[\n1+3\\sin^2 x = 1+3\\cdot\\frac{u^2}{1+u^2} = \\frac{1+u^2+3u^2}{1+u^2}=\\frac{1+4u^2}{1+u^2}.\n\\]\n\n**Step 3: Simplify the integral.**\n\n\\[\n\\int \\frac{1}{1+3\\sin^2 x}\\,dx\n=\\int \\frac{1}{\\frac{1+4u^2}{1+u^2}}\\cdot \\frac{du}{1+u^2}\n=\\int \\frac{du}{1+4u^2}.\n\\]\n\n**Step 4: Integrate.**\n\n\\[\n\\int \\frac{du}{1+(2u)^2} = \\frac12\\arctan(2u)+C.\n\\]\nBack-substitute $u=\\tan x$:\n\\[\n\\boxed{\\int \\frac{1}{1+3\\sin^2 x}\\,dx = \\frac12\\arctan\\big(2\\tan x\\big)+C.}\n\\]\n\n---",
-              "keyConcept": "Substitution",
-              "watchOutFor": "Keep track of constants and signs."
+              "latex": "\\cos^{5}\\theta=\\cos^{4}\\theta\\cos\\theta",
+              "explanation": "Odd power of cosine means save one \\(\\cos\\theta\\) for \\(d(\\sin\\theta)\\).",
+              "keyConcept": "Odd–even trig strategy",
+              "watchOutFor": "Saving the wrong factor (slows the problem down)"
             },
             {
               "step": 2,
-              "latex": "\\[\n\\sin^2 x=\\frac{u^2}{1+u^2},\\quad \\cos^2 x=\\frac{1}{1+u^2},\\quad dx=\\frac{du}{1+u^2}.\n\\]",
-              "explanation": "**Step 1: Same substitution $u=\\tan x$.**\n\n\\[\n\\sin^2 x=\\frac{u^2}{1+u^2},\\quad \\cos^2 x=\\frac{1}{1+u^2},\\quad dx=\\frac{du}{1+u^2}.\n\\]\n\n**Step 2: Rewrite denominator.**\n\n\\[\n3\\sin^2 x+4\\cos^2 x\n=3\\frac{u^2}{1+u^2}+4\\frac{1}{1+u^2}\n=\\frac{3u^2+4}{1+u^2}.\n\\]\n\n**Step 3: Simplify integral.**\n\n\\[\n\\int \\frac{1}{3\\sin^2 x+4\\cos^2 x}\\,dx\n=\\int \\frac{1}{\\frac{3u^2+4}{1+u^2}}\\cdot\\frac{du}{1+u^2}\n=\\int \\frac{du}{3u^2+4}.\n\\]\n\n**Step 4: Integrate.**\n\nUse $\\int \\frac{du}{au^2+b}=\\frac{1}{\\sqrt{ab}}\\arctan\\big(u\\sqrt{a/b}\\big)+C$ for $a,b>0$.\nHere $a=3,\\,b=4$ so $\\sqrt{ab}=2\\sqrt3$ and $\\sqrt{a/b}=\\sqrt3/2$:\n\\[\n\\boxed{\\int \\frac{1}{3\\sin^2 x+4\\cos^2 x}\\,dx=\\frac{1}{2\\sqrt3}\\arctan\\Big(\\frac{\\sqrt3}{2}\\tan x\\Big)+C.}\n\\]\n\n**Quick check idea:** after you finish, differentiate using chain rule and $\\frac{d}{dx}(\\tan x)=\\sec^2 x$.",
-              "keyConcept": "Substitution",
-              "watchOutFor": "Keep track of constants and signs."
+              "latex": "\\cos^{4}\\theta=\\left(\\cos^{2}\\theta\\right)^{2}=\\left(1-\\sin^{2}\\theta\\right)^{2}",
+              "explanation": "Convert remaining cosine power using \\(\\sin^{2}\\theta+\\cos^{2}\\theta=1\\).",
+              "keyConcept": "Pythagorean identity",
+              "watchOutFor": "Expanding too early without substitution ready"
+            },
+            {
+              "step": 3,
+              "latex": "\\int 3\\sin^{2}\\theta\\left(1-\\sin^{2}\\theta\\right)^{2}\\cos\\theta\\,d\\theta",
+              "explanation": "Now the integrand is ready for \\(u\\)-substitution with \\(u=\\sin\\theta\\).",
+              "keyConcept": "Preparing for substitution",
+              "watchOutFor": "Missing the saved \\(\\cos\\theta\\)"
+            },
+            {
+              "step": 4,
+              "latex": "u=\\sin\\theta\\Rightarrow du=\\cos\\theta\\,d\\theta",
+              "explanation": "This substitution collapses the trig integral into a polynomial integral.",
+              "keyConcept": "u-substitution",
+              "watchOutFor": "Forgetting to change \\(d\\theta\\) to \\(du\\)"
+            },
+            {
+              "step": 5,
+              "latex": "3\\int u^{2}\\left(1-u^{2}\\right)^{2}du=3\\int \\left(u^{2}-2u^{4}+u^{6}\\right)du",
+              "explanation": "Expand to integrate term-by-term.",
+              "keyConcept": "Polynomial integration",
+              "watchOutFor": "Algebra expansion mistakes"
+            },
+            {
+              "step": 6,
+              "latex": "3\\left(\\frac{u^{3}}{3}-2\\cdot\\frac{u^{5}}{5}+\\frac{u^{7}}{7}\\right)+C=u^{3}-\\frac{6}{5}u^{5}+\\frac{3}{7}u^{7}+C",
+              "explanation": "Integrate each power and distribute the outer factor 3.",
+              "keyConcept": "Power rule + constants",
+              "watchOutFor": "Forgetting the factor 3 (most common here)"
+            },
+            {
+              "step": 7,
+              "latex": "\\sin^{3}\\theta-\\frac{6}{5}\\sin^{5}\\theta+\\frac{3}{7}\\sin^{7}\\theta+C",
+              "explanation": "Substitute \\(u=\\sin\\theta\\) back.",
+              "keyConcept": "Back-substitution",
+              "watchOutFor": "Leaving \\(u\\) in the final answer"
             }
           ],
-          "finalAnswerLatex": "(a) $\\tfrac12\\arctan(2\\tan x)+C$;  (b) $\\tfrac{1}{2\\sqrt3}\\arctan\\big(\\tfrac{\\sqrt3}{2}\\tan x\\big)+C$"
+          "finalAnswerLatex": "\\sin^{3}\\theta-\\frac{6}{5}\\sin^{5}\\theta+\\frac{3}{7}\\sin^{7}\\theta+C"
         },
         {
-          "id": "mock-q-04",
+          "id": "q-activity-4",
           "activity": 4,
-          "questionType": "Mock Midterm ECE",
-          "techniqueIds": [
-            "weierstrass_substitution"
-          ],
-          "patternIds": [],
-          "prompt": "Evaluate the expression from Mock Midterm ECE (Q3).",
-          "promptLatex": "u=\\tan\\left(\\frac{x}{2}\\right)",
+          "questionType": "Weierstrass Substitution (Rational trig integral)",
+          "prompt": "Evaluate the integral.",
+          "promptLatex": "\\int \\frac{1}{3+4\\cos x}\\,dx",
           "options": [
             {
               "label": "A",
-              "latex": "$\\displaystyle \\frac12\\ln\\left|\\tan\\left(\\frac{x}{2}\\right)\\right|-\\frac14\\tan^2\\left(\\frac{x}{2}\\right)+C$",
+              "latex": "\\frac{1}{\\sqrt{7}}\\ln\\left|\\frac{\\sqrt{7}+\\tan\\left(\\frac{x}{2}\\right)}{\\sqrt{7}-\\tan\\left(\\frac{x}{2}\\right)}\\right|+C",
               "distractorReason": null
             },
             {
               "label": "B",
-              "latex": "$\\displaystyle \\frac12\\ln\\left|\\tan\\left(\\frac{x}{2}\\right)\\right|-\\frac14\\tan^2\\left(\\frac{x}{2}\\right)$",
-              "distractorReason": "Missing a constant factor (common after substitution/IBP)."
+              "latex": "\\frac{2}{\\sqrt{7}}\\tan^{-1}\\left(\\frac{\\tan\\left(\\frac{x}{2}\\right)}{\\sqrt{7}}\\right)+C",
+              "distractorReason": "Using the arctan template \\(\\int \\frac{1}{a^{2}+t^{2}}dt\\) instead of the correct \\(\\int \\frac{1}{a^{2}-t^{2}}dt\\)."
             },
             {
               "label": "C",
-              "latex": "$\\displaystyle \\frac12\\ln\\left|\\tan\\left(\\frac{x}{2}\\right)\\right|+\\frac14\\tan^2\\left(\\frac{x}{2}\\right)-C$",
-              "distractorReason": "Sign error from algebra or IBP subtraction."
+              "latex": "\\frac{1}{\\sqrt{7}}\\ln\\left|\\frac{\\sqrt{7}-\\tan\\left(\\frac{x}{2}\\right)}{\\sqrt{7}+\\tan\\left(\\frac{x}{2}\\right)}\\right|+C",
+              "distractorReason": "Log ratio inverted (sign error)."
             },
             {
               "label": "D",
-              "latex": "0",
-              "distractorReason": "Incorrect cancellation / treating the integral as trivial."
+              "latex": "\\frac{1}{3+4\\cos x}+C",
+              "distractorReason": "Not integrating (treating it like an algebra simplification task)."
             }
           ],
           "correctOption": "A",
           "solutionSteps": [
             {
               "step": 1,
-              "latex": "\\[\n\\sin x=\\frac{2u}{1+u^2},\\quad\n\\cos x=\\frac{1-u^2}{1+u^2},\\quad\n\\tan x=\\frac{2u}{1-u^2},\\quad\ndx=\\frac{2}{1+u^2}\\,du.\n\\]",
-              "explanation": "Let $u=\\tan\\left(\\frac{x}{2}\\right)$. Then:\n\\[\n\\sin x=\\frac{2u}{1+u^2},\\quad\n\\cos x=\\frac{1-u^2}{1+u^2},\\quad\n\\tan x=\\frac{2u}{1-u^2},\\quad\ndx=\\frac{2}{1+u^2}\\,du.\n\\]\n\n**Step 2: Substitute into the integrand.**\n\nCompute $\\sin x+\\tan x$:\n\\[\n\\sin x+\\tan x = \\frac{2u}{1+u^2}+\\frac{2u}{1-u^2}\n=2u\\left(\\frac{1}{1+u^2}+\\frac{1}{1-u^2}\\right)\n=2u\\left(\\frac{(1-u^2)+(1+u^2)}{(1+u^2)(1-u^2)}\\right)\n=\\frac{4u}{1-u^4}.\n\\]\n\nSo:\n\\[\n\\frac{dx}{\\sin x+\\tan x}\n=\\frac{\\frac{2}{1+u^2}du}{\\frac{4u}{1-u^4}}\n=\\frac{2}{1+u^2}\\cdot\\frac{1-u^4}{4u}\\,du\n=\\frac{1-u^2}{2u}\\,du.\n\\]\n\n**Step 3: Integrate in $u$.**\n\n\\[\n\\int \\frac{1-u^2}{2u}\\,du\n=\\int \\left(\\frac{1}{2u}-\\frac{u}{2}\\right)du\n=\\frac12\\ln|u|-\\frac{u^2}{4}+C.\n\\]\n\n**Step 4: Back-substitute $u=\\tan(x/2)$.**\n\n\\[\n\\boxed{\\int \\frac{1}{\\sin x+\\tan x}\\,dx\n=\\frac12\\ln\\left|\\tan\\left(\\frac{x}{2}\\right)\\right|-\\frac14\\tan^2\\left(\\frac{x}{2}\\right)+C.}\n\\]\n\n**Quick check idea:** Differentiate the final expression using $\\frac{d}{dx}\\tan(x/2)=\\tfrac12\\sec^2(x/2)$ and simplify.",
-              "keyConcept": "Substitution",
-              "watchOutFor": "Keep track of constants and signs."
+              "latex": "t=\\tan\\left(\\frac{x}{2}\\right),\\quad \\cos x=\\frac{1-t^{2}}{1+t^{2}},\\quad dx=\\frac{2}{1+t^{2}}dt",
+              "explanation": "Weierstrass substitution converts rational trig expressions into rational functions in \\(t\\).",
+              "keyConcept": "Weierstrass substitution identities",
+              "watchOutFor": "Forgetting to convert \\(dx\\)"
+            },
+            {
+              "step": 2,
+              "latex": "3+4\\cos x=3+4\\cdot\\frac{1-t^{2}}{1+t^{2}}=\\frac{3\\left(1+t^{2}\\right)+4\\left(1-t^{2}\\right)}{1+t^{2}}=\\frac{7-t^{2}}{1+t^{2}}",
+              "explanation": "Put everything over \\(1+t^{2}\\) to simplify the integrand cleanly.",
+              "keyConcept": "Algebraic simplification",
+              "watchOutFor": "Sign error on \\(-t^{2}\\)"
+            },
+            {
+              "step": 3,
+              "latex": "\\int \\frac{1}{3+4\\cos x}\\,dx=\\int \\frac{1}{\\frac{7-t^{2}}{1+t^{2}}}\\cdot\\frac{2}{1+t^{2}}dt=\\int \\frac{2}{7-t^{2}}dt",
+              "explanation": "The \\(1+t^{2}\\) factors cancel, leaving a simple rational integral.",
+              "keyConcept": "Cancellation after substitution",
+              "watchOutFor": "Failing to cancel correctly"
+            },
+            {
+              "step": 4,
+              "latex": "\\int \\frac{2}{7-t^{2}}dt=2\\int \\frac{1}{\\left(\\sqrt{7}\\right)^{2}-t^{2}}dt",
+              "explanation": "Recognize the form \\(\\int \\frac{1}{a^{2}-t^{2}}dt\\).",
+              "keyConcept": "Pattern recognition",
+              "watchOutFor": "Mistaking it for \\(a^{2}+t^{2}\\)"
+            },
+            {
+              "step": 5,
+              "latex": "\\int \\frac{1}{a^{2}-t^{2}}dt=\\frac{1}{2a}\\ln\\left|\\frac{a+t}{a-t}\\right|+C \\;\\Rightarrow\\; \\int \\frac{2}{7-t^{2}}dt=\\frac{1}{\\sqrt{7}}\\ln\\left|\\frac{\\sqrt{7}+t}{\\sqrt{7}-t}\\right|+C",
+              "explanation": "Use the standard logarithmic antiderivative for \\(a^{2}-t^{2}\\).",
+              "keyConcept": "Log template",
+              "watchOutFor": "Wrong constant factor"
+            },
+            {
+              "step": 6,
+              "latex": "\\frac{1}{\\sqrt{7}}\\ln\\left|\\frac{\\sqrt{7}+\\tan\\left(\\frac{x}{2}\\right)}{\\sqrt{7}-\\tan\\left(\\frac{x}{2}\\right)}\\right|+C",
+              "explanation": "Substitute \\(t=\\tan\\left(\\frac{x}{2}\\right)\\) back.",
+              "keyConcept": "Back-substitution",
+              "watchOutFor": "Leaving \\(t\\) in the final answer"
             }
           ],
-          "finalAnswerLatex": "$\\displaystyle \\frac12\\ln\\left|\\tan\\left(\\frac{x}{2}\\right)\\right|-\\frac14\\tan^2\\left(\\frac{x}{2}\\right)+C$"
+          "finalAnswerLatex": "\\frac{1}{\\sqrt{7}}\\ln\\left|\\frac{\\sqrt{7}+\\tan\\left(\\frac{x}{2}\\right)}{\\sqrt{7}-\\tan\\left(\\frac{x}{2}\\right)}\\right|+C"
         },
         {
-          "id": "mock-q-05",
+          "id": "q-activity-5",
           "activity": 5,
-          "questionType": "Mock Midterm ECE",
-          "techniqueIds": [
-            "trig_substitution_sqrt_x2_plus_a2",
-            "definite_integral_change_of_bounds"
-          ],
-          "patternIds": [],
-          "prompt": "Evaluate the expression from Mock Midterm ECE (Q4).",
-          "promptLatex": "\\displaystyle \\int_{0}^{\\frac{3\\sqrt3}{2}} \\frac{x^3}{\\left(4x^2+9\\right)^{3/2}}\\,dx",
+          "questionType": "Partial Fractions (Distinct Linear Factors)",
+          "prompt": "Evaluate the integral.",
+          "promptLatex": "\\int \\frac{1}{x^{2}+x-6}\\,dx",
           "options": [
             {
               "label": "A",
-              "latex": "$\\displaystyle \\frac{3}{32}$",
+              "latex": "\\frac{1}{5}\\ln\\left|\\frac{x-2}{x+3}\\right|+C",
               "distractorReason": null
             },
             {
               "label": "B",
-              "latex": "$\\displaystyle \\frac{1}{32}$",
-              "distractorReason": "Missing a constant factor (common after substitution/IBP)."
+              "latex": "\\frac{1}{5}\\ln\\left|\\frac{x+3}{x-2}\\right|+C",
+              "distractorReason": "Correct magnitude but inverted ratio (overall sign error)."
             },
             {
               "label": "C",
-              "latex": "-$\\displaystyle \\frac{3}{32}$",
-              "distractorReason": "Sign error from algebra or IBP subtraction."
+              "latex": "\\ln\\left|\\frac{x-2}{x+3}\\right|+C",
+              "distractorReason": "Forgetting the \\(\\frac{1}{5}\\) constant from decomposition."
             },
             {
               "label": "D",
-              "latex": "0",
-              "distractorReason": "Incorrect cancellation / treating the integral as trivial."
+              "latex": "\\frac{1}{(x-2)(x+3)}+C",
+              "distractorReason": "Not integrating (leaving the integrand)."
             }
           ],
           "correctOption": "A",
           "solutionSteps": [
             {
               "step": 1,
-              "latex": "\\[\n4x^2+9=9\\left(1+\\left(\\frac{2x}{3}\\right)^2\\right).\n\\]",
-              "explanation": "$\\sqrt{4x^2+9}$ matches the form $\\sqrt{a^2+u^2}$ after factoring:\n\\[\n4x^2+9=9\\left(1+\\left(\\frac{2x}{3}\\right)^2\\right).\n\\]\nA clean substitution is:\n\\[\nu=\\frac{2x}{3}\\quad\\Rightarrow\\quad x=\\frac{3}{2}u,\\; dx=\\frac{3}{2}du.\n\\]\n\n**Step 2: Convert the limits.**\n\nWhen $x=0$, $u=0$.\n\nWhen $x=\\frac{3\\sqrt3}{2}$,\n\\[\n u=\\frac{2}{3}\\cdot\\frac{3\\sqrt3}{2}=\\sqrt3.\n\\]\n\n**Step 3: Substitute and simplify.**\n\nCompute pieces:\n\\[\n4x^2+9=9(1+u^2)\\Rightarrow (4x^2+9)^{3/2}=\\big(9(1+u^2)\\big)^{3/2}=27(1+u^2)^{3/2}.\n\\]\nAlso:\n\\[\n x^3=\\left(\\frac{3}{2}u\\right)^3=\\frac{27}{8}u^3,\n\\quad dx=\\frac{3}{2}du.\n\\]\nSo the integral becomes:\n\\[\n\\int_0^{\\sqrt3} \\frac{\\frac{27}{8}u^3}{27(1+u^2)^{3/2}}\\cdot\\frac{3}{2}du\n=\\frac{3}{16}\\int_0^{\\sqrt3}\\frac{u^3}{(1+u^2)^{3/2}}\\,du.\n\\]\n\n**Step 4: Use $w=1+u^2$.**\n\nLet $w=1+u^2\\Rightarrow dw=2u\\,du$.\nWrite $u^3du=u^2(u\\,du)=(w-1)\\frac{dw}{2}$.\n\nLimits: $u=0\\Rightarrow w=1$; $u=\\sqrt3\\Rightarrow w=4$.\n\nThen:\n\\[\n\\frac{3}{16}\\int_1^4 \\frac{(w-1)\\frac{dw}{2}}{w^{3/2}}\n=\\frac{3}{32}\\int_1^4 \\left(w^{-1/2}-w^{-3/2}\\right)dw.\n\\]\n\nIntegrate:\n\\[\n\\int w^{-1/2}dw=2w^{1/2},\\qquad \\int w^{-3/2}dw=-2w^{-1/2}.\n\\]\nSo:\n\\[\n\\frac{3}{32}\\Big[2w^{1/2}+2w^{-1/2}\\Big]_1^4\n=\\frac{3}{16}\\Big[\\sqrt w+\\frac{1}{\\sqrt w}\\Big]_1^4.\n\\]\nEvaluate:\nAt $w=4$: $\\sqrt4+1/\\sqrt4 =2+1/2=5/2$.\nAt $w=1$: $1+1=2$.\nDifference: $5/2-2=1/2$.\n\n\\[\n\\boxed{\\text{Integral}=\\frac{3}{16}\\cdot\\frac12=\\frac{3}{32}.}\n\\]\n\n**Quick check:** this is positive and small, which matches the integrand behavior (bounded and decays like $1/x^0$ over the interval).",
-              "keyConcept": "Improper integrals and limits",
-              "watchOutFor": "Keep track of constants and signs."
+              "latex": "x^{2}+x-6=(x-2)(x+3)",
+              "explanation": "Factor first to enable partial fraction decomposition.",
+              "keyConcept": "Factoring",
+              "watchOutFor": "Decomposing before factoring"
+            },
+            {
+              "step": 2,
+              "latex": "\\frac{1}{(x-2)(x+3)}=\\frac{A}{x-2}+\\frac{B}{x+3}",
+              "explanation": "Distinct linear factors imply constants in numerators.",
+              "keyConcept": "Partial fractions setup",
+              "watchOutFor": "Using \\(Ax+B\\) unnecessarily"
+            },
+            {
+              "step": 3,
+              "latex": "1=A(x+3)+B(x-2)",
+              "explanation": "Clear denominators to solve for \\(A\\) and \\(B\\).",
+              "keyConcept": "Clearing denominators",
+              "watchOutFor": "Distribution mistakes"
+            },
+            {
+              "step": 4,
+              "latex": "x=2:\\; 1=5A \\Rightarrow A=\\frac{1}{5}",
+              "explanation": "Plugging a root eliminates one constant immediately.",
+              "keyConcept": "Fast solving",
+              "watchOutFor": "Arithmetic slips"
+            },
+            {
+              "step": 5,
+              "latex": "x=-3:\\; 1=-5B \\Rightarrow B=-\\frac{1}{5}",
+              "explanation": "Second root gives the other constant.",
+              "keyConcept": "Fast solving",
+              "watchOutFor": "Sign error"
+            },
+            {
+              "step": 6,
+              "latex": "\\int \\left(\\frac{1}{5}\\cdot\\frac{1}{x-2}-\\frac{1}{5}\\cdot\\frac{1}{x+3}\\right)dx=\\frac{1}{5}\\ln|x-2|-\\frac{1}{5}\\ln|x+3|+C",
+              "explanation": "Each term integrates to a logarithm.",
+              "keyConcept": "Log antiderivatives",
+              "watchOutFor": "Missing absolute values"
+            },
+            {
+              "step": 7,
+              "latex": "\\frac{1}{5}\\ln\\left|\\frac{x-2}{x+3}\\right|+C",
+              "explanation": "Combine logs for a clean final form.",
+              "keyConcept": "Log laws",
+              "watchOutFor": "Combining logs incorrectly"
             }
           ],
-          "finalAnswerLatex": "$\\displaystyle \\frac{3}{32}$"
+          "finalAnswerLatex": "\\frac{1}{5}\\ln\\left|\\frac{x-2}{x+3}\\right|+C"
         },
         {
-          "id": "mock-q-06",
+          "id": "q-activity-6",
           "activity": 6,
-          "questionType": "Mock Midterm ECE",
-          "techniqueIds": [
-            "trig_substitution_sqrt_x2_plus_a2",
-            "definite_integral_change_of_bounds"
-          ],
-          "patternIds": [],
-          "prompt": "Evaluate the expression from Mock Midterm ECE (QBonus 4).",
-          "promptLatex": "\\sqrt{4x^2+9}",
+          "questionType": "Complete the Square → Arctan",
+          "prompt": "Evaluate the integral.",
+          "promptLatex": "\\int \\frac{7}{w^{2}+3w+3}\\,dw",
           "options": [
             {
               "label": "A",
-              "latex": "$x=\\tfrac32\\tan\\theta,\\; dx=\\tfrac32\\sec^2\\theta\\,d\\theta$",
+              "latex": "\\frac{14}{\\sqrt{3}}\\tan^{-1}\\left(\\frac{2w+3}{\\sqrt{3}}\\right)+C",
               "distractorReason": null
             },
             {
               "label": "B",
-              "latex": "$x=-\\tfrac32\\tan\\theta,\\; dx=-\\tfrac32\\sec^2\\theta\\,d\\theta$",
-              "distractorReason": "Sign error from algebra or IBP subtraction."
+              "latex": "\\frac{7}{\\sqrt{3}}\\tan^{-1}\\left(\\frac{2w+3}{\\sqrt{3}}\\right)+C",
+              "distractorReason": "Forgetting that \\(\\int \\frac{1}{(u)^{2}+a^{2}}du\\) introduces \\(\\frac{1}{a}\\) and the outer 7 must also scale."
             },
             {
               "label": "C",
-              "latex": "0",
-              "distractorReason": "Incorrect cancellation / treating the integral as trivial."
+              "latex": "\\frac{14}{\\sqrt{3}}\\tan^{-1}\\left(\\frac{w+\\frac{3}{2}}{\\frac{\\sqrt{3}}{2}}\\right)+C",
+              "distractorReason": "Equivalent structure but not simplified (often marked correct, but students sometimes mis-handle the fraction scaling)."
             },
             {
               "label": "D",
-              "latex": "$x=\\tfrac32\\sec\\theta,\\; dx=\\tfrac32\\sec\\theta\\tan\\theta\\,d\\theta$",
-              "distractorReason": "Using sec substitution instead of tan for a \\(\\sqrt{x^2+a^2}\\)-type pattern."
+              "latex": "\\frac{14}{\\sqrt{3}}\\ln\\left|w^{2}+3w+3\\right|+C",
+              "distractorReason": "Mistaking the arctan form for a log derivative form."
             }
           ],
           "correctOption": "A",
           "solutionSteps": [
             {
               "step": 1,
-              "latex": "\\[\n\\sqrt{4x^2+9}=\\sqrt{9\\left(1+\\left(\\frac{2x}{3}\\right)^2\\right)}=3\\sqrt{1+\\left(\\frac{2x}{3}\\right)^2}.\n\\]",
-              "explanation": "\\[\n\\sqrt{4x^2+9}=\\sqrt{9\\left(1+\\left(\\frac{2x}{3}\\right)^2\\right)}=3\\sqrt{1+\\left(\\frac{2x}{3}\\right)^2}.\n\\]\nTo match $\\sqrt{1+\\tan^2\\theta}=\\sec\\theta$, set:\n\\[\n\\frac{2x}{3}=\\tan\\theta \\quad\\Rightarrow\\quad x=\\frac{3}{2}\\tan\\theta.\n\\]\nDifferentiate:\n\\[\n dx=\\frac{3}{2}\\sec^2\\theta\\,d\\theta.\n\\]\nThen $\\sqrt{4x^2+9}=3\\sec\\theta$.",
-              "keyConcept": "Method execution",
-              "watchOutFor": "Keep track of constants and signs."
+              "latex": "w^{2}+3w+3=\\left(w+\\frac{3}{2}\\right)^{2}+\\frac{3}{4}",
+              "explanation": "Complete the square to match \\(u^{2}+a^{2}\\).",
+              "keyConcept": "Completing the square",
+              "watchOutFor": "Incorrect constant adjustment"
+            },
+            {
+              "step": 2,
+              "latex": "\\int \\frac{7}{\\left(w+\\frac{3}{2}\\right)^{2}+\\left(\\frac{\\sqrt{3}}{2}\\right)^{2}}\\,dw",
+              "explanation": "Rewrite explicitly in arctan-ready form.",
+              "keyConcept": "Pattern matching",
+              "watchOutFor": "Not recognizing \\(\\left(\\frac{\\sqrt{3}}{2}\\right)^{2}=\\frac{3}{4}\\)"
+            },
+            {
+              "step": 3,
+              "latex": "u=w+\\frac{3}{2}\\Rightarrow du=dw",
+              "explanation": "Shift substitution cleans the expression.",
+              "keyConcept": "Shift substitution",
+              "watchOutFor": "Forgetting \\(du=dw\\)"
+            },
+            {
+              "step": 4,
+              "latex": "7\\int \\frac{1}{u^{2}+\\left(\\frac{\\sqrt{3}}{2}\\right)^{2}}\\,du",
+              "explanation": "Now apply the arctan template.",
+              "keyConcept": "Inverse trig integral template",
+              "watchOutFor": "Using log template incorrectly"
+            },
+            {
+              "step": 5,
+              "latex": "7\\cdot\\frac{2}{\\sqrt{3}}\\tan^{-1}\\left(\\frac{u}{\\frac{\\sqrt{3}}{2}}\\right)+C=\\frac{14}{\\sqrt{3}}\\tan^{-1}\\left(\\frac{2u}{\\sqrt{3}}\\right)+C",
+              "explanation": "Use \\(\\int \\frac{1}{u^{2}+a^{2}}du=\\frac{1}{a}\\tan^{-1}\\left(\\frac{u}{a}\\right)+C\\).",
+              "keyConcept": "Arctan scaling",
+              "watchOutFor": "Dropping the \\(\\frac{1}{a}\\) factor"
+            },
+            {
+              "step": 6,
+              "latex": "\\frac{14}{\\sqrt{3}}\\tan^{-1}\\left(\\frac{2w+3}{\\sqrt{3}}\\right)+C",
+              "explanation": "Substitute \\(u=w+\\frac{3}{2}\\) back and simplify.",
+              "keyConcept": "Back-substitution",
+              "watchOutFor": "Leaving \\(u\\) in the answer"
             }
           ],
-          "finalAnswerLatex": "$x=\\tfrac32\\tan\\theta,\\; dx=\\tfrac32\\sec^2\\theta\\,d\\theta$"
+          "finalAnswerLatex": "\\frac{14}{\\sqrt{3}}\\tan^{-1}\\left(\\frac{2w+3}{\\sqrt{3}}\\right)+C"
         },
         {
-          "id": "mock-q-07",
+          "id": "q-activity-7",
           "activity": 7,
-          "questionType": "Mock Midterm ECE",
-          "techniqueIds": [
-            "partial_fractions",
-            "factoring_polynomials",
-            "polynomial_long_division"
-          ],
-          "patternIds": [],
-          "prompt": "Evaluate the expression from Mock Midterm ECE (Q5).",
-          "promptLatex": "\\displaystyle \\int \\frac{x^4-2x^2+4x+1}{x^3-x^2-x+1}\\,dx",
+          "questionType": "Separable DE + Initial Condition",
+          "prompt": "Solve the initial-value problem.",
+          "promptLatex": "\\frac{dy}{dt}=\\frac{y^{2}+4}{t^{2}+16},\\quad y(4)=2",
           "options": [
             {
               "label": "A",
-              "latex": "$\\displaystyle \\frac{x^2}{2}+x-\\ln|x+1|+\\ln|x-1|-\\frac{2}{x-1}+C$",
+              "latex": "\\tan^{-1}\\left(\\frac{y}{2}\\right)=\\frac{1}{2}\\tan^{-1}\\left(\\frac{t}{4}\\right)+\\frac{\\pi}{8}",
               "distractorReason": null
             },
             {
               "label": "B",
-              "latex": "$\\displaystyle \\frac{x^2}{2}+x-\\ln|x+1|+\\ln|x-1|-\\frac{1}{x-1}+C$",
-              "distractorReason": "Missing a constant factor (common after substitution/IBP)."
+              "latex": "\\tan^{-1}\\left(\\frac{y}{2}\\right)=\\frac{1}{2}\\tan^{-1}\\left(\\frac{t}{4}\\right)+\\frac{\\pi}{16}",
+              "distractorReason": "Constant computed before multiplying both sides correctly (missing factor 2)."
             },
             {
               "label": "C",
-              "latex": "$\\displaystyle \\frac{x^2}{2}-x+\\ln|x+1|+\\ln|x-1|-\\frac{2}{x-1}+C$",
-              "distractorReason": "Sign error from algebra or IBP subtraction."
+              "latex": "\\tan^{-1}\\left(\\frac{y}{2}\\right)=\\tan^{-1}\\left(\\frac{t}{4}\\right)+\\frac{\\pi}{8}",
+              "distractorReason": "Forgetting the \\(\\frac{1}{2}\\) factor from \\(\\frac{1}{4}\\) vs \\(\\frac{1}{2}\\) scaling."
             },
             {
               "label": "D",
-              "latex": "0",
-              "distractorReason": "Incorrect cancellation / treating the integral as trivial."
+              "latex": "y=2\\tan\\left(\\tan^{-1}\\left(\\frac{t}{4}\\right)+\\frac{\\pi}{8}\\right)",
+              "distractorReason": "Incorrectly removing the required \\(\\frac{1}{2}\\) multiplier on \\(\\tan^{-1}(t/4)\\)."
             }
           ],
           "correctOption": "A",
           "solutionSteps": [
             {
               "step": 1,
-              "latex": "\\[\n(x^4-2x^2+4x+1)-(x^4-x^3-x^2+x)=x^3-x^2+3x+1.\n\\]",
-              "explanation": "Divide $x^4-2x^2+4x+1$ by $x^3-x^2-x+1$:\n- Leading term: $x^4/x^3=x$.\n- Subtract $x(x^3-x^2-x+1)=x^4-x^3-x^2+x$.\nRemainder after first subtraction:\n\\[\n(x^4-2x^2+4x+1)-(x^4-x^3-x^2+x)=x^3-x^2+3x+1.\n\\]\nNow divide $x^3-x^2+3x+1$ by $x^3-x^2-x+1$:\n- Leading term: $1$.\n- Subtract $(x^3-x^2-x+1)$.\nRemainder:\n\\[\n(x^3-x^2+3x+1)-(x^3-x^2-x+1)=4x.\n\\]\nSo:\n\\[\n\\frac{x^4-2x^2+4x+1}{x^3-x^2-x+1}=x+1+\\frac{4x}{x^3-x^2-x+1}.\n\\]\n\n**Step 2: Factor the denominator.**\n\n\\[\n x^3-x^2-x+1=(x-1)^2(x+1).\n\\]\nSo:\n\\[\n\\frac{4x}{(x-1)^2(x+1)}=\\frac{A}{x+1}+\\frac{B}{x-1}+\\frac{C}{(x-1)^2}.\n\\]\nMultiply both sides by $(x-1)^2(x+1)$:\n\\[\n4x=A(x-1)^2+B(x-1)(x+1)+C(x+1).\n\\]\nExpanding and matching coefficients gives:\n\\[\nA=-1,\\quad B=1,\\quad C=2.\n\\]\nThus:\n\\[\n\\frac{4x}{(x-1)^2(x+1)}=-\\frac{1}{x+1}+\\frac{1}{x-1}+\\frac{2}{(x-1)^2}.\n\\]\n\n**Step 3: Integrate term-by-term.**\n\n\\[\n\\int (x+1)dx=\\frac{x^2}{2}+x.\n\\]\n\\[\n\\int\\left(-\\frac{1}{x+1}\\right)dx=-\\ln|x+1|.\n\\]\n\\[\n\\int\\frac{1}{x-1}dx=\\ln|x-1|.\n\\]\n\\[\n\\int\\frac{2}{(x-1)^2}dx=2\\int (x-1)^{-2}dx=-\\frac{2}{x-1}.\n\\]\n\nCombine:\n\\[\n\\boxed{\\int \\frac{x^4-2x^2+4x+1}{x^3-x^2-x+1}dx\n=\\frac{x^2}{2}+x-\\ln|x+1|+\\ln|x-1|-\\frac{2}{x-1}+C.}\n\\]\n\n**Quick check idea:** Differentiate your final answer. The derivative of $-2/(x-1)$ gives $2/(x-1)^2$, and the logs give the simple fractions.",
-              "keyConcept": "Method execution",
-              "watchOutFor": "Keep track of constants and signs."
+              "latex": "\\frac{1}{y^{2}+4}dy=\\frac{1}{t^{2}+16}dt",
+              "explanation": "Separate variables so each side has one variable.",
+              "keyConcept": "Separation of variables",
+              "watchOutFor": "Integrating before separating"
+            },
+            {
+              "step": 2,
+              "latex": "\\int \\frac{1}{y^{2}+4}dy=\\int \\frac{1}{t^{2}+16}dt",
+              "explanation": "Now integrate both sides.",
+              "keyConcept": "Separable DE integration",
+              "watchOutFor": "Dropping the constant"
+            },
+            {
+              "step": 3,
+              "latex": "\\frac{1}{2}\\tan^{-1}\\left(\\frac{y}{2}\\right)=\\frac{1}{4}\\tan^{-1}\\left(\\frac{t}{4}\\right)+C",
+              "explanation": "Use \\(\\int \\frac{1}{x^{2}+a^{2}}dx=\\frac{1}{a}\\tan^{-1}\\left(\\frac{x}{a}\\right)+C\\).",
+              "keyConcept": "Arctan templates",
+              "watchOutFor": "Forgetting the \\(\\frac{1}{a}\\) factor"
+            },
+            {
+              "step": 4,
+              "latex": "\\frac{1}{2}\\tan^{-1}(1)=\\frac{1}{4}\\tan^{-1}(1)+C",
+              "explanation": "Apply \\(y(4)=2\\) so \\(\\frac{y}{2}=1\\) and \\(\\frac{t}{4}=1\\).",
+              "keyConcept": "Applying initial conditions",
+              "watchOutFor": "Using the IC before integration"
+            },
+            {
+              "step": 5,
+              "latex": "\\frac{1}{2}\\cdot\\frac{\\pi}{4}=\\frac{1}{4}\\cdot\\frac{\\pi}{4}+C \\Rightarrow C=\\frac{\\pi}{16}",
+              "explanation": "Compute \\(\\tan^{-1}(1)=\\frac{\\pi}{4}\\) and solve for \\(C\\).",
+              "keyConcept": "Constant solving",
+              "watchOutFor": "Arithmetic with \\(\\pi\\) fractions"
+            },
+            {
+              "step": 6,
+              "latex": "\\tan^{-1}\\left(\\frac{y}{2}\\right)=\\frac{1}{2}\\tan^{-1}\\left(\\frac{t}{4}\\right)+\\frac{\\pi}{8}",
+              "explanation": "Multiply both sides by 2 to isolate the arctan expression neatly.",
+              "keyConcept": "Algebraic isolation",
+              "watchOutFor": "Forgetting to multiply the constant correctly"
             }
           ],
-          "finalAnswerLatex": "$\\displaystyle \\frac{x^2}{2}+x-\\ln|x+1|+\\ln|x-1|-\\frac{2}{x-1}+C$"
+          "finalAnswerLatex": "\\tan^{-1}\\left(\\frac{y}{2}\\right)=\\frac{1}{2}\\tan^{-1}\\left(\\frac{t}{4}\\right)+\\frac{\\pi}{8}"
         },
         {
-          "id": "mock-q-08",
+          "id": "q-activity-8",
           "activity": 8,
-          "questionType": "Mock Midterm ECE",
-          "techniqueIds": [
-            "partial_fractions",
-            "factoring_polynomials",
-            "polynomial_long_division"
-          ],
-          "patternIds": [],
-          "prompt": "Evaluate the expression from Mock Midterm ECE (QBonus 5).",
-          "promptLatex": "x^3-x^2-x+1",
+          "questionType": "Linear DE + Integrating Factor + IC",
+          "prompt": "Solve the initial-value problem.",
+          "promptLatex": "t^{3}\\frac{dy}{dt}+3t^{2}y=\\cos t,\\quad y(\\pi)=0",
           "options": [
             {
               "label": "A",
-              "latex": "$(x-1)^2(x+1)$",
+              "latex": "y=\\frac{\\sin t}{t^{3}}",
               "distractorReason": null
             },
             {
               "label": "B",
-              "latex": "$(x+1)^2(x-1)$",
-              "distractorReason": "Sign error from algebra or IBP subtraction."
+              "latex": "y=-\\frac{\\sin t}{t^{3}}",
+              "distractorReason": "Sign mistake when integrating \\(\\cos t\\)."
             },
             {
               "label": "C",
-              "latex": "0",
-              "distractorReason": "Incorrect cancellation / treating the integral as trivial."
+              "latex": "y=\\frac{\\sin t}{t^{2}}",
+              "distractorReason": "Losing one power of \\(t\\) when dividing by \\(t^{3}\\) or solving for \\(y\\)."
             },
             {
               "label": "D",
-              "latex": "$(x-1)(x+1)$",
-              "distractorReason": "Missing the repeated factor from the full factorization."
+              "latex": "y=\\frac{\\sin t + C}{t^{3}}",
+              "distractorReason": "Not applying the initial condition."
             }
           ],
           "correctOption": "A",
           "solutionSteps": [
             {
               "step": 1,
-              "latex": "\\[\n(x^3-x^2)+(-x+1)=x^2(x-1)-1(x-1)=(x-1)(x^2-1).\n\\]",
-              "explanation": "\\[\n(x^3-x^2)+(-x+1)=x^2(x-1)-1(x-1)=(x-1)(x^2-1).\n\\]\nThen factor the difference of squares:\n\\[\n(x^2-1)=(x-1)(x+1).\n\\]\nSo:\n\\[\n\\boxed{x^3-x^2-x+1=(x-1)^2(x+1).}\n\\]",
-              "keyConcept": "Method execution",
-              "watchOutFor": "Keep track of constants and signs."
+              "latex": "\\frac{dy}{dt}+\\frac{3}{t}y=\\frac{\\cos t}{t^{3}}",
+              "explanation": "Divide by \\(t^{3}\\) to put the DE into standard linear form.",
+              "keyConcept": "Linear DE standard form",
+              "watchOutFor": "Forgetting to divide every term"
+            },
+            {
+              "step": 2,
+              "latex": "\\mu(t)=e^{\\int \\frac{3}{t}dt}=e^{3\\ln|t|}=t^{3}",
+              "explanation": "Compute the integrating factor.",
+              "keyConcept": "Integrating factor",
+              "watchOutFor": "Simplifying \\(e^{3\\ln|t|}\\) incorrectly"
+            },
+            {
+              "step": 3,
+              "latex": "\\frac{d}{dt}\\left(t^{3}y\\right)=\\cos t",
+              "explanation": "Multiplying by \\(\\mu(t)\\) makes the left side an exact derivative.",
+              "keyConcept": "Product derivative",
+              "watchOutFor": "Not rewriting as \\(\\frac{d}{dt}(\\mu y)\\)"
+            },
+            {
+              "step": 4,
+              "latex": "t^{3}y=\\int \\cos t\\,dt=\\sin t + C",
+              "explanation": "Integrate both sides.",
+              "keyConcept": "Direct integration",
+              "watchOutFor": "Missing \\(+C\\)"
+            },
+            {
+              "step": 5,
+              "latex": "y=\\frac{\\sin t + C}{t^{3}}",
+              "explanation": "Solve for \\(y\\).",
+              "keyConcept": "Isolation",
+              "watchOutFor": "Dropping \\(t^{3}\\)"
+            },
+            {
+              "step": 6,
+              "latex": "0=y(\\pi)=\\frac{\\sin\\pi + C}{\\pi^{3}}=\\frac{C}{\\pi^{3}}\\Rightarrow C=0",
+              "explanation": "Apply the initial condition.",
+              "keyConcept": "Initial value problem",
+              "watchOutFor": "Plugging into the wrong equation"
+            },
+            {
+              "step": 7,
+              "latex": "y=\\frac{\\sin t}{t^{3}}",
+              "explanation": "Final simplified solution.",
+              "keyConcept": "Final form",
+              "watchOutFor": "Leaving a constant after applying IC"
             }
           ],
-          "finalAnswerLatex": "$(x-1)^2(x+1)$"
+          "finalAnswerLatex": "y=\\frac{\\sin t}{t^{3}}"
         },
         {
-          "id": "mock-q-09",
+          "id": "q-activity-9a",
           "activity": 9,
-          "questionType": "Mock Midterm ECE",
-          "techniqueIds": [
-            "integration_by_parts"
-          ],
-          "patternIds": [],
-          "prompt": "Evaluate the expression from Mock Midterm ECE (Q6).",
-          "promptLatex": "\\displaystyle \\int x^2\\ln(x)\\,dx",
+          "questionType": "Applied Linear DE (Velocity with Drag)",
+          "prompt": "Solve the differential equation for velocity given the object is dropped from rest.",
+          "promptLatex": "m\\frac{dv}{dt}=mg-cv,\\quad v(0)=0",
           "options": [
             {
               "label": "A",
-              "latex": "$\\displaystyle \\frac{x^3}{3}\\ln x-\\frac{x^3}{9}+C$",
+              "latex": "v(t)=\\frac{mg}{c}\\left(1-e^{-\\frac{c}{m}t}\\right)",
               "distractorReason": null
             },
             {
               "label": "B",
-              "latex": "$\\displaystyle \\frac{x^3}{3}\\ln x-\\frac{x^3}{9}$",
-              "distractorReason": "Missing a constant factor (common after substitution/IBP)."
+              "latex": "v(t)=\\frac{mg}{c}\\left(1-e^{-\\frac{m}{c}t}\\right)",
+              "distractorReason": "Reciprocal error in the exponent constant (mixing \\(\\frac{c}{m}\\) with \\(\\frac{m}{c}\\))."
             },
             {
               "label": "C",
-              "latex": "$\\displaystyle \\frac{x^3}{3}\\ln x+\\frac{x^3}{9}-C$",
-              "distractorReason": "Sign error from algebra or IBP subtraction."
+              "latex": "v(t)=\\frac{mg}{c}e^{-\\frac{c}{m}t}",
+              "distractorReason": "Forgetting the steady-state term \\(\\frac{mg}{c}\\) (solving homogeneous only)."
             },
             {
               "label": "D",
-              "latex": "0",
-              "distractorReason": "Incorrect cancellation / treating the integral as trivial."
+              "latex": "v(t)=mg-cv",
+              "distractorReason": "Not solving the DE (restating the force model)."
             }
           ],
           "correctOption": "A",
           "solutionSteps": [
             {
               "step": 1,
-              "latex": "\\[\n\\int x^2\\ln x\\,dx = uv-\\int v\\,du\n=\\frac{x^3}{3}\\ln x-\\int \\frac{x^3}{3}\\cdot\\frac{1}{x}\\,dx.\n\\]",
-              "explanation": "Choose:\n- $u=\\ln x \\Rightarrow du=\\frac{1}{x}dx$\n- $dv=x^2dx \\Rightarrow v=\\frac{x^3}{3}$\n\n**Step 2: Apply IBP.**\n\n\\[\n\\int x^2\\ln x\\,dx = uv-\\int v\\,du\n=\\frac{x^3}{3}\\ln x-\\int \\frac{x^3}{3}\\cdot\\frac{1}{x}\\,dx.\n\\]\nSimplify:\n\\[\n=\\frac{x^3}{3}\\ln x-\\frac13\\int x^2\\,dx.\n\\]\n\n**Step 3: Finish the remaining integral.**\n\n\\[\n\\int x^2dx=\\frac{x^3}{3}.\n\\]\nSo:\n\\[\n\\boxed{\\int x^2\\ln x\\,dx=\\frac{x^3}{3}\\ln x-\\frac{x^3}{9}+C.}\n\\]\n\n**Quick check:** Differentiate using product rule:\n$\\frac{d}{dx}(\\tfrac{x^3}{3}\\ln x)=x^2\\ln x+\\tfrac{x^2}{3}$, and $\\frac{d}{dx}(-\\tfrac{x^3}{9})=-\\tfrac{x^2}{3}$, so the extras cancel.",
-              "keyConcept": "Integration by Parts",
-              "watchOutFor": "Keep track of constants and signs."
+              "latex": "m\\frac{dv}{dt}=mg-cv \\Rightarrow \\frac{dv}{dt}+\\frac{c}{m}v=g",
+              "explanation": "Divide by \\(m\\) to put the DE in standard linear form.",
+              "keyConcept": "Linear DE standard form",
+              "watchOutFor": "Not dividing the \\(cv\\) term correctly"
+            },
+            {
+              "step": 2,
+              "latex": "\\mu(t)=e^{\\int \\frac{c}{m}dt}=e^{\\frac{c}{m}t}",
+              "explanation": "Compute integrating factor.",
+              "keyConcept": "Integrating factor",
+              "watchOutFor": "Dropping \\(\\frac{c}{m}\\) in the exponent"
+            },
+            {
+              "step": 3,
+              "latex": "\\frac{d}{dt}\\left(ve^{\\frac{c}{m}t}\\right)=ge^{\\frac{c}{m}t}",
+              "explanation": "After multiplying by \\(\\mu\\), the left side becomes a product derivative.",
+              "keyConcept": "Product rule reversal",
+              "watchOutFor": "Not rewriting the derivative"
+            },
+            {
+              "step": 4,
+              "latex": "ve^{\\frac{c}{m}t}=\\int ge^{\\frac{c}{m}t}dt=\\frac{mg}{c}e^{\\frac{c}{m}t}+C",
+              "explanation": "Integrate the exponential: divide by \\(\\frac{c}{m}\\).",
+              "keyConcept": "Exponential integration",
+              "watchOutFor": "Forgetting \\(\\frac{m}{c}\\) factor"
+            },
+            {
+              "step": 5,
+              "latex": "v=\\frac{mg}{c}+Ce^{-\\frac{c}{m}t}",
+              "explanation": "Isolate \\(v\\) by multiplying by \\(e^{-\\frac{c}{m}t}\\).",
+              "keyConcept": "General solution",
+              "watchOutFor": "Sign error in the exponent"
+            },
+            {
+              "step": 6,
+              "latex": "v(0)=0\\Rightarrow 0=\\frac{mg}{c}+C \\Rightarrow C=-\\frac{mg}{c}",
+              "explanation": "Use ‘dropped from rest’.",
+              "keyConcept": "Applying initial condition",
+              "watchOutFor": "Forgetting that rest means \\(v(0)=0\\)"
+            },
+            {
+              "step": 7,
+              "latex": "v(t)=\\frac{mg}{c}\\left(1-e^{-\\frac{c}{m}t}\\right)",
+              "explanation": "Substitute \\(C\\) back and factor.",
+              "keyConcept": "Final form",
+              "watchOutFor": "Algebra slips when factoring"
             }
           ],
-          "finalAnswerLatex": "$\\displaystyle \\frac{x^3}{3}\\ln x-\\frac{x^3}{9}+C$"
+          "finalAnswerLatex": "v(t)=\\frac{mg}{c}\\left(1-e^{-\\frac{c}{m}t}\\right)"
         },
         {
-          "id": "mock-q-10",
+          "id": "q-activity-9b",
+          "activity": 9,
+          "questionType": "Limiting (Terminal) Velocity",
+          "prompt": "What is the limiting velocity (terminal velocity)?",
+          "promptLatex": "\\lim_{t\\to\\infty} v(t)",
+          "options": [
+            {
+              "label": "A",
+              "latex": "\\frac{mg}{c}",
+              "distractorReason": null
+            },
+            {
+              "label": "B",
+              "latex": "0",
+              "distractorReason": "Mistaking terminal velocity for initial velocity."
+            },
+            {
+              "label": "C",
+              "latex": "mg",
+              "distractorReason": "Forgetting to divide by the drag constant \\(c\\)."
+            },
+            {
+              "label": "D",
+              "latex": "\\frac{c}{mg}",
+              "distractorReason": "Inverting the ratio."
+            }
+          ],
+          "correctOption": "A",
+          "solutionSteps": [
+            {
+              "step": 1,
+              "latex": "v(t)=\\frac{mg}{c}\\left(1-e^{-\\frac{c}{m}t}\\right)",
+              "explanation": "Use the solved velocity function.",
+              "keyConcept": "Terminal behavior",
+              "watchOutFor": "Using the wrong expression for \\(v(t)\\)"
+            },
+            {
+              "step": 2,
+              "latex": "\\lim_{t\\to\\infty}e^{-\\frac{c}{m}t}=0",
+              "explanation": "Negative exponent exponential decays to zero.",
+              "keyConcept": "Exponential decay",
+              "watchOutFor": "Claiming it diverges"
+            },
+            {
+              "step": 3,
+              "latex": "\\lim_{t\\to\\infty}v(t)=\\frac{mg}{c}\\left(1-0\\right)=\\frac{mg}{c}",
+              "explanation": "The steady-state value remains.",
+              "keyConcept": "Terminal velocity",
+              "watchOutFor": "Dropping constants incorrectly"
+            }
+          ],
+          "finalAnswerLatex": "\\frac{mg}{c}"
+        },
+        {
+          "id": "q-activity-10",
           "activity": 10,
-          "questionType": "Mock Midterm ECE",
-          "techniqueIds": [
-            "arc_length"
-          ],
-          "patternIds": [],
-          "prompt": "Evaluate the expression from Mock Midterm ECE (Q7).",
-          "promptLatex": "\\displaystyle y=\\frac{x^3}{6}+\\frac{1}{2x}",
+          "questionType": "Learning Curve DE (Linear / Separable)",
+          "prompt": "Solve the differential equation. (A correct general solution is enough.)",
+          "promptLatex": "\\frac{dP}{dt}=k\\left(M-P(t)\\right)",
           "options": [
             {
               "label": "A",
-              "latex": "$\\displaystyle \\frac{14}{3}$",
+              "latex": "P(t)=M+Ce^{-kt}",
               "distractorReason": null
             },
             {
               "label": "B",
-              "latex": "$\\displaystyle \\frac{1}{3}$",
-              "distractorReason": "Missing a constant factor (common after substitution/IBP)."
+              "latex": "P(t)=M+Ce^{kt}",
+              "distractorReason": "Sign mistake in the exponent (leads to blow-up instead of leveling off)."
             },
             {
               "label": "C",
-              "latex": "-$\\displaystyle \\frac{14}{3}$",
-              "distractorReason": "Sign error from algebra or IBP subtraction."
+              "latex": "P(t)=Ce^{-kt}",
+              "distractorReason": "Forgetting the steady-state term \\(M\\)."
             },
             {
               "label": "D",
-              "latex": "0",
-              "distractorReason": "Incorrect cancellation / treating the integral as trivial."
+              "latex": "P(t)=M-Ce^{-kt}",
+              "distractorReason": "Sign mistake when isolating constants; equivalent in some cases, but commonly arises from mishandling \\(C\\) vs \\(-C\\)."
             }
           ],
           "correctOption": "A",
           "solutionSteps": [
             {
               "step": 1,
-              "latex": "\\[\nL=\\int_a^b \\sqrt{1+(y')^2}\\,dx.\n\\]",
-              "explanation": "For $y=f(x)$ on $[a,b]$:\n\\[\nL=\\int_a^b \\sqrt{1+(y')^2}\\,dx.\n\\]\n\n**Step 2: Differentiate.**\n\n\\[\n y=\\frac{x^3}{6}+\\frac{1}{2x}=\\frac{x^3}{6}+\\frac12 x^{-1}.\n\\]\n\\[\n y' = \\frac{3x^2}{6}-\\frac12 x^{-2}=\\frac{x^2}{2}-\\frac{1}{2x^2}=\n\\frac{x^4-1}{2x^2}.\n\\]\n\n**Step 3: Simplify $\\sqrt{1+(y')^2}$.**\n\n\\[\n1+(y')^2=1+\\frac{(x^4-1)^2}{4x^4}\n=\\frac{4x^4+(x^4-1)^2}{4x^4}\n=\\frac{(x^4+1)^2}{4x^4}.\n\\]\nSo:\n\\[\n\\sqrt{1+(y')^2}=\\frac{x^4+1}{2x^2}\n\\quad (\\text{positive on }[1,3]).\n\\]\n\n**Step 4: Integrate.**\n\n\\[\nL=\\int_1^3 \\frac{x^4+1}{2x^2}dx\n=\\frac12\\int_1^3 \\left(x^2+x^{-2}\\right)dx.\n\\]\nCompute:\n\\[\n\\int x^2dx=\\frac{x^3}{3},\\qquad \\int x^{-2}dx=-\\frac{1}{x}.\n\\]\nSo:\n\\[\nL=\\frac12\\left[\\frac{x^3}{3}-\\frac{1}{x}\\right]_1^3.\n\\]\nEvaluate:\nAt $3$: $\\frac{27}{3}-\\frac13=9-\\frac13=\\frac{26}{3}$.\nAt $1$: $\\frac13-1=-\\frac23$.\nDifference: $\\frac{26}{3}-\\left(-\\frac{2}{3}\\right)=\\frac{28}{3}$.\nThen:\n\\[\n\\boxed{L=\\frac12\\cdot\\frac{28}{3}=\\frac{14}{3}.}\n\\]\n\n**Quick check:** arc length should be bigger than the straight-line distance (which is 2). $14/3\\approx 4.67$, reasonable for a curve that rises fast.",
-              "keyConcept": "Method execution",
-              "watchOutFor": "Keep track of constants and signs."
-            }
-          ],
-          "finalAnswerLatex": "$\\displaystyle \\frac{14}{3}$"
-        },
-        {
-          "id": "mock-q-11",
-          "activity": 11,
-          "questionType": "Mock Midterm ECE",
-          "techniqueIds": [
-            "improper_integral_infinite_bound",
-            "arctan_template"
-          ],
-          "patternIds": [],
-          "prompt": "Evaluate the expression from Mock Midterm ECE (Q8).",
-          "promptLatex": "\\displaystyle \\int_{1}^{\\infty}\\frac{1}{x^2+1}\\,dx",
-          "options": [
-            {
-              "label": "A",
-              "latex": "$\\displaystyle \\frac{\\pi}{4}$ (convergent)",
-              "distractorReason": null
-            },
-            {
-              "label": "B",
-              "latex": "$\\displaystyle \\frac{\\pi}{2}$ (convergent)",
-              "distractorReason": "Forgetting to subtract the lower-bound value \\(\\arctan(1)=\\pi/4\\)."
-            },
-            {
-              "label": "C",
-              "latex": "$\\displaystyle -\\frac{\\pi}{4}$ (convergent)",
-              "distractorReason": "Sign error when evaluating the definite integral."
-            },
-            {
-              "label": "D",
-              "latex": "Diverges",
-              "distractorReason": "Confusing this with \\(\\int 1/x\\,dx\\), which diverges."
-            }
-          ],
-          "correctOption": "A",
-          "solutionSteps": [
-            {
-              "step": 1,
-              "latex": "\\[\n\\int_{1}^{\\infty}\\frac{1}{x^2+1}dx\n=\\lim_{b\\to\\infty}\\int_{1}^{b}\\frac{1}{x^2+1}dx.\n\\]",
-              "explanation": "The upper limit is $\\infty$, so we rewrite as a limit:\n\\[\n\\int_{1}^{\\infty}\\frac{1}{x^2+1}dx\n=\\lim_{b\\to\\infty}\\int_{1}^{b}\\frac{1}{x^2+1}dx.\n\\]\n\n**Step 2: Integrate.**\n\n\\[\n\\int \\frac{1}{x^2+1}dx = \\arctan x + C.\n\\]\n\n**Step 3: Apply the limit.**\n\n\\[\n\\lim_{b\\to\\infty}\\big(\\arctan b-\\arctan 1\\big)\n=\\left(\\frac{\\pi}{2}\\right)-\\left(\\frac{\\pi}{4}\\right)\n=\\frac{\\pi}{4}.\n\\]\n\nSo it **converges** and:\n\\[\n\\boxed{\\int_{1}^{\\infty}\\frac{1}{x^2+1}dx=\\frac{\\pi}{4}.}\n\\]\n\n**Quick check:** $\\frac{1}{x^2+1}\\le \\frac{1}{x^2}$ for $x\\ge1$, and $\\int_1^{\\infty}\\frac{1}{x^2}dx$ converges, so convergence makes sense.",
-              "keyConcept": "Improper integrals and limits",
-              "watchOutFor": "Keep track of constants and signs."
-            }
-          ],
-          "finalAnswerLatex": "$\\displaystyle \\frac{\\pi}{4}$ (convergent)"
-        },
-        {
-          "id": "mock-q-12",
-          "activity": 12,
-          "questionType": "Mock Midterm ECE",
-          "techniqueIds": [
-            "inverse_trig_template_arcsec",
-            "algebraic_simplification"
-          ],
-          "patternIds": [],
-          "prompt": "Evaluate the expression from Mock Midterm ECE (Q9).",
-          "promptLatex": "\\displaystyle \\int \\frac{dx}{x^2\\sqrt{x^2-1}}",
-          "options": [
-            {
-              "label": "A",
-              "latex": "$\\displaystyle \\frac{\\sqrt{x^2-1}}{x}+C$",
-              "distractorReason": null
-            },
-            {
-              "label": "B",
-              "latex": "$\\displaystyle \\frac{\\sqrt{x^2-1}}{x}$",
-              "distractorReason": "Missing a constant factor (common after substitution/IBP)."
-            },
-            {
-              "label": "C",
-              "latex": "$\\displaystyle \\frac{\\sqrt{x^2+1}}{x}-C$",
-              "distractorReason": "Sign error from algebra or IBP subtraction."
-            },
-            {
-              "label": "D",
-              "latex": "0",
-              "distractorReason": "Incorrect cancellation / treating the integral as trivial."
-            }
-          ],
-          "correctOption": "A",
-          "solutionSteps": [
-            {
-              "step": 1,
-              "latex": "\\[\n x=\\sec\\theta\\quad (|x|\\ge1),\\qquad dx=\\sec\\theta\\tan\\theta\\,d\\theta.\n\\]",
-              "explanation": "$\\sqrt{x^2-1}$ suggests $x=\\sec\\theta$ (because $\\sec^2\\theta-1=\\tan^2\\theta$).\n\nLet:\n\\[\n x=\\sec\\theta\\quad (|x|\\ge1),\\qquad dx=\\sec\\theta\\tan\\theta\\,d\\theta.\n\\]\nAlso:\n\\[\n\\sqrt{x^2-1}=\\sqrt{\\sec^2\\theta-1}=\\tan\\theta.\n\\]\n\n**Step 2: Substitute into the integral.**\n\n\\[\n\\int \\frac{dx}{x^2\\sqrt{x^2-1}}\n=\\int \\frac{\\sec\\theta\\tan\\theta\\,d\\theta}{\\sec^2\\theta\\cdot\\tan\\theta}\n=\\int \\frac{1}{\\sec\\theta}\\,d\\theta\n=\\int \\cos\\theta\\,d\\theta.\n\\]\n\n**Step 3: Integrate and convert back.**\n\n\\[\n\\int \\cos\\theta\\,d\\theta=\\sin\\theta+C.\n\\]\nNow relate $\\sin\\theta$ to $x$.\nSince $x=\\sec\\theta$, we have $\\cos\\theta=1/x$.\nThen\n\\[\n\\sin\\theta=\\sqrt{1-\\cos^2\\theta}=\\sqrt{1-\\frac{1}{x^2}}=\\frac{\\sqrt{x^2-1}}{|x|}.\n\\]\nFor $x>0$ (common convention in these problems), this is $\\sqrt{x^2-1}/x$.\n\n\\[\n\\boxed{\\int \\frac{dx}{x^2\\sqrt{x^2-1}}=\\frac{\\sqrt{x^2-1}}{x}+C.}\n\\]\n\n**Quick check:** Differentiate $\\sqrt{x^2-1}/x$ using quotient rule; it collapses to $1/(x^2\\sqrt{x^2-1})$.",
-              "keyConcept": "Substitution",
-              "watchOutFor": "Keep track of constants and signs."
-            }
-          ],
-          "finalAnswerLatex": "$\\displaystyle \\frac{\\sqrt{x^2-1}}{x}+C$"
-        },
-        {
-          "id": "mock-q-13",
-          "activity": 13,
-          "questionType": "Mock Midterm ECE",
-          "techniqueIds": [
-            "u_substitution",
-            "trig_identity_double_angle",
-            "differential_equations",
-            "separable_de",
-            "initial_value_problem"
-          ],
-          "patternIds": [],
-          "prompt": "Evaluate the expression from Mock Midterm ECE (Q10).",
-          "promptLatex": "\\displaystyle y\\ln(x)\\,\\frac{dx}{dy}=\\left(\\frac{y+1}{x}\\right)^2",
-          "options": [
-            {
-              "label": "A",
-              "latex": "(a) Separable.\n\n(b) $\\displaystyle \\frac{x^3}{3}\\ln x-\\frac{x^3}{9}=\\frac{y^2}{2}+2y+\\ln y-\\frac{47}{18}$",
-              "distractorReason": null
-            },
-            {
-              "label": "B",
-              "latex": "(a) Separable.\n\n(b) $\\displaystyle \\frac{x^3}{3}\\ln x-\\frac{x^3}{9}=\\frac{y^2}{2}+2y+\\ln y-\\frac{1}{18}$",
-              "distractorReason": "Missing a constant factor (common after substitution/IBP)."
-            },
-            {
-              "label": "C",
-              "latex": "(a) Separable.\n\n(b) $\\displaystyle \\frac{x^3}{3}\\ln x+\\frac{x^3}{9}=\\frac{y^2}{2}-2y+\\ln y-\\frac{47}{18}$",
-              "distractorReason": "Sign error from algebra or IBP subtraction."
-            },
-            {
-              "label": "D",
-              "latex": "0",
-              "distractorReason": "Incorrect cancellation / treating the integral as trivial."
-            }
-          ],
-          "correctOption": "A",
-          "solutionSteps": [
-            {
-              "step": 1,
-              "latex": "\\[\ny\\ln(x)\\,\\frac{dx}{dy}=\\frac{(y+1)^2}{x^2}.\n\\]",
-              "explanation": "Rewrite it to separate $x$-stuff from $y$-stuff.\n\nStart with:\n\\[\ny\\ln(x)\\,\\frac{dx}{dy}=\\frac{(y+1)^2}{x^2}.\n\\]\nMultiply both sides by $x^2$ and divide by $y$:\n\\[\n x^2\\ln(x)\\,\\frac{dx}{dy}=\\frac{(y+1)^2}{y}.\n\\]\nNow it’s clearly **separable** (left depends only on $x$ and $dx/dy$, right only on $y$).\n\nSo: **Separable DE.**\n\n---",
-              "keyConcept": "Method execution",
-              "watchOutFor": "Keep track of constants and signs."
+              "latex": "\\frac{dP}{dt}=k\\left(M-P\\right) \\Rightarrow \\frac{dP}{dt}+kP=kM",
+              "explanation": "Rewrite into linear form \\(P'+kP=kM\\).",
+              "keyConcept": "Linear DE form",
+              "watchOutFor": "Sign errors when moving \\(-kP\\) to the left"
             },
             {
               "step": 2,
-              "latex": "\\[\n x^2\\ln(x)\\,dx = \\frac{(y+1)^2}{y}\\,dy.\n\\]",
-              "explanation": "**Step 1: Separate and integrate.**\n\nMultiply by $dy$:\n\\[\n x^2\\ln(x)\\,dx = \\frac{(y+1)^2}{y}\\,dy.\n\\]\nIntegrate both sides:\n\\[\n\\int x^2\\ln(x)\\,dx = \\int \\frac{(y+1)^2}{y}\\,dy.\n\\]\nLeft side (IBP result):\n\\[\n\\int x^2\\ln x\\,dx=\\frac{x^3}{3}\\ln x-\\frac{x^3}{9}+C.\n\\]\nRight side: expand:\n\\[\n\\frac{(y+1)^2}{y}=\\frac{y^2+2y+1}{y}=y+2+\\frac{1}{y}.\n\\]\nSo:\n\\[\n\\int\\left(y+2+\\frac{1}{y}\\right)dy=\\frac{y^2}{2}+2y+\\ln|y|+C.\n\\]\n\nCombine into one implicit equation:\n\\[\n\\frac{x^3}{3}\\ln x-\\frac{x^3}{9}=\\frac{y^2}{2}+2y+\\ln|y|+C.\n\\]\n\n**Step 2: Use $y(1)=1$ to find $C$.**\n\nAt $x=1$, $\\ln 1=0$:\n\\[\n\\text{LHS}=-\\frac{1}{9}.\n\\]\nAt $y=1$:\n\\[\n\\text{RHS}=\\frac{1}{2}+2+\\ln 1 + C = \\frac{5}{2}+C.\n\\]\nSo:\n\\[\n-\\frac{1}{9}=\\frac{5}{2}+C\n\\Rightarrow C=-\\frac{1}{9}-\\frac{5}{2}=-\\frac{47}{18}.\n\\]\n\n**Final implicit solution (with $y>0$ near the IC):**\n\\[\n\\boxed{\\frac{x^3}{3}\\ln x-\\frac{x^3}{9}=\\frac{y^2}{2}+2y+\\ln y-\\frac{47}{18}.}\n\\]\n\n**Quick check idea:** Differentiate implicitly w.r.t. $y$ (since the original uses $dx/dy$) and verify you recover the DE.",
-              "keyConcept": "Integration by Parts",
-              "watchOutFor": "Keep track of constants and signs."
+              "latex": "\\mu(t)=e^{\\int k\\,dt}=e^{kt}",
+              "explanation": "Integrating factor for \\(P'+kP\\).",
+              "keyConcept": "Integrating factor",
+              "watchOutFor": "Using \\(e^{-kt}\\) by mistake"
+            },
+            {
+              "step": 3,
+              "latex": "\\frac{d}{dt}\\left(Pe^{kt}\\right)=kMe^{kt}",
+              "explanation": "Left side becomes an exact derivative.",
+              "keyConcept": "Product derivative",
+              "watchOutFor": "Not rewriting as a derivative"
+            },
+            {
+              "step": 4,
+              "latex": "Pe^{kt}=\\int kMe^{kt}dt=Me^{kt}+C",
+              "explanation": "Integrate; the \\(k\\) cancels the \\(\\frac{1}{k}\\) from integrating \\(e^{kt}\\).",
+              "keyConcept": "Efficient exponential integration",
+              "watchOutFor": "Leaving an extra \\(k\\) factor"
+            },
+            {
+              "step": 5,
+              "latex": "P(t)=M+Ce^{-kt}",
+              "explanation": "Multiply by \\(e^{-kt}\\) to isolate \\(P\\).",
+              "keyConcept": "General solution",
+              "watchOutFor": "Sign error in exponent"
             }
           ],
-          "finalAnswerLatex": "(a) Separable.\n\n(b) $\\displaystyle \\frac{x^3}{3}\\ln x-\\frac{x^3}{9}=\\frac{y^2}{2}+2y+\\ln y-\\frac{47}{18}$"
-        },
-        {
-          "id": "mock-q-14",
-          "activity": 14,
-          "questionType": "Mock Midterm ECE",
-          "techniqueIds": [
-            "integration_by_parts",
-            "constants_of_integration_equivalence",
-            "differential_equations",
-            "separable_de",
-            "initial_value_problem"
-          ],
-          "patternIds": [],
-          "prompt": "Evaluate the expression from Mock Midterm ECE (QBonus 10).",
-          "promptLatex": "\\displaystyle y' - \\frac{4x}{y} - 4y^5 = 0",
-          "options": [
-            {
-              "label": "A",
-              "latex": "Implicit log relation in $w=x/y^6$ as shown.",
-              "distractorReason": null
-            },
-            {
-              "label": "B",
-              "latex": "$w=\\dfrac{x}{y^6}$ is constant.",
-              "distractorReason": "Assuming the substitution variable is constant instead of solving the resulting separable equation."
-            },
-            {
-              "label": "C",
-              "latex": "Explicit form $y=(x^2+C)^{1/6}$.",
-              "distractorReason": "Treating the transformed equation as a direct power-law antiderivative."
-            },
-            {
-              "label": "D",
-              "latex": "Linear DE in $y$ with integrating factor $e^{-2x^2}$.",
-              "distractorReason": "Misclassifying the original nonlinear equation as first-order linear."
-            }
-          ],
-          "correctOption": "A",
-          "solutionSteps": [
-            {
-              "step": 1,
-              "latex": "\\[\n y' - \\frac{4x}{y} - 4y^5=0\n\\quad\\Rightarrow\\quad\n\\frac{dy}{dx}=\\frac{4x}{y}+4y^5.\n\\]",
-              "explanation": "\\[\n y' - \\frac{4x}{y} - 4y^5=0\n\\quad\\Rightarrow\\quad\n\\frac{dy}{dx}=\\frac{4x}{y}+4y^5.\n\\]\n\nThis is not separable as-is, but it becomes separable after a scaling substitution.\n\n**Step 2: Substitute $x=y^6 w$ (i.e., $w=\\frac{x}{y^6}$).**\n\nLet:\n\\[\n w=\\frac{x}{y^6}\\quad\\Rightarrow\\quad x=y^6 w.\n\\]\nDifferentiate with respect to $y$ (treating $x$ as a function of $y$):\n\\[\n\\frac{dx}{dy}=6y^5 w+y^6\\frac{dw}{dy}.\n\\]\nAlso, from the original ODE:\n\\[\n\\frac{dx}{dy}=\\frac{1}{dy/dx}=\\frac{1}{\\frac{4x}{y}+4y^5}=\\frac{y}{4(x+y^6)}.\n\\]\nSubstitute $x=y^6 w$:\n\\[\n\\frac{dx}{dy}=\\frac{y}{4\\big(y^6 w+y^6\\big)}=\\frac{1}{4y^5(w+1)}.\n\\]\nSo we have:\n\\[\n6y^5 w+y^6\\frac{dw}{dy}=\\frac{1}{4y^5(w+1)}.\n\\]\nDivide by $y^5$:\n\\[\n6w+y\\frac{dw}{dy}=\\frac{1}{4(w+1)}.\n\\]\nRearrange (now separable):\n\\[\n\\frac{dw}{\\frac{1}{4(w+1)}-6w}=\\frac{dy}{y}.\n\\]\n\n**Step 3: Integrate (implicit).**\n\nThe left side is a rational function in $w$ and integrates to logarithms. One clean way to present it is using the roots of\n\\(24w^2+24w-1=0\\):\n\\[\n w_{1,2}=-\\frac12\\pm\\frac{\\sqrt{42}}{12}.\n\\]\nAn equivalent implicit antiderivative is:\n\\[\n\\left(\\frac{1}{12}-\\frac{\\sqrt{42}}{84}\\right)\\ln|w-w_1|+\n\\left(\\frac{1}{12}+\\frac{\\sqrt{42}}{84}\\right)\\ln|w-w_2|\n=\\ln|y|+C.\n\\]\nFinally substitute back $w=x/y^6$.\n\n**Note:** This is intentionally left **implicit** (as the problem requests).",
-              "keyConcept": "Substitution",
-              "watchOutFor": "Keep track of constants and signs."
-            }
-          ],
-          "finalAnswerLatex": "Implicit log relation in $w=x/y^6$ as shown."
-        },
-        {
-          "id": "mock-q-15",
-          "activity": 15,
-          "questionType": "Mock Midterm ECE",
-          "techniqueIds": [
-            "u_substitution",
-            "trig_identity_double_angle",
-            "integration_by_parts",
-            "cyclic_integration_by_parts",
-            "method_of_undetermined_coefficients"
-          ],
-          "patternIds": [],
-          "prompt": "Evaluate the expression from Mock Midterm ECE (Q11).",
-          "promptLatex": "\\displaystyle \\int x e^{x}\\cos x\\,dx",
-          "options": [
-            {
-              "label": "A",
-              "latex": "(a) $\\displaystyle \\frac{e^x}{2}\\big(x\\sin x+x\\cos x-\\sin x\\big)+C$\n\n(b) $A=\\tfrac12,\\;B=-\\tfrac12$",
-              "distractorReason": null
-            },
-            {
-              "label": "B",
-              "latex": "(a) $\\displaystyle \\frac{e^x}{2}\\big(x\\sin x+x\\cos x-\\sin x\\big)$\n\n(b) $A=\\tfrac12,\\;B=-\\tfrac12$",
-              "distractorReason": "Missing a constant factor (common after substitution/IBP)."
-            },
-            {
-              "label": "C",
-              "latex": "(a) $\\displaystyle \\frac{e^x}{2}\\big(x\\sin x-x\\cos x+\\sin x\\big)+C$\n\n(b) $A=\\tfrac12,\\;B=-\\tfrac12$",
-              "distractorReason": "Sign error from algebra or IBP subtraction."
-            },
-            {
-              "label": "D",
-              "latex": "0",
-              "distractorReason": "Incorrect cancellation / treating the integral as trivial."
-            }
-          ],
-          "correctOption": "A",
-          "solutionSteps": [
-            {
-              "step": 1,
-              "latex": "\\[\n\\int e^x\\cos x\\,dx=\\frac{e^x}{2}(\\sin x+\\cos x)+C.\n\\]",
-              "explanation": "A standard approach is integration by parts plus the classic $\\int e^x\\cos x$ cycle. Here, we’ll present a clean finished derivation.\n\n**Step 1: Let the polynomial be the part you differentiate.**\n\nTake $u=x$ and $dv=e^x\\cos x\\,dx$.\nThen $du=dx$ and we need $v=\\int e^x\\cos x\\,dx$.\n\n**Step 2: Compute $v=\\int e^x\\cos x\\,dx$.**\n\nThis is the classic pair:\n\\[\n\\int e^x\\cos x\\,dx=\\frac{e^x}{2}(\\sin x+\\cos x)+C.\n\\]\n(You can verify by differentiating.)\n\nSo take $v=\\frac{e^x}{2}(\\sin x+\\cos x)$.\n\n**Step 3: Apply IBP.**\n\n\\[\n\\int x e^x\\cos x\\,dx = x\\cdot \\frac{e^x}{2}(\\sin x+\\cos x)-\\int 1\\cdot \\frac{e^x}{2}(\\sin x+\\cos x)\\,dx.\n\\]\nNow use the standard integrals:\n\\[\n\\int e^x\\sin x\\,dx=\\frac{e^x}{2}(\\sin x-\\cos x),\n\\quad\n\\int e^x\\cos x\\,dx=\\frac{e^x}{2}(\\sin x+\\cos x).\n\\]\nSo:\n\\[\n\\int \\frac{e^x}{2}(\\sin x+\\cos x)dx\n=\\frac12\\left(\\frac{e^x}{2}(\\sin x-\\cos x)+\\frac{e^x}{2}(\\sin x+\\cos x)\\right)\n=\\frac{e^x}{2}\\sin x.\n\\]\nTherefore:\n\\[\n\\boxed{\\int x e^x\\cos x\\,dx\n=\\frac{e^x}{2}\\big(x\\sin x+x\\cos x-\\sin x\\big)+C.}\n\\]\n\n---",
-              "keyConcept": "Integration by Parts",
-              "watchOutFor": "Keep track of constants and signs."
-            },
-            {
-              "step": 2,
-              "latex": "\\[\n\\frac{e^x}{2}\\big(x\\sin x+x\\cos x-\\sin x\\big)\n=e^x\\big(Ax\\cos x+Ax\\sin x+B\\sin x\\big).\n\\]",
-              "explanation": "We want:\n\\[\n\\frac{e^x}{2}\\big(x\\sin x+x\\cos x-\\sin x\\big)\n=e^x\\big(Ax\\cos x+Ax\\sin x+B\\sin x\\big).\n\\]\nDivide by $e^x$ and match coefficients:\n- $x\\cos x$ term: $A=\\tfrac12$\n- $x\\sin x$ term: $A=\\tfrac12$ (consistent)\n- $\\sin x$ term: $B=-\\tfrac12$\n\nSo:\n\\[\n\\boxed{A=\\frac12,\\quad B=-\\frac12.}\n\\]",
-              "keyConcept": "Method execution",
-              "watchOutFor": "Keep track of constants and signs."
-            }
-          ],
-          "finalAnswerLatex": "(a) $\\displaystyle \\frac{e^x}{2}\\big(x\\sin x+x\\cos x-\\sin x\\big)+C$\n\n(b) $A=\\tfrac12,\\;B=-\\tfrac12$"
-        },
-        {
-          "id": "mock-q-16",
-          "activity": 16,
-          "questionType": "Mock Midterm ECE",
-          "techniqueIds": [
-            "integration_by_parts",
-            "constants_of_integration_equivalence",
-            "cyclic_integration_by_parts",
-            "method_of_undetermined_coefficients"
-          ],
-          "patternIds": [],
-          "prompt": "Evaluate the expression from Mock Midterm ECE (QBonus 11).",
-          "promptLatex": "\\displaystyle \\int (x-1)e^x(\\cos x-\\sin x)\\,dx",
-          "options": [
-            {
-              "label": "A",
-              "latex": "(a) $e^x\\left(x\\cos x-\\frac{3}{2}\\cos x-\\frac{1}{2}\\sin x\\right)+C$\n\n(b) $A=1,\\;B=-\\tfrac32,\\;D=-\\tfrac12$ (and $x\\sin x$ coefficient is $0$)",
-              "distractorReason": null
-            },
-            {
-              "label": "B",
-              "latex": "(a) $e^x\\left(x\\cos x-\\frac{1}{2}\\cos x-\\frac{1}{2}\\sin x\\right)+C$\n\n(b) $A=1,\\;B=-\\tfrac32,\\;D=-\\tfrac12$ (and $x\\sin x$ coefficient is $0$)",
-              "distractorReason": "Missing a constant factor (common after substitution/IBP)."
-            },
-            {
-              "label": "C",
-              "latex": "(a) $e^x\\left(x\\cos x+\\frac{3}{2}\\cos x-\\frac{1}{2}\\sin x\\right)-C$\n\n(b) $A=1,\\;B=-\\tfrac32,\\;D=-\\tfrac12$ (and $x\\sin x$ coefficient is $0$)",
-              "distractorReason": "Sign error from algebra or IBP subtraction."
-            },
-            {
-              "label": "D",
-              "latex": "0",
-              "distractorReason": "Incorrect cancellation / treating the integral as trivial."
-            }
-          ],
-          "correctOption": "A",
-          "solutionSteps": [
-            {
-              "step": 1,
-              "latex": "\\[\n\\boxed{\\int (x-1)e^x(\\cos x-\\sin x)\\,dx\n= e^x\\left(x\\cos x-\\frac{3}{2}\\cos x-\\frac{1}{2}\\sin x\\right)+C.}\n\\]",
-              "explanation": "A clean way is to notice this is still a polynomial times $e^x$ times trig, so the antiderivative will be of the form $e^x$ times a linear combination of $x\\cos x$, $x\\sin x$, $\\cos x$, $\\sin x$.\n\nCarrying out the standard method (IBP/undetermined coefficients), one correct antiderivative is:\n\\[\n\\boxed{\\int (x-1)e^x(\\cos x-\\sin x)\\,dx\n= e^x\\left(x\\cos x-\\frac{3}{2}\\cos x-\\frac{1}{2}\\sin x\\right)+C.}\n\\]\n\n**Quick check:** Differentiate $e^x( x\\cos x-\\tfrac32\\cos x-\\tfrac12\\sin x)$ and simplify; it returns $(x-1)e^x(\\cos x-\\sin x)$.\n\n---",
-              "keyConcept": "Integration by Parts",
-              "watchOutFor": "Keep track of constants and signs."
-            },
-            {
-              "step": 2,
-              "latex": "\\[\ne^x\\big((1)\\,x\\cos x+(0)\\,x\\sin x+(-\\tfrac32)\\cos x+(-\\tfrac12)\\sin x\\big)+C\n\\]",
-              "explanation": "The statement’s template uses the same constant $A$ in both $Ax\\cos x$ and $Ax\\sin x$. The antiderivative above has an $x\\cos x$ term but **no** $x\\sin x$ term, so the only consistent interpretation is that the coefficient of $x\\sin x$ is $0$.\n\nMatching to:\n\\[\ne^x\\big((1)\\,x\\cos x+(0)\\,x\\sin x+(-\\tfrac32)\\cos x+(-\\tfrac12)\\sin x\\big)+C\n\\]\nwe get:\n\\[\n\\boxed{A=1\\text{ (for }x\\cos x\\text{)},\\; B=-\\frac32,\\; D=-\\frac12.}\n\\]\n(And the coefficient of $x\\sin x$ is $0$.)",
-              "keyConcept": "Method execution",
-              "watchOutFor": "Keep track of constants and signs."
-            }
-          ],
-          "finalAnswerLatex": "(a) $e^x\\left(x\\cos x-\\frac{3}{2}\\cos x-\\frac{1}{2}\\sin x\\right)+C$\n\n(b) $A=1,\\;B=-\\tfrac32,\\;D=-\\tfrac12$ (and $x\\sin x$ coefficient is $0$)"
-        },
-        {
-          "id": "mock-q-17",
-          "activity": 17,
-          "questionType": "Mock Midterm ECE",
-          "techniqueIds": [
-            "u_substitution",
-            "trig_identity_double_angle",
-            "improper_integral_infinite_bound",
-            "convergence_test"
-          ],
-          "patternIds": [],
-          "prompt": "Evaluate the expression from Mock Midterm ECE (Q12).",
-          "promptLatex": "\\displaystyle \\int_0^{\\infty}\\frac{x}{(x^2+1)^2}\\,dx",
-          "options": [
-            {
-              "label": "A",
-              "latex": "$\\displaystyle \\frac12$ (convergent)",
-              "distractorReason": null
-            },
-            {
-              "label": "B",
-              "latex": "$\\displaystyle \\frac14$ (convergent)",
-              "distractorReason": "Dropping a factor of 2 in the substitution \\(u=x^2+1\\)."
-            },
-            {
-              "label": "C",
-              "latex": "$\\displaystyle 1$ (convergent)",
-              "distractorReason": "Missing the outer \\(\\tfrac12\\) after substitution."
-            },
-            {
-              "label": "D",
-              "latex": "Diverges",
-              "distractorReason": "Ignoring decay rate \\(\\sim 1/x^3\\) as \\(x\\to\\infty\\)."
-            }
-          ],
-          "correctOption": "A",
-          "solutionSteps": [
-            {
-              "step": 1,
-              "latex": "\\[\nI=\\lim_{b\\to\\infty}\\int_0^{b}\\frac{x}{(x^2+1)^2}\\,dx.\n\\]",
-              "explanation": "Upper limit is $\\infty$, so:\n\\[\nI=\\lim_{b\\to\\infty}\\int_0^{b}\\frac{x}{(x^2+1)^2}\\,dx.\n\\]\nThis is an **improper integral of Type I** (infinite interval).\n\n**Step 2: Use substitution.**\n\nLet $u=x^2+1$. Then $du=2x\\,dx$ so $x\\,dx=\\tfrac12 du$.\n\nWhen $x=0$, $u=1$.\nWhen $x=b$, $u=b^2+1$.\n\nSo:\n\\[\n\\int_0^{b}\\frac{x}{(x^2+1)^2}dx\n=\\frac12\\int_{1}^{b^2+1}u^{-2}\\,du.\n\\]\n\n**Step 3: Integrate and take the limit.**\n\n\\[\n\\frac12\\int u^{-2}du\n=\\frac12\\left(-u^{-1}\\right).\n\\]\nSo:\n\\[\nI=\\lim_{b\\to\\infty}\\frac12\\left[-\\frac{1}{u}\\right]_{1}^{b^2+1}\n=\\lim_{b\\to\\infty}\\frac12\\left( -\\frac{1}{b^2+1}+1\\right)\n=\\frac12.\n\\]\n\n\\[\n\\boxed{I=\\frac12\\text{ (convergent)}.}\n\\]\n\n**Quick check:** For large $x$, integrand behaves like $x/x^4=1/x^3$, which is integrable on $[1,\\infty)$, so convergence is expected.",
-              "keyConcept": "Improper integrals and limits",
-              "watchOutFor": "Keep track of constants and signs."
-            }
-          ],
-          "finalAnswerLatex": "$\\displaystyle \\frac12$ (convergent)"
-        },
-        {
-          "id": "mock-q-18",
-          "activity": 18,
-          "questionType": "Mock Midterm ECE",
-          "techniqueIds": [
-            "integration_by_parts",
-            "constants_of_integration_equivalence",
-            "improper_integral_infinite_bound",
-            "u_substitution",
-            "convergence_test"
-          ],
-          "patternIds": [],
-          "prompt": "Evaluate the expression from Mock Midterm ECE (QBonus 12).",
-          "promptLatex": "\\displaystyle \\int_0^{\\infty}\\frac{x^3}{(x^2+1)^2}\\,dx",
-          "options": [
-            {
-              "label": "A",
-              "latex": "Diverges",
-              "distractorReason": null
-            },
-            {
-              "label": "B",
-              "latex": "$\\displaystyle \\frac12$ (convergent)",
-              "distractorReason": "Confusing this with the convergent integral \\(\\int_0^{\\infty}\\frac{x}{(x^2+1)^2}\\,dx\\)."
-            },
-            {
-              "label": "C",
-              "latex": "Converges to a finite logarithmic constant.",
-              "distractorReason": "Not recognizing that the logarithm term grows without bound."
-            },
-            {
-              "label": "D",
-              "latex": "$\\displaystyle 0$",
-              "distractorReason": "Incorrect cancellation intuition on an always-positive integrand."
-            }
-          ],
-          "correctOption": "A",
-          "solutionSteps": [
-            {
-              "step": 1,
-              "latex": "\\[\n\\frac{x^3}{(x^2+1)^2}\\sim \\frac{x^3}{x^4}=\\frac{1}{x}.\n\\]",
-              "explanation": "Upper limit is $\\infty$, so it’s improper of **Type I**.\n\n**Step 2: Check end behavior (comparison test).**\n\nFor large $x$:\n\\[\n\\frac{x^3}{(x^2+1)^2}\\sim \\frac{x^3}{x^4}=\\frac{1}{x}.\n\\]\nBut:\n\\[\n\\int_1^{\\infty}\\frac{1}{x}dx\\text{ diverges (log divergence).}\n\\]\nSo by comparison, the given integral **diverges**.\n\n**Optional algebra confirmation (shows the log):**\nLet $u=x^2$, then $du=2x\\,dx$ and $x^3dx=x^2(xdx)=u\\frac{du}{2}$:\n\\[\n\\int_0^{\\infty}\\frac{x^3}{(x^2+1)^2}dx\n=\\frac12\\int_0^{\\infty}\\frac{u}{(u+1)^2}du\n=\\frac12\\int_0^{\\infty}\\left(\\frac{1}{u+1}-\\frac{1}{(u+1)^2}\\right)du.\n\\]\nThe $\\int_0^{\\infty}\\frac{1}{u+1}du$ term diverges like $\\ln(u+1)$, so the whole integral diverges.",
-              "keyConcept": "Improper integrals and limits",
-              "watchOutFor": "Keep track of constants and signs."
-            }
-          ],
-          "finalAnswerLatex": "Diverges"
-        },
-        {
-          "id": "mock-q-19",
-          "activity": 19,
-          "questionType": "Mock Midterm ECE",
-          "techniqueIds": [
-            "u_substitution",
-            "trig_identity_double_angle",
-            "partial_fractions",
-            "factoring_polynomials"
-          ],
-          "patternIds": [],
-          "prompt": "Evaluate the expression from Mock Midterm ECE (Q13).",
-          "promptLatex": "\\displaystyle \\int \\frac{3x^2+5x-4}{x(x-2)(x+3)}\\,dx",
-          "options": [
-            {
-              "label": "A",
-              "latex": "$\\displaystyle \\frac{2}{3}\\ln|x|+\\frac{9}{5}\\ln|x-2|+\\frac{8}{15}\\ln|x+3|+C$",
-              "distractorReason": null
-            },
-            {
-              "label": "B",
-              "latex": "$\\displaystyle \\frac{1}{3}\\ln|x|+\\frac{1}{5}\\ln|x-2|+\\frac{1}{15}\\ln|x+3|+C$",
-              "distractorReason": "Missing a constant factor (common after substitution/IBP)."
-            },
-            {
-              "label": "C",
-              "latex": "$\\displaystyle \\frac{2}{3}\\ln|x|-\\frac{9}{5}\\ln|x+2|+\\frac{8}{15}\\ln|x+3|+C$",
-              "distractorReason": "Sign error from algebra or IBP subtraction."
-            },
-            {
-              "label": "D",
-              "latex": "0",
-              "distractorReason": "Incorrect cancellation / treating the integral as trivial."
-            }
-          ],
-          "correctOption": "A",
-          "solutionSteps": [
-            {
-              "step": 1,
-              "latex": "\\[\n\\frac{3x^2+5x-4}{x(x-2)(x+3)}=\\frac{A}{x}+\\frac{B}{x-2}+\\frac{C}{x+3}.\n\\]",
-              "explanation": "Since the denominator factors into distinct linear factors, write:\n\\[\n\\frac{3x^2+5x-4}{x(x-2)(x+3)}=\\frac{A}{x}+\\frac{B}{x-2}+\\frac{C}{x+3}.\n\\]\nMultiply through by $x(x-2)(x+3)$:\n\\[\n3x^2+5x-4=A(x-2)(x+3)+Bx(x+3)+Cx(x-2).\n\\]\n\n**Step 2: Solve for $A,B,C$ using smart $x$ values.**\n\n- Plug $x=0$:\n\\[\n-4=A(-2)(3)=-6A\\Rightarrow A=\\frac{2}{3}.\n\\]\n- Plug $x=2$:\n\\[\n3(4)+5(2)-4=12+10-4=18=B\\cdot2\\cdot5=10B\\Rightarrow B=\\frac{9}{5}.\n\\]\n- Plug $x=-3$:\n\\[\n3(9)+5(-3)-4=27-15-4=8=C\\cdot(-3)\\cdot(-5)=15C\\Rightarrow C=\\frac{8}{15}.\n\\]\n\nSo:\n\\[\n\\frac{3x^2+5x-4}{x(x-2)(x+3)}=\\frac{2}{3x}+\\frac{9}{5(x-2)}+\\frac{8}{15(x+3)}.\n\\]\n\n**Step 3: Integrate term-by-term.**\n\n\\[\n\\int \\frac{2}{3x}dx=\\frac{2}{3}\\ln|x|.\n\\]\n\\[\n\\int \\frac{9}{5(x-2)}dx=\\frac{9}{5}\\ln|x-2|.\n\\]\n\\[\n\\int \\frac{8}{15(x+3)}dx=\\frac{8}{15}\\ln|x+3|.\n\\]\n\nCombine:\n\\[\n\\boxed{\\int \\frac{3x^2+5x-4}{x(x-2)(x+3)}dx\n=\\frac{2}{3}\\ln|x|+\\frac{9}{5}\\ln|x-2|+\\frac{8}{15}\\ln|x+3|+C.}\n\\]\n\n**Quick check:** Differentiate your result. Each log gives a reciprocal term, and combining over a common denominator returns the original rational function.",
-              "keyConcept": "Method execution",
-              "watchOutFor": "Keep track of constants and signs."
-            }
-          ],
-          "finalAnswerLatex": "$\\displaystyle \\frac{2}{3}\\ln|x|+\\frac{9}{5}\\ln|x-2|+\\frac{8}{15}\\ln|x+3|+C$"
-        },
-        {
-          "id": "mock-q-20",
-          "activity": 20,
-          "questionType": "Mock Midterm ECE",
-          "techniqueIds": [
-            "integration_by_parts",
-            "constants_of_integration_equivalence",
-            "partial_fractions",
-            "factoring_polynomials"
-          ],
-          "patternIds": [],
-          "prompt": "Evaluate the expression from Mock Midterm ECE (QBonus 13).",
-          "promptLatex": "",
-          "options": [
-            {
-              "label": "A",
-              "latex": "$\\displaystyle \\frac{89}{50}\\ln(x^2+4)+\\frac{77}{25}\\arctan\\left(\\frac{x}{2}\\right)+\\frac{11}{25}\\ln|x-1|-\\frac{2}{5(x-1)}+C$",
-              "distractorReason": null
-            },
-            {
-              "label": "B",
-              "latex": "$\\displaystyle \\frac{1}{50}\\ln(x^2+4)+\\frac{1}{25}\\arctan\\left(\\frac{x}{2}\\right)+\\frac{1}{25}\\ln|x-1|-\\frac{1}{5(x-1)}+C$",
-              "distractorReason": "Missing a constant factor (common after substitution/IBP)."
-            },
-            {
-              "label": "C",
-              "latex": "$\\displaystyle \\frac{89}{50}\\ln(x^2-4)+\\frac{77}{25}\\arctan\\left(\\frac{x}{2}\\right)+\\frac{11}{25}\\ln|x+1|-\\frac{2}{5(x-1)}+C$",
-              "distractorReason": "Sign error from algebra or IBP subtraction."
-            },
-            {
-              "label": "D",
-              "latex": "0",
-              "distractorReason": "Incorrect cancellation / treating the integral as trivial."
-            }
-          ],
-          "correctOption": "A",
-          "solutionSteps": [
-            {
-              "step": 1,
-              "latex": "\\[\n\\frac{4x^3-x^2-7x+6}{(x-1)^2(x^2+4)}\n=\\frac{A}{x-1}+\\frac{B}{(x-1)^2}+\\frac{Cx+D}{x^2+4}.\n\\]",
-              "explanation": "Because $(x-1)^2$ is a repeated linear factor and $(x^2+4)$ is an irreducible quadratic, the general form is:\n\\[\n\\frac{4x^3-x^2-7x+6}{(x-1)^2(x^2+4)}\n=\\frac{A}{x-1}+\\frac{B}{(x-1)^2}+\\frac{Cx+D}{x^2+4}.\n\\]\nSolving for constants (by multiplying through and matching coefficients) gives:\n\\[\nA=\\frac{11}{25},\\quad B=\\frac{2}{5},\\quad C=\\frac{89}{25},\\quad D=\\frac{154}{25}.\n\\]\nSo:\n\\[\n\\frac{4x^3-x^2-7x+6}{(x-1)^2(x^2+4)}\n=\\frac{11}{25(x-1)}+\\frac{2}{5(x-1)^2}+\\frac{89x+154}{25(x^2+4)}.\n\\]\n\n**Step 2: Integrate term-by-term.**\n\n1) \\(\\displaystyle \\int \\frac{11}{25(x-1)}dx = \\frac{11}{25}\\ln|x-1|\\).\n\n2) \\(\\displaystyle \\int \\frac{2}{5(x-1)^2}dx = \\frac{2}{5}\\int (x-1)^{-2}dx = -\\frac{2}{5(x-1)}\\).\n\n3) For \\(\\int \\frac{89x}{25(x^2+4)}dx\\): use $u=x^2+4$, $du=2x dx$:\n\\[\n\\int \\frac{89x}{25(x^2+4)}dx=\\frac{89}{50}\\ln(x^2+4).\n\\]\n\n4) For \\(\\int \\frac{154}{25(x^2+4)}dx\\):\n\\[\n\\int \\frac{1}{x^2+4}dx=\\frac12\\arctan\\left(\\frac{x}{2}\\right).\n\\]\nSo:\n\\[\n\\int \\frac{154}{25(x^2+4)}dx=\\frac{154}{25}\\cdot\\frac12\\arctan\\left(\\frac{x}{2}\\right)=\\frac{77}{25}\\arctan\\left(\\frac{x}{2}\\right).\n\\]\n\n**Final answer:**\n\\[\n\\boxed{\\int \\frac{4x^3-x^2-7x+6}{(x-1)^2(x^2+4)}dx\n=\\frac{89}{50}\\ln(x^2+4)+\\frac{77}{25}\\arctan\\left(\\frac{x}{2}\\right)+\\frac{11}{25}\\ln|x-1|-\\frac{2}{5(x-1)}+C.}\n\\]\n\n**Quick check idea:** Differentiate. The arctan term differentiates to something over $(x^2+4)$, and the $-2/(5(x-1))$ differentiates to $2/(5(x-1)^2)$, matching the repeated-factor piece.",
-              "keyConcept": "Substitution",
-              "watchOutFor": "Keep track of constants and signs."
-            }
-          ],
-          "finalAnswerLatex": "$\\displaystyle \\frac{89}{50}\\ln(x^2+4)+\\frac{77}{25}\\arctan\\left(\\frac{x}{2}\\right)+\\frac{11}{25}\\ln|x-1|-\\frac{2}{5(x-1)}+C$"
+          "finalAnswerLatex": "P(t)=M+Ce^{-kt}"
         }
       ]
     }
   },
   "preReqWarmupQuiz": {
     "metadata": {
-      "title": "Pre-Req Warmup Quiz (for Mock Midterm ECE)",
+      "title": "Pre-Req Warmup Quiz (Calc I Review)",
       "purpose": "Checks the exact derivative/integral templates and constant-factor handling used throughout the midterm review activities.",
       "recommendedTiming": "8–12 minutes",
       "skillsTested": [
-        "Core integral templates (log/arctan/arcsec)",
-        "Trig identities used in substitutions",
-        "IBP setup and sign handling",
-        "Factoring + PFD form recognition",
-        "Improper integral limit setup"
+        "Template recognition (log/arctan/power)",
+        "Chain-rule constants in integrals",
+        "Correct partial fraction setup form selection",
+        "Improper integral identification",
+        "Weierstrass identity recall"
       ],
       "totalQuestions": 10
     },
@@ -981,25 +859,25 @@
         "options": [
           {
             "label": "A",
-            "latex": "$\\ln\\left|x-4\\right|+C$",
+            "latex": "\\ln\\left|x-4\\right|+C",
             "isCorrect": true,
             "mistakeModel": "Correct template recognition"
           },
           {
             "label": "B",
-            "latex": "$\\ln\\left|x\\right|-4+C$",
+            "latex": "\\ln\\left|x\\right|-4+C",
             "isCorrect": false,
             "mistakeModel": "Treating \\(x-4\\) as \\(x\\) and subtracting 4 outside the log"
           },
           {
             "label": "C",
-            "latex": "$\\frac{1}{x-4}+C$",
+            "latex": "\\frac{1}{x-4}+C",
             "isCorrect": false,
             "mistakeModel": "Confusing derivative with antiderivative"
           },
           {
             "label": "D",
-            "latex": "$\\ln\\left(x-4\\right)+C$",
+            "latex": "\\ln\\left(x-4\\right)+C",
             "isCorrect": false,
             "mistakeModel": "Forgetting absolute value bars"
           }
@@ -1084,25 +962,25 @@
         "options": [
           {
             "label": "A",
-            "latex": "$\\sin(3x)+C$",
+            "latex": "\\sin(3x)+C",
             "isCorrect": false,
             "mistakeModel": "Chain rule confusion (missing the \\(1/3\\))"
           },
           {
             "label": "B",
-            "latex": "$\\frac{1}{3}\\sin(3x)+C$",
+            "latex": "\\frac{1}{3}\\sin(3x)+C",
             "isCorrect": true,
             "mistakeModel": "Correct chain rule handling"
           },
           {
             "label": "C",
-            "latex": "$\\cos(3x)+C$",
+            "latex": "\\cos(3x)+C",
             "isCorrect": false,
             "mistakeModel": "Treating derivative and antiderivative as the same"
           },
           {
             "label": "D",
-            "latex": "$3\\sin(3x)+C$",
+            "latex": "3\\sin(3x)+C",
             "isCorrect": false,
             "mistakeModel": "Multiplying instead of dividing by inner derivative"
           }
@@ -1138,25 +1016,25 @@
         "options": [
           {
             "label": "A",
-            "latex": "$\\frac{1}{1+x^{2}}$",
+            "latex": "\\frac{1}{1+x^{2}}",
             "isCorrect": true,
             "mistakeModel": "Correct inverse trig derivative"
           },
           {
             "label": "B",
-            "latex": "$\\frac{1}{\\sqrt{1-x^{2}}}$",
+            "latex": "\\frac{1}{\\sqrt{1-x^{2}}}",
             "isCorrect": false,
             "mistakeModel": "Confusing arctan with arcsin"
           },
           {
             "label": "C",
-            "latex": "$\\frac{1}{x}$",
+            "latex": "\\frac{1}{x}",
             "isCorrect": false,
             "mistakeModel": "Confusing with ln"
           },
           {
             "label": "D",
-            "latex": "$\\sec^{2}x$",
+            "latex": "\\sec^{2}x",
             "isCorrect": false,
             "mistakeModel": "Confusing tan derivative with arctan derivative"
           }
@@ -1181,25 +1059,25 @@
         "options": [
           {
             "label": "A",
-            "latex": "$\\tan^{-1}\\left(\\frac{x}{4}\\right)+C$",
+            "latex": "\\tan^{-1}\\left(\\frac{x}{4}\\right)+C",
             "isCorrect": false,
             "mistakeModel": "Missing the \\(1/4\\) coefficient"
           },
           {
             "label": "B",
-            "latex": "$\\frac{1}{4}\\tan^{-1}\\left(\\frac{x}{4}\\right)+C$",
+            "latex": "\\frac{1}{4}\\tan^{-1}\\left(\\frac{x}{4}\\right)+C",
             "isCorrect": true,
             "mistakeModel": "Correct arctan scaling"
           },
           {
             "label": "C",
-            "latex": "$\\ln\\left|x^{2}+16\\right|+C$",
+            "latex": "\\ln\\left|x^{2}+16\\right|+C",
             "isCorrect": false,
             "mistakeModel": "Wrong template (log instead of arctan)"
           },
           {
             "label": "D",
-            "latex": "$\\sin^{-1}\\left(\\frac{x}{4}\\right)+C$",
+            "latex": "\\sin^{-1}\\left(\\frac{x}{4}\\right)+C",
             "isCorrect": false,
             "mistakeModel": "Using arcsin template incorrectly"
           }
@@ -1235,25 +1113,25 @@
         "options": [
           {
             "label": "A",
-            "latex": "$1+\\tan^{2}x=\\sec^{2}x$",
+            "latex": "1+\\tan^{2}x=\\sec^{2}x",
             "isCorrect": true,
             "mistakeModel": "Correct identity"
           },
           {
             "label": "B",
-            "latex": "$1-\\tan^{2}x=\\sec^{2}x$",
+            "latex": "1-\\tan^{2}x=\\sec^{2}x",
             "isCorrect": false,
             "mistakeModel": "Wrong sign"
           },
           {
             "label": "C",
-            "latex": "$\\sin^{2}x-\\cos^{2}x=1$",
+            "latex": "\\sin^{2}x-\\cos^{2}x=1",
             "isCorrect": false,
             "mistakeModel": "Misremembering Pythagorean identity"
           },
           {
             "label": "D",
-            "latex": "$1+\\sin^{2}x=\\cos^{2}x$",
+            "latex": "1+\\sin^{2}x=\\cos^{2}x",
             "isCorrect": false,
             "mistakeModel": "Swapping terms and sign"
           }
@@ -1278,27 +1156,27 @@
         "options": [
           {
             "label": "A",
-            "latex": "$\\frac{A}{x-2}+\\frac{B}{x+1}$",
+            "latex": "\\frac{A}{x-2}+\\frac{B}{x+1}",
             "isCorrect": false,
             "mistakeModel": "Missing the repeated-factor term"
           },
           {
             "label": "B",
-            "latex": "$\\frac{A}{x-2}+\\frac{B}{(x-2)^{2}}+\\frac{C}{x+1}$",
+            "latex": "\\frac{A}{x-2}+\\frac{B}{(x-2)^{2}}+\\frac{C}{x+1}",
             "isCorrect": true,
             "mistakeModel": "Correct repeated linear setup"
           },
           {
             "label": "C",
-            "latex": "$\\frac{Ax+B}{x-2}+\\frac{C}{x+1}$",
+            "latex": "\\frac{Ax+B}{x-2}+\\frac{C}{x+1}",
             "isCorrect": false,
             "mistakeModel": "Using linear numerator unnecessarily and still missing (x-2)^2 term"
           },
           {
             "label": "D",
-            "latex": "$\\frac{A}{(x-2)^{2}}+\\frac{B}{(x+1)^{2}}$",
+            "latex": "\\frac{A}{(x-2)^{2}}+\\frac{B}{(x+1)^{2}}",
             "isCorrect": false,
-            "mistakeModel": "Inventing a repeated factor that doesn't exist"
+            "mistakeModel": "Inventing a repeated factor that doesn’t exist"
           }
         ],
         "correctAnswer": "B",
@@ -1332,25 +1210,25 @@
         "options": [
           {
             "label": "A",
-            "latex": "$\\frac{A}{x-1}+\\frac{B}{x^{2}+4}$",
+            "latex": "\\frac{A}{x-1}+\\frac{B}{x^{2}+4}",
             "isCorrect": false,
             "mistakeModel": "Wrong numerator for irreducible quadratic (needs Ax+B)"
           },
           {
             "label": "B",
-            "latex": "$\\frac{A}{x-1}+\\frac{Bx+C}{x^{2}+4}$",
+            "latex": "\\frac{A}{x-1}+\\frac{Bx+C}{x^{2}+4}",
             "isCorrect": true,
             "mistakeModel": "Correct irreducible quadratic setup"
           },
           {
             "label": "C",
-            "latex": "$\\frac{Ax+B}{x-1}+\\frac{C}{x^{2}+4}$",
+            "latex": "\\frac{Ax+B}{x-1}+\\frac{C}{x^{2}+4}",
             "isCorrect": false,
             "mistakeModel": "Wrong numerator for linear factor"
           },
           {
             "label": "D",
-            "latex": "$\\frac{A}{(x-1)^{2}}+\\frac{Bx+C}{x^{2}+4}$",
+            "latex": "\\frac{A}{(x-1)^{2}}+\\frac{Bx+C}{x^{2}+4}",
             "isCorrect": false,
             "mistakeModel": "Inventing a repeated factor"
           }
@@ -1380,25 +1258,25 @@
         "options": [
           {
             "label": "A",
-            "latex": "$\\sin x=\\frac{2t}{1+t^{2}},\\;\\cos x=\\frac{1-t^{2}}{1+t^{2}},\\;dx=\\frac{2}{1+t^{2}}dt$",
+            "latex": "\\sin x=\\frac{2t}{1+t^{2}},\\;\\cos x=\\frac{1-t^{2}}{1+t^{2}},\\;dx=\\frac{2}{1+t^{2}}dt",
             "isCorrect": true,
             "mistakeModel": "Correct identity set"
           },
           {
             "label": "B",
-            "latex": "$\\sin x=\\frac{1-t^{2}}{1+t^{2}},\\;\\cos x=\\frac{2t}{1+t^{2}},\\;dx=\\frac{2}{1+t^{2}}dt$",
+            "latex": "\\sin x=\\frac{1-t^{2}}{1+t^{2}},\\;\\cos x=\\frac{2t}{1+t^{2}},\\;dx=\\frac{2}{1+t^{2}}dt",
             "isCorrect": false,
             "mistakeModel": "Swapping sin and cos"
           },
           {
             "label": "C",
-            "latex": "$\\sin x=\\frac{2t}{1+t^{2}},\\;\\cos x=\\frac{1-t^{2}}{1+t^{2}},\\;dx=\\frac{1+t^{2}}{2}dt$",
+            "latex": "\\sin x=\\frac{2t}{1+t^{2}},\\;\\cos x=\\frac{1-t^{2}}{1+t^{2}},\\;dx=\\frac{1+t^{2}}{2}dt",
             "isCorrect": false,
             "mistakeModel": "Inverting dx incorrectly"
           },
           {
             "label": "D",
-            "latex": "$\\sin x=\\frac{2}{1+t^{2}},\\;\\cos x=\\frac{t}{1+t^{2}},\\;dx=\\frac{2}{1+t^{2}}dt$",
+            "latex": "\\sin x=\\frac{2}{1+t^{2}},\\;\\cos x=\\frac{t}{1+t^{2}},\\;dx=\\frac{2}{1+t^{2}}dt",
             "isCorrect": false,
             "mistakeModel": "Incorrect trig conversions"
           }
@@ -1429,25 +1307,25 @@
         "options": [
           {
             "label": "A",
-            "latex": "$\\int \\frac{2x+3}{x^{2}+3x+5}\\,dx$",
+            "latex": "\\int \\frac{2x+3}{x^{2}+3x+5}\\,dx",
             "isCorrect": true,
             "mistakeModel": "Correct derivative-over-function recognition"
           },
           {
             "label": "B",
-            "latex": "$\\int \\frac{2x+3}{x^{2}+16}\\,dx$",
+            "latex": "\\int \\frac{2x+3}{x^{2}+16}\\,dx",
             "isCorrect": false,
             "mistakeModel": "Derivative-over-function mismatch; denominator derivative is 2x not 2x+3"
           },
           {
             "label": "C",
-            "latex": "$\\int \\frac{1}{x^{2}+9}\\,dx$",
+            "latex": "\\int \\frac{1}{x^{2}+9}\\,dx",
             "isCorrect": false,
             "mistakeModel": "This is arctan template, not log"
           },
           {
             "label": "D",
-            "latex": "$\\int \\frac{1}{x-4}\\,dx$",
+            "latex": "\\int \\frac{1}{x-4}\\,dx",
             "isCorrect": false,
             "mistakeModel": "This is log too, but the question asks for the derivative-over-function pattern specifically"
           }

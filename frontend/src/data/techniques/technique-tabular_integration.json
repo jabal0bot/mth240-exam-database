@@ -29,7 +29,7 @@
     "steps": [
       {
         "stepNumber": 1,
-        "instruction": "Create 3 columns: **Signs** (alternating $+, -, +, -, \\ldots$), **D** (successive derivatives of $x^n$), **I** (successive integrals of the other factor).",
+        "instruction": "Create 3 columns: Signs (alternating $+, -, +, -, \\ldots$), D (successive derivatives of $x^n$), I (successive integrals of the other factor).",
         "pitfall": "Forgetting the sign column or starting with $-$ instead of $+$. Fix: always write the sign column first, starting with $+$.",
         "check": "Does the sign column start with $+$ and alternate?"
       },
@@ -41,7 +41,7 @@
       },
       {
         "stepNumber": 3,
-        "instruction": "Multiply **diagonally** (down-right): each D entry $\times$ the I entry one row below it, with the corresponding sign. Sum all products. Stop at the row where D = 0.",
+        "instruction": "Multiply diagonally (down-right): each D entry $\times$ the I entry one row below it, with the corresponding sign. Sum all products. Stop at the row where D = 0.",
         "pitfall": "Multiplying straight across (same row) instead of diagonally. Fix: draw arrows from each D entry to the I entry one row below.",
         "check": "Did you multiply diagonally and sum with alternating signs?"
       }

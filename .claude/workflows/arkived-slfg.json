@@ -1,0 +1,164 @@
+{
+  "version": "2.0",
+  "extends": "arkived-workflow",
+  "phases": {
+    "brainstorm": {
+      "enabled": true,
+      "agent_count": 4,
+      "timeout_ms": 300000,
+      "use_existing": "/arkived:brainstorm"
+    },
+    "debate": {
+      "enabled": true,
+      "agent_count": 4,
+      "structured": true,
+      "karpathy_guidelines": true,
+      "new_in_v2": true
+    },
+    "plan": {
+      "enabled": true,
+      "karpathy_enforced": true,
+      "max_steps": 20,
+      "use_existing": "/arkived:plan",
+      "team_assignments": true,
+      "new_in_v2": true
+    },
+    "assign": {
+      "enabled": true,
+      "team_count": 3,
+      "new_in_v2": true
+    },
+    "implement": {
+      "enabled": true,
+      "use_teams": true,
+      "parallel": true,
+      "use_existing": "/arkived:work",
+      "karpathy_reviewers": true,
+      "new_in_v2": true
+    },
+    "test": {
+      "enabled": true,
+      "browser": true,
+      "unit": true,
+      "typecheck": true,
+      "new_in_v2": true
+    },
+    "debug": {
+      "enabled": true,
+      "max_iterations": 5,
+      "use_skill": "superpowers:systematic-debugging",
+      "new_in_v2": true
+    },
+    "validate": {
+      "enabled": true,
+      "user_approval": true,
+      "karpathy_validator": true,
+      "design_validator": true,
+      "use_existing": "/arkived:review",
+      "new_in_v2": true
+    },
+    "cleanup": {
+      "enabled": true,
+      "keep_summary": true,
+      "delete_temp_files": true,
+      "capture_learnings": true,
+      "use_compound": "/arkived:compound",
+      "new_in_v2": true
+    }
+  },
+  "skills": {
+    "auto_load": true,
+    "required": [
+      "karpathy-guidelines",
+      "superpowers:test-driven-development",
+      "superpowers:verification-before-completion",
+      "superpowers:writing-plans"
+    ],
+    "dynamic_loading": {
+      "enabled": true,
+      "mapping": {
+        "\\.tsx$": ["frontend-design", "vercel-react-best-practices"],
+        "animation|motion|transition": ["interaction-design", "12-principles-of-animation"],
+        "api|endpoint|worker": ["cloudflare-full-stack-integration"],
+        "latex|math|katex": ["latex-validator"],
+        "design|ui|component": ["design-system", "design-lab"],
+        "test|spec|jest": ["superpowers:test-driven-development"],
+        "fix|bug|debug|error": ["superpowers:systematic-debugging"]
+      }
+    }
+  },
+  "complexity_thresholds": {
+    "simple": {
+      "max_files": 3,
+      "max_lines": 100,
+      "execution": "direct"
+    },
+    "medium": {
+      "max_files": 10,
+      "max_lines": 500,
+      "execution": "subagent_swarm"
+    },
+    "complex": {
+      "min_files": 10,
+      "min_lines": 500,
+      "execution": "agent_teams",
+      "note": "Use TeamCreate for cross-cutting changes with persistent shared state"
+    }
+  },
+  "guidelines": {
+    "karpathy": {
+      "max_lines_per_edit": 50,
+      "single_responsibility": true,
+      "no_refactor_while_here": true,
+      "evidence_before_assertions": true,
+      "surface_assumptions": true
+    },
+    "design": {
+      "check_engineering_library": true,
+      "check_accessibility": true,
+      "check_animation_performance": true
+    },
+    "validation": {
+      "require_tests": true,
+      "require_typecheck": true,
+      "require_browser_screenshot": true,
+      "only_claim_complete_after_verification": true
+    }
+  },
+  "state_management": {
+    "directory": ".claude/memory/swarm",
+    "persist_across_phases": true,
+    "user_can_pause_any_phase": true
+  },
+  "existing_agents": {
+    "use_from": ".claude/agents/",
+    "preserve": ["design-reviewer", "performance-guardian", "latex-validator", "mass-change", "docs-maintainer"],
+    "add_for_v2": [
+      "karpathy-reviewer",
+      "debate-arbiter",
+      "test-validator",
+      "debug-agent",
+      "swarm-explorer",
+      "swarm-debater",
+      "swarm-implementer"
+    ],
+    "arkived_technical_review": {
+      "triggers": ["validate"],
+      "agents": ["design-reviewer", "performance-guardian", "latex-validator"],
+      "parallel": true,
+      "blocking": true
+    }
+  },
+  "test_driven_development": {
+    "enabled": true,
+    "required": true,
+    "red_green_refactor": true,
+    "auto_invoke": "superpowers:test-driven-development"
+  },
+  "verification_before_completion": {
+    "enabled": true,
+    "required": true,
+    "evidence_types": ["test_output", "typescript_check", "screenshots", "review_docs"],
+    "auto_invoke": "superpowers:verification-before-completion"
+  }
+}

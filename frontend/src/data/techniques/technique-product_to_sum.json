@@ -3,7 +3,7 @@
   "displayName": "Product-to-Sum Formulas",
   "recognition": {
     "visualSignals": [
-      "Product of trig functions with **different** arguments: $\\sin(mx)\\cos(nx)$ where $m \\ne n$",
+      "Product of trig functions with different arguments: $\\sin(mx)\\cos(nx)$ where $m \\ne n$",
       "$\\sin(mx)\\sin(nx)$ or $\\cos(mx)\\cos(nx)$ with different angles",
       "Cannot use power reduction (powers are 1, not even) or save-one (not same angle)"
     ],
@@ -20,7 +20,7 @@
   "algorithm": {
     "decisionTree": [
       {
-        "question": "Are the angles of the two trig functions **different** ($mx$ vs $nx$, $m \\ne n$)?",
+        "question": "Are the angles of the two trig functions different ($mx$ vs $nx$, $m \\ne n$)?",
         "ifYes": "Use product-to-sum formulas to convert the product into a sum of simple trig terms",
         "ifNo": "Same angle: try $u$-sub, save-one, power reduction, or double-angle identity instead"
       }

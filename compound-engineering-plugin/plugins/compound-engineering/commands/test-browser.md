@@ -25,6 +25,7 @@ This command tests affected pages in a real browser, catching issues that unit t
 - CSS/layout regressions
 - User workflow breakages
 - Console errors
+- Visual errors
 
 ## Prerequisites
 
@@ -78,6 +79,8 @@ Store the choice and use `--headed` flag when user selects "Headed".
 </ask_browser_mode>
 
 ### 2. Determine Test Scope
+
+check existing e2e testing
 
 <test_target> $ARGUMENTS </test_target>
 

@@ -1,0 +1,62 @@
+name: Visual Core Capture
+
+on:
+  pull_request:
+    paths:
+      - 'frontend/**'
+      - '.github/workflows/visual-core.yml'
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'Optional visual run id override'
+        required: false
+        default: 'latest'
+
+jobs:
+  visual-core:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      E2E_BASE_URL: ${{ secrets.E2E_BASE_URL }}
+      E2E_SEEDED_EMAIL: ${{ secrets.E2E_SEEDED_EMAIL }}
+      E2E_SEEDED_PASSWORD: ${{ secrets.E2E_SEEDED_PASSWORD }}
+      E2E_SEEDED_COURSE_SLUG: ${{ vars.E2E_SEEDED_COURSE_SLUG || 'mth240' }}
+      VISUAL_RUN_ID: ${{ github.event.inputs.run_id || 'latest' }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: 'frontend/package-lock.json'
+
+      - name: Install dependencies
+        working-directory: ./frontend
+        run: npm ci
+
+      - name: Install Playwright browsers
+        working-directory: ./frontend
+        run: npx playwright install --with-deps chromium
+
+      - name: Validate seeded visual env
+        run: |
+          [ -n "${E2E_BASE_URL}" ] || (echo "Missing E2E_BASE_URL" && exit 1)
+          [ -n "${E2E_SEEDED_EMAIL}" ] || (echo "Missing E2E_SEEDED_EMAIL" && exit 1)
+          [ -n "${E2E_SEEDED_PASSWORD}" ] || (echo "Missing E2E_SEEDED_PASSWORD" && exit 1)
+
+      - name: Run visual core suite
+        working-directory: ./frontend
+        run: npm run visual:core
+
+      - name: Upload visual artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-core-${{ github.run_id }}
+          path: |
+            frontend/test-results/visual
+          if-no-files-found: warn

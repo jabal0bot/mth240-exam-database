@@ -6,6 +6,7 @@ import { Link } from 'react-router-dom';
 import { API_URL } from '../lib/api';
 import ErrorApology from '../components/ErrorApology';
 import LatexRenderer from '../components/LatexRenderer';
+import WorkbenchTextBlock from '../components/pattern-workbench/WorkbenchTextBlock';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -256,9 +257,9 @@ export default function QuestionSpotlight({ className = '' }: QuestionSpotlightP
                               {/* First step - clearly visible */}
                               <div className="bg-paper-cream p-3 rounded border border-blueprint-navy/20">
                                 <span className="font-mono text-blueprint-navy text-xs font-bold mr-2">Step 1:</span>
-                                <p className="font-sans text-ink-black text-sm leading-relaxed inline">
-                                  {firstStep.replace(/^Step \d+[:.]?\s*/, '')}
-                                </p>
+                                <div className="font-sans text-ink-black text-sm leading-relaxed inline">
+                                  <WorkbenchTextBlock text={firstStep.replace(/^Step \d+[:.]?\s*/, '')} />
+                                </div>
                               </div>
 
                               {/* Remaining steps - blurred */}
@@ -270,9 +271,9 @@ export default function QuestionSpotlight({ className = '' }: QuestionSpotlightP
                                         <span className="font-mono text-blueprint-navy/50 text-xs font-bold mr-2">
                                           Step {idx + 2}:
                                         </span>
-                                        <p className="font-sans text-ink-black/50 text-sm leading-relaxed inline">
-                                          {step.replace(/^Step \d+[:.]?\s*/, '').substring(0, 60)}...
-                                        </p>
+                                        <div className="font-sans text-ink-black/50 text-sm leading-relaxed inline">
+                                          <WorkbenchTextBlock text={step.replace(/^Step \d+[:.]?\s*/, '').substring(0, 60) + '...'} />
+                                        </div>
                                       </div>
                                     ))}
                                   </div>

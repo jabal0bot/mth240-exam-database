@@ -31,6 +31,22 @@ python3 worker/scripts/generate-sql-from-json.py "Exam database/questions-new.js
 npx wrangler d1 execute testament-db --remote --file="worker/scripts/questions-new-generated.sql"
 ```
 
+## Local vs Remote Worker Testing
+
+Run local worker against local D1:
+
+```bash
+cd /Users/muadhsambul/exam-prep-platform/worker
+npm run dev
+```
+
+Run local worker process backed by remote Cloudflare resources:
+
+```bash
+cd /Users/muadhsambul/exam-prep-platform/worker
+npm run dev:remote
+```
+
 ---
 
 ## Auto-Watch Mode (Optional)
@@ -207,7 +223,7 @@ npx tsx ./scripts/launch-clean-reset.ts --dry-run --retain-user-id=<USER_ID_1> -
 Script: `/Users/muadhsambul/exam-prep-platform/worker/scripts/import-mock-midterm-2026.ts`
 
 Imports:
-- `/Users/muadhsambul/exam-prep-platform/Exam database/mock_midterm_ece_questions_premium.json`
+- `/Users/muadhsambul/exam-prep-platform/frontend/src/data/mock_midterm_ece_questions_premium.json`
 
 Behavior:
 - Creates/updates exam row `2026_winter_mock_midterm_ece` as `Winter 2026 Mock Midterm`

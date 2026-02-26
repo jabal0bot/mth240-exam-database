@@ -22,6 +22,7 @@ import {
 } from '../../lib/entitlements';
 import ErrorApology from '../../components/ErrorApology';
 import LatexRenderer from '../../components/LatexRenderer';
+import { normalizeQuestionRecords } from '../../lib/questionContentNormalizer';
 
 interface Exam {
   id: string;
@@ -195,7 +196,9 @@ export default function PastExams() {
       const newSession: ExamSession = {
         examId,
         midtermId: response.midterm_id,
-        questions: response.questions || [],
+        questions: normalizeQuestionRecords(
+          (response.questions || []) as unknown as Record<string, unknown>[]
+        ) as unknown as Question[],
         currentIndex: 0,
         answers: {},
         selectedQuestionIds: selectedIds,
@@ -226,6 +229,8 @@ export default function PastExams() {
         setError(entitlement?.message || 'This exam flow is locked for your current plan. Upgrade to continue.');
       } else if (isInsufficientCredits(entitlement)) {
         setError(buildInsufficientCreditsMessage(entitlement, 'You need more credits to start this exam.'));
+      } else if (err instanceof ApiError) {
+        setError(err.message || 'Failed to load exam questions. Please try again.');
       } else {
         setError('Failed to load exam questions. Please try again.');
       }

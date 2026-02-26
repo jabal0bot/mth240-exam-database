@@ -49,6 +49,17 @@ export default function FlashcardCarousel({ cards }: FlashcardCarouselProps) {
 
   const currentCard = cards[currentIndex];
 
+  // Handle empty cards array gracefully
+  if (!currentCard) {
+    return (
+      <div className="w-full">
+        <div className="tm-surface-soft tm-frame relative mx-auto max-w-4xl px-4 py-5 sm:px-8 text-center">
+          <p className="text-pencil-gray">No flashcards available</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="w-full">
       {/* Card Container */}

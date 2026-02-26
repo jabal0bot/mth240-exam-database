@@ -3,7 +3,7 @@
   "displayName": "Trig Identities (Odd Power Save-One Strategy)",
   "recognition": {
     "visualSignals": [
-      "Powers of $\\sin x$ and $\\cos x$ where at least one exponent is **odd**: $\\int \\sin^3 x \\cos^2 x\\,dx$",
+      "Powers of $\\sin x$ and $\\cos x$ where at least one exponent is odd: $\\int \\sin^3 x \\cos^2 x\\,dx$",
       "Need to convert $\\sin^2 x$ to $1 - \\cos^2 x$ (or vice versa) after peeling off one factor",
       "Integrand is a product of odd-power trig and even-power trig (or odd-power alone)"
     ],

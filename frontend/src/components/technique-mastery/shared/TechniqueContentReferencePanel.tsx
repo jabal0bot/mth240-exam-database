@@ -109,8 +109,8 @@ export default function TechniqueContentReferencePanel({
           <div className="mt-3 space-y-2">
             {content.commonErrors.map((error, index) => (
               <div key={`error-${index}`} className="rounded-sm border border-blueprint-navy/15 bg-white/60 p-2">
-                <p className="text-sm text-ink-black"><span className="font-semibold">Symptom:</span> {toTeachingSentence(error.symptom, 'Identify the symptom before applying a fix.')}</p>
-                <p className="text-sm text-ink-black"><span className="font-semibold">Diagnosis:</span> {toTeachingSentence(error.diagnosis, 'Diagnose the error source before rewriting.')}</p>
+                <p className="text-sm text-ink-black"><span className="font-semibold">Symptom:</span> {renderValue(toTeachingSentence(error.symptom, 'Identify the symptom before applying a fix.'))}</p>
+                <p className="text-sm text-ink-black"><span className="font-semibold">Diagnosis:</span> {renderValue(toTeachingSentence(error.diagnosis, 'Diagnose the error source before rewriting.'))}</p>
                 <p className="text-sm text-ink-black"><span className="font-semibold">Fix:</span> {renderValue(toTeachingSentence(error.fix, 'Apply the corrective move and re-check your setup.'))}</p>
                 <p className="text-sm text-ink-black"><span className="font-semibold">Example:</span> {renderValue(error.example)}</p>
               </div>
@@ -133,9 +133,9 @@ export default function TechniqueContentReferencePanel({
                 {example.solution.map((step) => (
                   <div key={`worked-${index}-step-${step.step}`} className="mt-2 rounded-sm border border-blueprint-navy/10 bg-paper-cream/60 p-2">
                     <p className="font-condensed text-[10px] uppercase tracking-[0.12em] text-pencil-gray">Solution Step {step.step}</p>
-                    <p className="text-sm text-ink-black">
+                    <div className="text-sm text-ink-black">
                       {renderValue(toTeachingLine('Step guidance', step.explanation, 'Step guidance: justify the move before simplifying.'))}
-                    </p>
+                    </div>
                     <div>{renderValue(step.math)}</div>
                   </div>
                 ))}

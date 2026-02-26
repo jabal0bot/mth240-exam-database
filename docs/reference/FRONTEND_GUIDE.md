@@ -1,17 +1,18 @@
 ---
 title: "Frontend Guide"
-description: "> **Last Updated:** February 9, 2026"
+description: "> **Last Updated:** February 24, 2026"
 category: reference
 status: current
 created: 2026-02-10
-updated: 2026-02-10
-version: "1.0"
+updated: 2026-02-24
+version: "1.3"
 ---
 
 # Frontend Guide
 
-> **Last Updated:** February 9, 2026
-> **Version:** 1.2
+> **Last Updated:** February 24, 2026
+> **Last Verified:** February 24, 2026
+> **Version:** 1.3
 > **Status:** Current Implementation
 
 This document describes the frontend architecture, structure, and development practices for Arkived.
@@ -27,9 +28,31 @@ This document describes the frontend architecture, structure, and development pr
 - **Icons**: Lucide React 0.562.0
 - **Charts**: Recharts 2.15.4
 - **Forms**: React Hook Form 7.70.0 + Zod 4.3.5
-- **UI Components**: Radix UI primitives
+- **Validation**: Zod 4.3.5
+- **UI Components**: 54 shadcn/ui primitives (Radix-based)
 - **Animations**: GSAP 3.14.2 + Framer Motion (for IBP Premium and Pattern Workbench)
 - **Dependencies**: 40+ packages total
+
+## Agent Context
+
+**For AI Agents Working in This Codebase:**
+
+This document describes the frontend architecture for Arkived. Key locations:
+
+- **Entry Point:** `frontend/src/main.tsx`
+- **Routes:** `frontend/src/App.tsx` - All route definitions
+- **Components:** `frontend/src/components/` - 17 subdirectories
+- **Pages:** `frontend/src/pages/` - Page components
+- **Data:** `frontend/src/data/` - Static JSON (techniques, patterns)
+- **Types:** `frontend/src/types/` - TypeScript definitions
+- **Lib:** `frontend/src/lib/` - Utility functions
+
+**Key Patterns:**
+- React 19 with hooks
+- React Router v7 for routing
+- Context API for state (AuthContext)
+- localStorage for session persistence
+- Tailwind CSS 4 with custom design tokens
 
 ## Project Structure
 
@@ -37,9 +60,13 @@ This document describes the frontend architecture, structure, and development pr
 frontend/
 ├── src/
 │   ├── components/       # Reusable UI components
-│   │   ├── analysis/     # Analysis-specific components
-│   │   ├── auth/         # Authentication components
-│   │   ├── codex/        # Pattern Workbench - Master Craftsman's Codex (9 files)
+│   │   ├── ui/              # 54 shadcn/ui primitives
+│   │   ├── analysis/        # Analysis components
+│   │   ├── animations/      # Reusable animations (5 files)
+│   │   ├── auth/            # Auth layout
+│   │   ├── access/          # Feature gating
+│   │   ├── archive/         # Question browser (13 files)
+│   │   ├── codex/           # Pattern Workbench (9 files)
 │   │   │   ├── BlueprintSheet.tsx      # 3D unfold animation
 │   │   │   ├── HeatRevealText.tsx      # Click-to-reveal recognition
 │   │   │   ├── FoldingPanel.tsx        # Animated accordion panels
@@ -49,25 +76,30 @@ frontend/
 │   │   │   ├── PhaseStrategy.tsx       # Phase 2 container
 │   │   │   ├── PhasePractice.tsx       # Phase 3 container
 │   │   │   └── PhaseMastery.tsx        # Phase 4 container
-│   │   ├── ibp/          # IBP Premium components (6 files)
+│   │   ├── IBP/             # Integration by Parts (9 files)
 │   │   │   ├── IBPBriefingPage.tsx
 │   │   │   ├── IBPOverview.tsx
 │   │   │   ├── IBPType1.tsx
 │   │   │   ├── IBPType2.tsx
 │   │   │   ├── IBPType3.tsx
 │   │   │   └── IBPFinder.tsx
+│   │   ├── midterm/         # Midterm session (2 files)
+│   │   ├── MidtermReview/   # Midterm review (17 files)
+│   │   ├── pattern-workbench/ # Pattern exploration (6 files)
+│   │   ├── profile/         # Profile management (18 files)
+│   │   ├── technique-mastery/ # 4-phase learning (28 files)
+│   │   └── TopicBriefing/   # Topic analysis (10 files)
 │   │   ├── DecisionTree.tsx      # Decision tree visualization
 │   │   ├── LatexRenderer.tsx     # Enhanced LaTeX rendering
 │   │   ├── LoadingState.tsx      # Loading indicators
-│   │   ├── ErrorApology.tsx      # Error handling
-│   │   └── ui/           # Base UI components (Radix)
+│   │   └── ErrorApology.tsx      # Error handling
 │   ├── contexts/         # React Context providers
 │   │   └── AuthContext.tsx
 │   ├── data/             # Static data and presets
 │   │   ├── midtermPresets.ts
 │   │   ├── techniqueMetadata.ts (894 lines)
 │   │   ├── ibpTypes.ts   # IBP 3-Type metadata
-│   │   └── techniques/   # Technique Mastery System (26 techniques)
+│   │   └── techniques/   # Technique Mastery System (29 techniques)
 │   │       ├── index.ts  # Central loader with caching
 │   │       ├── technique-integration_by_parts.json
 │   │       ├── technique-cyclic_integration.json
@@ -105,7 +137,8 @@ frontend/
 │   │   ├── midtermStorage.ts
 │   │   └── utils.ts
 │   ├── pages/            # Page components
-│   │   ├── course/       # Course-related pages
+│   │   ├── admin/           # Admin pages (6 files)
+│   │   ├── course/          # Course-related pages
 │   │   │   ├── CoursePractice.tsx  # Index card UI
 │   │   │   ├── TechniqueMastery.tsx  # 1123-line technique learning page
 │   │   │   ├── CourseMidtermReview.tsx  # Interactive midterm review with saved sessions
@@ -168,6 +201,30 @@ frontend/
 </BrowserRouter>
 ```
 
+### New Routes
+
+**Password Reset:**
+- `/forgot-password` → ForgotPasswordPage
+- `/reset-password` → ResetPasswordPage
+
+**Legal:**
+- `/terms` → TermsPage
+- `/privacy` → PrivacyPage
+
+**Course Features:**
+- `/course/:slug/mock-midterm-studio` → CourseMockMidtermStudio
+- `/course/:slug/midterm-review` → CourseMidtermReview
+- `/course/:slug/review-workspace` → CourseReviewWorkspace
+- `/course/:slug/past-exams` → PastExams
+
+**Admin:**
+- `/admin` → AdminDashboard
+- `/admin/users` → UserManagement
+- `/admin/contact-forms` → ContactFormManagement
+- `/admin/analytics` → PlatformAnalytics
+- `/admin/content` → ContentManagement
+- `/admin/system` → SystemHealth
+
 ### Route Protection
 
 ```typescript
@@ -192,54 +249,24 @@ function ProtectedRoute({ children }: { children: ReactNode }) {
 
 ### AuthContext
 
-Global authentication state using React Context:
+Global authentication state using React Context with localStorage:
 
 ```typescript
-// contexts/AuthContext.tsx
 interface AuthContextType {
   isAuthenticated: boolean;
   isLoading: boolean;
+  isAdmin: boolean;
   user: User | null;
-  login: (token: string) => void;
+  login: (token: string) => void;  // Takes token, not credentials
   logout: () => void;
 }
-
-export function AuthProvider({ children }: AuthProviderProps) {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
-  const [user, setUser] = useState<User | null>(null);
-
-  // Validate token on mount
-  useEffect(() => {
-    const checkAuthStatus = async () => {
-      const token = localStorage.getItem('session');
-      if (!token) {
-        setIsLoading(false);
-        return;
-      }
-
-      const isValid = await validateToken(token);
-      if (isValid) {
-        setIsAuthenticated(true);
-      } else {
-        localStorage.removeItem('session');
-      }
-      setIsLoading(false);
-    };
-
-    checkAuthStatus();
-  }, []);
-
-  return (
-    <AuthContext.Provider value={{ isAuthenticated, isLoading, user, login, logout }}>
-      {children}
-    </AuthContext.Provider>
-  );
-}
-
-// Usage in components
-const { isAuthenticated, user, logout } = useAuth();
 ```
+
+**Key Points:**
+- Uses localStorage for session token (not cookies directly)
+- Token validation via `/api/auth/me` on mount
+- Includes `isAdmin` flag for admin routes
+- `login()` accepts token string (credentials verified separately)
 
 ### Local State
 
@@ -481,15 +508,71 @@ Interactive review system for completed and saved midterms.
 
 ---
 
+## Major Features
+
+### 1. Technique Mastery System (29 Techniques)
+**Route:** `/course/:slug/technique/:techniqueId`
+
+**4-Phase Learning:**
+1. **Recognize** - Flashcards and pattern matching (Spot-It game)
+2. **Understand** - Algorithm stepper with explanations
+3. **Master** - Progressive problem unlocking
+4. **Certified** - Animated mastery seal
+
+**Components:** 28 files in `components/technique-mastery/`
+
+### 2. Pattern Workbench (Master Craftsman's Codex)
+**Route:** `/course/:slug/pattern/:patternId`
+
+**4-Phase Journey:**
+1. **Recognition** - Heat-reveal interactions
+2. **Strategy** - Folding blueprint panels
+3. **Practice** - Leather-styled tool cards
+4. **Mastery** - Wax seal ceremony
+
+**Components:** 9 codex + 6 workbench components
+
+### 3. Midterm Review System
+**Route:** `/course/:slug/midterm-review`
+
+**Features:**
+- Interactive question navigation
+- Show/hide solutions with step-by-step
+- Progress tracking per question
+- Score calculation and performance summary
+- Resume incomplete midterms
+
+**Components:** 17 files in `components/MidtermReview/`
+
+### 4. Mock Midterm Studio
+**Route:** `/course/:slug/mock-midterm-studio`
+
+**Features:**
+- Custom midterm creation
+- Question selection interface
+- Difficulty presets
+- Topic filtering
+
+### 5. Admin Dashboard
+**Route:** `/admin/*`
+
+**Pages:**
+- Dashboard overview with stats
+- User management
+- Contact form management
+- Platform analytics
+- Content management
+- System health
+
 ## Technique Mastery System
 
 ### Overview
 
-The Technique Mastery System is a comprehensive learning platform for mastering 26 calculus techniques across 5 sections. Each technique includes recognition training, algorithms, worked examples, common errors, drills, cheat sheets, and mastery criteria.
+The Technique Mastery System is a comprehensive learning platform for mastering 29 calculus techniques across 5 sections. Each technique includes recognition training, algorithms, worked examples, common errors, drills, cheat sheets, and mastery criteria.
 
 **Route:** `/course/:slug/technique/:techniqueId`
 
-**26 Techniques Organized by Section:**
+**29 Techniques Organized by Section:**
 
 **Section 3.1 - Integration by Parts (3 techniques):**
 - `integration_by_parts` - Basic Integration by Parts
@@ -1442,6 +1525,30 @@ VITE_API_URL=http://localhost:8787  # For local worker development
 # or leave empty to use proxy
 ```
 
+### Visual Testing
+```bash
+npm run visual:core       # Core visual tests
+npm run visual:full       # Full visual suite
+npm run visual:clean      # Clean artifacts
+npm run visual:registry   # Validate registry
+npm run visual:report     # Generate report
+```
+
+### Validation
+```bash
+npm run validate:latex    # LaTeX validation
+npm run validate:topics   # Topic JSON schema
+npm run validate:techniques # Technique JSON
+npm run validate:patterns   # Pattern JSON
+npm run validate:quizzes    # Quiz integrity
+```
+
+### Quality
+```bash
+npm run quality:check     # Full quality pipeline
+npm run coverage:report   # Midterm coverage
+```
+
 ## Build and Deployment
 
 ### Production Build
@@ -1555,6 +1662,12 @@ const debouncedSearch = useDebouncedCallback((value) => {
 }, 300);
 ```
 
+### Animation Performance
+- Use `transform` and `opacity` for animations
+- Avoid animating `width`, `height`, `top`, `left`
+- Use `will-change` sparingly
+- Implement `prefers-reduced-motion` support
+
 ## Testing
 
 ### Manual Testing Checklist
@@ -1603,13 +1716,14 @@ const debouncedSearch = useDebouncedCallback((value) => {
 
 ---
 
-**Last Updated:** February 9, 2026
-**Version:** 1.2
+**Last Updated:** February 24, 2026
+**Last Verified:** February 24, 2026
+**Version:** 1.3
 
 **Major Features Added:**
 - ✅ Master Craftsman's Codex - Pattern Workbench redesign with 4-phase journey
 - ✅ 9 Codex components (BlueprintSheet, HeatRevealText, FoldingPanel, ToolCard, WaxSeal, PhaseRecognition, PhaseStrategy, PhasePractice, PhaseMastery)
-- ✅ Technique Mastery System (26 techniques)
+- ✅ Technique Mastery System (29 techniques)
 - ✅ Topic Analysis Data (7 JSON files)
 - ✅ Enhanced dependencies (React 19.2.0, Vite 7.2.4, Tailwind 4.0.0)
 - ✅ TechniqueMastery page (1123 lines)
@@ -1618,3 +1732,8 @@ const debouncedSearch = useDebouncedCallback((value) => {
 - ✅ 6-tab learning interface
 - ✅ Landing Page scroll smoothness optimizations
 - ✅ Account Management (secure deletion, password change with verification)
+- ✅ Admin Dashboard (6 pages)
+- ✅ Mock Midterm Studio
+- ✅ Midterm Review System (17 components)
+- ✅ Visual testing suite
+- ✅ Validation scripts (LaTeX, topics, techniques, patterns, quizzes)

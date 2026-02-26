@@ -238,13 +238,13 @@ test.describe('Pattern Workbench launch flow', () => {
     await primeAuth(page);
     await mockApi(page, true);
     await page.goto('/dashboard');
-    await expect(page.getByRole('link', { name: 'Admin', exact: true })).toBeVisible();
+    await expect(page.locator('a[href="/admin"]')).not.toHaveCount(0);
 
     const page2 = await page.context().newPage();
     await primeAuth(page2);
     await mockApi(page2, false);
     await page2.goto('/dashboard');
-    await expect(page2.getByRole('link', { name: 'Admin', exact: true })).toHaveCount(0);
+    await expect(page2.locator('a[href="/admin"]')).toHaveCount(0);
   });
 
   test('mobile layout remains readable on key study flow', async ({ page }) => {

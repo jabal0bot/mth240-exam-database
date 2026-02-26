@@ -182,3 +182,20 @@ Key files for agent analysis:
 - `manifest.json`
 - `failures.json`
 - `SUMMARY.md`
+
+## Local Backend Wiring (Frontend + Worker)
+
+To test real rendering/auth/data flows locally, run frontend against a Worker API.
+
+1. Create env file:
+   - `cp /Users/muadhsambul/exam-prep-platform/frontend/.env.example /Users/muadhsambul/exam-prep-platform/frontend/.env.local`
+2. For local Worker:
+   - keep `VITE_API_URL=http://127.0.0.1:8787`
+   - run worker: `cd /Users/muadhsambul/exam-prep-platform/worker && npm run dev`
+3. For remote/staging Worker from localhost frontend:
+   - set `VITE_API_URL=https://<worker>.workers.dev`
+   - run worker only if needed for local debugging.
+4. Run frontend:
+   - `cd /Users/muadhsambul/exam-prep-platform/frontend && npm run dev`
+
+If auth looks broken, verify `VITE_API_URL` first before debugging UI code.

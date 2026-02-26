@@ -11,7 +11,7 @@ describe('DashboardNavbar admin visibility', () => {
       </MemoryRouter>
     );
 
-    expect(screen.getByText('Admin')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Admin' })).toBeTruthy();
   });
 
   it('hides admin link for non-admin users', () => {
@@ -21,6 +21,6 @@ describe('DashboardNavbar admin visibility', () => {
       </MemoryRouter>
     );
 
-    expect(screen.queryByText('Admin')).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Admin' })).toBeNull();
   });
 });

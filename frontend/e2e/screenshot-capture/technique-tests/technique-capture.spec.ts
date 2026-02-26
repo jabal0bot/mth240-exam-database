@@ -1,17 +1,5 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test } from '@playwright/test';
 import { ScreenshotHelper, waitForAnimations } from '../utils/screenshot-helper';
-
-const BASE_URL = 'http://localhost:5173';
-const TEST_EMAIL = 'test@example.com';
-const TEST_PASSWORD = 'test123';
-
-async function login(page: Page) {
-  await page.goto(`${BASE_URL}/login`);
-  await page.fill('input[type="email"]', TEST_EMAIL);
-  await page.fill('input[type="password"]', TEST_PASSWORD);
-  await page.click('button[type="submit"]');
-  await page.waitForURL(/dashboard|course/, { timeout: 15000 });
-}
 
 // =============================================================================
 // PATTERN WORKBENCH SCREENSHOT CAPTURE
@@ -21,17 +9,15 @@ test.describe('Pattern Workbench Screenshots', () => {
   const helper = new ScreenshotHelper('05-technique-mastery');
 
   test('capture pattern list view', async ({ page, isMobile }) => {
-    await login(page);
-    await page.goto(`${BASE_URL}/course/mth240/archive?mode=patterns`);
+    await page.goto('/course/mth240/archive?mode=patterns');
     await waitForAnimations(page, 1500);
 
     await helper.capture(page, 'pattern-workbench/01-pattern-list', isMobile);
   });
 
   test('capture pattern detail - recognition phase', async ({ page, isMobile }) => {
-    await login(page);
     // Direct navigation to pattern workbench
-    await page.goto(`${BASE_URL}/course/mth240/pattern/pattern_demo`);
+    await page.goto('/course/mth240/pattern/pattern_demo');
     await waitForAnimations(page, 2000);
 
     // Capture recognition phase
@@ -47,42 +33,57 @@ test.describe('Pattern Workbench Screenshots', () => {
   });
 
   test('capture pattern detail - strategy phase', async ({ page, isMobile }) => {
-    await login(page);
-    await page.goto(`${BASE_URL}/course/mth240/pattern/pattern_demo`);
+    await page.goto('/course/mth240/pattern/pattern_demo');
     await waitForAnimations(page, 1500);
 
     // Click strategy tab/phase
     const strategyTab = page.getByRole('button', { name: /strategy|phase 2/i }).first();
-    if (await strategyTab.isVisible().catch(() => false)) {
+    const isVisible = await strategyTab.isVisible().catch(() => false);
+    const isEnabled = isVisible && await strategyTab.isEnabled().catch(() => false);
+
+    if (isEnabled) {
       await strategyTab.click();
       await waitForAnimations(page, 1000);
       await helper.capture(page, 'pattern-workbench/03-pattern-detail-strategy', isMobile);
+    } else if (isVisible) {
+      // Tab is visible but locked - capture locked state
+      await helper.capture(page, 'pattern-workbench/03-pattern-detail-strategy-locked', isMobile);
     }
   });
 
   test('capture pattern detail - practice phase', async ({ page, isMobile }) => {
-    await login(page);
-    await page.goto(`${BASE_URL}/course/mth240/pattern/pattern_demo`);
+    await page.goto('/course/mth240/pattern/pattern_demo');
     await waitForAnimations(page, 1500);
 
     const practiceTab = page.getByRole('button', { name: /practice|phase 3/i }).first();
-    if (await practiceTab.isVisible().catch(() => false)) {
+    const isVisible = await practiceTab.isVisible().catch(() => false);
+    const isEnabled = isVisible && await practiceTab.isEnabled().catch(() => false);
+
+    if (isEnabled) {
       await practiceTab.click();
       await waitForAnimations(page, 1000);
       await helper.capture(page, 'pattern-workbench/04-pattern-detail-practice', isMobile);
+    } else if (isVisible) {
+      // Tab is visible but locked - capture locked state
+      await helper.capture(page, 'pattern-workbench/04-pattern-detail-practice-locked', isMobile);
     }
   });
 
   test('capture pattern detail - mastery phase', async ({ page, isMobile }) => {
-    await login(page);
-    await page.goto(`${BASE_URL}/course/mth240/pattern/pattern_demo`);
+    await page.goto('/course/mth240/pattern/pattern_demo');
     await waitForAnimations(page, 1500);
 
     const masteryTab = page.getByRole('button', { name: /mastery|phase 4/i }).first();
-    if (await masteryTab.isVisible().catch(() => false)) {
+    const isVisible = await masteryTab.isVisible().catch(() => false);
+    const isEnabled = isVisible && await masteryTab.isEnabled().catch(() => false);
+
+    if (isEnabled) {
       await masteryTab.click();
       await waitForAnimations(page, 1000);
       await helper.capture(page, 'pattern-workbench/05-pattern-detail-mastery', isMobile);
+    } else if (isVisible) {
+      // Tab is visible but locked - capture locked state
+      await helper.capture(page, 'pattern-workbench/05-pattern-detail-mastery-locked', isMobile);
     }
   });
 });
@@ -95,16 +96,14 @@ test.describe('Technique Mastery Screenshots', () => {
   const helper = new ScreenshotHelper('05-technique-mastery');
 
   test('capture technique list view', async ({ page, isMobile }) => {
-    await login(page);
-    await page.goto(`${BASE_URL}/course/mth240/archive?mode=technique`);
+    await page.goto('/course/mth240/archive?mode=technique');
     await waitForAnimations(page, 1500);
 
     await helper.capture(page, 'technique-mastery/01-technique-list', isMobile);
   });
 
   test('capture phase 1: recognition', async ({ page, isMobile }) => {
-    await login(page);
-    await page.goto(`${BASE_URL}/course/mth240/technique/cyclic_integration`);
+    await page.goto('/course/mth240/technique/cyclic_integration');
     await waitForAnimations(page, 2000);
 
     await helper.capture(page, 'technique-mastery/02-phase-1-recognition', isMobile);
@@ -119,8 +118,7 @@ test.describe('Technique Mastery Screenshots', () => {
   });
 
   test('capture phase 1: spot-it game', async ({ page, isMobile }) => {
-    await login(page);
-    await page.goto(`${BASE_URL}/course/mth240/technique/cyclic_integration`);
+    await page.goto('/course/mth240/technique/cyclic_integration');
     await waitForAnimations(page, 1500);
 
     // Navigate to spot-it
@@ -133,42 +131,57 @@ test.describe('Technique Mastery Screenshots', () => {
   });
 
   test('capture phase 2: understand', async ({ page, isMobile }) => {
-    await login(page);
-    await page.goto(`${BASE_URL}/course/mth240/technique/cyclic_integration`);
+    await page.goto('/course/mth240/technique/cyclic_integration');
     await waitForAnimations(page, 1500);
 
     // Click on understand phase tab
     const understandTab = page.getByTestId('tm-phase-understand');
-    if (await understandTab.isVisible().catch(() => false)) {
+    const isVisible = await understandTab.isVisible().catch(() => false);
+    const isEnabled = isVisible && await understandTab.isEnabled().catch(() => false);
+
+    if (isEnabled) {
       await understandTab.click();
       await waitForAnimations(page, 1000);
       await helper.capture(page, 'technique-mastery/03-phase-2-understand', isMobile);
+    } else if (isVisible) {
+      // Tab is visible but locked - capture locked state
+      await helper.capture(page, 'technique-mastery/03-phase-2-understand-locked', isMobile);
     }
   });
 
   test('capture phase 3: master', async ({ page, isMobile }) => {
-    await login(page);
-    await page.goto(`${BASE_URL}/course/mth240/technique/cyclic_integration`);
+    await page.goto('/course/mth240/technique/cyclic_integration');
     await waitForAnimations(page, 1500);
 
     const masterTab = page.getByTestId('tm-phase-master');
-    if (await masterTab.isVisible().catch(() => false)) {
+    const isVisible = await masterTab.isVisible().catch(() => false);
+    const isEnabled = isVisible && await masterTab.isEnabled().catch(() => false);
+
+    if (isEnabled) {
       await masterTab.click();
       await waitForAnimations(page, 1000);
       await helper.capture(page, 'technique-mastery/04-phase-3-master', isMobile);
+    } else if (isVisible) {
+      // Tab is visible but locked - capture locked state
+      await helper.capture(page, 'technique-mastery/04-phase-3-master-locked', isMobile);
     }
   });
 
   test('capture phase 4: certified', async ({ page, isMobile }) => {
-    await login(page);
-    await page.goto(`${BASE_URL}/course/mth240/technique/cyclic_integration`);
+    await page.goto('/course/mth240/technique/cyclic_integration');
     await waitForAnimations(page, 1500);
 
     const certifiedTab = page.getByTestId('tm-phase-certified');
-    if (await certifiedTab.isVisible().catch(() => false)) {
+    const isVisible = await certifiedTab.isVisible().catch(() => false);
+    const isEnabled = isVisible && await certifiedTab.isEnabled().catch(() => false);
+
+    if (isEnabled) {
       await certifiedTab.click();
       await waitForAnimations(page, 1000);
       await helper.capture(page, 'technique-mastery/05-phase-4-certified', isMobile);
+    } else if (isVisible) {
+      // Tab is visible but locked - capture locked state
+      await helper.capture(page, 'technique-mastery/05-phase-4-certified-locked', isMobile);
     }
   });
 });

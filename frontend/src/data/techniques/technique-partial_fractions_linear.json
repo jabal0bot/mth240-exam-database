@@ -3,10 +3,10 @@
   "displayName": "Partial Fractions (General)",
   "recognition": {
     "visualSignals": [
-      "Rational function $\frac{P(x)}{Q(x)}$ where $P$ and $Q$ are polynomials",
+      "Rational function $\\frac{P(x)}{Q(x)}$ where $P$ and $Q$ are polynomials",
       "Denominator $Q(x)$ can be factored into linear and/or irreducible quadratic factors",
       "Integration of rational expressions that don't simplify by basic substitution",
-      "Proper rational function ($\\deg P < \\deg Q$) or improper requiring long division first"
+      "Proper rational function ($\\\\deg P < \\\\deg Q$) or improper requiring long division first"
     ],
     "verbalTriggers": [
       "Decompose the rational function",
@@ -15,15 +15,15 @@
       "Break into simpler fractions"
     ],
     "nonExamples": [
-      "$\\int \frac{x}{x^2+1}\\,dx$ — Use u-substitution with $u = x^2+1$, $du = 2x\\,dx$",
-      "$\\int \frac{1}{\\sqrt{x^2-1}}\\,dx$ — Trigonometric substitution (not rational), gives inverse hyperbolic or log form",
-      "$\\int \frac{x^3}{x-1}\\,dx$ — Improper rational ($\\deg 3 \\geq \\deg 1$); requires polynomial long division FIRST"
+      "$\\\\int \\frac{x}{x^2+1}\\,dx$ \u2014 Use u-substitution with $u = x^2+1$, $du = 2x\\,dx$",
+      "$\\\\int \\frac{1}{\\\\sqrt{x^2-1}}\\,dx$ \u2014 Trigonometric substitution (not rational), gives inverse hyperbolic or log form",
+      "$\\\\int \\frac{x^3}{x-1}\\,dx$ \u2014 Improper rational ($\\\\deg 3 \\\\geq \\\\deg 1$); requires polynomial long division FIRST"
     ]
   },
   "algorithm": {
     "decisionTree": [
       {
-        "question": "Is $\\deg(\text{Numerator}) \\geq \\deg(\text{Denominator})$?",
+        "question": "Is $\\\\deg(\\text{Numerator}) \\\\geq \\\\deg(\\text{Denominator})$?",
         "ifYes": "Perform Polynomial Long Division first, then decompose the remainder",
         "ifNo": "Proceed to factor the denominator"
       },
@@ -36,8 +36,8 @@
     "steps": [
       {
         "stepNumber": 1,
-        "instruction": "Check degrees. If $\\deg(\text{top}) \\geq \\deg(\text{bottom})$, perform polynomial long division to get polynomial + proper fraction.",
-        "pitfall": "Skipping the degree check leads to completely wrong decomposition — the template won't work. Fix: Always compare degrees first. If top $\\geq$ bottom, divide.",
+        "instruction": "Check degrees. If $\\\\deg(\\text{top}) \\\\geq \\\\deg(\\text{bottom})$, perform polynomial long division to get polynomial + proper fraction.",
+        "pitfall": "Skipping the degree check leads to completely wrong decomposition \u2014 the template won't work. Fix: Always compare degrees first. If top $\\\\geq$ bottom, divide.",
         "check": "Is the remainder's degree strictly less than the denominator's degree?"
       },
       {
@@ -48,7 +48,7 @@
       },
       {
         "stepNumber": 3,
-        "instruction": "Set up the decomposition template: linear factors get $\frac{A}{x-a}$; irreducible quadratics get $\frac{Bx+C}{x^2+bx+c}$; repeated factors get multiple terms.",
+        "instruction": "Set up the decomposition template: linear factors get $\\frac{A}{x-a}$; irreducible quadratics get $\\frac{Bx+C}{x^2+bx+c}$; repeated factors get multiple terms.",
         "pitfall": "Using just constant $A$ for quadratic denominators instead of $Ax+B$. Fix: Quadratics need linear numerators because the derivative of the denominator is linear.",
         "check": "Number of unknown constants equals degree of denominator? Quadratics have $Bx+C$ (two constants), not just $A$."
       }
@@ -59,26 +59,26 @@
     {
       "symptom": "Missing terms in the decomposition",
       "diagnosis": "Forgot repeated factors need multiple terms",
-      "fix": "For $(x-a)^n$, include $\frac{A_1}{x-a} + \frac{A_2}{(x-a)^2} + ... + \frac{A_n}{(x-a)^n}$.",
-      "example": "$\frac{1}{(x-1)^2} = \frac{A}{x-1} + \frac{B}{(x-1)^2}$ — two terms, not one."
+      "fix": "For $(x-a)^n$, include $\\frac{A_1}{x-a} + \\frac{A_2}{(x-a)^2} + ... + \\frac{A_n}{(x-a)^n}$.",
+      "example": "$\\frac{1}{(x-1)^2} = \\frac{A}{x-1} + \\frac{B}{(x-1)^2}$ \u2014 two terms, not one."
     },
     {
       "symptom": "Cannot solve for constants or wrong answer",
       "diagnosis": "Wrong template for irreducible quadratic factors",
-      "fix": "Use $\frac{Ax+B}{\text{quadratic}}$ not $\frac{A}{\text{quadratic}}$. The numerator must be one degree less than the denominator.",
-      "example": "$\frac{1}{x(x^2+1)} = \frac{A}{x} + \frac{Bx+C}{x^2+1}$ — the $x^2+1$ term needs $Bx+C$ in numerator."
+      "fix": "Use $\\frac{Ax+B}{\\text{quadratic}}$ not $\\frac{A}{\\text{quadratic}}$. The numerator must be one degree less than the denominator.",
+      "example": "$\\frac{1}{x(x^2+1)} = \\frac{A}{x} + \\frac{Bx+C}{x^2+1}$ \u2014 the $x^2+1$ term needs $Bx+C$ in numerator."
     },
     {
       "symptom": "Integration yields wrong result or impossible integral",
-      "diagnosis": "Forgot to check if degree of numerator $\\geq$ degree of denominator",
+      "diagnosis": "Forgot to check if degree of numerator $\\\\geq$ degree of denominator",
       "fix": "Always check degrees first. If improper, perform polynomial long division before attempting partial fractions.",
-      "example": "$\frac{x^3}{x^2+1}$ requires division: $x - \frac{x}{x^2+1}$. Trying partial fractions directly fails."
+      "example": "$\\frac{x^3}{x^2+1}$ requires division: $x - \\frac{x}{x^2+1}$. Trying partial fractions directly fails."
     }
   ],
   "workedExamples": [
     {
       "difficulty": "Medium",
-      "problem": "\\int \frac{1}{x^2-4} \\, dx",
+      "problem": "\\\\int \\frac{1}{x^2-4} \\, dx",
       "solution": [
         {
           "step": 1,
@@ -87,7 +87,7 @@
         },
         {
           "step": 2,
-          "math": "\frac{1}{(x-2)(x+2)} = \frac{A}{x-2} + \frac{B}{x+2}",
+          "math": "\\frac{1}{(x-2)(x+2)} = \\frac{A}{x-2} + \\frac{B}{x+2}",
           "explanation": "Set up template for distinct linear factors. Two factors means two constants."
         },
         {
@@ -97,35 +97,35 @@
         },
         {
           "step": 4,
-          "math": "x = 2: 1 = A(4) \\implies A = \frac{1}{4}",
+          "math": "x = 2: 1 = A(4) \\\\implies A = \\frac{1}{4}",
           "explanation": "Heaviside cover-up: set $x = 2$ to eliminate $B$ and solve for $A$."
         },
         {
           "step": 5,
-          "math": "x = -2: 1 = B(-4) \\implies B = -\frac{1}{4}",
+          "math": "x = -2: 1 = B(-4) \\\\implies B = -\\frac{1}{4}",
           "explanation": "Set $x = -2$ to eliminate $A$ and solve for $B$."
         },
         {
           "step": 6,
-          "math": "\frac{1}{4}\\ln|x-2| - \frac{1}{4}\\ln|x+2| + C = \frac{1}{4}\\ln\\left|\frac{x-2}{x+2}\right| + C",
-          "explanation": "Integrate and combine logs using $\\ln a - \\ln b = \\ln(a/b)$."
+          "math": "\\frac{1}{4}\\\\ln|x-2| - \\frac{1}{4}\\\\ln|x+2| + C = \\frac{1}{4}\\\\ln\\\\left|\\frac{x-2}{x+2}\\right| + C",
+          "explanation": "Integrate and combine logs using $\\\\ln a - \\\\ln b = \\\\ln(a/b)$."
         }
       ],
-      "keyInsight": "Factoring reveals the structure. Distinct linear factors are the simplest case — Heaviside method finds constants instantly.",
+      "keyInsight": "Factoring reveals the structure. Distinct linear factors are the simplest case \u2014 Heaviside method finds constants instantly.",
       "timeEstimate": "4-5 min"
     },
     {
       "difficulty": "Hard",
-      "problem": "\\int \frac{x^2+1}{x(x^2+4)} \\, dx",
+      "problem": "\\\\int \\frac{x^2+1}{x(x^2+4)} \\, dx",
       "solution": [
         {
           "step": 1,
-          "math": "\text{Degree check: } \\deg(2) < \\deg(3). \text{ Denominator: } x(x^2+4)",
+          "math": "\\text{Degree check: } \\\\deg(2) < \\\\deg(3). \\text{ Denominator: } x(x^2+4)",
           "explanation": "Verify proper rational function. Factor: $x$ is linear, $x^2+4$ is irreducible (discriminant $0-16 = -16 < 0$)."
         },
         {
           "step": 2,
-          "math": "\frac{x^2+1}{x(x^2+4)} = \frac{A}{x} + \frac{Bx+C}{x^2+4}",
+          "math": "\\frac{x^2+1}{x(x^2+4)} = \\frac{A}{x} + \\frac{Bx+C}{x^2+4}",
           "explanation": "Template: linear factor $x$ gets constant $A$. Irreducible quadratic $x^2+4$ needs LINEAR numerator $Bx+C$."
         },
         {
@@ -140,18 +140,18 @@
         },
         {
           "step": 5,
-          "math": "\text{Compare coefficients: } x^2: A+B=1, \\quad x: C=0, \\quad \text{const}: 4A=1",
+          "math": "\\text{Compare coefficients: } x^2: A+B=1, \\\\quad x: C=0, \\\\quad \\text{const}: 4A=1",
           "explanation": "Match coefficients with original numerator $x^2 + 0x + 1$."
         },
         {
           "step": 6,
-          "math": "A = \frac{1}{4}, \\quad C = 0, \\quad B = 1 - \frac{1}{4} = \frac{3}{4}",
-          "explanation": "Solve: $4A = 1 \\implies A = 1/4$. Then $C = 0$ directly. Finally $B = 1 - 1/4 = 3/4$."
+          "math": "A = \\frac{1}{4}, \\\\quad C = 0, \\\\quad B = 1 - \\frac{1}{4} = \\frac{3}{4}",
+          "explanation": "Solve: $4A = 1 \\\\implies A = 1/4$. Then $C = 0$ directly. Finally $B = 1 - 1/4 = 3/4$."
         },
         {
           "step": 7,
-          "math": "\\int \\left(\frac{1/4}{x} + \frac{3x/4}{x^2+4}\right)dx = \frac{1}{4}\\ln|x| + \frac{3}{8}\\ln(x^2+4) + C",
-          "explanation": "First term: standard log. Second term: u-sub with $u = x^2+4$, $du = 2x\\,dx$, so $\\int \frac{x}{x^2+4}\\,dx = \frac{1}{2}\\ln(x^2+4)$."
+          "math": "\\\\int \\\\left(\\frac{1/4}{x} + \\frac{3x/4}{x^2+4}\\right)dx = \\frac{1}{4}\\\\ln|x| + \\frac{3}{8}\\\\ln(x^2+4) + C",
+          "explanation": "First term: standard log. Second term: u-sub with $u = x^2+4$, $du = 2x\\,dx$, so $\\\\int \\frac{x}{x^2+4}\\,dx = \\frac{1}{2}\\\\ln(x^2+4)$."
         }
       ],
       "keyInsight": "Irreducible quadratics need $Bx+C$ numerators. The $Bx$ part often integrates via u-substitution on the denominator.",
@@ -163,7 +163,7 @@
       "title": "Decomposition Setup",
       "questions": [
         {
-          "integral": "\frac{x}{(x-1)(x^2+1)}",
+          "integral": "\\frac{x}{(x-1)(x^2+1)}",
           "options": [
             "A/(x-1) + B/(x^2+1)",
             "A/(x-1) + (Bx+C)/(x^2+1)",
@@ -179,9 +179,9 @@
       "title": "Degree Check",
       "problems": [
         {
-          "problem": "Is division needed for $\frac{x^3}{x^2+1}$?",
+          "problem": "Is division needed for $\\frac{x^3}{x^2+1}$?",
           "answer": "Yes",
-          "hint": "Degree 3 $\\geq$ Degree 2",
+          "hint": "Degree 3 $\\\\geq$ Degree 2",
           "difficulty": "Easy"
         }
       ]
@@ -190,8 +190,8 @@
       "title": "Full Problem",
       "problems": [
         {
-          "problem": "Evaluate $\\int \frac{x^2+1}{x(x-1)} \\, dx$",
-          "context": "Improper rational function — check degrees first",
+          "problem": "Evaluate $\\\\int \\frac{x^2+1}{x(x-1)} \\, dx$",
+          "context": "Improper rational function \u2014 check degrees first",
           "primaryTechnique": "partial_fractions_linear",
           "secondaryTechnique": "polynomial_long_division"
         }
@@ -199,13 +199,13 @@
     }
   },
   "cheatSheet": {
-    "oneLiner": "Break big fractions into small ones. Divide first if improper. Linear: $\frac{A}{x-a}$. Quadratic: $\frac{Ax+B}{x^2+c}$.",
+    "oneLiner": "Break big fractions into small ones. Divide first if improper. Linear: $\\frac{A}{x-a}$. Quadratic: $\\frac{Ax+B}{x^2+c}$.",
     "whenToUse": [
       "Rational functions with factorable denominator",
       "After polynomial long division for improper rationals"
     ],
-    "formula": "$\frac{P}{Q} = \\sum \frac{A_i}{\text{linear}_i} + \\sum \frac{B_jx+C_j}{\text{quadratic}_j}$",
-    "quickCheck": "Combine your fractions — does it equal the original? Did you use $Ax+B$ for quadratics?"
+    "formula": "$\\frac{P}{Q} = \\\\sum \\frac{A_i}{\\text{linear}_i} + \\\\sum \\frac{B_jx+C_j}{\\text{quadratic}_j}$",
+    "quickCheck": "Combine your fractions \u2014 does it equal the original? Did you use $Ax+B$ for quadratics?"
   },
   "patternConnections": [
     "Form-Only Partial Fractions",
@@ -217,7 +217,7 @@
     "executionSpeed": "Complete full decomposition and integration in 6-10 minutes",
     "accuracyTarget": "100% correct template setup, 95% correct constants",
     "selfCheckQuestions": [
-      "Did I check if degree(numerator) $\\geq$ degree(denominator) and perform polynomial long division first if so?",
+      "Did I check if degree(numerator) $\\\\geq$ degree(denominator) and perform polynomial long division first if so?",
       "Did I factor the denominator completely into linear and irreducible quadratic factors?",
       "Did I use $Ax + B$ (not just $A$) for irreducible quadratic denominators?",
       "Did I verify my decomposition by recombining the fractions? Did the number of constants equal the denominator degree?"

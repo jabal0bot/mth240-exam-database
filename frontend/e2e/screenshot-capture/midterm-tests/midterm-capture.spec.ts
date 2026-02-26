@@ -1,8 +1,5 @@
-import { test, expect, type Page } from '@playwright/test';
-import { ScreenshotHelper, waitForAnimations, AuthHelper } from '../utils/screenshot-helper';
-
-const TEST_EMAIL = 'test@example.com';
-const TEST_PASSWORD = 'test123';
+import { test, type Page } from '@playwright/test';
+import { ScreenshotHelper, waitForAnimations } from '../utils/screenshot-helper';
 
 // Mock midterm data
 const MOCK_MIDTERM = {
@@ -126,10 +123,8 @@ async function mockApi(page: Page) {
 
 test.describe('Midterm Review Screenshots', () => {
   const helper = new ScreenshotHelper('04-midterm-review');
-  const auth = new AuthHelper();
 
   test.beforeEach(async ({ page }) => {
-    await auth.login(page, TEST_EMAIL, TEST_PASSWORD);
     await mockApi(page);
   });
 
@@ -314,7 +309,7 @@ test.describe('Midterm Screenshot Capture Complete', () => {
     const fs = await import('fs');
     const path = await import('path');
 
-    const completionDir = path.join(process.cwd(), '..', '..', '..', 'test-results', '04-midterm-review');
+    const completionDir = path.join(process.cwd(), '..', 'test-results', '04-midterm-review');
     fs.mkdirSync(completionDir, { recursive: true });
 
     const completionContent = `# Midterm Review Screenshot Capture Complete

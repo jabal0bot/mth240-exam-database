@@ -24,6 +24,16 @@ export default function RecognitionQuiz({ questions, onComplete }: RecognitionQu
   const [isComplete, setIsComplete] = useState(false);
 
   const question = questions[currentQuestion];
+
+  // Handle empty questions array
+  if (!question) {
+    return (
+      <div className="mx-auto w-full max-w-3xl text-center py-8">
+        <p className="text-pencil-gray">No quiz questions available</p>
+      </div>
+    );
+  }
+
   const isCorrect = selectedOption === question.correctIndex;
 
   const handleSelect = (index: number) => {

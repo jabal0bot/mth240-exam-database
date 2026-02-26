@@ -1,13 +1,7 @@
-import { test, expect, Page } from '@playwright/test';
-import { ScreenshotHelper, waitForAnimations, AuthHelper } from '../utils/screenshot-helper';
+import { test } from '@playwright/test';
+import { ScreenshotHelper, waitForAnimations } from '../utils/screenshot-helper';
 
 test.describe('Course Home Screenshots', () => {
-  const auth = new AuthHelper();
-
-  test.beforeEach(async ({ page }) => {
-    // Login with test credentials
-    await auth.login(page, 'test@example.com', 'test123');
-  });
 
   test('01-course-home-hero', async ({ page, isMobile }) => {
     const helper = new ScreenshotHelper('03-course-home');

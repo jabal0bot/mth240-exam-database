@@ -35,13 +35,13 @@
       {
         "stepNumber": 2,
         "instruction": "Replace every $\\sin^2 x$ with $\\frac{1 - \\cos(2x)}{2}$ and every $\\cos^2 x$ with $\\frac{1 + \\cos(2x)}{2}$.",
-        "pitfall": "Mixing up the signs: $\\sin^2$ has the **minus** sign ($1 - \\cos 2x$), $\\cos^2$ has the **plus** sign ($1 + \\cos 2x$). Mnemonic: **S**ine = **S**ubtract. Fix: remember 'Sine Subtracts'.",
+        "pitfall": "Mixing up the signs: $\\sin^2$ has the minus sign ($1 - \\cos 2x$), $\\cos^2$ has the plus sign ($1 + \\cos 2x$). Mnemonic: Sine = Subtract. Fix: remember 'Sine Subtracts'.",
         "check": "Did $\\sin^2$ get the minus and $\\cos^2$ get the plus?"
       },
       {
         "stepNumber": 3,
         "instruction": "Expand (FOIL if needed) and collect terms. If $\\cos^2(2x)$ appears, apply the formula again with argument $2x$: $\\cos^2(2x) = \\frac{1 + \\cos(4x)}{2}$.",
-        "pitfall": "Forgetting that the angle **doubles** each time you apply the identity. $\\cos^2(2x)$ → $\\cos(4x)$, not $\\cos(2x)$. Fix: write the identity as $\\cos^2(\\theta) = \\frac{1+\\cos(2\\theta)}{2}$ and substitute $\\theta = 2x$.",
+        "pitfall": "Forgetting that the angle doubles each time you apply the identity. $\\cos^2(2x)$ → $\\cos(4x)$, not $\\cos(2x)$. Fix: write the identity as $\\cos^2(\\theta) = \\frac{1+\\cos(2\\theta)}{2}$ and substitute $\\theta = 2x$.",
         "check": "After all reductions, every trig term should be first degree ($\\cos(kx)$ or $\\sin(kx)$ for some integer $k$)."
       },
       {
@@ -57,7 +57,7 @@
     {
       "symptom": "Sign error — entire answer has flipped sign",
       "diagnosis": "Swapped the $\\sin^2$ and $\\cos^2$ formulas (put $+$ where $-$ should be)",
-      "fix": "Memorize: **S**ine has the **S**ubtract (minus). $\\sin^2 x = \\frac{1 - \\cos 2x}{2}$. $\\cos^2 x = \\frac{1 + \\cos 2x}{2}$.",
+      "fix": "Memorize: Sine has the Subtract (minus). $\\sin^2 x = \\frac{1 - \\cos 2x}{2}$. $\\cos^2 x = \\frac{1 + \\cos 2x}{2}$.",
       "example": "$\\sin^2 x = \\frac{1+\\cos 2x}{2}$ is WRONG. The $+$ belongs to $\\cos^2$."
     },
     {

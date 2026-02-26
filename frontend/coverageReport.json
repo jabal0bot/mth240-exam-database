@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-02-19T00:33:49.380Z",
-  "requiredBlockCount": 45,
-  "mappedBlockCount": 45,
+  "generatedAt": "2026-02-26T00:01:10.052Z",
+  "requiredBlockCount": 39,
+  "mappedBlockCount": 39,
   "requiredBlocks": [
     "metadata.course",
     "metadata.document",
@@ -9,16 +9,10 @@
     "metadata.topicsCovered",
     "metadata.sources",
     "educationalDesign.learningObjectives",
-    "educationalDesign.reviewAndPrereqs.sourceSection.locationInPdf.withoutAnswersPdf.sectionNames",
-    "educationalDesign.reviewAndPrereqs.sourceSection.locationInPdf.withoutAnswersPdf.pageHints",
-    "educationalDesign.reviewAndPrereqs.studentPurpose.plainEnglish",
-    "educationalDesign.reviewAndPrereqs.studentPurpose.whyItMatters",
-    "educationalDesign.reviewAndPrereqs.studentPurpose.howToUseOnArkived",
-    "educationalDesign.reviewAndPrereqs.prerequisiteKnowledge.calculusOneIntegralsExpected",
-    "educationalDesign.reviewAndPrereqs.prerequisiteKnowledge.calculusOneDerivativeRecall.derivatives",
-    "educationalDesign.reviewAndPrereqs.prerequisiteKnowledge.calculusOneDerivativeRecall.commonStudentQuestionsToPreempt",
-    "educationalDesign.reviewAndPrereqs.prerequisiteKnowledge.calculusOneIntegralRecall.integrals",
-    "educationalDesign.reviewAndPrereqs.prerequisiteKnowledge.calculusOneIntegralRecall.highValueConnectionsToActivities",
+    "educationalDesign.reviewAndPrereqs",
+    "educationalDesign.reviewAndPrereqs[].topic",
+    "educationalDesign.reviewAndPrereqs[].whatToKnow",
+    "educationalDesign.reviewAndPrereqs[].whyItMatters",
     "educationalDesign.conceptMap",
     "workedExamples[].patternHint",
     "workedExamples[].solutionStrategy",
@@ -93,74 +87,32 @@
       "accessLabel": "Default visible learning objectives"
     },
     {
-      "path": "educationalDesign.reviewAndPrereqs.sourceSection.locationInPdf.withoutAnswersPdf.sectionNames",
+      "path": "educationalDesign.reviewAndPrereqs",
       "route": "/course/:slug/midterm-review",
-      "component": "OverviewTab source context disclosure",
-      "visibility": "toggle",
-      "accessLabel": "Show source context"
+      "component": "OverviewTab review prerequisites section",
+      "visibility": "default",
+      "accessLabel": "Default visible in prerequisite accordion"
     },
     {
-      "path": "educationalDesign.reviewAndPrereqs.sourceSection.locationInPdf.withoutAnswersPdf.pageHints",
+      "path": "educationalDesign.reviewAndPrereqs[].topic",
       "route": "/course/:slug/midterm-review",
-      "component": "OverviewTab source context disclosure",
-      "visibility": "toggle",
-      "accessLabel": "Show source context"
+      "component": "ReviewPrereqAccordion topic rows",
+      "visibility": "default",
+      "accessLabel": "Default visible in prerequisite accordion"
     },
     {
-      "path": "educationalDesign.reviewAndPrereqs.studentPurpose.plainEnglish",
+      "path": "educationalDesign.reviewAndPrereqs[].whatToKnow",
       "route": "/course/:slug/midterm-review",
-      "component": "OverviewTab source context disclosure",
+      "component": "ReviewPrereqAccordion formula rows",
       "visibility": "toggle",
-      "accessLabel": "Show source context"
+      "accessLabel": "Expand a prerequisite item"
     },
     {
-      "path": "educationalDesign.reviewAndPrereqs.studentPurpose.whyItMatters",
+      "path": "educationalDesign.reviewAndPrereqs[].whyItMatters",
       "route": "/course/:slug/midterm-review",
-      "component": "OverviewTab source context disclosure",
+      "component": "ReviewPrereqAccordion explanation rows",
       "visibility": "toggle",
-      "accessLabel": "Show source context"
-    },
-    {
-      "path": "educationalDesign.reviewAndPrereqs.studentPurpose.howToUseOnArkived",
-      "route": "/course/:slug/midterm-review",
-      "component": "OverviewTab source context disclosure",
-      "visibility": "toggle",
-      "accessLabel": "Show source context"
-    },
-    {
-      "path": "educationalDesign.reviewAndPrereqs.prerequisiteKnowledge.calculusOneIntegralsExpected",
-      "route": "/course/:slug/midterm-review",
-      "component": "OverviewTab template pack disclosure",
-      "visibility": "toggle",
-      "accessLabel": "Show template pack"
-    },
-    {
-      "path": "educationalDesign.reviewAndPrereqs.prerequisiteKnowledge.calculusOneDerivativeRecall.derivatives",
-      "route": "/course/:slug/midterm-review",
-      "component": "Calc1ReviewSection derivatives tab",
-      "visibility": "toggle",
-      "accessLabel": "Open Calculus I Review then Derivatives"
-    },
-    {
-      "path": "educationalDesign.reviewAndPrereqs.prerequisiteKnowledge.calculusOneDerivativeRecall.commonStudentQuestionsToPreempt",
-      "route": "/course/:slug/midterm-review",
-      "component": "Calc1ReviewSection derivatives tab",
-      "visibility": "toggle",
-      "accessLabel": "Open Calculus I Review then Derivatives"
-    },
-    {
-      "path": "educationalDesign.reviewAndPrereqs.prerequisiteKnowledge.calculusOneIntegralRecall.integrals",
-      "route": "/course/:slug/midterm-review",
-      "component": "Calc1ReviewSection integrals tab",
-      "visibility": "toggle",
-      "accessLabel": "Open Calculus I Review then Integrals"
-    },
-    {
-      "path": "educationalDesign.reviewAndPrereqs.prerequisiteKnowledge.calculusOneIntegralRecall.highValueConnectionsToActivities",
-      "route": "/course/:slug/midterm-review",
-      "component": "Calc1ReviewSection integrals tab",
-      "visibility": "toggle",
-      "accessLabel": "Open Calculus I Review then Integrals"
+      "accessLabel": "Expand a prerequisite item"
     },
     {
       "path": "educationalDesign.conceptMap",

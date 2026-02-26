@@ -6,8 +6,6 @@ export class ScreenshotHelper {
   private baseDir: string;
 
   constructor(category: string) {
-    // Use timestamped directory to avoid conflicts with parallel agents
-    const timestamp = process.env.SCREENSHOT_TIMESTAMP || Date.now().toString();
     // Save to project root test-results/
     this.baseDir = path.join('/Users/muadhsambul/exam-prep-platform', 'test-results', category);
     this.ensureDir();
@@ -53,7 +51,7 @@ export class AuthHelper {
     await page.fill('input[type="email"]', email);
     await page.fill('input[type="password"]', password);
     await page.click('button[type="submit"]');
-    await page.waitForURL('/dashboard', { timeout: 10000 });
+    await page.waitForURL(/dashboard|course/, { timeout: 10000 });
   }
 
   async logout(page: Page) {

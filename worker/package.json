@@ -5,6 +5,7 @@
   "main": "src/index.ts",
   "scripts": {
     "dev": "wrangler dev",
+    "dev:remote": "wrangler dev --remote",
     "deploy": "wrangler deploy",
     "db:create": "wrangler d1 create arkived-db",
     "db:migrate": "wrangler d1 migrations apply arkived-db",

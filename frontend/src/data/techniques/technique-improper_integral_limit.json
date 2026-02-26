@@ -3,10 +3,10 @@
   "displayName": "Improper Integrals (Limits)",
   "recognition": {
     "visualSignals": [
-      "Infinite bounds: $\\\\int_1^\\\\infty$, $\\\\int_{-\\\\infty}^0$, or $\\\\int_{-\\\\infty}^\\\\infty$ \u2014 the interval extends without bound",
-      "Vertical asymptote at a bound: $\\\\int_0^1 \\\\frac{1}{\\\\sqrt{x}} \\\\, dx$ where $1/\\\\sqrt{x} \\\\to \\\\infty$ as $x \\\\to 0^+$",
-      "Discontinuity inside the interval: $\\\\int_{-1}^1 \\\\frac{1}{x^2} \\\\, dx$ where $x=0$ creates a vertical asymptote between the bounds",
-      "Logarithmic integrand at zero: $\\\\int_0^e \\\\ln x \\\\, dx$ where $\\\\ln x \\\\to -\\\\infty$ as $x \\\\to 0^+$"
+      "Infinite bounds: $\\int_1^\\infty$, $\\int_{-\\infty}^0$, or $\\int_{-\\infty}^\\infty$ \u2014 the interval extends without bound",
+      "Vertical asymptote at a bound: $\\int_0^1 \\frac{1}{\\sqrt{x}} \\, dx$ where $1/\\sqrt{x} \\to \\infty$ as $x \\to 0^+$",
+      "Discontinuity inside the interval: $\\int_{-1}^1 \\frac{1}{x^2} \\, dx$ where $x=0$ creates a vertical asymptote between the bounds",
+      "Logarithmic integrand at zero: $\\int_0^e \\ln x \\, dx$ where $\\ln x \\to -\\infty$ as $x \\to 0^+$"
     ],
     "verbalTriggers": [
       "Evaluate the improper integral",
@@ -16,16 +16,16 @@
       "Does the integral converge?"
     ],
     "nonExamples": [
-      "$\\\\int_0^1 x^2 \\\\, dx$ \u2014 Proper definite integral: continuous integrand on closed, bounded interval",
-      "$\\\\int_1^2 \\\\frac{1}{x} \\\\, dx$ \u2014 Proper integral: $1/x$ is continuous on $[1,2]$, no asymptotes in range",
-      "$\\\\int_0^1 x \\\\ln x \\\\, dx$ \u2014 Proper integral: $x \\\\ln x \\\\to 0$ as $x \\\\to 0^+$, the limit exists and is finite (removable discontinuity)"
+      "$\\int_0^1 x^2 \\, dx$ \u2014 Proper definite integral: continuous integrand on closed, bounded interval",
+      "$\\int_1^2 \\frac{1}{x} \\, dx$ \u2014 Proper integral: $1/x$ is continuous on $[1,2]$, no asymptotes in range",
+      "$\\int_0^1 x \\ln x \\, dx$ \u2014 Proper integral: $x \\ln x \\to 0$ as $x \\to 0^+$, the limit exists and is finite (removable discontinuity)"
     ]
   },
   "algorithm": {
     "decisionTree": [
       {
         "question": "Is the interval infinite (Type 1)?",
-        "ifYes": "Replace $\\\\infty$ with variable $t$, take limit as $t \\\\to \\\\infty$ (or $-\\\\infty$)",
+        "ifYes": "Replace $\\infty$ with variable $t$, take limit as $t \\to \\infty$ (or $-\\infty$)",
         "ifNo": "Check for discontinuities within the interval (Type 2)"
       },
       {
@@ -38,14 +38,14 @@
       {
         "stepNumber": 1,
         "instruction": "Identify the 'bad' point: infinity in bounds (Type 1) or discontinuity/asymptote (Type 2). For asymptotes inside the interval, split into two integrals.",
-        "pitfall": "Integrating across a discontinuity without splitting. Fix: If $f(x)$ has an asymptote at $c \\\\in (a,b)$, write $\\\\int_a^b = \\\\int_a^c + \\\\int_c^b$ and evaluate each as a limit.",
+        "pitfall": "Integrating across a discontinuity without splitting. Fix: If $f(x)$ has an asymptote at $c \\in (a,b)$, write $\\int_a^b = \\int_a^c + \\int_c^b$ and evaluate each as a limit.",
         "check": "Is $f(x)$ defined and continuous on the entire closed interval $[a,b]$? If not, where does it fail?"
       },
       {
         "stepNumber": 2,
-        "instruction": "Replace the problematic bound with a limit variable. For $\\\\int_a^\\\\infty$: use $\\\\lim_{t \\\\to \\\\infty} \\\\int_a^t$. For $\\\\int_a^b$ with asymptote at $a$: use $\\\\lim_{t \\\\to a^+} \\\\int_t^b$.",
-        "pitfall": "Writing $\\\\infty$ as a bound during calculation steps (notation error). Fix: Always write the limit explicitly \u2014 never evaluate $F(\\\\infty)$ directly.",
-        "check": "Did I write $\\\\lim_{t \\\\to \\\\ldots}$ on every line until the limit is actually evaluated?"
+        "instruction": "Replace the problematic bound with a limit variable. For $\\int_a^\\infty$: use $\\lim_{t \\to \\infty} \\int_a^t$. For $\\int_a^b$ with asymptote at $a$: use $\\lim_{t \\to a^+} \\int_t^b$.",
+        "pitfall": "Writing $\\infty$ as a bound during calculation steps (notation error). Fix: Always write the limit explicitly \u2014 never evaluate $F(\\infty)$ directly.",
+        "check": "Did I write $\\lim_{t \\to \\ldots}$ on every line until the limit is actually evaluated?"
       },
       {
         "stepNumber": 3,
@@ -55,8 +55,8 @@
       },
       {
         "stepNumber": 4,
-        "instruction": "Evaluate the limit. Use L'H\u00f4pital's Rule for indeterminate forms ($\\\\infty/\\\\infty$, $0/0$, etc.).",
-        "pitfall": "Concluding convergence when the limit DNE or oscillates. Fix: $\\\\lim_{t \\\\to \\\\infty} \\\\sin t$ DNE, so $\\\\int_0^\\\\infty \\\\sin x \\\\, dx$ diverges.",
+        "instruction": "Evaluate the limit. Use L'H\u00f4pital's Rule for indeterminate forms ($\\infty/\\infty$, $0/0$, etc.).",
+        "pitfall": "Concluding convergence when the limit DNE or oscillates. Fix: $\\lim_{t \\to \\infty} \\sin t$ DNE, so $\\int_0^\\infty \\sin x \\, dx$ diverges.",
         "check": "Does the limit exist as a finite number (converges) or is it infinite/DNE (diverges)?"
       }
     ],
@@ -67,104 +67,104 @@
       "symptom": "Getting a finite negative number for an obviously positive integrand",
       "diagnosis": "Applied FTC blindly across a vertical asymptote without recognizing the improper nature",
       "fix": "Always check for discontinuities inside the interval. Split at asymptotes and evaluate each piece as a limit.",
-      "example": "$\\\\int_{-1}^1 \\\\frac{1}{x^2} dx$ \u2014 if computed naively: $[-1/x]_{-1}^1 = -2$ (WRONG, actually diverges to $+\\\\infty$ since both sides blow up)"
+      "example": "$\\int_{-1}^1 \\frac{1}{x^2} dx$ \u2014 if computed naively: $[-1/x]_{-1}^1 = -2$ (WRONG, actually diverges to $+\\infty$ since both sides blow up)"
     },
     {
-      "symptom": "Stuck evaluating $\\\\lim_{t \\\\to \\\\infty} \\\\frac{\\\\ln t}{t}$ or similar indeterminate forms",
-      "diagnosis": "Not applying L'H\u00f4pital's Rule for $\\\\infty/\\\\infty$ or $0/\\\\infty$ forms",
-      "fix": "For $\\\\lim \\\\frac{f(t)}{g(t)}$ with indeterminate form, differentiate numerator and denominator separately: $\\\\lim \\\\frac{f'(t)}{g'(t)}$.",
-      "example": "$\\\\lim_{t \\\\to \\\\infty} \\\\frac{\\\\ln t}{t} = \\\\lim_{t \\\\to \\\\infty} \\\\frac{1/t}{1} = 0$ \u2014 the integral $\\\\int_1^\\\\infty \\\\frac{\\\\ln x}{x^2} dx$ converges"
+      "symptom": "Stuck evaluating $\\lim_{t \\to \\infty} \\frac{\\ln t}{t}$ or similar indeterminate forms",
+      "diagnosis": "Not applying L'H\u00f4pital's Rule for $\\infty/\\infty$ or $0/\\infty$ forms",
+      "fix": "For $\\lim \\frac{f(t)}{g(t)}$ with indeterminate form, differentiate numerator and denominator separately: $\\lim \\frac{f'(t)}{g'(t)}$.",
+      "example": "$\\lim_{t \\to \\infty} \\frac{\\ln t}{t} = \\lim_{t \\to \\infty} \\frac{1/t}{1} = 0$ \u2014 the integral $\\int_1^\\infty \\frac{\\ln x}{x^2} dx$ converges"
     },
     {
       "symptom": "Concluding an integral converges when one side of a split diverges",
       "diagnosis": "Forgetting that BOTH pieces of a split integral must converge",
-      "fix": "If $\\\\int_a^c f(x)dx$ diverges, then $\\\\int_a^b f(x)dx$ diverges regardless of $\\\\int_c^b f(x)dx$.",
-      "example": "$\\\\int_{-1}^1 \\\\frac{1}{x} dx$ \u2014 $\\\\int_{-1}^0 \\\\frac{1}{x} dx$ diverges ($\\\\ln|x| \\\\to -\\\\infty$), so the whole integral diverges (not zero!)"
+      "fix": "If $\\int_a^c f(x)dx$ diverges, then $\\int_a^b f(x)dx$ diverges regardless of $\\int_c^b f(x)dx$.",
+      "example": "$\\int_{-1}^1 \\frac{1}{x} dx$ \u2014 $\\int_{-1}^0 \\frac{1}{x} dx$ diverges ($\\ln|x| \\to -\\infty$), so the whole integral diverges (not zero!)"
     }
   ],
   "workedExamples": [
     {
       "difficulty": "Easy",
-      "problem": "$\\\\int_1^\\\\infty \\\\frac{1}{x^2} \\\\, dx$",
+      "problem": "$\\int_1^\\infty \\frac{1}{x^2} \\, dx$",
       "solution": [
         {
           "step": 1,
-          "math": "\\\\lim_{t \\\\to \\\\infty} \\\\int_1^t x^{-2} \\\\, dx",
-          "explanation": "Type 1 improper: infinite upper bound. Replace $\\\\infty$ with limit variable $t$."
+          "math": "\\lim_{t \\to \\infty} \\int_1^t x^{-2} \\, dx",
+          "explanation": "Type 1 improper: infinite upper bound. Replace $\\infty$ with limit variable $t$."
         },
         {
           "step": 2,
-          "math": "\\\\lim_{t \\\\to \\\\infty} \\\\left[ -\\\\frac{1}{x} \\\\right]_1^t",
-          "explanation": "Integrate using power rule: $\\\\int x^{-2} dx = \\\\frac{x^{-1}}{-1} = -1/x$."
+          "math": "\\lim_{t \\to \\infty} \\left[ -\\frac{1}{x} \\right]_1^t",
+          "explanation": "Integrate using power rule: $\\int x^{-2} dx = \\frac{x^{-1}}{-1} = -1/x$."
         },
         {
           "step": 3,
-          "math": "\\\\lim_{t \\\\to \\\\infty} \\\\left( -\\\\frac{1}{t} - \\\\left(-\\\\frac{1}{1}\\\\right) \\\\right)",
+          "math": "\\lim_{t \\to \\infty} \\left( -\\frac{1}{t} - \\left(-\\frac{1}{1}\\right) \\right)",
           "explanation": "Apply FTC: evaluate antiderivative at bounds $t$ and $1$."
         },
         {
           "step": 4,
-          "math": "\\\\lim_{t \\\\to \\\\infty} \\\\left( -\\\\frac{1}{t} + 1 \\\\right) = 0 + 1 = 1",
-          "explanation": "Evaluate limit: as $t \\\\to \\\\infty$, $1/t \\\\to 0$. The integral converges to 1."
+          "math": "\\lim_{t \\to \\infty} \\left( -\\frac{1}{t} + 1 \\right) = 0 + 1 = 1",
+          "explanation": "Evaluate limit: as $t \\to \\infty$, $1/t \\to 0$. The integral converges to 1."
         }
       ],
-      "keyInsight": "P-test confirms: for $\\\\int_1^\\\\infty \\\\frac{1}{x^p} dx$, convergence requires $p > 1$. Here $p=2$, so it converges.",
+      "keyInsight": "P-test confirms: for $\\int_1^\\infty \\frac{1}{x^p} dx$, convergence requires $p > 1$. Here $p=2$, so it converges.",
       "timeEstimate": "3-4 min"
     },
     {
       "difficulty": "Medium",
-      "problem": "$\\\\int_0^1 \\\\frac{1}{\\\\sqrt{x}} \\\\, dx$",
+      "problem": "$\\int_0^1 \\frac{1}{\\sqrt{x}} \\, dx$",
       "solution": [
         {
           "step": 1,
-          "math": "\\\\lim_{t \\\\to 0^+} \\\\int_t^1 x^{-1/2} \\\\, dx",
-          "explanation": "Type 2 improper: $1/\\\\sqrt{x} \\\\to \\\\infty$ as $x \\\\to 0^+$. Replace lower bound $0$ with $t$ and take $t \\\\to 0^+$."
+          "math": "\\lim_{t \\to 0^+} \\int_t^1 x^{-1/2} \\, dx",
+          "explanation": "Type 2 improper: $1/\\sqrt{x} \\to \\infty$ as $x \\to 0^+$. Replace lower bound $0$ with $t$ and take $t \\to 0^+$."
         },
         {
           "step": 2,
-          "math": "\\\\lim_{t \\\\to 0^+} \\\\left[ 2x^{1/2} \\\\right]_t^1 = \\\\lim_{t \\\\to 0^+} \\\\left( 2\\\\sqrt{1} - 2\\\\sqrt{t} \\\\right)",
-          "explanation": "Integrate: $\\\\int x^{-1/2} dx = 2x^{1/2}$. Apply bounds."
+          "math": "\\lim_{t \\to 0^+} \\left[ 2x^{1/2} \\right]_t^1 = \\lim_{t \\to 0^+} \\left( 2\\sqrt{1} - 2\\sqrt{t} \\right)",
+          "explanation": "Integrate: $\\int x^{-1/2} dx = 2x^{1/2}$. Apply bounds."
         },
         {
           "step": 3,
-          "math": "2 - \\\\lim_{t \\\\to 0^+} 2\\\\sqrt{t} = 2 - 0 = 2",
-          "explanation": "Evaluate limit: $\\\\sqrt{t} \\\\to 0$ as $t \\\\to 0^+$. The integral converges to 2."
+          "math": "2 - \\lim_{t \\to 0^+} 2\\sqrt{t} = 2 - 0 = 2",
+          "explanation": "Evaluate limit: $\\sqrt{t} \\to 0$ as $t \\to 0^+$. The integral converges to 2."
         }
       ],
-      "keyInsight": "P-test for Type 2: $\\\\int_0^1 \\\\frac{1}{x^p} dx$ converges when $p < 1$. Here $p=1/2$, so it converges despite the infinite discontinuity.",
+      "keyInsight": "P-test for Type 2: $\\int_0^1 \\frac{1}{x^p} dx$ converges when $p < 1$. Here $p=1/2$, so it converges despite the infinite discontinuity.",
       "timeEstimate": "4-5 min"
     },
     {
       "difficulty": "Hard",
-      "problem": "$\\\\int_{-\\\\infty}^\\\\infty \\\\frac{1}{1+x^2} \\\\, dx$",
+      "problem": "$\\int_{-\\infty}^\\infty \\frac{1}{1+x^2} \\, dx$",
       "solution": [
         {
           "step": 1,
-          "math": "\\\\int_{-\\\\infty}^0 \\\\frac{1}{1+x^2} \\\\, dx + \\\\int_0^\\\\infty \\\\frac{1}{1+x^2} \\\\, dx",
+          "math": "\\int_{-\\infty}^0 \\frac{1}{1+x^2} \\, dx + \\int_0^\\infty \\frac{1}{1+x^2} \\, dx",
           "explanation": "Type 1 with both bounds infinite. Must split at any convenient point (0 is standard) and evaluate each piece separately."
         },
         {
           "step": 2,
-          "math": "\\\\lim_{a \\\\to -\\\\infty} \\\\int_a^0 \\\\frac{1}{1+x^2} \\\\, dx + \\\\lim_{b \\\\to \\\\infty} \\\\int_0^b \\\\frac{1}{1+x^2} \\\\, dx",
+          "math": "\\lim_{a \\to -\\infty} \\int_a^0 \\frac{1}{1+x^2} \\, dx + \\lim_{b \\to \\infty} \\int_0^b \\frac{1}{1+x^2} \\, dx",
           "explanation": "Set up both limits. Use different variable names to avoid confusion."
         },
         {
           "step": 3,
-          "math": "\\\\lim_{a \\\\to -\\\\infty} [\\\\arctan x]_a^0 + \\\\lim_{b \\\\to \\\\infty} [\\\\arctan x]_0^b",
-          "explanation": "Integrate: $\\\\int \\\\frac{1}{1+x^2} dx = \\\\arctan x$."
+          "math": "\\lim_{a \\to -\\infty} [\\arctan x]_a^0 + \\lim_{b \\to \\infty} [\\arctan x]_0^b",
+          "explanation": "Integrate: $\\int \\frac{1}{1+x^2} dx = \\arctan x$."
         },
         {
           "step": 4,
-          "math": "\\\\lim_{a \\\\to -\\\\infty} (0 - \\\\arctan a) + \\\\lim_{b \\\\to \\\\infty} (\\\\arctan b - 0)",
-          "explanation": "Apply bounds. Recall: $\\\\arctan(0) = 0$."
+          "math": "\\lim_{a \\to -\\infty} (0 - \\arctan a) + \\lim_{b \\to \\infty} (\\arctan b - 0)",
+          "explanation": "Apply bounds. Recall: $\\arctan(0) = 0$."
         },
         {
           "step": 5,
-          "math": "(0 - (-\\\\frac{\\\\pi}{2})) + (\\\\frac{\\\\pi}{2} - 0) = \\\\frac{\\\\pi}{2} + \\\\frac{\\\\pi}{2} = \\\\pi",
-          "explanation": "Evaluate limits: $\\\\arctan x \\\\to \\\\pm\\\\frac{\\\\pi}{2}$ as $x \\\\to \\\\pm\\\\infty$. Both pieces converge, so the integral equals $\\\\pi$."
+          "math": "(0 - (-\\frac{\\pi}{2})) + (\\frac{\\pi}{2} - 0) = \\frac{\\pi}{2} + \\frac{\\pi}{2} = \\pi",
+          "explanation": "Evaluate limits: $\\arctan x \\to \\pm\\frac{\\pi}{2}$ as $x \\to \\pm\\infty$. Both pieces converge, so the integral equals $\\pi$."
         }
       ],
-      "keyInsight": "For doubly-infinite integrals, split at 0 (or any point). Both pieces must converge independently. This is the famous result that the 'Cauchy distribution' integrates to $\\\\pi$.",
+      "keyInsight": "For doubly-infinite integrals, split at 0 (or any point). Both pieces must converge independently. This is the famous result that the 'Cauchy distribution' integrates to $\\pi$.",
       "timeEstimate": "6-8 min"
     }
   ],
@@ -209,14 +209,14 @@
     }
   },
   "cheatSheet": {
-    "oneLiner": "Replace problem bounds with limit variable $t$, integrate normally, then evaluate $\\\\lim_{t \\\\to \\\\text{bound}}$.",
+    "oneLiner": "Replace problem bounds with limit variable $t$, integrate normally, then evaluate $\\lim_{t \\to \\text{bound}}$.",
     "whenToUse": [
-      "Infinite bounds ($\\\\pm\\\\infty$)",
+      "Infinite bounds ($\\pm\\infty$)",
       "Vertical asymptotes at bounds",
       "Discontinuities inside the interval"
     ],
-    "formula": "$\\\\int_a^\\\\infty f(x)dx = \\\\lim_{t \\\\to \\\\infty} F(t) - F(a)$",
-    "quickCheck": "P-test: $\\\\int_1^\\\\infty \\\\frac{1}{x^p}$ converges if $p>1$; $\\\\int_0^1 \\\\frac{1}{x^p}$ converges if $p<1$."
+    "formula": "$\\int_a^\\infty f(x)dx = \\lim_{t \\to \\infty} F(t) - F(a)$",
+    "quickCheck": "P-test: $\\int_1^\\infty \\frac{1}{x^p}$ converges if $p>1$; $\\int_0^1 \\frac{1}{x^p}$ converges if $p<1$."
   },
   "patternConnections": [
     "Stealth Improper Integral",
@@ -228,11 +228,11 @@
     "executionSpeed": "Complete standard improper integral evaluation in 5-7 minutes",
     "accuracyTarget": "100% on proper limit notation and convergence determination",
     "selfCheckQuestions": [
-      "Did I replace $\\\\infty$ (or the discontinuity point) with a limit variable like $t$ before integrating?",
-      "Did I write '$\\\\lim$' on every line until the limit is actually evaluated?",
+      "Did I replace $\\infty$ (or the discontinuity point) with a limit variable like $t$ before integrating?",
+      "Did I write '$\\lim$' on every line until the limit is actually evaluated?",
       "Did I check for discontinuities INSIDE the interval and split the integral if necessary?",
-      "Did I correctly conclude convergence (finite limit exists) or divergence (limit is $\\\\pm\\\\infty$ or DNE)?",
-      "For split integrals over $(-\\\\infty, \\\\infty)$ or across asymptotes, did BOTH pieces converge?"
+      "Did I correctly conclude convergence (finite limit exists) or divergence (limit is $\\pm\\infty$ or DNE)?",
+      "For split integrals over $(-\\infty, \\infty)$ or across asymptotes, did BOTH pieces converge?"
     ]
   }
 }
