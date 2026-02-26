@@ -1,6 +1,7 @@
+import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Crown, Infinity as InfinityIcon, Zap, BookOpen, Target, Layers, Grid3X3, FileText, BarChart3, Sparkles, Home, User } from 'lucide-react';
+import { Crown, Infinity as InfinityIcon, Zap, BookOpen, Target, Layers, Grid3X3, FileText, BarChart3, Sparkles, Home, User, Menu, X } from 'lucide-react';
 import { Logo } from './Logo';
 
 interface DashboardNavbarProps {
@@ -72,11 +73,42 @@ export default function DashboardNavbar({
   const isPatternPath = location.pathname.includes('/pattern/');
   const isArchivePath = location.pathname.includes('/archive');
   const isAnalysisPath = location.pathname.includes('/analysis') && !location.pathname.includes('/analysis/');
+  const [isDesktopSidebarOpen, setIsDesktopSidebarOpen] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return true;
+    const stored = localStorage.getItem('arkived:dashboard-sidebar-open:v1');
+    if (stored === '0') return false;
+    if (stored === '1') return true;
+    return true;
+  });
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    localStorage.setItem('arkived:dashboard-sidebar-open:v1', isDesktopSidebarOpen ? '1' : '0');
+    document.documentElement.style.setProperty(
+      '--dashboard-sidebar-width',
+      isDesktopSidebarOpen ? '16rem' : '0rem'
+    );
+  }, [isDesktopSidebarOpen]);
 
   return (
     <>
+      {/* Desktop Toggle Button */}
+      <button
+        type="button"
+        onClick={() => setIsDesktopSidebarOpen((previous) => !previous)}
+        className="hidden lg:flex fixed left-4 top-4 z-[60] items-center gap-1.5 bg-paper-cream border border-pencil-gray/30 px-2.5 py-1.5 text-[10px] font-mono uppercase tracking-wider text-ink-black hover:bg-paper-aged transition-colors"
+        aria-label={isDesktopSidebarOpen ? 'Hide sidebar' : 'Show sidebar'}
+      >
+        {isDesktopSidebarOpen ? <X className="w-3.5 h-3.5" /> : <Menu className="w-3.5 h-3.5" />}
+        {isDesktopSidebarOpen ? 'Hide' : 'Menu'}
+      </button>
+
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex flex-col fixed left-0 top-0 h-screen w-64 bg-paper-cream border-r border-pencil-gray/20 z-50">
+      <aside
+        className={`hidden lg:flex flex-col fixed left-0 top-0 h-screen w-64 bg-paper-cream border-r border-pencil-gray/20 z-50 transition-transform duration-300 ${
+          isDesktopSidebarOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
+      >
         {/* Logo */}
         <div className="p-6 border-b border-pencil-gray/20">
           <Link to="/dashboard" className="flex items-center gap-2 hover:opacity-80 transition-opacity">

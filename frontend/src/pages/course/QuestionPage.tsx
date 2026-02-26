@@ -1,21 +1,12 @@
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams, useLocation, Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Lock, Compass, Ruler, Eye, EyeOff, Bookmark, Check } from 'lucide-react';
 import { apiGet, ApiError } from '../../lib/api';
 import WorkbenchTextBlock from '../../components/pattern-workbench/WorkbenchTextBlock';
-
-// Helper to convert escaped newlines to real newlines
-const unescapeNewlines = (text: string): string => {
-  const preservedNCommands =
-    '(?:eq|e|u|abla|ot(?:in)?|leq|geq|leftarrow|rightarrow|subseteq|supseteq|sim|approx|mid|parallel|vdash|infty|exists|forall|ewline)\\b';
-  return text
-    .replace(/\\r\\n/g, '\n')
-    // Preserve LaTeX commands that begin with \n (e.g. \neq, \nu, \nabla)
-    .replace(new RegExp(`\\\\n(?!${preservedNCommands})`, 'g'), '\n');
-};
+import { normalizeEscapedNewlines, normalizeQuestionRecord } from '../../lib/questionContentNormalizer';
 
 const splitSolutionSteps = (rawSolution: string): string[] => {
-  const normalized = unescapeNewlines(rawSolution).trim();
+  const normalized = normalizeEscapedNewlines(rawSolution).trim();
   if (!normalized) {
     return [];
   }
@@ -26,8 +17,8 @@ const splitSolutionSteps = (rawSolution: string): string[] => {
   if (hasNumberedSteps) {
     const parts = normalized
       .split(/(?:^|\n)\s*Step\s+\d+[:.)-]?\s*/i)
-      .map((part) => part.trim())
-      .filter((part) => part.length > 0);
+      .map((part: string) => part.trim())
+      .filter((part: string) => part.length > 0);
 
     if (parts.length > 0) {
       return parts;
@@ -36,8 +27,8 @@ const splitSolutionSteps = (rawSolution: string): string[] => {
 
   const paragraphChunks = normalized
     .split(/\n{2,}/)
-    .map((chunk) => chunk.trim())
-    .filter((chunk) => chunk.length > 0);
+    .map((chunk: string) => chunk.trim())
+    .filter((chunk: string) => chunk.length > 0);
 
   if (paragraphChunks.length > 0) {
     return paragraphChunks;
@@ -54,54 +45,125 @@ export default function QuestionPage() {
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const browseContext = (location.state as { browseContext?: BrowseContext })?.browseContext;
+  const browseStorageKey = useMemo(
+    () => `arkived:question-browse:${slug ?? 'unknown'}`,
+    [slug]
+  );
+  const [persistedBrowseContext, setPersistedBrowseContext] = useState<BrowseContext | null>(null);
+  const effectiveBrowseContext = browseContext ?? persistedBrowseContext;
   const [showSolution, setShowSolution] = useState(false);
   const [questions, setQuestions] = useState<any[]>([]);
-  const [currentIndex, setCurrentIndex] = useState(
-    browseContext ? browseContext.index : Number(searchParams.get('i') ?? 0)
-  );
+  const [currentIndex, setCurrentIndex] = useState(Number(searchParams.get('i') ?? 0));
   const [isLoggedIn] = useState(() => !!localStorage.getItem('session'));
   const solutionRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const cached = sessionStorage.getItem('question_set');
-    if (cached) {
+    const cached = sessionStorage.getItem(browseStorageKey);
+    if (!cached) {
+      setPersistedBrowseContext(null);
+      return;
+    }
+    try {
+      const parsed = JSON.parse(cached) as BrowseContext;
+      const matchesCourse = !parsed.courseId || !slug || parsed.courseId === slug;
+      if (matchesCourse && Array.isArray(parsed.questionIds) && parsed.questionIds.length > 0) {
+        setPersistedBrowseContext(parsed);
+      } else {
+        sessionStorage.removeItem(browseStorageKey);
+        setPersistedBrowseContext(null);
+      }
+    } catch {
+      sessionStorage.removeItem(browseStorageKey);
+      setPersistedBrowseContext(null);
+    }
+  }, [browseStorageKey]);
+
+  useEffect(() => {
+    if (!browseContext) return;
+    setPersistedBrowseContext(browseContext);
+    sessionStorage.setItem(browseStorageKey, JSON.stringify(browseContext));
+  }, [browseContext, browseStorageKey]);
+
+  useEffect(() => {
+    const loadFromCache = () => {
+      const cached = sessionStorage.getItem('question_set');
+      if (!cached) return null;
       try {
-        setQuestions(JSON.parse(cached));
-        return;
+        const parsed = JSON.parse(cached);
+        if (!Array.isArray(parsed)) {
+          sessionStorage.removeItem('question_set');
+          return null;
+        }
+        const normalized = parsed.map((row) => normalizeQuestionRecord(row as Record<string, unknown>));
+        if (id) {
+          const matching = normalized.find((row) => String(row.id) === id);
+          if (matching) return matching;
+        }
+        const i = Number(searchParams.get('i') ?? 0);
+        if (Number.isFinite(i) && i >= 0 && i < normalized.length) {
+          return normalized[i];
+        }
+        return normalized[0] ?? null;
       } catch {
         sessionStorage.removeItem('question_set');
+        return null;
       }
-    }
+    };
 
     const loadSingle = async () => {
       if (!id) return;
 
       try {
         const resp = await apiGet<{ question: any }>(`/api/questions/${id}`);
-        setQuestions([resp.question]);
+        setQuestions([normalizeQuestionRecord(resp.question as Record<string, unknown>)]);
       } catch (err) {
         if (!(err instanceof ApiError && err.status === 401)) {
           console.error(err);
         }
       }
     };
-    loadSingle();
-  }, [id, slug]);
+
+    if (effectiveBrowseContext?.questionIds?.length) {
+      void loadSingle();
+      return;
+    }
+
+    const cachedQuestion = loadFromCache();
+    if (cachedQuestion) {
+      setQuestions([cachedQuestion]);
+      return;
+    }
+
+    void loadSingle();
+  }, [effectiveBrowseContext, id, searchParams, slug]);
 
   // Sync currentIndex from URL when browsing from library
   useEffect(() => {
     const i = Number(searchParams.get('i') ?? 0);
-    if (browseContext && i !== currentIndex && i >= 0 && i < browseContext.questionIds.length) {
+    if (!effectiveBrowseContext?.questionIds?.length) {
+      if (Number.isFinite(i) && i >= 0 && i !== currentIndex) {
+        setCurrentIndex(i);
+      }
+      return;
+    }
+
+    const indexFromId = id ? effectiveBrowseContext.questionIds.indexOf(id) : -1;
+    if (indexFromId >= 0 && indexFromId !== currentIndex) {
+      setCurrentIndex(indexFromId);
+      return;
+    }
+
+    if (Number.isFinite(i) && i >= 0 && i < effectiveBrowseContext.questionIds.length && i !== currentIndex) {
       setCurrentIndex(i);
     }
-  }, [searchParams, browseContext, currentIndex]);
+  }, [currentIndex, effectiveBrowseContext, id, searchParams]);
 
 
   const question = questions[0] ?? {};
-  const questionIds = browseContext?.questionIds ?? questions.map((q: any) => q.id);
+  const questionIds = effectiveBrowseContext?.questionIds ?? questions.map((q: any) => q.id);
   const totalQuestions = questionIds.length;
   const currentQuestionNum = currentIndex + 1;
-  const loopNavigation = Boolean(browseContext?.loop && totalQuestions > 1);
+  const loopNavigation = Boolean(effectiveBrowseContext?.loop && totalQuestions > 1);
   const isAtLastQuestion = totalQuestions > 0 && currentIndex >= totalQuestions - 1;
 
   const handleToggleSolution = () => {
@@ -116,7 +178,11 @@ export default function QuestionPage() {
     const prevId = questionIds[prevIndex];
     setCurrentIndex(prevIndex);
     setShowSolution(false);
-    const opts = browseContext ? { state: { browseContext: { ...browseContext, index: prevIndex } } } : undefined;
+    const nextContext = effectiveBrowseContext ? { ...effectiveBrowseContext, index: prevIndex } : null;
+    if (nextContext) {
+      sessionStorage.setItem(browseStorageKey, JSON.stringify(nextContext));
+    }
+    const opts = nextContext ? { state: { browseContext: nextContext } } : undefined;
     navigate(`/course/${slug}/question/${prevId}?i=${prevIndex}`, opts);
   };
 
@@ -128,7 +194,11 @@ export default function QuestionPage() {
     const nextId = questionIds[nextIndex];
     setCurrentIndex(nextIndex);
     setShowSolution(false);
-    const opts = browseContext ? { state: { browseContext: { ...browseContext, index: nextIndex } } } : undefined;
+    const nextContext = effectiveBrowseContext ? { ...effectiveBrowseContext, index: nextIndex } : null;
+    if (nextContext) {
+      sessionStorage.setItem(browseStorageKey, JSON.stringify(nextContext));
+    }
+    const opts = nextContext ? { state: { browseContext: nextContext } } : undefined;
     navigate(`/course/${slug}/question/${nextId}?i=${nextIndex}`, opts);
   };
 
@@ -147,7 +217,7 @@ export default function QuestionPage() {
       const subparts = JSON.parse(question.subparts_json);
       if (Array.isArray(subparts)) {
         steps = subparts
-          .map((part: any) => `Part ${part.number ?? ''}: ${part.solution ?? part.text ?? ''}`.trim())
+          .map((part: any) => `Part ${part.number ?? part.num ?? ''}: ${part.solution ?? part.text ?? ''}`.trim())
           .filter((s: string) => s.length > 0);
       }
     } catch {
@@ -159,7 +229,7 @@ export default function QuestionPage() {
   const remainingCount = Math.max(0, steps.length - 2);
 
   // Get question text with unescaped newlines
-  const questionText = unescapeNewlines(question.question_text ?? 'Not available');
+  const questionText = normalizeEscapedNewlines(question.question_text ?? question.text ?? 'Not available');
 
   return (
     <div className="min-h-screen bg-paper-cream relative overflow-hidden">
@@ -505,8 +575,8 @@ export default function QuestionPage() {
               className="group flex items-center gap-3 font-sans text-pencil-gray hover:text-blueprint-navy transition-colors"
             >
               <div className="text-right hidden sm:block">
-                <span className="font-mono text-[10px] uppercase tracking-widest block">{loopNavigation ? 'Draw' : 'Next'}</span>
-                <span className="text-sm">{loopNavigation ? 'Next Loop' : 'Drawing'}</span>
+                <span className="font-mono text-[10px] uppercase tracking-widest block">Next</span>
+                <span className="text-sm">Drawing</span>
               </div>
               <div className="w-10 h-10 border border-blueprint-navy/20 flex items-center justify-center group-hover:border-blueprint-navy group-hover:bg-blueprint-navy/5 transition-all">
                 <ChevronRight className="w-5 h-5" />

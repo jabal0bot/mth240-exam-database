@@ -736,7 +736,7 @@ export default function DashboardPage() {
         isAdmin={Boolean(state.user?.is_admin)}
       />
 
-      <main className="flex-grow max-w-7xl mx-auto w-full px-6 py-8">
+      <main className="flex-grow lg:ml-[var(--dashboard-sidebar-width)] max-w-7xl mx-auto w-full px-6 py-8 transition-[margin] duration-300">
         {state.user?.plan !== 'unlimited' && (
           <section className="mb-6">
             <Link

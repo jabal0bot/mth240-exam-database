@@ -172,7 +172,8 @@ export default function ProfilePage() {
       />
 
       {/* Main Content - pt-24 to account for sticky navbar */}
-      <main className="relative z-10 max-w-6xl mx-auto px-6 pt-24 pb-8 space-y-8">
+      <main className="relative z-10 lg:ml-[var(--dashboard-sidebar-width)] pt-24 pb-8 transition-[margin] duration-300">
+        <div className="max-w-6xl mx-auto px-6 space-y-8">
         <ProfileHeaderCard
           user={state.user || undefined}
           stats={state.stats || undefined}
@@ -201,6 +202,7 @@ export default function ProfilePage() {
             onDeleteAccount={() => setModals(prev => ({ ...prev, deleteAccount: true }))}
           />
         </section>
+        </div>
       </main>
 
       {/* Modals */}
@@ -218,7 +220,7 @@ export default function ProfilePage() {
       />
 
       {/* Footer */}
-      <footer className="relative z-10 border-t border-[#1E3A5F]/10 bg-white/50 py-8 mt-12">
+      <footer className="relative z-10 lg:ml-[var(--dashboard-sidebar-width)] border-t border-[#1E3A5F]/10 bg-white/50 py-8 mt-12 transition-[margin] duration-300">
         <div className="max-w-6xl mx-auto px-6 flex justify-between items-center text-xs font-mono text-[#1E3A5F]/50">
           <div className="flex items-center gap-2">
             <div className="w-2 h-2 bg-[#1E3A5F] animate-pulse" />

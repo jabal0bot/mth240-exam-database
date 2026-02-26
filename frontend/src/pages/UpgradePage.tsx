@@ -229,7 +229,7 @@ export default function UpgradePage() {
     <div className="min-h-screen bg-paper-cream">
       <DashboardNavbar plan={currentPlan} />
 
-      <main className="px-4 sm:px-8 lg:px-[8vw] py-10 space-y-10">
+      <main className="lg:ml-[var(--dashboard-sidebar-width)] px-4 sm:px-8 lg:px-[8vw] py-10 space-y-10 transition-[margin] duration-300">
         {/* Header - Ledger Style */}
         <motion.section
           initial="hidden"

@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { Search, SlidersHorizontal, ArrowUpDown } from 'lucide-react';
 import { apiGet, ApiError } from '../../lib/api';
+import { normalizeQuestionRecord } from '../../lib/questionContentNormalizer';
 import {
   buildInsufficientCreditsMessage,
   getEntitlementError,
@@ -130,15 +131,18 @@ export function QuestionLibrary({ courseId, examId = null, onQuestionClick }: Qu
   // Debounced search
   const debouncedSearch = useDebounce(searchQuery, 300);
 
-  const toQuestion = (q: QuestionApiRecord): Question => ({
-    id: q.id,
-    text: q.question_text ?? 'Not available',
-    topicId: q.topic_id ?? q.topic ?? 'unknown',
-    topicName: q.topic_name ?? q.topic ?? 'Unknown Topic',
-    difficulty: (q.difficulty ?? 3) >= 4 ? 'Hard' : (q.difficulty ?? 3) <= 2 ? 'Easy' : 'Medium',
-    source: q.source_exam_type ?? 'Exam',
-    year: q.source_exam_year ?? 2023,
-  });
+  const toQuestion = (q: QuestionApiRecord): Question => {
+    const normalized = normalizeQuestionRecord(q as unknown as Record<string, unknown>);
+    return {
+      id: String(normalized.id ?? q.id),
+      text: normalized.question_text || 'Not available',
+      topicId: normalized.topic_id || 'unknown',
+      topicName: normalized.topic_name || 'Unknown Topic',
+      difficulty: (q.difficulty ?? 3) >= 4 ? 'Hard' : (q.difficulty ?? 3) <= 2 ? 'Easy' : 'Medium',
+      source: q.source_exam_type ?? 'Exam',
+      year: q.source_exam_year ?? 2023,
+    };
+  };
 
   // Fetch data
   useEffect(() => {
@@ -264,6 +268,18 @@ export function QuestionLibrary({ courseId, examId = null, onQuestionClick }: Qu
     () => filteredQuestions.map((question) => question.id),
     [filteredQuestions]
   );
+  const allQuestionIds = useMemo(
+    () => questions.map((question) => question.id),
+    [questions]
+  );
+  const hasManualFilters = searchQuery.trim().length > 0 || selectedTopics.length > 0 || selectedDifficulties.length > 0;
+
+  const getBrowseQuestionIds = useCallback(() => {
+    const uniqueFiltered = [...new Set(filteredQuestionIds)];
+    if (hasManualFilters) return uniqueFiltered;
+    const uniqueAll = [...new Set(allQuestionIds)];
+    return uniqueAll.length > 0 ? uniqueAll : uniqueFiltered;
+  }, [allQuestionIds, filteredQuestionIds, hasManualFilters]);
 
   useEffect(() => {
     if (filteredQuestions.length === 0) {
@@ -282,20 +298,33 @@ export function QuestionLibrary({ courseId, examId = null, onQuestionClick }: Qu
     setSelectedDifficulties([]);
   }, []);
 
-  const hasActiveFilters =
-    searchQuery || selectedTopics.length > 0 || selectedDifficulties.length > 0;
+  const hasActiveFilters = hasManualFilters;
 
   const handleDrawNext = useCallback(() => {
-    if (filteredQuestions.length === 0) return;
-    const nextIndex = drawCursor % filteredQuestions.length;
-    const nextQuestion = filteredQuestions[nextIndex];
+    const browseIds = getBrowseQuestionIds();
+    if (browseIds.length === 0) return;
+    const nextIndex = drawCursor % browseIds.length;
+    const nextQuestionId = browseIds[nextIndex];
+    const nextQuestion = filteredQuestions.find((question) => question.id === nextQuestionId)
+      ?? questions.find((question) => question.id === nextQuestionId);
+    if (!nextQuestion) return;
     onQuestionClick(nextQuestion.id, {
-      questionIds: filteredQuestionIds,
+      questionIds: browseIds,
       index: nextIndex,
       loop: true,
     });
-    setDrawCursor((prev) => (prev + 1) % filteredQuestions.length);
-  }, [drawCursor, filteredQuestionIds, filteredQuestions, onQuestionClick]);
+    setDrawCursor((prev) => (prev + 1) % browseIds.length);
+  }, [drawCursor, filteredQuestions, getBrowseQuestionIds, onQuestionClick, questions]);
+
+  const handleQuestionCardClick = useCallback((questionId: string) => {
+    const browseIds = getBrowseQuestionIds();
+    const browseIndex = Math.max(0, browseIds.indexOf(questionId));
+    onQuestionClick(questionId, {
+      questionIds: browseIds,
+      index: browseIndex,
+      loop: true,
+    });
+  }, [getBrowseQuestionIds, onQuestionClick]);
 
   // Loading state
   if (isLoading) {
@@ -440,17 +469,11 @@ export function QuestionLibrary({ courseId, examId = null, onQuestionClick }: Qu
         animate="visible"
         variants={containerVariants}
       >
-        {filteredQuestions.map((question, index) => (
+        {filteredQuestions.map((question) => (
           <motion.div key={question.id} variants={itemVariants}>
             <QuestionCard
               question={question}
-              onClick={() =>
-                onQuestionClick(question.id, {
-                  questionIds: filteredQuestionIds,
-                  index,
-                  loop: true,
-                })
-              }
+              onClick={() => handleQuestionCardClick(question.id)}
             />
           </motion.div>
         ))}
