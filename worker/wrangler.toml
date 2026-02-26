@@ -21,3 +21,18 @@ database_id = "86dbdef7-520c-49a7-b02e-563b3175a6b4"
 [assets]
 directory = "./public"
 binding = "ASSETS"
+
+[env.prototype]
+name = "arkived-prototype"
+
+[env.prototype.vars]
+ENVIRONMENT = "prototype"
+
+[[env.prototype.d1_databases]]
+binding = "DB"
+database_name = "testament-db"
+database_id = "86dbdef7-520c-49a7-b02e-563b3175a6b4"
+
+[env.prototype.assets]
+directory = "./public"
+binding = "ASSETS"

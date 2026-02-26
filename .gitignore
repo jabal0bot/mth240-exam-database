@@ -67,3 +67,27 @@ exams/*.pdf
 test-results/
 frontend/test-results/
 screenshot-backup/
+
+# Local runtime artifacts
+*.pid
+.vite.pid
+.worker.pid
+frontend/.vite.pid
+worker/.worker.pid
+
+# Wrangler local output
+.wrangler/tmp/
+
+# Playwright local auth/snapshots/temp artifacts
+.playwright-mcp/
+frontend/playwright/.auth/
+output/playwright/
+frontend/e2e-screenshot/test-results/
+frontend/automated-tests/test-results/
+
+# Local debug screenshots and temp exports
+test-*.png
+dashboard-snapshot.md
+current-state.md
+visual-fix-tasks.json
+visual-e2e-implementation-plan.md

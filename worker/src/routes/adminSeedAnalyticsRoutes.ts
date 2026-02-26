@@ -19,6 +19,7 @@ export function registerAdminSeedAnalyticsRoutes(app: Hono<AppEnv>, deps: AdminS
     nowTs,
     seedPatternWorkbenchCatalog,
   } = deps;
+  const tsExpr = "(CASE WHEN typeof(created_at) IN ('integer','real') THEN CAST(created_at AS INTEGER) ELSE CAST(strftime('%s', created_at) AS INTEGER) END)";
 
 // Initialize database endpoint (run once to create tables) - protected in production
 app.post('/init', requireAdmin, async (c) => {
@@ -241,19 +242,19 @@ app.get('/api/admin/analytics/overview', requireAdmin, async (c) => {
     // New users today
     const newUsersToday = await db.prepare(`
       SELECT COUNT(*) as count FROM users
-      WHERE CAST(strftime('%s', created_at) AS INTEGER) >= ?
+      WHERE ${tsExpr} >= ?
     `).bind(startOfDay).first<{ count: number }>();
 
     // New users this week
     const newUsersWeek = await db.prepare(`
       SELECT COUNT(*) as count FROM users
-      WHERE CAST(strftime('%s', created_at) AS INTEGER) >= ?
+      WHERE ${tsExpr} >= ?
     `).bind(startOfWeek).first<{ count: number }>();
 
     // New users this month
     const newUsersMonth = await db.prepare(`
       SELECT COUNT(*) as count FROM users
-      WHERE CAST(strftime('%s', created_at) AS INTEGER) >= ?
+      WHERE ${tsExpr} >= ?
     `).bind(startOfMonth).first<{ count: number }>();
 
     // Total questions
@@ -270,7 +271,7 @@ app.get('/api/admin/analytics/overview', requireAdmin, async (c) => {
     // Revenue this month (positive amounts from credit_transactions)
     const revenueThisMonth = await db.prepare(`
       SELECT COALESCE(SUM(amount), 0) as total FROM credit_transactions
-      WHERE amount > 0 AND CAST(strftime('%s', created_at) AS INTEGER) >= ?
+      WHERE amount > 0 AND (CASE WHEN typeof(created_at) IN ('integer','real') THEN CAST(created_at AS INTEGER) ELSE CAST(strftime('%s', created_at) AS INTEGER) END) >= ?
     `).bind(startOfMonth).first<{ total: number }>();
 
     // Active midterms in progress
@@ -408,12 +409,12 @@ app.get('/api/admin/analytics/revenue', requireAdmin, async (c) => {
     const sixMonthsAgo = now - 180 * 24 * 3600;
     const monthlyRevenue = await db.prepare(`
       SELECT
-        strftime('%Y-%m', created_at) as month,
+        strftime('%Y-%m', datetime((CASE WHEN typeof(created_at) IN ('integer','real') THEN CAST(created_at AS INTEGER) ELSE CAST(strftime('%s', created_at) AS INTEGER) END), 'unixepoch')) as month,
         SUM(amount) as total,
         COUNT(*) as transactions
       FROM credit_transactions
-      WHERE amount > 0 AND CAST(strftime('%s', created_at) AS INTEGER) >= ?
-      GROUP BY strftime('%Y-%m', created_at)
+      WHERE amount > 0 AND (CASE WHEN typeof(created_at) IN ('integer','real') THEN CAST(created_at AS INTEGER) ELSE CAST(strftime('%s', created_at) AS INTEGER) END) >= ?
+      GROUP BY strftime('%Y-%m', datetime((CASE WHEN typeof(created_at) IN ('integer','real') THEN CAST(created_at AS INTEGER) ELSE CAST(strftime('%s', created_at) AS INTEGER) END), 'unixepoch'))
       ORDER BY month DESC
     `).bind(sixMonthsAgo).all<{ month: string; total: number; transactions: number }>();
 

@@ -4,7 +4,7 @@ import { Menu, X, Gift } from 'lucide-react';
 import { Logo } from '../components/Logo';
 
 const PROMO_BANNER_HEIGHT_PX = 48;
-const PROMO_DISMISS_KEY = 'arkived:promo-banner-dismissed:v2';
+const PROMO_DISMISS_KEY = 'arkived:promo-banner-dismissed:v3';
 
 export default function Navigation() {
   const [scrolled, setScrolled] = useState(false);
