@@ -247,3 +247,49 @@ Execute:
 cd worker
 npx tsx ./scripts/import-mock-midterm-2026.ts --execute --db=testament-db --remote
 ```
+
+## Prototype Environment (Isolated Cloudflare Worker + D1)
+
+Use this lane to prototype/refactor without affecting production users.
+
+- Prototype worker name: `arkived-prototype`
+- Prototype D1: `arkived-prototype-db`
+- Prod D1 remains: `testament-db`
+
+### Run prototype worker
+
+```bash
+cd worker
+npm run dev:prototype
+```
+
+Remote-backed prototype local run:
+
+```bash
+cd worker
+npm run dev:remote:prototype
+```
+
+### Deploy prototype only
+
+```bash
+cd worker
+npm run deploy:prototype
+```
+
+### Migrate/seed prototype DB
+
+```bash
+cd worker
+npm run db:migrate:prototype
+npm run db:seed:prototype
+```
+
+### Sync prototype DB from production snapshot
+
+```bash
+cd worker
+npm run db:sync:prototype
+```
+
+This exports prod (`testament-db`) and imports into prototype (`arkived-prototype-db`) so behavior stays close to prod without touching live users.

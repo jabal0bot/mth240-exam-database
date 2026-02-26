@@ -1,7 +1,6 @@
 name = "arkived"
 main = "src/index.ts"
 compatibility_date = "2025-02-05"
-migrations_dir = "./migrations"
 
 [vars]
 ENVIRONMENT = "production"
@@ -30,8 +29,8 @@ ENVIRONMENT = "prototype"
 
 [[env.prototype.d1_databases]]
 binding = "DB"
-database_name = "testament-db"
-database_id = "86dbdef7-520c-49a7-b02e-563b3175a6b4"
+database_name = "arkived-prototype-db"
+database_id = "225b7a0f-6f1c-47e1-9ff6-872a640633a8"
 
 [env.prototype.assets]
 directory = "./public"
