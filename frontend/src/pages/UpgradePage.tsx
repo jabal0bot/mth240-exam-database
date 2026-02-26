@@ -315,17 +315,17 @@ export default function UpgradePage() {
                 </div>
                 <div>
                   <h3 className="font-serif font-bold text-ink-black text-lg">
-                    Launch Special: First 30 Students Get Unlimited FREE
+                    Launch Special: Unlimited FREE For Your First Month
                   </h3>
                   <p className="font-sans text-sm text-pencil-gray">
-                    Be among the first 30 to sign up and get Unlimited access at no cost. After that, Unlimited is just $10 for your first month (normally $20).
+                    New accounts automatically receive one month of unlimited access. No upgrade needed during your free month.
                   </p>
                 </div>
               </div>
               <div className="shrink-0">
                 <span className="inline-flex items-center gap-1.5 bg-amber-600 text-white px-4 py-2 font-mono text-xs uppercase tracking-wider">
                   <Sparkles className="w-3.5 h-3.5" />
-                  Limited Spots
+                  Active Promo
                 </span>
               </div>
             </div>
