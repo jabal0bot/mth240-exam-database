@@ -144,6 +144,15 @@ app.post('/api/auth/register', requireTrustedOrigin, async (c) => {
   const userId = crypto.randomUUID();
   const createdAt = nowTs();
   const creditsResetAt = nowTs() + 30 * 24 * 3600;
+  const BETA_UNLIMITED_LIMIT = 50;
+  const BETA_UNLIMITED_SECONDS = 30 * 24 * 3600;
+  const betaUnlimitedAwardedCountResult = await c.env.DB
+    .prepare('SELECT COUNT(*) as count FROM credit_transactions WHERE reason = ?')
+    .bind('beta_unlimited_signup')
+    .first<{ count: number | string }>();
+  const betaUnlimitedAwardedCount = Number(betaUnlimitedAwardedCountResult?.count ?? 0);
+  const grantBetaUnlimited = betaUnlimitedAwardedCount < BETA_UNLIMITED_LIMIT;
+  const betaUnlimitedUntil = grantBetaUnlimited ? createdAt + BETA_UNLIMITED_SECONDS : null;
   let userReferralCode: string | null = null;
   const referralCode = body.referral_code?.trim().toUpperCase();
 
@@ -174,8 +183,8 @@ app.post('/api/auth/register', requireTrustedOrigin, async (c) => {
           SIGNUP_CREDITS,
           'free',
           SIGNUP_CREDITS,
-          0,
-          null,
+          grantBetaUnlimited ? 1 : 0,
+          betaUnlimitedUntil,
           creditsResetAt,
           createdAt,
           createdAt,
@@ -197,6 +206,15 @@ app.post('/api/auth/register', requireTrustedOrigin, async (c) => {
 
   // Log the signup credit grant
   await logCreditTransaction(c.env.DB, userId, SIGNUP_CREDITS, 'initial_signup', `Welcome bonus - ${SIGNUP_CREDITS} free credits`);
+  if (grantBetaUnlimited) {
+    await logCreditTransaction(
+      c.env.DB,
+      userId,
+      0,
+      'beta_unlimited_signup',
+      'Beta launch bonus - unlimited access for 30 days'
+    );
+  }
 
   // Handle referral: create record and award credits
   if (referrerId) {
@@ -251,8 +269,11 @@ app.post('/api/auth/register', requireTrustedOrigin, async (c) => {
         html: `
           <p>Welcome to Arkived.</p>
           <p>Your account is ready with 10 monthly credits. Start from your dashboard.</p>
+          ${grantBetaUnlimited ? '<p><strong>Thank you for being a beta user. You have been gifted free unlimited access for 30 days.</strong></p>' : ''}
         `,
-        text: 'Welcome to Arkived. Your account is ready with 10 monthly credits.',
+        text: grantBetaUnlimited
+          ? 'Welcome to Arkived. Thank you for being a beta user. You have been gifted free unlimited access for 30 days.'
+          : 'Welcome to Arkived. Your account is ready with 10 monthly credits.',
       });
     } catch (error) {
       console.error('Welcome email failed:', error);
@@ -267,7 +288,18 @@ app.post('/api/auth/register', requireTrustedOrigin, async (c) => {
   return c.json({
     success: true,
     token: sessionId,
-    user: { id: userId, email, credits: 5, plan: 'free', has_unlimited: 0, created_at: createdAt },
+    message: grantBetaUnlimited
+      ? "Thank you for being a beta user, you've been gifted free unlimited for a month."
+      : 'Account created successfully.',
+    beta_unlimited_granted: grantBetaUnlimited ? 1 : 0,
+    user: {
+      id: userId,
+      email,
+      credits: 5,
+      plan: grantBetaUnlimited ? 'unlimited' : 'free',
+      has_unlimited: grantBetaUnlimited ? 1 : 0,
+      created_at: createdAt,
+    },
   });
 });
 

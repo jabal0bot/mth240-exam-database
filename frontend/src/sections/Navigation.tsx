@@ -10,17 +10,7 @@ export default function Navigation() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [promoVisible, setPromoVisible] = useState(() => localStorage.getItem(PROMO_DISMISS_KEY) !== '1');
-  const [hasSession, setHasSession] = useState<boolean>(() => Boolean(localStorage.getItem('session')));
   const rafId = useRef<number | undefined>(undefined);
-
-  useEffect(() => {
-    const syncSession = () => setHasSession(Boolean(localStorage.getItem('session')));
-    syncSession();
-    window.addEventListener('storage', syncSession);
-    return () => {
-      window.removeEventListener('storage', syncSession);
-    };
-  }, []);
 
   // Promo banner for launch special
   const PromoBanner = () => (
@@ -33,16 +23,16 @@ export default function Navigation() {
           </span>
         </span>
         <span className="hidden font-sans text-sm text-ink-black sm:inline">
-          First 30 students get <strong>Unlimited FREE</strong> — then just $10 first month!
+          Sign up before Friday: first <strong>50 students get Unlimited FREE for 1 month</strong>.
         </span>
         <span className="font-sans text-xs text-ink-black sm:hidden">
-          First 30: Unlimited FREE!
+          Before Friday: first 50 get 1 month free unlimited.
         </span>
         <Link
-          to={hasSession ? '/upgrade' : '/signup'}
+          to="/signup"
           className="shrink-0 rounded-sm border border-amber-600 bg-amber-600 px-3 py-1 font-condensed text-[10px] uppercase tracking-[0.14em] text-white transition-all hover:bg-amber-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50"
         >
-          {hasSession ? 'View Plans' : 'Claim Spot'}
+          Claim Beta Spot
         </Link>
         <button
           type="button"

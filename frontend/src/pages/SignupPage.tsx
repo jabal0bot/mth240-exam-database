@@ -14,6 +14,7 @@ export default function SignupPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [shake, setShake] = useState(false);
   const [focusedField, setFocusedField] = useState<string | null>(null);
   const [signupStep, setSignupStep] = useState<'details' | 'verify'>('details');
@@ -56,13 +57,16 @@ export default function SignupPage() {
         return;
       }
 
-      const response = await apiPost<{ token: string }>('/api/auth/register', {
+      const response = await apiPost<{ token: string; message?: string; beta_unlimited_granted?: number }>('/api/auth/register', {
         ...formData,
         code: verificationCode,
         referral_code: formData.referralCode || undefined,
       });
+      setSuccessMessage(
+        response.message ?? "Thank you for being a beta user, you've been gifted free unlimited for a month."
+      );
       login(response.token);
-      navigate('/dashboard');
+      window.setTimeout(() => navigate('/dashboard'), 1200);
     } catch (err) {
       console.error('Signup failed:', err);
       if (err instanceof ApiError) {
@@ -378,6 +382,26 @@ export default function SignupPage() {
                   <AlertCircle className="w-4 h-4 text-stamp-red flex-shrink-0 mt-0.5 relative z-10" />
                   <span className="font-mono text-xs text-stamp-red relative z-10 font-semibold">
                     {error}
+                  </span>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {/* Success Message */}
+          <AnimatePresence mode="wait">
+            {successMessage && (
+              <motion.div
+                variants={errorVariants}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+                className="overflow-hidden"
+              >
+                <div className="bg-forest-green/10 border-2 border-forest-green/40 px-4 py-3 flex items-start gap-3 relative">
+                  <Check className="w-4 h-4 text-forest-green flex-shrink-0 mt-0.5 relative z-10" />
+                  <span className="font-mono text-xs text-forest-green relative z-10 font-semibold">
+                    {successMessage}
                   </span>
                 </div>
               </motion.div>
