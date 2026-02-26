@@ -486,7 +486,6 @@ function SafeInlineMath({ math }: { math: string }) {
     >
       <InlineMath
         math={processedMath}
-        settings={{ strict: false, trust: false }}
         renderError={(err: Error) => {
           const errorMsg = err instanceof Error ? err.message : String(err);
           console.warn('[KaTeX Inline] Render error:', errorMsg, 'for:', processedMath);
@@ -541,7 +540,6 @@ function SafeBlockMath({ math }: { math: string }) {
     >
       <BlockMath
         math={processedMath}
-        settings={{ strict: false, trust: false }}
         renderError={(err: Error) => {
           const errorMsg = err instanceof Error ? err.message : String(err);
           console.warn('[KaTeX Block] Render error:', errorMsg, 'for:', processedMath);

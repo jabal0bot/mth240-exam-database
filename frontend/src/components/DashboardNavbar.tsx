@@ -68,12 +68,10 @@ export default function DashboardNavbar({
   const hasStarter = plan === 'starter';
   const displayCredits = Number.isFinite(credits) ? Math.max(0, Math.floor(credits)) : 0;
 
-  const isCoursePath = location.pathname.includes('/course/');
   const isTechniquePath = location.pathname.includes('/technique/');
   const isPatternPath = location.pathname.includes('/pattern/');
   const isArchivePath = location.pathname.includes('/archive');
   const isAnalysisPath = location.pathname.includes('/analysis') && !location.pathname.includes('/analysis/');
-  const isQuestionPath = location.pathname.includes('/question/');
 
   return (
     <>
@@ -367,7 +365,7 @@ export default function DashboardNavbar({
                     alt="Student profile"
                     className="w-full h-full object-cover"
                     src={`https://ui-avatars.com/api/?name=${encodeURIComponent(
-                      name || userEmail || 'Student'
+                      userName || userEmail || 'Student'
                     )}&background=F5F1E8&color=1A1A2E`}
                   />
                 </div>
