@@ -23,10 +23,10 @@ export default function Navigation() {
           </span>
         </span>
         <span className="hidden font-sans text-sm text-ink-black sm:inline">
-          Sign up before Friday: first <strong>50 students get Unlimited FREE for 1 month</strong>.
+          Sign up before Friday: get <strong>Unlimited FREE for your first month</strong>.
         </span>
         <span className="font-sans text-xs text-ink-black sm:hidden">
-          Before Friday: first 50 get 1 month free unlimited.
+          Before Friday: free unlimited for your first month.
         </span>
         <Link
           to="/signup"

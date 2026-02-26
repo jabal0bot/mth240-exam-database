@@ -144,21 +144,9 @@ app.post('/api/auth/register', requireTrustedOrigin, async (c) => {
   const userId = crypto.randomUUID();
   const createdAt = nowTs();
   const creditsResetAt = nowTs() + 30 * 24 * 3600;
-  const BETA_UNLIMITED_LIMIT = 50;
-  const BETA_UNLIMITED_SECONDS = 30 * 24 * 3600;
-  let betaUnlimitedAwardedCount = BETA_UNLIMITED_LIMIT;
-  try {
-    const betaUnlimitedAwardedCountResult = await c.env.DB
-      .prepare('SELECT COUNT(*) as count FROM credit_transactions WHERE reason = ?')
-      .bind('beta_unlimited_signup')
-      .first<{ count: number | string }>();
-    betaUnlimitedAwardedCount = Number(betaUnlimitedAwardedCountResult?.count ?? 0);
-  } catch (error) {
-    // Never block registration on promo accounting issues.
-    console.error('Beta unlimited counter lookup failed:', error);
-  }
-  const grantBetaUnlimited = betaUnlimitedAwardedCount < BETA_UNLIMITED_LIMIT;
-  const betaUnlimitedUntil = grantBetaUnlimited ? createdAt + BETA_UNLIMITED_SECONDS : null;
+  // Temporary promo: all signups receive 30 days unlimited from signup time.
+  const grantBetaUnlimited = true;
+  const betaUnlimitedUntil = createdAt + 30 * 24 * 3600;
   let userReferralCode: string | null = null;
   const referralCode = body.referral_code?.trim().toUpperCase();
 

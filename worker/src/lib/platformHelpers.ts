@@ -720,8 +720,16 @@ export const chargeCredits = async (
   type: string,
   description: string
 ): Promise<CreditChargeResult> => {
-  const userCheck = await db.prepare('SELECT has_unlimited FROM users WHERE id = ?').bind(userId).first<{ has_unlimited: number }>();
-  if (userCheck?.has_unlimited) {
+  const userCheck = await db
+    .prepare('SELECT has_unlimited, plan, unlimited_until FROM users WHERE id = ?')
+    .bind(userId)
+    .first<{ has_unlimited: number; plan?: string; unlimited_until?: number }>();
+  const unlimitedUntil = Number(userCheck?.unlimited_until ?? 0);
+  const hasUnlimitedAccess =
+    userCheck?.plan === 'unlimited' ||
+    (userCheck?.has_unlimited === 1 && Number.isFinite(unlimitedUntil) && unlimitedUntil > nowTs());
+
+  if (hasUnlimitedAccess) {
     return { ok: true, transactionId: crypto.randomUUID(), creditsRemaining: 999999 };
   }
 
@@ -787,9 +795,40 @@ export const refundCredits = async (
 };
 
 export const ensureMonthlyCredits = async (db: D1Database, userId: string) => {
-  const user = await db.prepare('SELECT * FROM users WHERE id = ?').bind(userId).first<any>();
+  let user = await db.prepare('SELECT * FROM users WHERE id = ?').bind(userId).first<any>();
   if (!user) return null;
-  if (user.has_unlimited || user.plan === 'unlimited') return user;
+
+  const now = nowTs();
+  const createdAtTs = Number(user.created_at ?? 0);
+  const trialUntil = Number.isFinite(createdAtTs) && createdAtTs > 0 ? createdAtTs + 30 * 24 * 3600 : 0;
+
+  // Backfill: all free signups get 30 days of unlimited from account creation.
+  if (
+    user.plan === 'free' &&
+    !user.stripe_subscription_id &&
+    trialUntil > now &&
+    (user.has_unlimited !== 1 || Number(user.unlimited_until ?? 0) !== trialUntil)
+  ) {
+    await db.prepare('UPDATE users SET has_unlimited = 1, unlimited_until = ?, updated_at = ? WHERE id = ?')
+      .bind(trialUntil, now, userId)
+      .run();
+    user = { ...user, has_unlimited: 1, unlimited_until: trialUntil };
+  }
+
+  // Expired trial auto-reverts to free.
+  if (
+    user.plan !== 'unlimited' &&
+    user.has_unlimited === 1 &&
+    Number(user.unlimited_until ?? 0) > 0 &&
+    Number(user.unlimited_until) <= now
+  ) {
+    await db.prepare('UPDATE users SET has_unlimited = 0, unlimited_until = NULL, updated_at = ? WHERE id = ?')
+      .bind(now, userId)
+      .run();
+    user = { ...user, has_unlimited: 0, unlimited_until: null };
+  }
+
+  if (isUnlimitedPlan(user)) return user;
 
   const resetAt = user.credits_reset_at ?? 0;
   if (resetAt && resetAt > nowTs()) return user;
@@ -806,9 +845,10 @@ export const ensureMonthlyCredits = async (db: D1Database, userId: string) => {
 
 export const isUnlimitedPlan = (user: any) => {
   if (!user) return false;
-  if (user.has_unlimited || user.plan === 'unlimited') return true;
-  if (user.unlimited_until && user.unlimited_until > nowTs()) return true;
-  return false;
+  if (user.plan === 'unlimited') return true;
+  if (user.has_unlimited !== 1 && user.has_unlimited !== true) return false;
+  const until = Number(user.unlimited_until ?? 0);
+  return Number.isFinite(until) && until > nowTs();
 };
 
 const clampMidtermQuestionCount = (value: number): number => {

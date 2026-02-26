@@ -44,6 +44,9 @@ interface UserPlan {
   readonly plan?: PlanId;
   readonly user?: {
     readonly plan?: PlanId;
+    readonly has_unlimited?: number;
+    readonly unlimited_until?: number | null;
+    readonly has_stripe_subscription?: boolean;
   };
 }
 
@@ -191,14 +194,26 @@ export default function UpgradePage() {
   const [selectedTier, setSelectedTier] = useState<PlanId | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [openFaq, setOpenFaq] = useState<number | null>(null);
+  const [promoTrialActive, setPromoTrialActive] = useState(false);
+  const [promoTrialEndsAt, setPromoTrialEndsAt] = useState<number | null>(null);
+  const [showPromoModal, setShowPromoModal] = useState(false);
 
   useEffect(() => {
     const load = async () => {
       try {
         const result = await apiGet<UserPlan>('/api/auth/me');
         setCurrentPlan(result.user?.plan ?? result.plan ?? 'free');
+        const unlimitedUntil = Number(result.user?.unlimited_until ?? 0);
+        const trialActive =
+          result.user?.has_unlimited === 1 &&
+          !result.user?.has_stripe_subscription &&
+          unlimitedUntil > Math.floor(Date.now() / 1000);
+        setPromoTrialActive(trialActive);
+        setPromoTrialEndsAt(trialActive ? unlimitedUntil : null);
       } catch {
         setCurrentPlan('free');
+        setPromoTrialActive(false);
+        setPromoTrialEndsAt(null);
       }
     };
 
@@ -206,7 +221,12 @@ export default function UpgradePage() {
   }, []);
 
   const handleSubscribe = async (tierId: PlanId) => {
-    if (tierId === 'free' || tierId === currentPlan) return;
+    if (tierId === 'free') return;
+    if (promoTrialActive) {
+      setShowPromoModal(true);
+      return;
+    }
+    if (tierId === currentPlan) return;
 
     setSelectedTier(tierId);
     setError(null);
@@ -332,7 +352,7 @@ export default function UpgradePage() {
         >
           {plans.map((plan) => {
             const Icon = plan.icon;
-            const isCurrent = currentPlan === plan.id;
+            const isCurrent = currentPlan === plan.id && !promoTrialActive;
 
             return (
               <motion.article
@@ -478,6 +498,29 @@ export default function UpgradePage() {
             );
           })}
         </motion.section>
+
+        {showPromoModal && (
+          <div className="fixed inset-0 z-[200] flex items-center justify-center bg-ink-black/50 px-4">
+            <div className="w-full max-w-md border border-gold/40 bg-paper-cream p-6 shadow-xl">
+              <h3 className="font-serif text-2xl text-ink-black mb-2">No Need To Upgrade Yet</h3>
+              <p className="font-sans text-sm text-pencil-gray mb-4">
+                You already have free unlimited access for one month.
+              </p>
+              {promoTrialEndsAt && (
+                <p className="font-mono text-xs text-blueprint-navy mb-5">
+                  Trial ends: {new Date(promoTrialEndsAt * 1000).toLocaleString()}
+                </p>
+              )}
+              <button
+                type="button"
+                onClick={() => setShowPromoModal(false)}
+                className="w-full bg-blueprint-navy py-2.5 font-condensed text-xs uppercase tracking-widest text-paper-cream hover:bg-ink-black transition-colors"
+              >
+                Got It
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* Feature Comparison - Ledger Style */}
         <motion.section
