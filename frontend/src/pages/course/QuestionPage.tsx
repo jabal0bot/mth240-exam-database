@@ -37,7 +37,14 @@ const splitSolutionSteps = (rawSolution: string): string[] => {
   return [normalized];
 };
 
-type BrowseContext = { questionIds: string[]; index: number; loop?: boolean; examId?: string | null; courseId?: string };
+type BrowseContext = {
+  questionIds: string[];
+  index: number;
+  loop?: boolean;
+  examId?: string | null;
+  courseId?: string;
+  source?: 'library';
+};
 
 export default function QuestionPage() {
   const { id, slug } = useParams<{ id: string; slug: string }>();
@@ -58,6 +65,10 @@ export default function QuestionPage() {
   const solutionRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (!browseContext && !searchParams.has('i')) {
+      setPersistedBrowseContext(null);
+      return;
+    }
     const cached = sessionStorage.getItem(browseStorageKey);
     if (!cached) {
       setPersistedBrowseContext(null);
@@ -66,7 +77,12 @@ export default function QuestionPage() {
     try {
       const parsed = JSON.parse(cached) as BrowseContext;
       const matchesCourse = !parsed.courseId || !slug || parsed.courseId === slug;
-      if (matchesCourse && Array.isArray(parsed.questionIds) && parsed.questionIds.length > 0) {
+      if (
+        parsed.source === 'library' &&
+        matchesCourse &&
+        Array.isArray(parsed.questionIds) &&
+        parsed.questionIds.length > 0
+      ) {
         setPersistedBrowseContext(parsed);
       } else {
         sessionStorage.removeItem(browseStorageKey);
@@ -76,7 +92,7 @@ export default function QuestionPage() {
       sessionStorage.removeItem(browseStorageKey);
       setPersistedBrowseContext(null);
     }
-  }, [browseStorageKey]);
+  }, [browseContext, browseStorageKey, searchParams]);
 
   useEffect(() => {
     if (!browseContext) return;
@@ -166,6 +182,7 @@ export default function QuestionPage() {
   const currentQuestionNum = totalQuestions > 0 ? clampedIndex + 1 : 0;
   const loopNavigation = Boolean(effectiveBrowseContext?.loop && totalQuestions > 1);
   const isAtLastQuestion = totalQuestions > 0 && clampedIndex >= totalQuestions - 1;
+  const hasLibraryContext = Boolean(effectiveBrowseContext?.source === 'library');
 
   useEffect(() => {
     if (totalQuestions === 0) return;
@@ -530,33 +547,47 @@ export default function QuestionPage() {
             </div>
           </button>
 
-          {/* Progress Indicator */}
-          {totalQuestions > 1 && (
-            <div className="flex items-center gap-2">
-              {questionIds.map((qId, idx) => (
-                <button
-                  key={qId}
-                  onClick={() => {
-                    setCurrentIndex(idx);
-                    setShowSolution(false);
-                    const opts = effectiveBrowseContext
-                      ? { state: { browseContext: { ...effectiveBrowseContext, index: idx } } }
-                      : undefined;
-                    navigate(`/course/${slug}/question/${qId}?i=${idx}`, opts);
-                  }}
-                  className={`
-                    w-2 h-2 rounded-full transition-all duration-300
-                    ${idx === currentIndex
-                      ? 'bg-blueprint-navy w-6'
-                      : idx < currentIndex
-                        ? 'bg-blueprint-navy/40'
-                        : 'bg-blueprint-navy/10'
-                    }
-                  `}
-                />
-              ))}
-            </div>
-          )}
+          {/* Progress + Exit */}
+          <div className="flex flex-col items-center gap-3">
+            {hasLibraryContext && (
+              <button
+                type="button"
+                onClick={() => {
+                  const examQ = effectiveBrowseContext?.examId ? `&exam=${encodeURIComponent(effectiveBrowseContext.examId)}` : '';
+                  navigate(`/course/${slug}/archive?mode=library${examQ}`);
+                }}
+                className="border border-blueprint-navy/35 bg-paper-aged px-4 py-1.5 font-mono text-[10px] uppercase tracking-widest text-blueprint-navy hover:bg-blueprint-navy/5"
+              >
+                Exit to Question Library
+              </button>
+            )}
+            {totalQuestions > 1 && (
+              <div className="flex items-center gap-2">
+                {questionIds.map((qId, idx) => (
+                  <button
+                    key={qId}
+                    onClick={() => {
+                      setCurrentIndex(idx);
+                      setShowSolution(false);
+                      const opts = effectiveBrowseContext
+                        ? { state: { browseContext: { ...effectiveBrowseContext, index: idx } } }
+                        : undefined;
+                      navigate(`/course/${slug}/question/${qId}?i=${idx}`, opts);
+                    }}
+                    className={`
+                      w-2 h-2 rounded-full transition-all duration-300
+                      ${idx === currentIndex
+                        ? 'bg-blueprint-navy w-6'
+                        : idx < currentIndex
+                          ? 'bg-blueprint-navy/40'
+                          : 'bg-blueprint-navy/10'
+                      }
+                    `}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
 
           {!loopNavigation && isAtLastQuestion ? (
             <button

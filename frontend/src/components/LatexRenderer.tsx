@@ -747,6 +747,14 @@ const repairMalformedStandaloneMath = (text: string, mode: 'inline' | 'display')
   return mode === 'display' ? `$$${cleaned}$$` : `$${cleaned}$`;
 };
 
+const countProseWords = (text: string): number => {
+  return text
+    .replace(/\\[A-Za-z]+/g, ' ')
+    .replace(/[$^_{}()[\]=+\-/*<>|]/g, ' ')
+    .split(/\s+/)
+    .filter((token) => /^[A-Za-z]{3,}$/.test(token)).length;
+};
+
 
 const LatexRenderer = React.memo(function LatexRenderer({ tex, latex, mode = 'inline', className = '' }: LatexRendererProps) {
   const sourceTex = coerceLatexInput(latex ?? tex ?? '');
@@ -759,10 +767,13 @@ const LatexRenderer = React.memo(function LatexRenderer({ tex, latex, mode = 'in
     looksLikeStandaloneLatex(preparedTex) ||
     looksLikeInlineMathContent(preparedTex) ||
     /\\[A-Za-z]+|∫|[=^_]/.test(preparedTex);
+  const proseWordCount = countProseWords(preparedTex);
 
   let preNormalizedTex = preparedTex;
   if (!hasInputDelimiters && rawMathLike) {
-    if (preparedTex.trim().startsWith('\\') || isLikelyPureMathExpression(preparedTex)) {
+    if (proseWordCount >= 6 && !preparedTex.trim().startsWith('\\')) {
+      preNormalizedTex = preparedTex;
+    } else if (preparedTex.trim().startsWith('\\') || isLikelyPureMathExpression(preparedTex)) {
       preNormalizedTex = `$${preparedTex.trim()}$`;
     } else {
       preNormalizedTex = autoWrapBareLatexCommands(preparedTex);
@@ -868,10 +879,13 @@ export function LatexDisplay({ tex, latex, className = '' }: LatexRendererProps)
     looksLikeStandaloneLatex(preparedTex) ||
     looksLikeInlineMathContent(preparedTex) ||
     /\\[A-Za-z]+|∫|[=^_]/.test(preparedTex);
+  const proseWordCount = countProseWords(preparedTex);
 
   let preNormalizedTex = preparedTex;
   if (!hasInputDelimiters && rawMathLike) {
-    if (preparedTex.trim().startsWith('\\') || isLikelyPureMathExpression(preparedTex)) {
+    if (proseWordCount >= 6 && !preparedTex.trim().startsWith('\\')) {
+      preNormalizedTex = preparedTex;
+    } else if (preparedTex.trim().startsWith('\\') || isLikelyPureMathExpression(preparedTex)) {
       preNormalizedTex = `$$${preparedTex.trim()}$$`;
     } else {
       preNormalizedTex = autoWrapMathTokens(preparedTex);

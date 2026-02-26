@@ -3,7 +3,7 @@ import { normalizeMidtermLectureContent, normalizeMidtermQuizContent } from '../
 import type { MidtermReviewLecture, MidtermReviewQuiz } from '../types/midtermReview';
 
 describe('midterm content normalizer strict contract', () => {
-  it('throws when worked example is missing required questionText', () => {
+  it('falls back when worked example is missing questionText', () => {
     const bad = {
       workedExamples: [
         {
@@ -38,7 +38,8 @@ describe('midterm content normalizer strict contract', () => {
       ],
     } as unknown as MidtermReviewLecture;
 
-    expect(() => normalizeMidtermLectureContent(bad)).toThrow(/questionText/i);
+    const normalized = normalizeMidtermLectureContent(bad);
+    expect(normalized.workedExamples[0]?.questionText).toBe('Not available');
   });
 
   it('throws when quiz question is missing required promptLatex', () => {

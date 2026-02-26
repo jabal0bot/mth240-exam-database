@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { RotateCcw, CheckCircle2, Lightbulb, ArrowRight, GitBranch } from 'lucide-react';
 import type { DecisionTreeStep } from './types';
 import { getColorScheme } from './types';
+import WorkbenchTextBlock from '../pattern-workbench/WorkbenchTextBlock';
 
 interface TopicDecisionTreeTabProps {
   decisionTree?: DecisionTreeStep[];
@@ -177,12 +178,12 @@ export default function TopicDecisionTreeTab({
                 <div className="w-16 h-16 rounded-full bg-blueprint-navy/10 flex items-center justify-center mx-auto mb-4">
                   <Lightbulb className="w-8 h-8 text-blueprint-navy" />
                 </div>
-                <p className="font-serif text-xl text-ink-black mb-2">Result</p>
-                <p className="font-sans text-pencil-gray mb-6">{result}</p>
-                <button
-                  onClick={reset}
-                  className="stamp-button inline-flex items-center gap-2 px-6 py-3 border-2 border-pencil-gray/30 text-ink-black font-condensed text-sm uppercase tracking-wide hover:bg-paper-cream"
-                >
+              <p className="font-serif text-xl text-ink-black mb-2">Result</p>
+              <WorkbenchTextBlock text={result} className="font-sans text-pencil-gray mb-6 leading-relaxed" />
+              <button
+                onClick={reset}
+                className="stamp-button inline-flex items-center gap-2 px-6 py-3 border-2 border-pencil-gray/30 text-ink-black font-condensed text-sm uppercase tracking-wide hover:bg-paper-cream"
+              >
                   <RotateCcw className="w-4 h-4" />
                   Try Again
                 </button>
@@ -200,9 +201,9 @@ export default function TopicDecisionTreeTab({
               <div className="absolute bottom-3 left-3 w-4 h-4 border-b-2 border-l-2 border-blueprint-navy/30" />
               <div className="absolute bottom-3 right-3 w-4 h-4 border-b-2 border-r-2 border-blueprint-navy/30" />
 
-              <p className="font-sans text-xl text-ink-black mb-8 text-center leading-relaxed">
-                {decisionTree![currentStep].question}
-              </p>
+              <div className="font-sans text-xl text-ink-black mb-8 text-center leading-relaxed">
+                <WorkbenchTextBlock text={decisionTree![currentStep].question} />
+              </div>
 
               <div className="flex justify-center gap-4">
                 <button
@@ -279,7 +280,7 @@ export default function TopicDecisionTreeTab({
             {professorTips.map((tip, idx) => (
               <li key={idx} className="flex items-start gap-3">
                 <span className="font-mono text-yellow-600 text-sm">•</span>
-                <span className="font-sans text-sm text-ink-black">{tip}</span>
+                <WorkbenchTextBlock text={tip} className="font-sans text-sm text-ink-black leading-relaxed" />
               </li>
             ))}
           </ul>
@@ -305,7 +306,7 @@ export default function TopicDecisionTreeTab({
                 >
                   <span className={`font-mono text-sm font-bold ${colorScheme.color}`}>{idx + 1}</span>
                 </div>
-                <span className="font-sans text-sm text-ink-black">{pattern.name}</span>
+                <WorkbenchTextBlock text={pattern.name} className="font-sans text-sm text-ink-black" />
               </button>
             );
           })}

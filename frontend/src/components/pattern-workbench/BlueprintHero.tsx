@@ -166,7 +166,7 @@ export default function BlueprintHero({
           transition={{ duration: DURATION.slow, ease: EASING.entrance, delay: 0.4 }}
           className="mt-10"
         >
-          <div className="flex flex-wrap gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
             {phases.map((phase, index) => {
               const status = phaseStatus[phase.id];
               const isActive = currentPhase === phase.id;
@@ -194,9 +194,9 @@ export default function BlueprintHero({
                   </span>
 
                   {/* Label */}
-                  <div className="text-left whitespace-nowrap">
-                    <span className="font-mono text-xs uppercase tracking-wider block opacity-70">
-                      {`Phase ${index + 1} · ${phase.label}`}
+                  <div className="text-left min-w-0">
+                    <span className="font-mono text-xs uppercase tracking-wider block opacity-70 truncate whitespace-nowrap">
+                      {`Phase ${index + 1}: ${phase.label}`}
                     </span>
                     {status === 'locked' && lockReasons[phase.id] && (
                       <span className="sr-only">{lockReasons[phase.id]}</span>

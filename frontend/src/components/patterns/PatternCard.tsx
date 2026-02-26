@@ -3,6 +3,7 @@ import { Eye, Brain, ArrowRight, Zap } from 'lucide-react';
 import type { Pattern } from '../../types/pattern';
 import { getPatternProgress, getFrequencyBadgeColor } from '../../data/patternsData';
 import LatexRenderer from '../LatexRenderer';
+import WorkbenchTextBlock from '../pattern-workbench/WorkbenchTextBlock';
 
 export interface PatternCardProps {
   pattern: Pattern;
@@ -25,22 +26,20 @@ export function PatternCard({ pattern, onClick }: PatternCardProps) {
     >
       <div className="relative overflow-hidden rounded-lg bg-paper-cream border-2 border-pencil-gray/20 p-5 transition-all duration-300 ease-out group-hover:-translate-y-1 group-hover:rotate-0 group-hover:border-blueprint-navy/40 group-hover:shadow-lg">
 
-        {/* Frequency Badge */}
-        <div className="absolute top-3 right-3">
-          <span className={`inline-flex items-center px-2 py-1 rounded text-xs font-mono font-semibold ${frequencyColor}`}>
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <span className="font-mono text-[10px] uppercase tracking-wider text-pencil-gray">Pattern</span>
+          <span className={`inline-flex max-w-full items-center px-2 py-1 rounded text-xs font-mono font-semibold leading-tight ${frequencyColor}`}>
             {pattern.frequency.includes('Very High') ? '★ ' : ''}
             {pattern.frequency}
           </span>
         </div>
 
         {/* Header: Pattern Name */}
-        <div className="pr-24 mb-4">
+        <div className="mb-4">
           <h3 className="font-serif text-lg font-semibold text-ink-black leading-tight">
             {pattern.name}
           </h3>
-          <p className="text-sm text-pencil-gray mt-1 line-clamp-2">
-            {pattern.description}
-          </p>
+          <WorkbenchTextBlock text={pattern.description} className="text-sm text-pencil-gray mt-1 line-clamp-2" />
         </div>
 
         {/* Canonical Form */}
@@ -56,9 +55,7 @@ export function PatternCard({ pattern, onClick }: PatternCardProps) {
         {/* Recognition Signal Preview */}
         <div className="flex items-start gap-2 mb-4">
           <Eye className="w-4 h-4 text-stamp-red flex-shrink-0 mt-0.5" />
-          <p className="text-sm text-ink-black line-clamp-2">
-            {pattern.identification_signal}
-          </p>
+          <WorkbenchTextBlock text={pattern.identification_signal} className="text-sm text-ink-black line-clamp-2" />
         </div>
 
         {/* Progress & Stats */}

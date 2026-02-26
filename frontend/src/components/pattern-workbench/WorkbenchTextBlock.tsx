@@ -95,12 +95,41 @@ type ParsedBlock =
   | { kind: 'display'; content: string }
   | { kind: 'text'; content: string };
 
+const LINE_MATH_SIGNAL =
+  /(?<!\\)\$|\\[A-Za-z]+|∫|\\int|\\frac|\\sqrt|\\lim|\\sum|\\prod|[A-Za-z]\s*\^\s*\{?[A-Za-z0-9+\-]+\}?|\b[dD][a-zA-Z]\s*\/\s*d[a-zA-Z]\b|\b[PQRFxy]\(\s*[A-Za-z]\s*\)/;
+
+function shouldRenderLineAsLatex(text: string): boolean {
+  const trimmed = text.trim();
+  if (!trimmed) return false;
+  if (!LINE_MATH_SIGNAL.test(trimmed)) return false;
+
+  const proseWords = trimmed
+    .replace(/\\[A-Za-z]+/g, ' ')
+    .replace(/[$^_{}()[\]=+\-/*<>|]/g, ' ')
+    .split(/\s+/)
+    .filter((token) => /^[A-Za-z]{3,}$/.test(token)).length;
+
+  // If a line has long prose and no explicit delimiters/commands, prefer plain text.
+  if (!trimmed.includes('$') && !/\\[A-Za-z]+|∫/.test(trimmed) && proseWords >= 6) {
+    return false;
+  }
+
+  return true;
+}
+
 /**
  * Check if content looks like standalone LaTeX (should be in display mode)
  */
 function looksLikeStandaloneLatex(text: string): boolean {
   const trimmed = text.trim();
   if (!trimmed) return false;
+
+  const proseWordCount = trimmed
+    .replace(/\\[A-Za-z]+/g, ' ')
+    .replace(/[$^_{}()[\]=+\-/*<>|]/g, ' ')
+    .split(/\s+/)
+    .filter((token) => /^[A-Za-z]{3,}$/.test(token)).length;
+  if (proseWordCount >= 5) return false;
 
   // Check for common LaTeX commands at the start
   const latexCommands = [
@@ -180,11 +209,12 @@ function renderLine(text: string, lineIndex: number) {
     return <span key={`line-empty-${lineIndex}`} className="block h-3" aria-hidden="true" />;
   }
 
-  const latexSafeContent = stripInlineMarkdown(normalized.content);
+  const plainContent = stripInlineMarkdown(normalized.content);
+  const renderAsLatex = shouldRenderLineAsLatex(plainContent);
   if (normalized.kind === 'heading') {
     return (
       <span key={`line-heading-${lineIndex}`} className="font-condensed text-[12px] uppercase tracking-[0.14em] text-blueprint-navy">
-        <LatexRenderer tex={latexSafeContent} mode="inline" />
+        {renderAsLatex ? <LatexRenderer tex={plainContent} mode="inline" /> : plainContent}
       </span>
     );
   }
@@ -193,14 +223,14 @@ function renderLine(text: string, lineIndex: number) {
     return (
       <span key={`line-bullet-${lineIndex}`} className="inline-flex items-start gap-2">
         <span className="mt-1 text-pencil-gray">•</span>
-        <LatexRenderer tex={latexSafeContent} mode="inline" />
+        {renderAsLatex ? <LatexRenderer tex={plainContent} mode="inline" /> : plainContent}
       </span>
     );
   }
 
   return (
     <span key={`line-plain-${lineIndex}`}>
-      <LatexRenderer tex={latexSafeContent} mode="inline" />
+      {renderAsLatex ? <LatexRenderer tex={plainContent} mode="inline" /> : plainContent}
     </span>
   );
 }

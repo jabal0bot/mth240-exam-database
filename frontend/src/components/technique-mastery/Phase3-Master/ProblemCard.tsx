@@ -37,11 +37,13 @@ export default function ProblemCard({
 }: ProblemCardProps) {
   const [showSolution, setShowSolution] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
+  const [showAllSteps, setShowAllSteps] = useState(false);
   const [hasSelfAssessed, setHasSelfAssessed] = useState(false);
 
   useEffect(() => {
     setShowSolution(false);
     setCurrentStep(0);
+    setShowAllSteps(false);
     setHasSelfAssessed(false);
   }, [problem.id]);
 
@@ -172,10 +174,44 @@ export default function ProblemCard({
                 transition={{ duration: 0.3 }}
               />
             </div>
+            {problem.solution.length > 1 && (
+              <div className="mt-3 flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => setShowAllSteps((previous) => !previous)}
+                  className="tm-btn-outline px-3 py-1.5 font-condensed text-[10px] uppercase tracking-wider"
+                >
+                  {showAllSteps ? 'Step-by-Step Mode' : 'Reveal All Steps'}
+                </button>
+              </div>
+            )}
           </div>
 
-          <AnimatePresence mode="wait">
-            {currentStep < problem.solution.length ? (
+          {showAllSteps ? (
+            <div className="space-y-4">
+              {problem.solution.map((step) => (
+                <div key={`${problem.id}-all-${step.step}`} className="rounded-sm border border-blueprint-navy/15 bg-paper-cream/70 p-4">
+                  <div className="mb-2 flex items-center gap-2">
+                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-forest-green text-xs font-bold text-white">
+                      {step.step}
+                    </span>
+                    <span className="font-condensed text-xs uppercase tracking-wider text-pencil-gray">Step {step.step}</span>
+                  </div>
+                  <WorkbenchTextBlock
+                    text={step.content || 'Step objective: execute the next algebra move and verify it.'}
+                    className="text-sm text-ink-black leading-relaxed space-y-1"
+                  />
+                  {step.latex && (
+                    <div className="mt-3 rounded-sm border border-blueprint-navy/12 bg-white p-3">
+                      <LatexRenderer tex={step.latex} className="text-lg" />
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          ) : (
+            <AnimatePresence mode="wait">
+              {currentStep < problem.solution.length ? (
               <motion.div
                 key={currentStep}
                 initial={{ opacity: 0, x: 20 }}
@@ -226,12 +262,13 @@ export default function ProblemCard({
                 </div>
               </motion.div>
             )}
-          </AnimatePresence>
+            </AnimatePresence>
+          )}
 
           <div className="mt-6 flex justify-between border-t border-pencil-gray/10 pt-4">
             <button
               onClick={handlePrevStep}
-              disabled={currentStep === 0}
+              disabled={showAllSteps || currentStep === 0}
               data-testid="tm-master-prev-step"
               className="tm-btn-outline flex items-center gap-2 px-4 py-2 font-condensed text-xs uppercase tracking-wider transition-colors hover:border-forest-green hover:text-forest-green disabled:cursor-not-allowed disabled:opacity-50"
             >
@@ -242,6 +279,7 @@ export default function ProblemCard({
             {!isLastStep ? (
               <button
                 onClick={handleNextStep}
+                disabled={showAllSteps}
                 data-testid="tm-master-next-step"
                 className="tm-btn-success flex items-center gap-2 px-4 py-2 font-condensed text-xs uppercase tracking-wider transition-colors"
               >

@@ -18,6 +18,7 @@ import {
   type LucideIcon
 } from 'lucide-react';
 import type { TechniqueMetadata } from '../../types/analysis';
+import WorkbenchTextBlock from '../pattern-workbench/WorkbenchTextBlock';
 
 // =============================================================================
 // TYPES
@@ -138,9 +139,10 @@ export function TechniqueCard({ technique, progress, onClick }: TechniqueCardPro
               <h3 className="font-serif text-lg font-semibold text-ink-black leading-tight mb-1 truncate">
                 {technique.displayName}
               </h3>
-              <p className="text-sm text-pencil-gray line-clamp-2">
-                {technique.description}
-              </p>
+              <WorkbenchTextBlock
+                text={technique.description}
+                className="text-sm text-pencil-gray line-clamp-2"
+              />
             </div>
           </div>
 

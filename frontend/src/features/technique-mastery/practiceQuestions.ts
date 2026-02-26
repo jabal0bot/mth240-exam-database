@@ -42,10 +42,45 @@ const forceWrapMath = (value: string): string => {
   const normalized = normalizeWhitespace(value).replace(/\\n/g, ' ');
   if (!normalized) return '';
   if (normalized.includes('$')) return normalized;
-  return /[\\^_{}=∫]/.test(normalized) ? `$${normalized}$` : normalized;
+
+  const proseWordCount = normalized
+    .replace(/\\[A-Za-z]+/g, ' ')
+    .replace(/[$^_{}()[\]=+\-/*<>|]/g, ' ')
+    .split(/\s+/)
+    .filter((token) => /^[A-Za-z]{3,}$/.test(token)).length;
+
+  if (proseWordCount >= 6) return normalized;
+  return /\\[A-Za-z]+|[\\^_{}=∫]|(?:\b[dD][a-zA-Z]\s*\/\s*d[a-zA-Z]\b)/.test(normalized)
+    ? `$${normalized}$`
+    : normalized;
 };
 
 const stripStepPrefix = (value: string): string => value.replace(/^step\s*\d+[:.)-]?\s*/i, '').trim();
+
+function extractPrimaryMath(value: string): string {
+  const normalized = normalizeWhitespace(value).replace(/\\n/g, ' ');
+  if (!normalized) return '';
+
+  const delimited = normalized.match(/\$\$?([^$]+)\$\$?/);
+  if (delimited?.[1]) {
+    return forceWrapMath(delimited[1]);
+  }
+
+  const withoutDollars = normalized.replace(/\$/g, '');
+  const integral = withoutDollars.match(/(\\int[\s\S]*|∫[\s\S]*)$/);
+  if (integral?.[1]) {
+    return forceWrapMath(integral[1]);
+  }
+
+  const proseWordCount = withoutDollars
+    .replace(/\\[A-Za-z]+/g, ' ')
+    .replace(/[$^_{}()[\]=+\-/*<>|]/g, ' ')
+    .split(/\s+/)
+    .filter((token) => /^[A-Za-z]{3,}$/.test(token)).length;
+
+  if (proseWordCount >= 5) return '';
+  return forceWrapMath(withoutDollars);
+}
 
 export function parseSolutionSteps(raw: string | null | undefined, questionId: string): TechniquePracticeSolutionStep[] {
   const source = normalizeQuestionText(raw ?? '');
@@ -66,14 +101,12 @@ export function parseSolutionSteps(raw: string | null | undefined, questionId: s
   }
 
   return chunks.map((chunk, index) => {
-    const mathCandidate = forceWrapMath(chunk);
-    const looksMathLike =
-      mathCandidate.startsWith('$') || /\\[A-Za-z]+|[=^_{}]/.test(chunk);
+    const mathCandidate = extractPrimaryMath(chunk);
 
     return {
       step: index + 1,
       content: chunk,
-      latex: looksMathLike ? mathCandidate : '',
+      latex: mathCandidate,
       questionId,
     };
   });
@@ -85,7 +118,7 @@ function asPracticeProblem(question: TechniquePracticeQuestionApi, index: number
   if (!questionText) return null;
 
   const normalizedLevel = DIFFICULTY_ORDER[Math.min(index, DIFFICULTY_ORDER.length - 1)];
-  const fallbackLatex = forceWrapMath(questionText);
+  const fallbackLatex = extractPrimaryMath(questionText);
   const finalAnswer = normalizeQuestionText(question.answer ?? '');
 
   return {
@@ -95,10 +128,10 @@ function asPracticeProblem(question: TechniquePracticeQuestionApi, index: number
     problem: {
       id: question.id,
       questionText,
-      latex: fallbackLatex || questionText,
+      latex: fallbackLatex,
       difficulty: normalizedLevel,
       solution: parseSolutionSteps(question.solution_steps, question.id),
-      finalAnswer: finalAnswer ? forceWrapMath(finalAnswer) : 'Not available',
+      finalAnswer: finalAnswer ? extractPrimaryMath(finalAnswer) || finalAnswer : 'Not available',
     },
   };
 }

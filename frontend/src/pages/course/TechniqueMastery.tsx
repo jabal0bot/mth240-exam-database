@@ -38,7 +38,15 @@ import {
 function wrapMathExpression(value: string): string {
   const trimmed = value.trim();
   if (!trimmed || /^\$.*\$$/.test(trimmed)) return trimmed;
-  if (!/[\\^_{}]/.test(trimmed) && !trimmed.includes('∫')) return trimmed;
+  const proseWordCount = trimmed
+    .replace(/\\[A-Za-z]+/g, ' ')
+    .replace(/[$^_{}()[\]=+\-/*<>|]/g, ' ')
+    .split(/\s+/)
+    .filter((token) => /^[A-Za-z]{3,}$/.test(token)).length;
+  const hasMathSignal =
+    /\\[A-Za-z]+|∫|\\int|\\frac|\\sqrt|[=^_{}]|(?:\b[dD][a-zA-Z]\s*\/\s*d[a-zA-Z]\b)|\b[PQRFxy]\(\s*[A-Za-z]\s*\)/.test(trimmed);
+  if (!hasMathSignal) return trimmed;
+  if (proseWordCount >= 6 && !trimmed.includes('$')) return trimmed;
   return `$${trimmed}$`;
 }
 
@@ -65,7 +73,7 @@ function normalizeMathPayload(raw: string): string {
 function forceWrapMathExpression(raw: string): string {
   const normalized = normalizeMathPayload(raw);
   if (!normalized) return normalized;
-  return normalized.includes('$') ? normalized : `$${normalized}$`;
+  return wrapMathExpression(normalized);
 }
 
 function formatHintText(hint: string): string {
@@ -107,8 +115,46 @@ function formatTechniqueSnippet(raw: string): string {
   return text;
 }
 
+function extractFirstDelimitedMath(raw: string): string | null {
+  const match = raw.match(/\$\$?([^$]+)\$\$?/);
+  if (!match || !match[1]) return null;
+  return wrapMathExpression(match[1].trim());
+}
+
+function extractPrimaryMathExpression(raw: string): string {
+  const normalizedRaw = normalizeWhitespace(stripWrappingQuotes(raw));
+  if (!normalizedRaw) return '';
+
+  const delimited = extractFirstDelimitedMath(normalizedRaw);
+  if (delimited) return delimited;
+
+  const withoutDelimiters = normalizedRaw.replace(/\$/g, '').trim();
+  const integralMatch = withoutDelimiters.match(/(\\int[\s\S]*|∫[\s\S]*)$/);
+  if (integralMatch?.[1]) {
+    return wrapMathExpression(integralMatch[1].trim());
+  }
+
+  const proseWordCount = withoutDelimiters
+    .replace(/\\[A-Za-z]+/g, ' ')
+    .replace(/[$^_{}()[\]=+\-/*<>|]/g, ' ')
+    .split(/\s+/)
+    .filter((token) => /^[A-Za-z]{3,}$/.test(token)).length;
+
+  if (proseWordCount <= 4) {
+    return wrapMathExpression(withoutDelimiters);
+  }
+
+  return '';
+}
+
 function toRecognitionExpression(raw: string): string | null {
-  const text = normalizeWhitespace(stripWrappingQuotes(raw)).replace(/\$/g, '');
+  const original = normalizeWhitespace(stripWrappingQuotes(raw));
+  if (!original) return null;
+
+  const delimited = extractFirstDelimitedMath(original);
+  if (delimited) return delimited;
+
+  const text = original.replace(/\$/g, '');
   if (!text) return null;
 
   // Strip purely informational hints (contain "example" or "hint") from recognition cards.
@@ -118,11 +164,6 @@ function toRecognitionExpression(raw: string): string | null {
     withoutHint = text.slice(0, -hintMatch[0].length).trim();
   }
   if (!withoutHint) return null;
-
-  const explicitDelimited = withoutHint.match(/(\$\$[\s\S]*?\$\$|\$[^$]+\$)/);
-  if (explicitDelimited) {
-    return wrapMathExpression(explicitDelimited[0].replace(/^\$\$?|\$\$?$/g, '').trim());
-  }
 
   const fromIntegral = withoutHint.match(/(\\int[\s\S]*)$/);
   if (fromIntegral) {
@@ -135,7 +176,12 @@ function toRecognitionExpression(raw: string): string | null {
   }
 
   if (/[\\^_{}]/.test(withoutHint) || /\b[dD][a-zA-Z]\s*\/\s*d[a-zA-Z]\b/.test(withoutHint)) {
-    return wrapMathExpression(withoutHint);
+    const proseWordCount = withoutHint
+      .replace(/\\[A-Za-z]+/g, ' ')
+      .replace(/[$^_{}()[\]=+\-/*<>|]/g, ' ')
+      .split(/\s+/)
+      .filter((token) => /^[A-Za-z]{3,}$/.test(token)).length;
+    return proseWordCount > 4 ? null : wrapMathExpression(withoutHint);
   }
 
   // For Spot-It cards we only want clean math prompts, not prose fragments.
@@ -329,7 +375,7 @@ export function transformContentToNewFormat(content: TechniqueContent) {
   // Transform recognition quiz from drill questions
   const recognitionQuiz = content.drillSets.recognitionDrill.questions.slice(0, 3).map((q, i) => ({
     id: `quiz-${i}`,
-    question: wrapMathExpression(q.integral),
+    question: formatTechniqueSnippet(q.integral),
     options: q.options,
     correctIndex: q.correctAnswer,
     explanation: polishQuizExplanation(q.explanation),
@@ -357,7 +403,7 @@ export function transformContentToNewFormat(content: TechniqueContent) {
   // Transform comprehension questions from self-check questions
   const comprehensionQuiz = content.masteryCriteria.selfCheckQuestions.slice(0, 3).map((q, i) => ({
     id: `comp-${i}`,
-    question: forceWrapMathExpression(q),
+    question: toSentence(q),
     options: [
       'Yes, this is correct',
       'No, I need to review',
@@ -365,7 +411,7 @@ export function transformContentToNewFormat(content: TechniqueContent) {
     ],
     correctIndex: 0,
     explanation: 'Review the algorithm steps if unsure.',
-    insight: forceWrapMathExpression(content.cheatSheet.oneLiner),
+    insight: toSentence(content.cheatSheet.oneLiner),
   }));
 
   // Transform practice problems from worked examples and drills
@@ -377,16 +423,16 @@ export function transformContentToNewFormat(content: TechniqueContent) {
       problem: {
         id: `prob-${i}`,
         questionText: ex.problem,
-        latex: forceWrapMathExpression(ex.problem),
+        latex: extractPrimaryMathExpression(ex.problem),
         difficulty: ex.difficulty as 'Easy' | 'Medium' | 'Hard' | 'Tricky' | 'Exam-Style',
         solution: ex.solution?.map((s) => ({
           step: s.step,
           content: toSentence(s.explanation),
-          latex: forceWrapMathExpression(s.math),
+          latex: extractPrimaryMathExpression(s.math),
         })) ?? [],
-        finalAnswer: forceWrapMathExpression(
+        finalAnswer: extractPrimaryMathExpression(
           ex.solution?.[ex.solution.length - 1]?.math ?? ex.problem
-        ),
+        ) || 'Not available',
       },
     })),
     ...content.drillSets.examStyleDrill.problems.slice(0, 2).map((p, i) => ({
@@ -396,18 +442,18 @@ export function transformContentToNewFormat(content: TechniqueContent) {
       problem: {
         id: `exam-${i}`,
         questionText: p.problem,
-        latex: forceWrapMathExpression(p.problem),
+        latex: extractPrimaryMathExpression(p.problem),
         difficulty: (i === 0 ? 'Tricky' : 'Exam-Style') as 'Easy' | 'Medium' | 'Hard' | 'Tricky' | 'Exam-Style',
         solution: [
           {
             step: 1,
             content: toSentence(`Interpret the context: ${p.context}`),
-            latex: forceWrapMathExpression(p.problem),
+            latex: extractPrimaryMathExpression(p.problem),
           },
           {
             step: 2,
             content: `Apply ${content.displayName} and track signs/constants carefully.`,
-            latex: 'Work through the full cycle and simplify each line before the final statement.',
+            latex: '',
           },
         ],
         finalAnswer: 'Use your full worked solution to state the final integral.',
@@ -624,10 +670,10 @@ export default function TechniqueMastery() {
       {...transformedData}
       practiceGate={practiceGate}
       sourceContent={content}
-      onBack={() => navigate(`/course/${slug}/archive`)}
+      onBack={() => navigate(`/course/${slug || 'calc2'}/archive?mode=technique`)}
       onDashboardClick={() => navigate('/dashboard')}
       onWorkbenchClick={() => navigate(`/course/${slug || 'calc2'}/archive?mode=patterns`)}
-      onTechniqueClick={(id) => navigate(`/course/${slug}/technique/${id}`)}
+      onTechniqueClick={(id) => navigate(`/course/${slug || 'calc2'}/technique/${id}`)}
       onMasteryComplete={handleMasteryComplete}
     />
   );

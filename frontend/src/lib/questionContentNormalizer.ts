@@ -9,6 +9,22 @@ function collapseDoubleEscapesForDelimiters(text: string): string {
   return text.replace(/\\\\(?=\\[|\\]|\\(|\\)|\\$)/g, '\\');
 }
 
+function normalizeMalformedLatexCommands(text: string): string {
+  return text
+    .replace(/(^|[\s([{=:+\-])\/(left|right|frac|sqrt|int|sum|prod|lim|ln|sin|cos|tan|sec|csc|cot|cdot|times|leq|geq|neq)\b/g, '$1\\\\$2')
+    .replace(/\bRightarrow\b/g, '\\Rightarrow')
+    .replace(/\bLeftrightarrow\b/g, '\\Leftrightarrow')
+    .replace(/\bge\b/g, '\\ge')
+    .replace(/\ble\b/g, '\\le');
+}
+
+function normalizeDanglingDollarDelimiters(text: string): string {
+  const unescapedDollars = (text.match(/(?<!\\)\$/g) ?? []).length;
+  if (unescapedDollars === 0 || unescapedDollars % 2 === 0) return text;
+  const hasMathSignal = /\\[A-Za-z]+|[{}^_]|∫|\b[dD][a-zA-Z]\s*\/\s*d[a-zA-Z]\b/.test(text);
+  return hasMathSignal ? text.replace(/(?<!\\)\$/g, '') : text;
+}
+
 export function normalizeEscapedNewlines(text: string): string {
   return text
     .replace(/\\{1,2}r\\{1,2}n/g, '\n')
@@ -31,7 +47,8 @@ export function normalizeEscapedMathDelimiters(text: string): string {
 
 export function normalizeQuestionText(value: unknown): string {
   if (typeof value !== 'string') return '';
-  return normalizeEscapedMathDelimiters(normalizeEscapedNewlines(value)).trim();
+  const normalized = normalizeEscapedMathDelimiters(normalizeEscapedNewlines(value));
+  return normalizeDanglingDollarDelimiters(normalizeMalformedLatexCommands(normalized)).trim();
 }
 
 function normalizeSubpartsJson(input: unknown): string | null {

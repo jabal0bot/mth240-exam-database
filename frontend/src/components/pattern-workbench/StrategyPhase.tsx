@@ -57,7 +57,7 @@ export default function StrategyPhase({
 
   const nextAction = allComplete
     ? 'All Strategy checkpoints are complete. Continue to Practice.'
-    : 'Complete each checkpoint in order. The next step unlocks only after the current checkpoint passes.';
+    : 'You are preparing for one concrete exam-style question below. Complete each checkpoint in order, then apply the method in Practice.';
 
   return (
     <div className="space-y-6 workbench-stage">
@@ -66,7 +66,7 @@ export default function StrategyPhase({
         <WorkbenchTextBlock text={nextAction} className="text-ink-black font-semibold" />
         <WorkbenchTextBlock text={strategy?.purpose} className="text-sm text-pencil-gray" />
         <div className="border border-blueprint-navy/20 bg-blueprint-navy/5 rounded p-4 space-y-2">
-          <p className="font-mono text-[11px] uppercase tracking-wide text-blueprint-navy">Problem You Are Preparing To Solve</p>
+          <p className="font-mono text-[11px] uppercase tracking-wide text-blueprint-navy">Target Exam Question</p>
           {targetProblemText ? (
             <WorkbenchTextBlock text={targetProblemText} className="text-sm text-ink-black leading-relaxed" />
           ) : (

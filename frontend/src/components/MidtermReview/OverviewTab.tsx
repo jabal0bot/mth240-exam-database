@@ -52,6 +52,23 @@ export default function OverviewTab({
   const { reviewAndPrereqs, conceptMap, learningObjectives } = educationalDesign;
   const { preReqWarmupQuiz } = quiz;
   const topicMappings = metadata.topicsCovered.map((topic) => ({ topicName: topic }));
+  const formulaRows = reviewAndPrereqs.flatMap((item) =>
+    item.whatToKnow
+      .filter((entry) => /\\[A-Za-z]+|∫|\$|[=^_]/.test(entry))
+      .map((formula) => ({
+        topic: item.topic,
+        formula,
+        whyItMatters: item.whyItMatters,
+      }))
+  );
+  const noteRows = reviewAndPrereqs.flatMap((item) =>
+    item.whatToKnow
+      .filter((entry) => !/\\[A-Za-z]+|∫|\$|[=^_]/.test(entry))
+      .map((note) => ({
+        topic: item.topic,
+        note,
+      }))
+  );
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -216,20 +233,43 @@ export default function OverviewTab({
               </tr>
             </thead>
             <tbody className="divide-y divide-ink-black/8">
-              {reviewAndPrereqs.map((item) => (
-                <tr key={`prereq-row-${item.topic}`}>
-                  <td className="px-3 py-2 font-serif text-sm text-ink-black align-top">{item.topic}</td>
-                  <td className="px-3 py-2 text-sm text-ink-black align-top">
-                    <WorkbenchTextBlock text={item.whatToKnow[0] || 'Not available'} />
-                  </td>
-                  <td className="px-3 py-2 text-sm text-pencil-gray align-top">
-                    <WorkbenchTextBlock text={item.whyItMatters} />
+              {formulaRows.length > 0 ? (
+                formulaRows.map((row, rowIndex) => (
+                  <tr key={`prereq-row-${row.topic}-${rowIndex}`}>
+                    <td className="px-3 py-2 font-serif text-sm text-ink-black align-top">{row.topic}</td>
+                    <td className="px-3 py-2 text-sm text-ink-black align-top">
+                      <div className="rounded-sm border border-ink-black/10 bg-paper-cream/45 px-2 py-1.5">
+                        <WorkbenchTextBlock text={row.formula} className="text-center text-ink-black" />
+                      </div>
+                    </td>
+                    <td className="px-3 py-2 text-sm text-pencil-gray align-top">
+                      <WorkbenchTextBlock text={row.whyItMatters} />
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td className="px-3 py-3 text-sm text-pencil-gray" colSpan={3}>
+                    No formula rows detected in source data.
                   </td>
                 </tr>
-              ))}
+              )}
             </tbody>
           </table>
         </div>
+        {noteRows.length > 0 && (
+          <div className="rounded-sm border border-ink-black/12 bg-paper-aged/35 p-3">
+            <p className="font-condensed text-[10px] uppercase tracking-[0.16em] text-pencil-gray mb-2">Study Notes</p>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {noteRows.slice(0, 8).map((row, index) => (
+                <div key={`note-row-${row.topic}-${index}`} className="rounded-sm border border-ink-black/10 bg-white px-3 py-2">
+                  <p className="font-mono text-[10px] uppercase tracking-wider text-blueprint-navy mb-1">{row.topic}</p>
+                  <WorkbenchTextBlock text={row.note} className="text-sm text-ink-black leading-relaxed" />
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
         <ReviewPrereqAccordion items={reviewAndPrereqs} />
       </motion.section>
 

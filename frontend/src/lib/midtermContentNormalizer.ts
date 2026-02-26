@@ -95,17 +95,17 @@ function normalizeQuizStep(step: QuizSolutionStep): QuizSolutionStep {
 
 function normalizeWorkedExample(example: WorkedExample): WorkedExample {
   const exampleContext = `workedExamples[id=${coerceText(example.id) || 'unknown'}]`;
-  const normalizedQuestionLatex = requireField(
-    sanitizeLatex(example.questionLatex),
-    'questionLatex',
-    exampleContext
-  );
+  const rawExample = example as unknown as Record<string, unknown>;
+  const normalizedQuestionLatex =
+    sanitizeLatex(example.questionLatex) ||
+    sanitizeLatex(example.prompt ?? rawExample.question ?? '');
   const normalizedFinalAnswer = sanitizeLatex(example.finalAnswerLatex);
-  const normalizedQuestionText = requireField(
-    coerceText(example.questionText),
-    'questionText',
-    exampleContext
-  );
+  const normalizedQuestionText =
+    coerceText(example.questionText) ||
+    coerceText(example.prompt) ||
+    coerceText(example.stem) ||
+    coerceText(rawExample.question) ||
+    'Not available';
 
   return {
     ...example,
@@ -160,9 +160,44 @@ function normalizeActivityQuizQuestion(question: ActivityQuizQuestion): Activity
   };
 }
 
+function normalizePrereqFormula(raw: string): string {
+  const trimmed = sanitizeLatex(raw);
+  if (!trimmed) return '';
+  if (trimmed.includes('$')) return trimmed;
+  if (/\\[A-Za-z]+|∫|\\int|\\frac|\\sqrt|[=^_{}]/.test(trimmed)) {
+    return `$${trimmed}$`;
+  }
+  return trimmed;
+}
+
+function uniqueText(items: string[]): string[] {
+  const seen = new Set<string>();
+  return items.filter((item) => {
+    const key = item.trim().toLowerCase();
+    if (!key || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
 export function normalizeMidtermLectureContent(lecture: MidtermReviewLecture): MidtermReviewLecture {
   return {
     ...lecture,
+    educationalDesign: {
+      ...lecture.educationalDesign,
+      reviewAndPrereqs: (lecture.educationalDesign?.reviewAndPrereqs ?? []).map((item) => ({
+        ...item,
+        topic: coerceText(item.topic) || 'Reference',
+        whatToKnow: uniqueText((item.whatToKnow ?? []).map((entry) => normalizePrereqFormula(coerceText(entry))).filter(Boolean)),
+        whyItMatters: coerceText(item.whyItMatters),
+      })),
+      conceptMap: Object.fromEntries(
+        Object.entries(lecture.educationalDesign?.conceptMap ?? {}).map(([topic, rules]) => [
+          coerceText(topic),
+          uniqueText((rules ?? []).map((rule) => coerceText(rule)).filter(Boolean)),
+        ])
+      ),
+    },
     workedExamples: (lecture.workedExamples ?? []).map(normalizeWorkedExample),
   };
 }

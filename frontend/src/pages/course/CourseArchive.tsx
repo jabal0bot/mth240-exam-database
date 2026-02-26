@@ -620,11 +620,12 @@ export default function CourseArchive() {
         questionIds: context.questionIds,
         index: context.index,
         loop: Boolean(context.loop),
+        source: 'library' as const,
         examId: examIdParam,
         courseId: slug,
       };
       sessionStorage.setItem(questionBrowseStorageKey, JSON.stringify(persistedContext));
-      navigate(`/course/${slug}/question/${questionId}`, {
+      navigate(`/course/${slug}/question/${questionId}?i=${context.index}`, {
         state: {
           browseContext: persistedContext,
         },
