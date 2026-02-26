@@ -9,6 +9,7 @@ export interface QuestionCardProps {
     readonly text: string;
     readonly topicName: string;
     readonly difficulty: 'Easy' | 'Medium' | 'Hard';
+    readonly source: string;
     readonly year: number;
   };
   readonly onClick: () => void;
@@ -116,6 +117,14 @@ function truncateText(text: string, maxLength: number = 140): string {
   return (truncated ? `${out.trimEnd()}...` : out).trim();
 }
 
+function formatExamStamp(source: string, year: number): string {
+  const cleanSource = source.trim() || 'Exam';
+  if (year > 0) {
+    return `${cleanSource} ${year}`;
+  }
+  return cleanSource;
+}
+
 /**
  * QuestionCard - Individual question card for the library
  *
@@ -160,8 +169,8 @@ export function QuestionCard({ question, onClick }: QuestionCardProps) {
               {question.difficulty}
             </span>
 
-            <span className="font-mono text-[10px] text-pencil-gray/60 bg-paper-cream px-2 py-0.5 border border-pencil-gray/20">
-              {question.year}
+            <span className="library-stamp text-[9px]" title="Question source exam">
+              {formatExamStamp(question.source, question.year)}
             </span>
           </div>
 

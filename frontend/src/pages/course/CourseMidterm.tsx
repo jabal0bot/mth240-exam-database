@@ -7,6 +7,7 @@ import WorkbenchTextBlock from '../../components/pattern-workbench/WorkbenchText
 import { PRESETS } from '../../data/midtermPresets';
 import type { MidtermWeightingConfig } from '../../types/midterm';
 import { EASING, DURATION, STAGGER } from '../../lib/animations';
+import { normalizeQuestionRecords } from '../../lib/questionContentNormalizer';
 import { resolveDuahHintEntry, getMidtermLearningLinks } from '../../lib/midtermHinting';
 import type { DuahHintStage } from '../../data/duahHintBank';
 import { PremiumCoachingPanel } from '../../components/midterm/PremiumCoachingPanel';
@@ -29,6 +30,8 @@ interface Question {
   readonly points?: number;
   readonly difficulty?: number;
   readonly question_number?: string;
+  readonly source_exam_type?: string;
+  readonly source_exam_year?: number;
 }
 
 // Hoisted animation variants (vercel-react-best-practices: no inline objects)
@@ -134,6 +137,15 @@ const segmentVariants = {
   completed: { scale: 1 },
 };
 
+function formatExamSourceStamp(question: Question | undefined): string {
+  if (!question) return 'Source unavailable';
+  const sourceType = question.source_exam_type?.trim() || 'Exam';
+  const sourceYear = question.source_exam_year;
+  return sourceYear && Number.isFinite(sourceYear)
+    ? `${sourceType} ${sourceYear}`
+    : sourceType;
+}
+
 export default function CourseMidterm() {
   const { slug, difficulty } = useParams<{ slug: string; difficulty: string }>();
   const navigate = useNavigate();
@@ -184,7 +196,8 @@ export default function CourseMidterm() {
     const cached = sessionStorage.getItem('question_set');
     if (cached) {
       try {
-        setQuestions(JSON.parse(cached));
+        const parsed = JSON.parse(cached) as Record<string, unknown>[];
+        setQuestions(normalizeQuestionRecords(parsed) as unknown as Question[]);
         const storedConfig = sessionStorage.getItem('midterm_config');
         if (storedConfig) {
           try {
@@ -241,11 +254,14 @@ export default function CourseMidterm() {
           '/api/midterm/generate',
           requestBody
         );
-        setQuestions(resp.questions ?? []);
+        const normalizedQuestions = normalizeQuestionRecords(
+          (resp.questions ?? []) as unknown as Record<string, unknown>[]
+        ) as unknown as Question[];
+        setQuestions(normalizedQuestions);
         if (typeof resp.credits_remaining === 'number' && Number.isFinite(resp.credits_remaining)) {
           publishCreditBalance(resp.credits_remaining);
         }
-        sessionStorage.setItem('question_set', JSON.stringify(resp.questions ?? []));
+        sessionStorage.setItem('question_set', JSON.stringify(normalizedQuestions));
         if (resp.midterm_id) {
           setMidtermId(resp.midterm_id);
           sessionStorage.setItem('midterm_id', resp.midterm_id);
@@ -263,6 +279,10 @@ export default function CourseMidterm() {
         }
         if (isInsufficientCredits(entitlement)) {
           navigate(`${entitlement?.upgrade_path || '/upgrade'}?reason=credits`);
+          return;
+        }
+        if (err instanceof Error) {
+          alert(err.message || 'Unable to load this midterm right now.');
         }
       }
     };
@@ -315,6 +335,7 @@ export default function CourseMidterm() {
   };
 
   const current = questions[currentQuestion - 1];
+  const sourceStamp = formatExamSourceStamp(current);
   const hintEntry = current ? resolveDuahHintEntry(slug, current) : null;
   const decisionItem = current ? resolveDecisionItem(slug, current) : null;
   const learningLinks = current ? getMidtermLearningLinks(slug, current) : {};
@@ -474,6 +495,16 @@ export default function CourseMidterm() {
                 {current.topic_name}
               </motion.span>
             )}
+            <motion.span
+              className="library-stamp text-[9px]"
+              key={sourceStamp}
+              initial={{ opacity: 0, scale: 0.85 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: 0.12 }}
+              title="Question source exam"
+            >
+              {sourceStamp}
+            </motion.span>
           </div>
           <div className="flex items-center gap-3">
             {current?.points && (
