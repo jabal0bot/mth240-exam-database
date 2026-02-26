@@ -162,9 +162,17 @@ export default function QuestionPage() {
   const question = questions[0] ?? {};
   const questionIds = effectiveBrowseContext?.questionIds ?? questions.map((q: any) => q.id);
   const totalQuestions = questionIds.length;
-  const currentQuestionNum = currentIndex + 1;
+  const clampedIndex = totalQuestions > 0 ? Math.min(Math.max(currentIndex, 0), totalQuestions - 1) : 0;
+  const currentQuestionNum = totalQuestions > 0 ? clampedIndex + 1 : 0;
   const loopNavigation = Boolean(effectiveBrowseContext?.loop && totalQuestions > 1);
-  const isAtLastQuestion = totalQuestions > 0 && currentIndex >= totalQuestions - 1;
+  const isAtLastQuestion = totalQuestions > 0 && clampedIndex >= totalQuestions - 1;
+
+  useEffect(() => {
+    if (totalQuestions === 0) return;
+    if (currentIndex < 0 || currentIndex >= totalQuestions) {
+      setCurrentIndex(clampedIndex);
+    }
+  }, [clampedIndex, currentIndex, totalQuestions]);
 
   const handleToggleSolution = () => {
     setShowSolution(!showSolution);
@@ -173,9 +181,10 @@ export default function QuestionPage() {
   const handlePrevious = () => {
     if (totalQuestions === 0) return;
     const prevIndex = loopNavigation
-      ? (currentIndex - 1 + totalQuestions) % totalQuestions
-      : Math.max(0, currentIndex - 1);
+      ? (clampedIndex - 1 + totalQuestions) % totalQuestions
+      : Math.max(0, clampedIndex - 1);
     const prevId = questionIds[prevIndex];
+    if (!prevId) return;
     setCurrentIndex(prevIndex);
     setShowSolution(false);
     const nextContext = effectiveBrowseContext ? { ...effectiveBrowseContext, index: prevIndex } : null;
@@ -189,9 +198,10 @@ export default function QuestionPage() {
   const handleNext = () => {
     if (totalQuestions === 0) return;
     const nextIndex = loopNavigation
-      ? (currentIndex + 1) % totalQuestions
-      : Math.min(questionIds.length - 1, currentIndex + 1);
+      ? (clampedIndex + 1) % totalQuestions
+      : Math.min(questionIds.length - 1, clampedIndex + 1);
     const nextId = questionIds[nextIndex];
+    if (!nextId) return;
     setCurrentIndex(nextIndex);
     setShowSolution(false);
     const nextContext = effectiveBrowseContext ? { ...effectiveBrowseContext, index: nextIndex } : null;
@@ -529,7 +539,9 @@ export default function QuestionPage() {
                   onClick={() => {
                     setCurrentIndex(idx);
                     setShowSolution(false);
-                    const opts = browseContext ? { state: { browseContext: { ...browseContext, index: idx } } } : undefined;
+                    const opts = effectiveBrowseContext
+                      ? { state: { browseContext: { ...effectiveBrowseContext, index: idx } } }
+                      : undefined;
                     navigate(`/course/${slug}/question/${qId}?i=${idx}`, opts);
                   }}
                   className={`
@@ -550,8 +562,8 @@ export default function QuestionPage() {
             <button
               onClick={() => {
                 sessionStorage.removeItem('question_set');
-                if (browseContext?.courseId) {
-                  const examQ = browseContext.examId ? `&exam=${encodeURIComponent(browseContext.examId)}` : '';
+                if (effectiveBrowseContext?.courseId) {
+                  const examQ = effectiveBrowseContext.examId ? `&exam=${encodeURIComponent(effectiveBrowseContext.examId)}` : '';
                   navigate(`/course/${slug}/archive?mode=library${examQ}`);
                 } else {
                   navigate(`/course/${slug}/practice`);
@@ -561,9 +573,9 @@ export default function QuestionPage() {
             >
               <div className="text-right hidden sm:block">
                 <span className="font-mono text-[10px] uppercase tracking-widest block">
-                  {browseContext ? 'Back to Library' : 'Finish'}
+                  {effectiveBrowseContext ? 'Back to Library' : 'Finish'}
                 </span>
-                <span className="text-sm">{browseContext ? 'Library' : 'Practice'}</span>
+                <span className="text-sm">{effectiveBrowseContext ? 'Library' : 'Practice'}</span>
               </div>
               <div className="w-10 h-10 border border-blueprint-navy flex items-center justify-center group-hover:border-stamp-red group-hover:bg-stamp-red/5 transition-all">
                 <Check className="w-5 h-5" />

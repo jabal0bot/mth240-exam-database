@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react';
 import { Target, ArrowRight, Layers, Zap, BookOpen, CheckCircle2 } from 'lucide-react';
 import type { TopicContent, TopicPattern } from './types';
 import { getColorScheme } from './types';
-import LatexRenderer from '../LatexRenderer';
+import WorkbenchTextBlock from '../pattern-workbench/WorkbenchTextBlock';
 
 interface TopicOverviewTabProps {
   content: TopicContent;
@@ -56,7 +56,7 @@ function PatternCard({
 
       {/* Recognition Signal */}
       <div className="font-sans text-sm text-pencil-gray mb-4 leading-relaxed">
-        <LatexRenderer tex={pattern.recognition_signal} />
+        <WorkbenchTextBlock text={pattern.recognition_signal} />
       </div>
 
       {/* Footer */}
@@ -135,7 +135,7 @@ function ConfidenceChecklist({ items }: { items: string[] }) {
                 checked.has(idx) ? 'text-pencil-gray line-through' : 'text-ink-black'
               }`}
             >
-              <LatexRenderer tex={item} />
+              <WorkbenchTextBlock text={item} />
             </span>
           </li>
         ))}
@@ -147,6 +147,13 @@ function ConfidenceChecklist({ items }: { items: string[] }) {
 export default function TopicOverviewTab({ content, onPatternSelect }: TopicOverviewTabProps) {
   const hasDecisionTree = content.study_strategy?.decision_tree && content.study_strategy.decision_tree.length > 0;
   const hasProfessorTips = content.study_strategy?.professor_tips && content.study_strategy.professor_tips.length > 0;
+  const normalizeSignal = (value: string) => value.trim().replace(/\s+/g, ' ').toLowerCase();
+  const uniquePatterns = content.patterns.filter((pattern, index, all) => (
+    index === all.findIndex((candidate) => normalizeSignal(candidate.recognition_signal) === normalizeSignal(pattern.recognition_signal))
+  ));
+  const uniqueProfessorTips = (content.study_strategy?.professor_tips ?? []).filter((tip, index, all) => (
+    index === all.findIndex((candidate) => normalizeSignal(candidate) === normalizeSignal(tip))
+  ));
 
   return (
     <div className="space-y-10 tab-content">
@@ -197,17 +204,17 @@ export default function TopicOverviewTab({ content, onPatternSelect }: TopicOver
                     </div>
                     <div className="flex-1">
                       <div className="font-sans text-sm text-ink-black leading-relaxed mb-2">
-                        <LatexRenderer tex={step.question} />
+                        <WorkbenchTextBlock text={step.question} />
                       </div>
                       <div className="flex gap-4 text-xs">
                         {step.yes && (
                           <span className="text-green-700">
-                            <span className="font-mono font-bold">YES:</span> <LatexRenderer tex={step.yes} />
+                            <span className="font-mono font-bold">YES:</span> <WorkbenchTextBlock text={step.yes} />
                           </span>
                         )}
                         {step.no && (
                           <span className="text-stamp-red">
-                            <span className="font-mono font-bold">NO:</span> <LatexRenderer tex={step.no} />
+                            <span className="font-mono font-bold">NO:</span> <WorkbenchTextBlock text={step.no} />
                           </span>
                         )}
                       </div>
@@ -223,10 +230,10 @@ export default function TopicOverviewTab({ content, onPatternSelect }: TopicOver
                 <h3 className="font-condensed text-xs uppercase tracking-wide text-blueprint-navy/70">
                   Professor Tips
                 </h3>
-                {content.study_strategy!.professor_tips!.map((tip, idx) => (
+                {uniqueProfessorTips.map((tip, idx) => (
                   <div key={idx} className="flex items-start gap-3 p-3 bg-yellow-50/50 border border-yellow-200/50 rounded-sm">
                     <Zap className="w-4 h-4 text-yellow-600 flex-shrink-0 mt-0.5" />
-                    <div className="font-sans text-sm text-ink-black"><LatexRenderer tex={tip} /></div>
+                    <div className="font-sans text-sm text-ink-black"><WorkbenchTextBlock text={tip} /></div>
                   </div>
                 ))}
               </div>
@@ -250,7 +257,7 @@ export default function TopicOverviewTab({ content, onPatternSelect }: TopicOver
           Pattern Types
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {content.patterns.map((pattern, idx) => (
+          {uniquePatterns.map((pattern, idx) => (
             <PatternCard
               key={pattern.id}
               pattern={pattern}
@@ -267,7 +274,7 @@ export default function TopicOverviewTab({ content, onPatternSelect }: TopicOver
           Quick Reference: Recognition Signals
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-          {content.patterns.map((pattern, idx) => {
+          {uniquePatterns.map((pattern, idx) => {
             const colorScheme = getColorScheme(idx);
             return (
               <div
@@ -284,7 +291,7 @@ export default function TopicOverviewTab({ content, onPatternSelect }: TopicOver
                     {pattern.name}
                   </p>
                   <div className="font-sans text-sm text-ink-black leading-snug break-words">
-                    <LatexRenderer tex={pattern.recognition_signal} />
+                    <WorkbenchTextBlock text={pattern.recognition_signal} />
                   </div>
                 </div>
               </div>

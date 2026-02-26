@@ -42,6 +42,9 @@ export default function StrategyPhase({
 }: StrategyPhaseProps) {
   const strategy = pattern.workbench?.phase_2_strategy;
   const steps = strategy?.steps ?? [];
+  const firstPracticeCard = pattern.workbench?.phase_3_practice?.problem_cards?.[0];
+  const targetProblemText = firstPracticeCard?.task || '';
+  const targetProblemLatex = firstPracticeCard?.prompt_latex || pattern.canonical_form_latex;
 
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [attempts, setAttempts] = useState<Record<string, number>>({});
@@ -62,6 +65,15 @@ export default function StrategyPhase({
         <p className="font-mono text-[11px] uppercase tracking-wide text-pencil-gray">What To Do Now</p>
         <WorkbenchTextBlock text={nextAction} className="text-ink-black font-semibold" />
         <WorkbenchTextBlock text={strategy?.purpose} className="text-sm text-pencil-gray" />
+        <div className="border border-blueprint-navy/20 bg-blueprint-navy/5 rounded p-4 space-y-2">
+          <p className="font-mono text-[11px] uppercase tracking-wide text-blueprint-navy">Problem You Are Preparing To Solve</p>
+          {targetProblemText ? (
+            <WorkbenchTextBlock text={targetProblemText} className="text-sm text-ink-black leading-relaxed" />
+          ) : (
+            <p className="text-sm text-pencil-gray">Not available</p>
+          )}
+          <WorkbenchTextBlock text={targetProblemLatex ? `$$${targetProblemLatex}$$` : 'Not available'} className="text-sm text-ink-black" />
+        </div>
       </div>
 
       {steps.length === 0 ? (

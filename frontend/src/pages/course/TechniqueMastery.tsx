@@ -111,23 +111,35 @@ function toRecognitionExpression(raw: string): string | null {
   const text = normalizeWhitespace(stripWrappingQuotes(raw)).replace(/\$/g, '');
   if (!text) return null;
 
-  // Only strip purely informational hints (contain "example" or "hint"), keep actionable hints
+  // Strip purely informational hints (contain "example" or "hint") from recognition cards.
   const hintMatch = text.match(/\s*\(([^)]*)\)\s*$/);
   let withoutHint = text;
   if (hintMatch && /example|hint|e\.g\./i.test(hintMatch[1] ?? '')) {
     withoutHint = text.slice(0, -hintMatch[0].length).trim();
-  } else if (hintMatch) {
-    // Keep actionable hints like "(use substitution instead)"
-    withoutHint = text;
   }
   if (!withoutHint) return null;
 
-  const hasMathStructure = /\\int|∫|\\frac|=|\\prime|\bdy\/dx\b|[a-zA-Z]'\b|[\\^_{}]/.test(withoutHint);
-  if (hasMathStructure) {
+  const explicitDelimited = withoutHint.match(/(\$\$[\s\S]*?\$\$|\$[^$]+\$)/);
+  if (explicitDelimited) {
+    return wrapMathExpression(explicitDelimited[0].replace(/^\$\$?|\$\$?$/g, '').trim());
+  }
+
+  const fromIntegral = withoutHint.match(/(\\int[\s\S]*)$/);
+  if (fromIntegral) {
+    return wrapMathExpression(fromIntegral[1].trim());
+  }
+
+  const unicodeIntegral = withoutHint.match(/(∫[\s\S]*)$/);
+  if (unicodeIntegral) {
+    return wrapMathExpression(unicodeIntegral[1].trim());
+  }
+
+  if (/[\\^_{}]/.test(withoutHint) || /\b[dD][a-zA-Z]\s*\/\s*d[a-zA-Z]\b/.test(withoutHint)) {
     return wrapMathExpression(withoutHint);
   }
 
-  return withoutHint;
+  // For Spot-It cards we only want clean math prompts, not prose fragments.
+  return null;
 }
 
 function normalizeWhitespace(text: string): string {
@@ -135,7 +147,7 @@ function normalizeWhitespace(text: string): string {
 }
 
 function toSentence(text: string): string {
-  const normalized = normalizeWhitespace(text);
+  const normalized = normalizeWhitespace(text).replace(/\*\*\s*([^*]+?)\s*\*\*/g, '$1');
   if (!normalized) return normalized;
   const withCapital = normalized[0].toUpperCase() + normalized.slice(1);
   return /[.!?]$/.test(withCapital) ? withCapital : `${withCapital}.`;
@@ -144,6 +156,10 @@ function toSentence(text: string): string {
 function polishVisualSignal(raw: string): string {
   const text = normalizeWhitespace(raw);
   if (!text) return text;
+
+  if (/^look for\b/i.test(text)) {
+    return toSentence(text);
+  }
 
   const colonIndex = text.indexOf(':');
   if (colonIndex > -1) {
@@ -263,16 +279,25 @@ function formatFormulaForDisplay(raw: string, concreteExample?: string): string 
 export function transformContentToNewFormat(content: TechniqueContent) {
   // Transform flashcards from visual signals
   const maxVisualSignals = Math.min(content.recognition.visualSignals.length, 5);
-  const flashcards = content.recognition.visualSignals.slice(0, maxVisualSignals).map((signal, i) => ({
-    id: `flash-${i}`,
-    front: polishVisualSignal(signal),
-    back: polishFlashcardBack(
-      i < (content.recognition.verbalTriggers?.length ?? 0)
-        ? content.recognition.verbalTriggers?.[i]
-        : undefined,
-      content.displayName
-    ),
-  }));
+  const seenFronts = new Set<string>();
+  const flashcards = content.recognition.visualSignals
+    .slice(0, maxVisualSignals)
+    .map((signal, i) => ({
+      id: `flash-${i}`,
+      front: polishVisualSignal(signal),
+      back: polishFlashcardBack(
+        i < (content.recognition.verbalTriggers?.length ?? 0)
+          ? content.recognition.verbalTriggers?.[i]
+          : undefined,
+        content.displayName
+      ),
+    }))
+    .filter((card) => {
+      const key = card.front.toLowerCase();
+      if (seenFronts.has(key)) return false;
+      seenFronts.add(key);
+      return true;
+    });
 
   const positiveSpotIntegrals = [
     ...content.workedExamples.map((example) => toRecognitionExpression(example.problem)),
@@ -601,7 +626,7 @@ export default function TechniqueMastery() {
       sourceContent={content}
       onBack={() => navigate(`/course/${slug}/archive`)}
       onDashboardClick={() => navigate('/dashboard')}
-      onWorkbenchClick={() => navigate('/workbench')}
+      onWorkbenchClick={() => navigate(`/course/${slug || 'calc2'}/archive?mode=patterns`)}
       onTechniqueClick={(id) => navigate(`/course/${slug}/technique/${id}`)}
       onMasteryComplete={handleMasteryComplete}
     />

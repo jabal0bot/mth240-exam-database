@@ -38,6 +38,33 @@ const normalizeEscapedDollarDelimiters = (text: string): string => {
     .replace(/\\\$([^$]+?)\\\$/g, (_match, inner: string) => `$${inner}$`);
 };
 
+const normalizeMalformedSlashCommands = (text: string): string => {
+  return text
+    .replace(/(^|[\s([{=:+\-])\/(left|right|frac|sqrt|int|sum|prod|lim|ln|sin|cos|tan|sec|csc|cot|cdot|times|leq|geq|neq)\b/g, '$1\\\\$2')
+    .replace(/\bRightarrow\b/g, '\\Rightarrow')
+    .replace(/\bLeftrightarrow\b/g, '\\Leftrightarrow')
+    .replace(/\bge\b/g, '\\ge')
+    .replace(/\ble\b/g, '\\le');
+};
+
+const normalizeDanglingDollarDelimiters = (text: string): string => {
+  const unescapedDollarPattern = /(?<!\\)\$/g;
+  const delimiterCount = (text.match(unescapedDollarPattern) ?? []).length;
+  if (delimiterCount === 0 || delimiterCount % 2 === 0) return text;
+
+  const hasMathSignal = /\\[A-Za-z]+|[{}^_]|∫|\b[dD][a-zA-Z]\s*\/\s*d[a-zA-Z]\b/.test(text);
+  if (!hasMathSignal) return text;
+
+  let normalized = text.replace(/^\s*\$(?=\S)/, '');
+  if (((normalized.match(unescapedDollarPattern) ?? []).length % 2) !== 0) {
+    normalized = normalized.replace(/(?<=\S)\$\s*$/, '');
+  }
+  if (((normalized.match(unescapedDollarPattern) ?? []).length % 2) !== 0) {
+    normalized = normalized.replace(unescapedDollarPattern, '');
+  }
+  return normalized;
+};
+
 const escapeUnderscoresInTextBlocks = (text: string): string => {
   return text.replace(/\\text\{([^{}]*)\}/g, (_match, inner: string) => {
     const escaped = inner.replace(/(?<!\\)_/g, '\\_');
@@ -52,6 +79,8 @@ const fixMalformedLatex = (text: string): string => {
   let fixed = normalizeEscapedLineBreaks(text);
   fixed = normalizeLegacyMathDelimiters(fixed);
   fixed = normalizeEscapedDollarDelimiters(fixed);
+  fixed = normalizeMalformedSlashCommands(fixed);
+  fixed = normalizeDanglingDollarDelimiters(fixed);
   fixed = fixed.replace(/\\\\([a-zA-Z]+)/g, '\\$1');
   fixed = escapeUnderscoresInTextBlocks(fixed);
   return fixed;
@@ -227,6 +256,10 @@ const looksLikeInlineMathContent = (text: string): boolean => {
   const trimmed = text.trim();
   if (!trimmed) return false;
   if (INLINE_MATH_SIGNAL.test(trimmed)) return true;
+  if (/\b[dD][a-zA-Z]\s*\/\s*d[a-zA-Z]\b/.test(trimmed)) return true;
+  if (/^[A-Za-z]\s*(?:[<>]=?|=|\\geq|\\leq)\s*-?\d+(?:\.\d+)?$/.test(trimmed)) return true;
+  if (/\b[A-Za-z](?:\([A-Za-z]\))?\s*\^\s*\{?[A-Za-z0-9+\-]+\}?/.test(trimmed)) return true;
+  if (/\b[PQRF]\(\s*[A-Za-z]\s*\)/.test(trimmed)) return true;
   if (/^[A-Za-z]$/.test(trimmed)) return true;
   return false;
 };
@@ -399,6 +432,32 @@ const autoWrapBareLatexCommands = (text: string): string => {
       // Keep already-delimited math segments intact.
       if (segment.startsWith('$') && segment.endsWith('$')) return segment;
       return wrapCommandsInSegment(segment);
+    })
+    .join('');
+};
+
+const autoWrapMathTokens = (text: string): string => {
+  const segments = text.split(/((?<!\\)\$\$[\s\S]*?(?<!\\)\$\$|(?<!\\)\$[^$]*(?<!\\)\$)/g);
+
+  const wrap = (segment: string, pattern: RegExp): string =>
+    segment.replace(pattern, (_match, token: string) => `$${token.trim()}$`);
+
+  return segments
+    .map((segment) => {
+      if (segment.startsWith('$') && segment.endsWith('$')) return segment;
+      let next = segment;
+
+      // Derivatives and differentials: dy/dx, dP/dt, etc.
+      next = wrap(next, /(?<![$\\])(\b[dD][a-zA-Z]\s*\/\s*d[a-zA-Z]\b)(?![$\\])/g);
+      // Functional forms like P(x), y(t) often appear in canonical forms.
+      next = wrap(next, /(?<![$\\])(\b[PQRFxy]\(\s*[A-Za-z]\s*\))(?![$\\])/g);
+      // Exponent terms: x^2, y^3, (x-c)^n, sec^2 x.
+      next = wrap(
+        next,
+        /(?<![$\\])((?:\([A-Za-z0-9+\-*/\s]+\)|[A-Za-z](?:\([A-Za-z]\))?)\s*\^\s*\{?[A-Za-z0-9+\-*/]+\}?)(?![$\\])/g
+      );
+
+      return next;
     })
     .join('');
 };
@@ -649,6 +708,19 @@ const looksLikeStandaloneLatex = (text: string): boolean => {
   return !/(?<!\\)\b[a-zA-Z]{3,}\b/.test(withoutTextBlocks);
 };
 
+const isLikelyPureMathExpression = (text: string): boolean => {
+  const trimmed = text.trim();
+  if (!trimmed) return false;
+
+  const proseCandidate = trimmed
+    .replace(/\\[A-Za-z]+/g, ' ')
+    .replace(/[\d{}[\]^_()+\-*/=.,|<>:;`~]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  return proseCandidate.length === 0 || !/\b[a-zA-Z]{3,}\b/.test(proseCandidate);
+};
+
 const countUnescapedDollars = (text: string): number => {
   let count = 0;
   for (let i = 0; i < text.length; i += 1) {
@@ -682,12 +754,23 @@ const LatexRenderer = React.memo(function LatexRenderer({ tex, latex, mode = 'in
     normalizeLegacyMathDelimiters(normalizeEscapedLineBreaks(sourceTex))
   );
 
-  // Always apply autoWrapBareLatexCommands first to catch bare LaTeX commands
-  let preNormalizedTex = autoWrapBareLatexCommands(preparedTex);
+  const hasInputDelimiters = preparedTex.includes('$');
+  const rawMathLike =
+    looksLikeStandaloneLatex(preparedTex) ||
+    looksLikeInlineMathContent(preparedTex) ||
+    /\\[A-Za-z]+|∫|[=^_]/.test(preparedTex);
 
-  // If still no delimiters and looks like standalone LaTeX, wrap it
-  if (!preNormalizedTex.includes('$') && looksLikeStandaloneLatex(preNormalizedTex)) {
-    preNormalizedTex = `$${preNormalizedTex.trim()}$`;
+  let preNormalizedTex = preparedTex;
+  if (!hasInputDelimiters && rawMathLike) {
+    if (preparedTex.trim().startsWith('\\') || isLikelyPureMathExpression(preparedTex)) {
+      preNormalizedTex = `$${preparedTex.trim()}$`;
+    } else {
+      preNormalizedTex = autoWrapBareLatexCommands(preparedTex);
+      preNormalizedTex = autoWrapMathTokens(preNormalizedTex);
+    }
+  } else {
+    preNormalizedTex = autoWrapBareLatexCommands(preparedTex);
+    preNormalizedTex = autoWrapMathTokens(preNormalizedTex);
   }
 
   const normalizedTex = repairMalformedStandaloneMath(preNormalizedTex, 'inline');
@@ -780,12 +863,21 @@ export function LatexDisplay({ tex, latex, className = '' }: LatexRendererProps)
     normalizeLegacyMathDelimiters(normalizeEscapedLineBreaks(sourceTex))
   );
 
-  // In display mode, prefer preserving full equations over command-level auto-wrapping.
-  let preNormalizedTex = preparedTex;
+  const hasInputDelimiters = preparedTex.includes('$');
+  const rawMathLike =
+    looksLikeStandaloneLatex(preparedTex) ||
+    looksLikeInlineMathContent(preparedTex) ||
+    /\\[A-Za-z]+|∫|[=^_]/.test(preparedTex);
 
-  // If still no delimiters and looks like standalone LaTeX, wrap it in display mode
-  if (!preNormalizedTex.includes('$') && looksLikeStandaloneLatex(preNormalizedTex)) {
-    preNormalizedTex = `$$${preNormalizedTex.trim()}$$`;
+  let preNormalizedTex = preparedTex;
+  if (!hasInputDelimiters && rawMathLike) {
+    if (preparedTex.trim().startsWith('\\') || isLikelyPureMathExpression(preparedTex)) {
+      preNormalizedTex = `$$${preparedTex.trim()}$$`;
+    } else {
+      preNormalizedTex = autoWrapMathTokens(preparedTex);
+    }
+  } else {
+    preNormalizedTex = autoWrapMathTokens(preparedTex);
   }
 
   const normalizedTex = repairMalformedStandaloneMath(preNormalizedTex, 'display');

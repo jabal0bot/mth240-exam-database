@@ -94,18 +94,37 @@ export function AuthProvider({ children }: AuthProviderProps): React.ReactElemen
 
   const login = useCallback((token: string): void => {
     localStorage.setItem(SESSION_STORAGE_KEY, token);
-    setIsAuthenticated(true);
+    setIsLoading(true);
+    setIsAuthenticated(false);
 
     validateToken(token).then((isValid) => {
       if (!isValid) {
         localStorage.removeItem(SESSION_STORAGE_KEY);
         setIsAuthenticated(false);
+        setIsAdmin(false);
         setUser(null);
+      } else {
+        setIsAuthenticated(true);
       }
+      setIsLoading(false);
     });
   }, [validateToken]);
 
   const logout = useCallback((): void => {
+    const token = localStorage.getItem(SESSION_STORAGE_KEY);
+    void fetch(`${API_URL}/api/auth/logout`, {
+      method: 'POST',
+      headers: token
+        ? {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json',
+          }
+        : undefined,
+      credentials: 'include',
+    }).catch((err) => {
+      console.warn('Logout request failed:', err);
+    });
+
     localStorage.removeItem(SESSION_STORAGE_KEY);
     setIsAuthenticated(false);
     setIsAdmin(false);

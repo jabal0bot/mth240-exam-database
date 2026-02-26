@@ -10,7 +10,17 @@ export default function Navigation() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [promoVisible, setPromoVisible] = useState(() => localStorage.getItem(PROMO_DISMISS_KEY) !== '1');
+  const [hasSession, setHasSession] = useState<boolean>(() => Boolean(localStorage.getItem('session')));
   const rafId = useRef<number | undefined>(undefined);
+
+  useEffect(() => {
+    const syncSession = () => setHasSession(Boolean(localStorage.getItem('session')));
+    syncSession();
+    window.addEventListener('storage', syncSession);
+    return () => {
+      window.removeEventListener('storage', syncSession);
+    };
+  }, []);
 
   // Promo banner for launch special
   const PromoBanner = () => (
@@ -29,10 +39,10 @@ export default function Navigation() {
           First 30: Unlimited FREE!
         </span>
         <Link
-          to="/upgrade"
+          to={hasSession ? '/upgrade' : '/signup'}
           className="shrink-0 rounded-sm border border-amber-600 bg-amber-600 px-3 py-1 font-condensed text-[10px] uppercase tracking-[0.14em] text-white transition-all hover:bg-amber-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50"
         >
-          View Plans
+          {hasSession ? 'View Plans' : 'Claim Spot'}
         </Link>
         <button
           type="button"

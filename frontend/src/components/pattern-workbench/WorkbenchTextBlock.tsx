@@ -27,11 +27,39 @@ function normalizeMathDelimiters(text: string): string {
     .replace(/\\\)/g, '$');
 
   // Fix raw math delimiter recovery: when literal "$...$" is showing (escaped dollars)
-  normalized = normalized.replace(/\\\$([^$]+?)\\\$/g, '$$$1$$');
+  normalized = normalized.replace(/\\\$([^$]+?)\\\$/g, (_match, inner: string) => `$${inner}$`);
 
   // Fix display math with escaped dollars
-  normalized = normalized.replace(/\\\$\\\$([\s\S]*?)\\\$\\\$/g, '$$$$$1$$$$');
+  normalized = normalized.replace(/\\\$\\\$([\s\S]*?)\\\$\\\$/g, (_match, inner: string) => `$$${inner}$$`);
 
+  return normalized;
+}
+
+function escapeUnderscoresInTextBlocks(text: string): string {
+  return text.replace(/\\text\{([^{}]*)\}/g, (_match, inner: string) => {
+    const escaped = inner.replace(/(?<!\\)_/g, '\\_');
+    return `\\text{${escaped}}`;
+  });
+}
+
+function normalizeDanglingDollarDelimiters(text: string): string {
+  const unescapedDollarPattern = /(?<!\\)\$/g;
+  const totalDelimiters = (text.match(unescapedDollarPattern) ?? []).length;
+  if (totalDelimiters === 0) return text;
+
+  const hasMathSignal =
+    /\\[A-Za-z]+|[{}^_]|∫|\b[dD][a-zA-Z]\s*\/\s*d[a-zA-Z]\b/.test(text);
+  if (!hasMathSignal) return text;
+  if (totalDelimiters % 2 === 0) return text;
+
+  let normalized = text;
+  normalized = normalized.replace(/^\s*\$(?=\S)/, '');
+  if (((normalized.match(unescapedDollarPattern) ?? []).length % 2) !== 0) {
+    normalized = normalized.replace(/(?<=\S)\$\s*$/, '');
+  }
+  if (((normalized.match(unescapedDollarPattern) ?? []).length % 2) !== 0) {
+    normalized = normalized.replace(unescapedDollarPattern, '');
+  }
   return normalized;
 }
 
@@ -39,51 +67,28 @@ function normalizeMathDelimiters(text: string): string {
  * Preprocess text to fix common LaTeX malformations before parsing
  */
 function preprocessLatexContent(text: string): string {
-  let processed = text;
-
-  // Fix 1: Missing backslash on common commands
-  processed = processed.replace(/(?<!\\)\brac\s*\{/g, '\\frac{');
-  processed = processed.replace(/\srac\s*\{/g, ' \\frac{');
-  processed = processed.replace(/(?<!\\)\bsqrt\s*\{/g, '\\sqrt{');
-  processed = processed.replace(/(?<!\\)\bsqrt\s+([a-zA-Z0-9])/g, '\\sqrt{$1');
-  processed = processed.replace(/(?<!\\)\bint\s+([a-zA-Z])/g, '\\int $1');
-  processed = processed.replace(/(?<!\\)\blim_/g, '\\lim_');
-  processed = processed.replace(/(?<!\\)\bsum_/g, '\\sum_');
-  processed = processed.replace(/(?<!\\)\bprod_/g, '\\prod_');
-
-  // Fix 2: Trig and log functions without backslash
-  const funcs = ['sin', 'cos', 'tan', 'sec', 'csc', 'cot', 'ln', 'log', 'exp', 'lim'];
-  funcs.forEach(func => {
-    const regex = new RegExp(`(?<!\\\\)\\b${func}(?=\\s*\\()`, 'g');
-    processed = processed.replace(regex, `\\${func}`);
-  });
-
-  // Fix 3: Double-escaped backslashes from JSON serialization
+  const preservedNCommands =
+    '(?:eq|e|u|abla|ot(?:in)?|leq|geq|leftarrow|rightarrow|subseteq|supseteq|sim|approx|mid|parallel|vdash|infty|exists|forall|ewline)\\b';
+  let processed = text
+    .replace(/\\r\\n/g, '\n')
+    .replace(new RegExp(`\\\\n(?!${preservedNCommands})`, 'g'), '\n');
+  processed = normalizeMathDelimiters(processed);
+  processed = processed
+    .replace(/(^|[\s([{=:+\-])\/(left|right|frac|sqrt|int|sum|prod|lim|ln|sin|cos|tan|sec|csc|cot|cdot|times|leq|geq|neq)\b/g, '$1\\\\$2')
+    .replace(/\bRightarrow\b/g, '\\Rightarrow')
+    .replace(/\bLeftrightarrow\b/g, '\\Leftrightarrow')
+    .replace(/\bge\b/g, '\\ge')
+    .replace(/\ble\b/g, '\\le');
   processed = processed.replace(/\\\\([a-zA-Z]+)/g, '\\$1');
-
-  // Fix 4: Text-math concatenation issues
-  processed = processed.replace(/(dx|dy|du|dt|d\\theta)\s*[—\-]\s*(Use|Direct|Apply|Try)/g, '$1` — $2');
-  processed = processed.replace(/\b(dx|dy|du|dt|d\\theta)([A-Z])/g, '$1 $2');
-  processed = processed.replace(/Useu\-?sub/gi, 'Use u-sub');
-  processed = processed.replace(/u\-?substitution/gi, 'u-substitution');
-
-  // Fix 5: Missing closing braces in \text{...} blocks (simple cases)
-  processed = processed.replace(/\\text\{([^{}]*)$/g, '\\text{$1}');
-
-  // Fix 6: Greek letters without backslash (common ones)
-  const greek = ['alpha', 'beta', 'gamma', 'delta', 'theta', 'lambda', 'mu', 'pi', 'sigma', 'phi', 'omega'];
-  greek.forEach(letter => {
-    const regex = new RegExp(`(?<!\\\\)\\b${letter}\\b`, 'g');
-    processed = processed.replace(regex, `\\${letter}`);
-  });
-
+  processed = escapeUnderscoresInTextBlocks(processed);
+  processed = normalizeDanglingDollarDelimiters(processed);
   return processed;
 }
 
 function stripInlineMarkdown(text: string): string {
   return text
-    .replace(/\*\*(.*?)\*\*/g, '$1')
-    .replace(/__(.*?)__/g, '$1');
+    .replace(/\*\*\s*([^*]+?)\s*\*\*/g, '$1')
+    .replace(/__([^_]+)__/g, '$1');
 }
 
 type ParsedBlock =
@@ -103,16 +108,20 @@ function looksLikeStandaloneLatex(text: string): boolean {
     '\\begin', '\\left', '\\[', '\\(',
   ];
 
-  return latexCommands.some(cmd => trimmed.startsWith(cmd));
+  if (latexCommands.some(cmd => trimmed.startsWith(cmd))) return true;
+  if (/\b[dD][a-zA-Z]\s*\/\s*d[a-zA-Z]\b/.test(trimmed)) return true;
+  if (/\b[A-Za-z](?:\([A-Za-z]\))?\s*\^\s*\{?[A-Za-z0-9+\-]+\}?/.test(trimmed)) return true;
+  if (/\b[PQRFxy]\(\s*[A-Za-z]\s*\)/.test(trimmed)) return true;
+  return false;
 }
 
 /**
  * Enhanced block parsing with better display math detection
  */
 function parseBlocks(text: string): ParsedBlock[] {
-  // First preprocess to fix common malformations
+  // Keep preprocessing conservative and avoid text mutation.
   const preprocessed = preprocessLatexContent(text);
-  const normalized = normalizeMathDelimiters(preprocessed);
+  const normalized = preprocessed;
 
   // Split on display math delimiters $$...$$
   const segments = normalized.split(/(\$\$[\s\S]+?\$\$)/g).filter((segment) => segment.length > 0);

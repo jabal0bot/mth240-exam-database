@@ -1,7 +1,7 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { useState } from 'react';
 import { ChevronDown, BookOpen, Sparkles } from 'lucide-react';
-import LatexRenderer from '../LatexRenderer';
+import WorkbenchTextBlock from '../pattern-workbench/WorkbenchTextBlock';
 import type { ReviewPrereqItem } from '../../types/midtermReview';
 
 interface ReviewPrereqAccordionProps {
@@ -62,7 +62,7 @@ export default function ReviewPrereqAccordion({ items }: ReviewPrereqAccordionPr
                             transition={{ delay: fIndex * 0.1 }}
                             className="bg-white border border-ink-black/10 rounded-sm p-3 overflow-x-auto"
                           >
-                            <LatexRenderer tex={formula} mode="inline" />
+                            <WorkbenchTextBlock text={formula} className="text-center text-ink-black" />
                           </motion.div>
                         ))}
                       </div>
@@ -73,7 +73,7 @@ export default function ReviewPrereqAccordion({ items }: ReviewPrereqAccordionPr
                         <Sparkles className="w-4 h-4 text-amber-600" />
                         <span className="font-condensed text-[10px] uppercase tracking-wider text-amber-700">Why It Matters</span>
                       </div>
-                      <p className="font-sans text-sm text-amber-900">{item.whyItMatters}</p>
+                      <WorkbenchTextBlock text={item.whyItMatters} className="font-sans text-sm text-amber-900 leading-relaxed space-y-1" />
                     </div>
                   </div>
                 </motion.div>

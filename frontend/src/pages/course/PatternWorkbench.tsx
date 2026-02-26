@@ -169,7 +169,7 @@ export default function PatternWorkbench() {
                 resetProgress();
                 handlePhaseChange('recognition');
               }}
-              onNextPattern={() => navigate(`/course/${slug}/archive`)}
+              onNextPattern={() => navigate(`/course/${slug || 'calc2'}/archive?mode=patterns`)}
             />
           )}
         </AnimatePresence>

@@ -2,8 +2,9 @@
 import { Link } from 'react-router-dom';
 import { ArrowLeft, BookOpen } from 'lucide-react';
 import type { TopicMeta } from './types';
-import { LatexDisplay, default as LatexRenderer } from '../LatexRenderer';
+import { LatexDisplay } from '../LatexRenderer';
 import Stamp from '../IBP/components/Stamp';
+import WorkbenchTextBlock from '../pattern-workbench/WorkbenchTextBlock';
 
 interface TopicHeroProps {
   meta: TopicMeta;
@@ -61,7 +62,7 @@ export default function TopicHero({ meta, courseId, topicId }: TopicHeroProps) {
             {meta.display_name}
           </h1>
           <div className="font-sans text-pencil-gray max-w-2xl leading-relaxed">
-            <LatexRenderer tex={meta.description} />
+            <WorkbenchTextBlock text={meta.description} />
           </div>
         </div>
 
@@ -99,7 +100,7 @@ export default function TopicHero({ meta, courseId, topicId }: TopicHeroProps) {
                 Professor's Methodology
               </span>
               <div className="font-sans text-sm text-ink-black leading-relaxed">
-                <LatexRenderer tex={meta.professor_methodology} />
+                <WorkbenchTextBlock text={meta.professor_methodology} />
               </div>
             </div>
 
@@ -109,7 +110,7 @@ export default function TopicHero({ meta, courseId, topicId }: TopicHeroProps) {
                 Course Context
               </span>
               <div className="font-sans text-sm text-ink-black leading-relaxed">
-                <LatexRenderer tex={meta.course_context} />
+                <WorkbenchTextBlock text={meta.course_context} />
               </div>
             </div>
           </div>

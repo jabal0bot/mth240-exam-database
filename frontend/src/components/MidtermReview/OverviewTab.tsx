@@ -5,6 +5,7 @@ import InlineTopicStamp from './InlineTopicStamp';
 import Calc1Quiz from './Calc1Quiz';
 import ReviewPrereqAccordion from './ReviewPrereqAccordion';
 import ConceptMapNavigator from './ConceptMapNavigator';
+import WorkbenchTextBlock from '../pattern-workbench/WorkbenchTextBlock';
 import type { MidtermReviewLecture, MidtermReviewQuiz } from '../../types/midtermReview';
 import type { MidtermProgressState } from '../../lib/midtermProgress';
 
@@ -205,6 +206,30 @@ export default function OverviewTab({
         <p className="font-sans text-sm text-pencil-gray">
           Essential formulas and concepts to know before attempting the worked examples. Expand each section to review.
         </p>
+        <div className="overflow-x-auto rounded-sm border border-ink-black/12 bg-white">
+          <table className="min-w-full divide-y divide-ink-black/10 text-left">
+            <thead className="bg-paper-aged/40">
+              <tr>
+                <th className="px-3 py-2 font-condensed text-[10px] uppercase tracking-[0.14em] text-pencil-gray">Topic</th>
+                <th className="px-3 py-2 font-condensed text-[10px] uppercase tracking-[0.14em] text-pencil-gray">Core Formula Cue</th>
+                <th className="px-3 py-2 font-condensed text-[10px] uppercase tracking-[0.14em] text-pencil-gray">Why It Matters</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-ink-black/8">
+              {reviewAndPrereqs.map((item) => (
+                <tr key={`prereq-row-${item.topic}`}>
+                  <td className="px-3 py-2 font-serif text-sm text-ink-black align-top">{item.topic}</td>
+                  <td className="px-3 py-2 text-sm text-ink-black align-top">
+                    <WorkbenchTextBlock text={item.whatToKnow[0] || 'Not available'} />
+                  </td>
+                  <td className="px-3 py-2 text-sm text-pencil-gray align-top">
+                    <WorkbenchTextBlock text={item.whyItMatters} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
         <ReviewPrereqAccordion items={reviewAndPrereqs} />
       </motion.section>
 

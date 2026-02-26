@@ -149,7 +149,7 @@ export default function BlueprintHero({
               Canonical Form
             </span>
             <div className="text-ink-black text-xl overflow-x-auto py-2">
-              <LatexRenderer tex={pattern.canonical_form_latex} />
+              <LatexRenderer tex={pattern.canonical_form_latex} mode="display" className="text-center" />
             </div>
             <div className="mt-3 pt-3 border-t border-pencil-gray/10">
               <span className="font-mono text-xs text-pencil-gray">
@@ -194,17 +194,12 @@ export default function BlueprintHero({
                   </span>
 
                   {/* Label */}
-                  <div className="text-left">
+                  <div className="text-left whitespace-nowrap">
                     <span className="font-mono text-xs uppercase tracking-wider block opacity-70">
-                      Phase {index + 1}
-                    </span>
-                    <span className="font-serif text-sm font-semibold">
-                      {phase.label}
+                      {`Phase ${index + 1} · ${phase.label}`}
                     </span>
                     {status === 'locked' && lockReasons[phase.id] && (
-                      <span className="font-mono text-[10px] leading-tight block mt-1 normal-case opacity-80">
-                        {lockReasons[phase.id]}
-                      </span>
+                      <span className="sr-only">{lockReasons[phase.id]}</span>
                     )}
                   </div>
 

@@ -281,15 +281,18 @@ export function QuestionLibrary({ courseId, examId = null, onQuestionClick }: Qu
     return uniqueAll.length > 0 ? uniqueAll : uniqueFiltered;
   }, [allQuestionIds, filteredQuestionIds, hasManualFilters]);
 
+  const browseQuestionIds = useMemo(() => getBrowseQuestionIds(), [getBrowseQuestionIds]);
+  const browsePoolCount = browseQuestionIds.length;
+
   useEffect(() => {
-    if (filteredQuestions.length === 0) {
+    if (browsePoolCount === 0) {
       setDrawCursor(0);
       return;
     }
-    if (drawCursor >= filteredQuestions.length) {
+    if (drawCursor >= browsePoolCount) {
       setDrawCursor(0);
     }
-  }, [drawCursor, filteredQuestions.length]);
+  }, [browsePoolCount, drawCursor]);
 
   // Clear all filters
   const clearAllFilters = useCallback(() => {
@@ -301,7 +304,7 @@ export function QuestionLibrary({ courseId, examId = null, onQuestionClick }: Qu
   const hasActiveFilters = hasManualFilters;
 
   const handleDrawNext = useCallback(() => {
-    const browseIds = getBrowseQuestionIds();
+    const browseIds = browseQuestionIds;
     if (browseIds.length === 0) return;
     const nextIndex = drawCursor % browseIds.length;
     const nextQuestionId = browseIds[nextIndex];
@@ -314,17 +317,17 @@ export function QuestionLibrary({ courseId, examId = null, onQuestionClick }: Qu
       loop: true,
     });
     setDrawCursor((prev) => (prev + 1) % browseIds.length);
-  }, [drawCursor, filteredQuestions, getBrowseQuestionIds, onQuestionClick, questions]);
+  }, [browseQuestionIds, drawCursor, filteredQuestions, onQuestionClick, questions]);
 
   const handleQuestionCardClick = useCallback((questionId: string) => {
-    const browseIds = getBrowseQuestionIds();
+    const browseIds = browseQuestionIds;
     const browseIndex = Math.max(0, browseIds.indexOf(questionId));
     onQuestionClick(questionId, {
       questionIds: browseIds,
       index: browseIndex,
       loop: true,
     });
-  }, [getBrowseQuestionIds, onQuestionClick]);
+  }, [browseQuestionIds, onQuestionClick]);
 
   // Loading state
   if (isLoading) {
@@ -451,6 +454,9 @@ export function QuestionLibrary({ courseId, examId = null, onQuestionClick }: Qu
             </p>
             <p className="font-sans text-sm text-pencil-gray">
               Keep drawing the next question continuously from your current filtered set.
+            </p>
+            <p className="mt-1 font-mono text-[10px] uppercase tracking-widest text-pencil-gray">
+              Pool: {browsePoolCount}/{hasManualFilters ? filteredQuestions.length : questions.length}
             </p>
           </div>
           <button
