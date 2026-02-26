@@ -5,7 +5,7 @@ import { LearningContract, PhaseCard } from '../shared';
 import DifficultyTabs from './DifficultyTabs';
 import ProblemCard from './ProblemCard';
 import { LockedFeatureGate } from '../../access/LockedFeatureGate';
-import LatexRenderer from '../../LatexRenderer';
+import WorkbenchTextBlock from '../../pattern-workbench/WorkbenchTextBlock';
 
 type DifficultyLevel = 'Easy' | 'Medium' | 'Hard' | 'Tricky' | 'Exam-Style';
 type DifficultyStatus = 'locked' | 'available' | 'completed';
@@ -19,6 +19,7 @@ interface SolutionStep {
 
 interface Problem {
   id: string;
+  questionText?: string;
   latex: string;
   difficulty: DifficultyLevel;
   solution: SolutionStep[];
@@ -204,7 +205,10 @@ export default function MasterPhase({
           >
             <div className="space-y-4 p-2">
               <div className="tm-graph-paper tm-frame relative overflow-hidden rounded-sm border-2 border-blueprint-navy/25 p-8 text-center">
-                <LatexRenderer tex={activeProblem.latex} className="text-2xl" />
+                <WorkbenchTextBlock
+                  text={activeProblem.questionText ?? activeProblem.latex}
+                  className="font-serif text-xl text-ink-black leading-relaxed space-y-2"
+                />
               </div>
               <p className="text-sm text-pencil-gray">
                 Preview unlocked: once access is enabled, this card reveals the full, question-specific worked solution.

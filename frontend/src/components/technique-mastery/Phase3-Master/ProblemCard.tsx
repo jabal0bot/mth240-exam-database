@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Eye, ChevronRight, ChevronLeft, Check } from 'lucide-react';
 import LatexRenderer from '../../../components/LatexRenderer';
-import { toTeachingLine, toTeachingSentence } from '../../../lib/teachingCopy';
+import WorkbenchTextBlock from '../../../components/pattern-workbench/WorkbenchTextBlock';
+import { toTeachingSentence } from '../../../lib/teachingCopy';
 import SelfAssessment from './SelfAssessment';
 
 interface SolutionStep {
@@ -14,6 +15,7 @@ interface SolutionStep {
 
 interface Problem {
   id: string;
+  questionText?: string;
   latex: string;
   difficulty: 'Easy' | 'Medium' | 'Hard' | 'Tricky' | 'Exam-Style';
   solution: SolutionStep[];
@@ -70,11 +72,13 @@ export default function ProblemCard({
     ? Math.min((currentStep / problem.solution.length) * 100, 100)
     : 0;
   const stepLatex = problem.solution[currentStep]?.latex;
-  const stepLatexLooksMath = Boolean(stepLatex && /[$\\∫=^_{}]/.test(stepLatex));
-  const finalAnswerLooksMath = /[$\\∫=^_{}]/.test(problem.finalAnswer);
+  const stepContent = problem.solution[currentStep]?.content;
   const hasSolutionMismatch = problem.solution.some(
     (step) => typeof step.questionId === 'string' && step.questionId !== problem.id
   );
+  const questionPrompt = problem.questionText && problem.questionText.trim().length > 0
+    ? problem.questionText
+    : problem.latex;
 
   if (hasSolutionMismatch && import.meta.env.DEV) {
     console.error('Technique Mastery solution mismatch', {
@@ -118,7 +122,10 @@ export default function ProblemCard({
         <div className="pointer-events-none absolute right-4 top-3 rounded-sm border border-stamp-red/30 bg-stamp-red/15 px-2 py-0.5 font-condensed text-[10px] uppercase tracking-[0.13em] text-stamp-red">
           Exam Card
         </div>
-        <LatexRenderer tex={problem.latex} className="text-2xl" />
+        <div className="space-y-3 text-left">
+          <p className="font-condensed text-[10px] uppercase tracking-[0.14em] text-pencil-gray">Question</p>
+          <WorkbenchTextBlock text={questionPrompt} className="font-serif text-xl text-ink-black leading-relaxed space-y-2" />
+        </div>
       </div>
 
       {!showSolution ? (
@@ -184,23 +191,20 @@ export default function ProblemCard({
                     Step {currentStep + 1} of {problem.solution.length}
                   </span>
                 </div>
-                <p className="mb-4 text-ink-black">
-                  {toTeachingLine(
-                    'Step objective',
-                    problem.solution[currentStep].content,
-                    'Step objective: execute the next algebra move and verify it.'
-                  )}
-                </p>
+                <div className="mb-4 rounded-sm border border-blueprint-navy/15 bg-paper-cream/70 p-3">
+                  <p className="mb-1 font-condensed text-[10px] uppercase tracking-[0.12em] text-pencil-gray">Step Objective</p>
+                  <WorkbenchTextBlock
+                    text={stepContent || 'Step objective: execute the next algebra move and verify it.'}
+                    className="text-sm text-ink-black leading-relaxed space-y-1"
+                  />
+                </div>
                 {stepLatex && (
-                  <div className="tm-surface-soft p-4">
-                    {stepLatexLooksMath ? (
-                      <LatexRenderer
-                        tex={stepLatex}
-                        className="text-lg"
-                      />
-                    ) : (
-                      <p className="text-sm text-ink-black">{stepLatex}</p>
-                    )}
+                  <div className="tm-surface-soft space-y-2 p-4">
+                    <p className="font-condensed text-[10px] uppercase tracking-[0.12em] text-pencil-gray">Math Line</p>
+                    <LatexRenderer
+                      tex={stepLatex}
+                      className="text-lg"
+                    />
                   </div>
                 )}
               </motion.div>
@@ -218,11 +222,7 @@ export default function ProblemCard({
                   Final Answer
                 </h4>
                 <div className="inline-block rounded-sm border border-forest-green/35 bg-[#fffdf7]/85 p-4 shadow-[0_4px_10px_rgba(20,50,40,0.12)]">
-                  {finalAnswerLooksMath ? (
-                    <LatexRenderer tex={problem.finalAnswer} className="text-xl" />
-                  ) : (
-                    <p className="text-sm text-ink-black">{problem.finalAnswer}</p>
-                  )}
+                  <WorkbenchTextBlock text={problem.finalAnswer} className="text-xl text-ink-black" />
                 </div>
               </motion.div>
             )}

@@ -37,7 +37,7 @@ import {
  */
 function wrapMathExpression(value: string): string {
   const trimmed = value.trim();
-  if (!trimmed || trimmed.includes('$')) return trimmed;
+  if (!trimmed || /^\$.*\$$/.test(trimmed)) return trimmed;
   if (!/[\\^_{}]/.test(trimmed) && !trimmed.includes('∫')) return trimmed;
   return `$${trimmed}$`;
 }
@@ -56,6 +56,8 @@ function stripWrappingQuotes(value: string): string {
 function normalizeMathPayload(raw: string): string {
   const normalized = normalizeWhitespace(stripWrappingQuotes(raw))
     .replace(/\\\\/g, '\\')
+    .replace(/\\imes\b/g, '\\times') // Fix \imes -> \times (missing 't')
+    .replace(/\\rac\{/g, '\\frac{') // Fix \rac -> \frac (missing 'f')
     .replace(/^`+|`+$/g, '');
   return normalized;
 }
@@ -109,8 +111,15 @@ function toRecognitionExpression(raw: string): string | null {
   const text = normalizeWhitespace(stripWrappingQuotes(raw)).replace(/\$/g, '');
   if (!text) return null;
 
-  // Many non-examples append short hints in parentheses; keep just the math stem.
-  const withoutHint = text.replace(/\s*\([^()]*\)\s*$/, '').trim();
+  // Only strip purely informational hints (contain "example" or "hint"), keep actionable hints
+  const hintMatch = text.match(/\s*\(([^)]*)\)\s*$/);
+  let withoutHint = text;
+  if (hintMatch && /example|hint|e\.g\./i.test(hintMatch[1] ?? '')) {
+    withoutHint = text.slice(0, -hintMatch[0].length).trim();
+  } else if (hintMatch) {
+    // Keep actionable hints like "(use substitution instead)"
+    withoutHint = text;
+  }
   if (!withoutHint) return null;
 
   const hasMathStructure = /\\int|∫|\\frac|=|\\prime|\bdy\/dx\b|[a-zA-Z]'\b|[\\^_{}]/.test(withoutHint);
@@ -253,10 +262,16 @@ function formatFormulaForDisplay(raw: string, concreteExample?: string): string 
 
 export function transformContentToNewFormat(content: TechniqueContent) {
   // Transform flashcards from visual signals
-  const flashcards = content.recognition.visualSignals.slice(0, 5).map((signal, i) => ({
+  const maxVisualSignals = Math.min(content.recognition.visualSignals.length, 5);
+  const flashcards = content.recognition.visualSignals.slice(0, maxVisualSignals).map((signal, i) => ({
     id: `flash-${i}`,
     front: polishVisualSignal(signal),
-    back: polishFlashcardBack(content.recognition.verbalTriggers[i], content.displayName),
+    back: polishFlashcardBack(
+      i < (content.recognition.verbalTriggers?.length ?? 0)
+        ? content.recognition.verbalTriggers?.[i]
+        : undefined,
+      content.displayName
+    ),
   }));
 
   const positiveSpotIntegrals = [
@@ -296,17 +311,20 @@ export function transformContentToNewFormat(content: TechniqueContent) {
   }));
 
   // Transform algorithm steps
-  const algorithmSteps = content.algorithm.steps.map((step) => ({
+  const algorithmSteps = content.algorithm.steps.map((step, index) => ({
     id: step.stepNumber,
     title: deriveStepTitle(step.stepNumber, step.instruction),
     instruction: polishInstruction(step.instruction),
     latexContent: step.stepNumber === 1
-      ? formatFormulaForDisplay(content.cheatSheet.formula, content.workedExamples[0]?.solution[0]?.math)
+      ? formatFormulaForDisplay(
+          content.cheatSheet.formula,
+          content.workedExamples?.[0]?.solution?.[0]?.math
+        )
       : undefined,
     commonError: {
       title: step.pitfall ? 'Common Mistake' : 'Watch Point',
       description: polishErrorDescription(step.pitfall),
-      latexExample: content.commonErrors[step.stepNumber - 1]?.example,
+      latexExample: content.commonErrors?.[index]?.example,
     },
     verification: polishVerification(step.check),
   }));
@@ -314,7 +332,7 @@ export function transformContentToNewFormat(content: TechniqueContent) {
   // Transform comprehension questions from self-check questions
   const comprehensionQuiz = content.masteryCriteria.selfCheckQuestions.slice(0, 3).map((q, i) => ({
     id: `comp-${i}`,
-    question: q,
+    question: forceWrapMathExpression(q),
     options: [
       'Yes, this is correct',
       'No, I need to review',
@@ -322,7 +340,7 @@ export function transformContentToNewFormat(content: TechniqueContent) {
     ],
     correctIndex: 0,
     explanation: 'Review the algorithm steps if unsure.',
-    insight: content.cheatSheet.oneLiner,
+    insight: forceWrapMathExpression(content.cheatSheet.oneLiner),
   }));
 
   // Transform practice problems from worked examples and drills
@@ -333,15 +351,16 @@ export function transformContentToNewFormat(content: TechniqueContent) {
       status: (i === 0 ? 'available' : 'locked') as 'locked' | 'available' | 'completed',
       problem: {
         id: `prob-${i}`,
+        questionText: ex.problem,
         latex: forceWrapMathExpression(ex.problem),
         difficulty: ex.difficulty as 'Easy' | 'Medium' | 'Hard' | 'Tricky' | 'Exam-Style',
-        solution: ex.solution.map((s) => ({
+        solution: ex.solution?.map((s) => ({
           step: s.step,
           content: toSentence(s.explanation),
           latex: forceWrapMathExpression(s.math),
-        })),
+        })) ?? [],
         finalAnswer: forceWrapMathExpression(
-          ex.solution[ex.solution.length - 1]?.math || ex.problem
+          ex.solution?.[ex.solution.length - 1]?.math ?? ex.problem
         ),
       },
     })),
@@ -351,6 +370,7 @@ export function transformContentToNewFormat(content: TechniqueContent) {
       status: 'locked' as 'locked' | 'available' | 'completed',
       problem: {
         id: `exam-${i}`,
+        questionText: p.problem,
         latex: forceWrapMathExpression(p.problem),
         difficulty: (i === 0 ? 'Tricky' : 'Exam-Style') as 'Easy' | 'Medium' | 'Hard' | 'Tricky' | 'Exam-Style',
         solution: [

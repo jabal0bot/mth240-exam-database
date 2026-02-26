@@ -1,3 +1,5 @@
+import { normalizeQuestionText } from '../../lib/questionContentNormalizer';
+
 type DifficultyLevel = 'Easy' | 'Medium' | 'Hard' | 'Tricky' | 'Exam-Style';
 type DifficultyStatus = 'locked' | 'available' | 'completed';
 
@@ -18,6 +20,7 @@ export interface TechniquePracticeSolutionStep {
 
 export interface TechniquePracticeProblem {
   readonly id: string;
+  readonly questionText: string;
   readonly latex: string;
   readonly difficulty: DifficultyLevel;
   readonly solution: TechniquePracticeSolutionStep[];
@@ -45,7 +48,7 @@ const forceWrapMath = (value: string): string => {
 const stripStepPrefix = (value: string): string => value.replace(/^step\s*\d+[:.)-]?\s*/i, '').trim();
 
 export function parseSolutionSteps(raw: string | null | undefined, questionId: string): TechniquePracticeSolutionStep[] {
-  const source = typeof raw === 'string' ? raw : '';
+  const source = normalizeQuestionText(raw ?? '');
   const chunks = source
     .split(/\n|\\n/)
     .map((line) => normalizeWhitespace(stripStepPrefix(line)))
@@ -62,20 +65,28 @@ export function parseSolutionSteps(raw: string | null | undefined, questionId: s
     ];
   }
 
-  return chunks.map((chunk, index) => ({
-    step: index + 1,
-    content: chunk,
-    latex: forceWrapMath(chunk),
-    questionId,
-  }));
+  return chunks.map((chunk, index) => {
+    const mathCandidate = forceWrapMath(chunk);
+    const looksMathLike =
+      mathCandidate.startsWith('$') || /\\[A-Za-z]+|[=^_{}]/.test(chunk);
+
+    return {
+      step: index + 1,
+      content: chunk,
+      latex: looksMathLike ? mathCandidate : '',
+      questionId,
+    };
+  });
 }
 
 function asPracticeProblem(question: TechniquePracticeQuestionApi, index: number): TechniquePracticeDifficulty | null {
   if (!question.id) return null;
-  const questionLatex = forceWrapMath(question.question_text ?? '');
-  if (!questionLatex) return null;
+  const questionText = normalizeQuestionText(question.question_text ?? '');
+  if (!questionText) return null;
 
   const normalizedLevel = DIFFICULTY_ORDER[Math.min(index, DIFFICULTY_ORDER.length - 1)];
+  const fallbackLatex = forceWrapMath(questionText);
+  const finalAnswer = normalizeQuestionText(question.answer ?? '');
 
   return {
     id: question.id,
@@ -83,10 +94,11 @@ function asPracticeProblem(question: TechniquePracticeQuestionApi, index: number
     status: index === 0 ? 'available' : 'locked',
     problem: {
       id: question.id,
-      latex: questionLatex,
+      questionText,
+      latex: fallbackLatex || questionText,
       difficulty: normalizedLevel,
       solution: parseSolutionSteps(question.solution_steps, question.id),
-      finalAnswer: forceWrapMath(question.answer ?? 'Final answer unavailable'),
+      finalAnswer: finalAnswer ? forceWrapMath(finalAnswer) : 'Not available',
     },
   };
 }

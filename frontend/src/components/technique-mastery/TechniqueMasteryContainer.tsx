@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, Loader2 } from 'lucide-react';
+import LatexRenderer from '../../components/LatexRenderer';
 import { HowToUsePanel, PhaseStepper } from './shared';
 import { RecognizePhase } from './Phase1-Recognize';
 import { UnderstandPhase } from './Phase2-Understand';
@@ -70,6 +71,7 @@ type DifficultyLevel = 'Easy' | 'Medium' | 'Hard' | 'Tricky' | 'Exam-Style';
 
 interface Problem {
   id: string;
+  questionText?: string;
   latex: string;
   difficulty: DifficultyLevel;
   solution: SolutionStep[];
@@ -131,7 +133,6 @@ export default function TechniqueMasteryContainer({
   practiceProblems,
   practiceGate = null,
   relatedTechniques = [],
-  sourceContent,
   onBack,
   onDashboardClick,
   onWorkbenchClick,
@@ -334,7 +335,9 @@ export default function TechniqueMasteryContainer({
                 <h1 className="font-serif text-xl font-bold text-ink-black">
                   {techniqueName}
                 </h1>
-                <p className="text-sm text-pencil-gray">{description}</p>
+                <p className="text-sm text-pencil-gray">
+                  <LatexRenderer tex={description} />
+                </p>
               </div>
             </div>
             {isSaving && (

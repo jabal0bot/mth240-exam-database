@@ -27,6 +27,15 @@ type PracticeCard = {
   variantNote?: string;
 };
 
+function toDisplayMath(value?: string): string | undefined {
+  if (!value || value.trim().length === 0) return undefined;
+  const trimmed = value.trim();
+  if (trimmed.includes('$') || trimmed.includes('\\(') || trimmed.includes('\\[')) {
+    return trimmed;
+  }
+  return `$$${trimmed}$$`;
+}
+
 function toVariantCards(pattern: Pattern): PracticeCard[] {
   const cards: PracticeCard[] = [];
   for (const drill of pattern.variant_drills ?? []) {
@@ -215,6 +224,7 @@ export default function PracticePhase({
                       const answer = answersByCard[card.id];
                       const isAnswered = typeof answer === 'boolean';
                       const isCorrect = answer === true;
+                      const prompt = toDisplayMath(card.promptLatex);
 
                       return (
                         <div key={card.id} className="border border-pencil-gray/20 rounded p-4 bg-paper-cream space-y-3">
@@ -227,10 +237,18 @@ export default function PracticePhase({
                                 <p className="font-mono text-[10px] uppercase tracking-wide text-blueprint-navy">Variant Drill</p>
                               )}
                             </div>
-                            <span className="text-xs text-pencil-gray">{card.source ?? 'Not available'}</span>
+                            <span className="library-stamp text-[9px]" title="Question source">
+                              {card.source ?? 'Not available'}
+                            </span>
                           </div>
 
-                          <WorkbenchTextBlock text={card.promptLatex ? `$${card.promptLatex}$` : undefined} className="text-ink-black" />
+                          <div className="rounded-sm border border-blueprint-navy/15 bg-paper-aged/70 p-3 space-y-2">
+                            <p className="font-condensed text-[10px] uppercase tracking-[0.12em] text-pencil-gray">Question</p>
+                            {card.task ? (
+                              <WorkbenchTextBlock text={card.task} className="text-sm font-medium text-ink-black leading-relaxed space-y-1" />
+                            ) : null}
+                            <WorkbenchTextBlock text={prompt} className="text-base text-ink-black leading-relaxed space-y-1" />
+                          </div>
 
                           <div className="flex flex-wrap gap-2">
                             <button
@@ -274,13 +292,19 @@ export default function PracticePhase({
                             <div className="border border-pencil-gray/20 rounded p-3 bg-white space-y-2 text-sm">
                               <p className="font-mono text-[11px] uppercase tracking-wide text-pencil-gray">Solution Steps</p>
                               {card.solutionSteps && card.solutionSteps.length > 0 ? (
-                                <ol className="list-decimal pl-5 space-y-1">
+                                <div className="space-y-2">
                                   {card.solutionSteps.map((step, stepIndex) => (
-                                    <li key={`${card.id}-step-${stepIndex}`}>
-                                      <WorkbenchTextBlock text={step} className="text-ink-black" />
-                                    </li>
+                                    <div
+                                      key={`${card.id}-step-${stepIndex}`}
+                                      className="relative rounded-sm border border-blueprint-navy/12 bg-paper-cream/75 py-2 pl-10 pr-3"
+                                    >
+                                      <span className="absolute left-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-blueprint-navy text-[11px] font-semibold text-paper-cream">
+                                        {stepIndex + 1}
+                                      </span>
+                                      <WorkbenchTextBlock text={step} className="text-ink-black leading-relaxed space-y-1" />
+                                    </div>
                                   ))}
-                                </ol>
+                                </div>
                               ) : (
                                 <NotAvailable className="text-pencil-gray" />
                               )}
@@ -288,7 +312,7 @@ export default function PracticePhase({
                               <div>
                                 <p className="font-mono text-[11px] uppercase tracking-wide text-pencil-gray">Final Answer</p>
                                 <WorkbenchTextBlock
-                                  text={card.finalAnswerLatex ? `$${card.finalAnswerLatex}$` : undefined}
+                                  text={toDisplayMath(card.finalAnswerLatex)}
                                   className="text-ink-black"
                                 />
                               </div>
