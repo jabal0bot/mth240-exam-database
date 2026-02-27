@@ -287,6 +287,8 @@ export function registerAdminManagementRoutes(app: Hono<AdminEnv>, deps: AdminMa
   app.get('/api/admin/users', requireAdmin, async (c) => {
     try {
       const db = c.env.DB;
+      const currentTs = nowTs();
+      const effectivePlanExpr = `CASE WHEN has_unlimited = 1 AND COALESCE(unlimited_until, 0) > ${currentTs} THEN 'unlimited' ELSE plan END`;
       const page = Math.max(1, Number(c.req.query('page') ?? 1));
       const limit = Math.min(100, Math.max(1, Number(c.req.query('limit') ?? 25)));
       const offset = (page - 1) * limit;
@@ -301,7 +303,7 @@ export function registerAdminManagementRoutes(app: Hono<AdminEnv>, deps: AdminMa
         params.push(`%${search}%`, `%${search}%`);
       }
       if (plan && ['free', 'starter', 'unlimited'].includes(plan)) {
-        whereClause += ' AND plan = ?';
+        whereClause += ` AND (${effectivePlanExpr}) = ?`;
         params.push(plan);
       }
 
@@ -310,7 +312,7 @@ export function registerAdminManagementRoutes(app: Hono<AdminEnv>, deps: AdminMa
       const total = countResult?.total ?? 0;
 
       const usersQuery = `
-      SELECT id, email, name, credits, plan, monthly_credits, has_unlimited, unlimited_until,
+      SELECT id, email, name, credits, (${effectivePlanExpr}) AS plan, monthly_credits, has_unlimited, unlimited_until,
              credits_reset_at, is_admin, created_at, updated_at
       FROM users ${whereClause}
       ORDER BY created_at DESC
@@ -334,9 +336,11 @@ export function registerAdminManagementRoutes(app: Hono<AdminEnv>, deps: AdminMa
     try {
       const db = c.env.DB;
       const userId = c.req.param('id');
+      const currentTs = nowTs();
+      const effectivePlanExpr = `CASE WHEN has_unlimited = 1 AND COALESCE(unlimited_until, 0) > ${currentTs} THEN 'unlimited' ELSE plan END`;
 
       const user = await db.prepare(`
-      SELECT id, email, name, credits, plan, monthly_credits, has_unlimited, unlimited_until,
+      SELECT id, email, name, credits, (${effectivePlanExpr}) AS plan, monthly_credits, has_unlimited, unlimited_until,
              credits_reset_at, is_admin, admin_notes, stripe_customer_id, created_at, updated_at
       FROM users WHERE id = ?
     `).bind(userId).first();
@@ -418,7 +422,14 @@ export function registerAdminManagementRoutes(app: Hono<AdminEnv>, deps: AdminMa
 
       await db.prepare(`UPDATE users SET ${updates.join(', ')} WHERE id = ?`).bind(...params).run();
 
-      const updated = await db.prepare('SELECT * FROM users WHERE id = ?').bind(userId).first();
+      const currentTs = nowTs();
+      const effectivePlanExpr = `CASE WHEN has_unlimited = 1 AND COALESCE(unlimited_until, 0) > ${currentTs} THEN 'unlimited' ELSE plan END`;
+      const updated = await db.prepare(`
+        SELECT id, email, name, credits, (${effectivePlanExpr}) AS plan, monthly_credits, has_unlimited, unlimited_until,
+               credits_reset_at, is_admin, admin_notes, stripe_customer_id, created_at, updated_at
+        FROM users
+        WHERE id = ?
+      `).bind(userId).first();
       return c.json({ success: true, user: updated });
     } catch (error) {
       console.error('Update user error:', error);
