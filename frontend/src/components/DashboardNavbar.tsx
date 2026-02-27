@@ -96,8 +96,8 @@ export default function DashboardNavbar({
       <button
         type="button"
         onClick={() => setIsDesktopSidebarOpen((previous) => !previous)}
-        className="hidden lg:flex fixed top-20 z-40 items-center gap-1.5 rounded-sm border border-pencil-gray/30 bg-paper-cream/95 px-2.5 py-1.5 text-[10px] font-mono uppercase tracking-wider text-ink-black shadow-sm backdrop-blur-sm transition-[left,background-color] duration-300 hover:bg-paper-aged"
-        style={{ left: isDesktopSidebarOpen ? '15.25rem' : '0.75rem' }}
+        className="hidden lg:flex fixed top-[max(1rem,env(safe-area-inset-top))] z-40 items-center gap-1.5 rounded-sm border border-pencil-gray/35 bg-paper-cream/95 px-2.5 py-1.5 text-[10px] font-mono uppercase tracking-wider text-ink-black shadow-md backdrop-blur-sm transition-[left,background-color] duration-300 hover:bg-paper-aged"
+        style={{ left: isDesktopSidebarOpen ? '16.75rem' : '1.25rem' }}
         aria-label={isDesktopSidebarOpen ? 'Hide sidebar' : 'Show sidebar'}
       >
         {isDesktopSidebarOpen ? <X className="w-3.5 h-3.5" /> : <Menu className="w-3.5 h-3.5" />}

@@ -81,6 +81,7 @@ function UserModal({ user, open, onClose, onUpdate }: UserModalProps) {
 
   if (!user) return null;
   const userIsAdmin = Boolean(user.is_admin);
+  const hasUnlimited = user.plan === 'unlimited';
 
   return (
     <Dialog
@@ -110,7 +111,7 @@ function UserModal({ user, open, onClose, onUpdate }: UserModalProps) {
               </div>
               <div className="rounded-sm border border-blueprint-navy/15 bg-white p-3">
                 <Label className="font-mono text-[10px] uppercase tracking-[0.12em] text-blueprint-navy">Current Credits</Label>
-                <p className="mt-1 font-serif text-2xl font-semibold text-ink-black">{user.credits}</p>
+                <p className="mt-1 font-serif text-2xl font-semibold text-ink-black">{hasUnlimited ? '∞' : user.credits}</p>
               </div>
               <div className="rounded-sm border border-blueprint-navy/15 bg-white p-3">
                 <Label className="font-mono text-[10px] uppercase tracking-[0.12em] text-blueprint-navy">Plan</Label>
@@ -322,7 +323,7 @@ export default function UserManagement() {
                     {user.plan}
                   </span>
                 </td>
-                <td className="p-4 font-mono text-sm">{user.credits}</td>
+                <td className="p-4 font-mono text-sm">{user.plan === 'unlimited' ? '∞' : user.credits}</td>
                 <td className="p-4 font-sans text-sm text-ink-muted">
                   {formatDateForUi(user.created_at)}
                 </td>

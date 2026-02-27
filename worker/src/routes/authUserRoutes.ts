@@ -648,12 +648,13 @@ app.get('/api/credits/balance', requireAuth, async (c) => {
   const user = await ensureMonthlyCredits(c.env.DB, userId);
   if (!user) return c.json({ error: 'Not found' }, 404);
   const unlimited = isUnlimitedPlan(user);
+  const effectivePlan = unlimited ? 'unlimited' : user.plan;
   return c.json({
     credits: user.credits,
     has_unlimited: unlimited ? 1 : 0,
     unlimited_until: user.unlimited_until,
     credits_reset_at: user.credits_reset_at,
-    plan: user.plan,
+    plan: effectivePlan,
     monthly_credits: user.monthly_credits,
   });
 });
