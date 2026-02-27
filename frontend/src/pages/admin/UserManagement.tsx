@@ -8,6 +8,7 @@ import {
   adjustUserCredits,
   ApiError,
 } from '../../lib/api';
+import { formatDateForUi } from '../../lib/dateTime';
 import type { AdminUser, UserDetailResponse } from '../../lib/api';
 import LoadingState from '../../components/LoadingState';
 import ErrorApology from '../../components/ErrorApology';
@@ -177,7 +178,7 @@ function UserModal({ user, open, onClose, onUpdate }: UserModalProps) {
                         {tx.amount > 0 ? '+' : ''}{tx.amount}
                       </span>
                       <span className="text-pencil-gray">{tx.type}</span>
-                      <span className="text-pencil-gray text-xs">{new Date(tx.created_at).toLocaleDateString()}</span>
+                      <span className="text-pencil-gray text-xs">{formatDateForUi(tx.created_at)}</span>
                     </div>
                   ))}
                 </div>
@@ -323,7 +324,7 @@ export default function UserManagement() {
                 </td>
                 <td className="p-4 font-mono text-sm">{user.credits}</td>
                 <td className="p-4 font-sans text-sm text-ink-muted">
-                  {new Date(user.created_at).toLocaleDateString()}
+                  {formatDateForUi(user.created_at)}
                 </td>
                 <td className="p-4">
                   <div className="flex items-center gap-2">

@@ -89,6 +89,8 @@ const PASSWORD_MIN_LENGTH = 8;
 const LOGIN_RATE_LIMIT_MAX_ATTEMPTS = 5;
 const LOGIN_RATE_LIMIT_WINDOW_SECONDS = 60;
 const LOGIN_RATE_LIMIT_BLOCK_SECONDS = 60;
+const BETA_UNLIMITED_PROMO_START_TS = Math.floor(Date.UTC(2026, 1, 27, 0, 0, 0) / 1000);
+const BETA_UNLIMITED_PROMO_DURATION_SECONDS = 30 * 24 * 3600;
 
 const PLAN_RANK: Record<EffectivePlan, number> = {
   free: 0,
@@ -799,15 +801,18 @@ export const ensureMonthlyCredits = async (db: D1Database, userId: string) => {
   if (!user) return null;
 
   const now = nowTs();
-  const createdAtTs = Number(user.created_at ?? 0);
-  const trialUntil = Number.isFinite(createdAtTs) && createdAtTs > 0 ? createdAtTs + 30 * 24 * 3600 : 0;
+  const createdAtRaw = Number(user.created_at ?? 0);
+  const createdAtTs = Number.isFinite(createdAtRaw) && createdAtRaw > 0
+    ? (createdAtRaw >= 1_000_000_000_000 ? Math.floor(createdAtRaw / 1000) : createdAtRaw)
+    : BETA_UNLIMITED_PROMO_START_TS;
+  const promoAnchorTs = Math.max(createdAtTs, BETA_UNLIMITED_PROMO_START_TS);
+  const trialUntil = promoAnchorTs + BETA_UNLIMITED_PROMO_DURATION_SECONDS;
 
-  // Backfill: all free signups get 30 days of unlimited from account creation.
+  // Beta promo: grant 30-day unlimited to all non-Stripe users (existing + new).
   if (
-    user.plan === 'free' &&
     !user.stripe_subscription_id &&
     trialUntil > now &&
-    (user.has_unlimited !== 1 || Number(user.unlimited_until ?? 0) !== trialUntil)
+    (user.has_unlimited !== 1 || Number(user.unlimited_until ?? 0) < trialUntil)
   ) {
     await db.prepare('UPDATE users SET has_unlimited = 1, unlimited_until = ?, updated_at = ? WHERE id = ?')
       .bind(trialUntil, now, userId)

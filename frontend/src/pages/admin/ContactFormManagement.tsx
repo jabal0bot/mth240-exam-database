@@ -7,6 +7,7 @@ import {
   deleteContactForm,
   ApiError,
 } from '../../lib/api';
+import { formatTimestampForUi } from '../../lib/dateTime';
 import type { ContactForm, ContactFormDetail } from '../../lib/api';
 import LoadingState from '../../components/LoadingState';
 import ErrorApology from '../../components/ErrorApology';
@@ -121,7 +122,7 @@ function ReplyModal({ form, open, onClose, onReply }: ReplyModalProps) {
               </div>
               <div className="flex justify-between">
                 <span className="font-mono text-[10px] uppercase text-ink-muted">Date</span>
-                <span className="font-sans text-sm">{new Date(details.created_at).toLocaleString()}</span>
+                <span className="font-sans text-sm">{formatTimestampForUi(details.created_at)}</span>
               </div>
             </div>
 
@@ -281,7 +282,7 @@ export default function ContactFormManagement() {
                     From: {form.name} ({form.email})
                   </p>
                   <p className="font-mono text-[10px] text-ink-muted mt-1">
-                    {new Date(form.created_at).toLocaleString()}
+                    {formatTimestampForUi(form.created_at)}
                   </p>
                 </div>
                 <div className="flex items-center gap-2 ml-4">

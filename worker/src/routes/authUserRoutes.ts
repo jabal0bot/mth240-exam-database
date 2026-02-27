@@ -279,6 +279,28 @@ app.post('/api/auth/register', requireTrustedOrigin, async (c) => {
     .bind(sessionId, userId, nowTs() + 7 * 24 * 3600, nowTs())
     .run();
 
+  const registeredUser = await c.env.DB.prepare(
+    'SELECT id, email, credits, plan, has_unlimited, unlimited_until, created_at FROM users WHERE id = ? LIMIT 1'
+  ).bind(userId).first<{
+    id: string;
+    email: string;
+    credits: number;
+    plan: string;
+    has_unlimited: number;
+    unlimited_until?: number | null;
+    created_at: number;
+  }>();
+
+  const responseUser = registeredUser ?? {
+    id: userId,
+    email,
+    credits: SIGNUP_CREDITS,
+    plan: 'free',
+    has_unlimited: grantBetaUnlimited ? 1 : 0,
+    unlimited_until: grantBetaUnlimited ? betaUnlimitedUntil : null,
+    created_at: createdAt,
+  };
+
   return c.json({
     success: true,
     token: sessionId,
@@ -287,12 +309,13 @@ app.post('/api/auth/register', requireTrustedOrigin, async (c) => {
       : 'Account created successfully.',
     beta_unlimited_granted: grantBetaUnlimited ? 1 : 0,
     user: {
-      id: userId,
-      email,
-      credits: 5,
-      plan: grantBetaUnlimited ? 'unlimited' : 'free',
-      has_unlimited: grantBetaUnlimited ? 1 : 0,
-      created_at: createdAt,
+      id: responseUser.id,
+      email: responseUser.email,
+      credits: responseUser.credits,
+      plan: isUnlimitedPlan(responseUser) ? 'unlimited' : responseUser.plan,
+      has_unlimited: responseUser.has_unlimited,
+      unlimited_until: responseUser.unlimited_until ?? null,
+      created_at: responseUser.created_at,
     },
   });
 });
@@ -345,7 +368,15 @@ app.post('/api/auth/login', requireTrustedOrigin, async (c) => {
   return c.json({
     success: true,
     token: sessionId,
-    user: { id: user.id, email: user.email, credits: user.credits, plan: user.plan, has_unlimited: user.has_unlimited, created_at: user.created_at },
+    user: {
+      id: user.id,
+      email: user.email,
+      credits: user.credits,
+      plan: isUnlimitedPlan(user) ? 'unlimited' : user.plan,
+      has_unlimited: user.has_unlimited,
+      unlimited_until: user.unlimited_until,
+      created_at: user.created_at,
+    },
   });
 });
 

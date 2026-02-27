@@ -212,8 +212,8 @@ export interface AdminUser {
   unlimited_until: number | null;
   credits_reset_at: number | null;
   is_admin: number | boolean;
-  created_at: string;
-  updated_at: string;
+  created_at: string | number;
+  updated_at: string | number;
 }
 
 export interface AdminUserDetail extends AdminUser {
@@ -247,7 +247,7 @@ export interface UserDetailResponse {
     amount: number;
     type: string;
     description: string;
-    created_at: string;
+    created_at: string | number;
   }>;
   midterms: Array<{
     id: string;
@@ -256,7 +256,7 @@ export interface UserDetailResponse {
     completed: number;
     score: number | null;
     time_spent: number;
-    created_at: string;
+    created_at: string | number;
   }>;
 }
 
@@ -291,8 +291,8 @@ export interface ContactForm {
   name: string;
   email: string;
   subject: string | null;
-  created_at: string;
-  replied_at: string | null;
+  created_at: string | number;
+  replied_at: string | number | null;
   replied_by: string | null;
 }
 
