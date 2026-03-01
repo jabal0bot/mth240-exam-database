@@ -107,7 +107,7 @@
       "command": "npx",
       "args": ["@_davideast/stitch-mcp", "proxy"],
       "env": {
-        "STITCH_API_KEY": "AQ.Ab8RN6IcaDwP1awUc0Dv9Oy1XFatClkCe6YXydZ6p3Cak3ooww"
+        "STITCH_API_KEY": "AQ.Ab8RN6IY55WZkijWuMTNmtFrluD6ORq8SDR6gXb5v2DGzq-_uw"
       }
     }
   },
