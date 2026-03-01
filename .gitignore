@@ -91,3 +91,33 @@ dashboard-snapshot.md
 current-state.md
 visual-fix-tasks.json
 visual-e2e-implementation-plan.md
+
+# Local-only plugin repos/symlinks (keep on disk, exclude from git)
+compound-engineering-plugin/
+design-forge-plugin/
+forge-plugin
+
+# Local tool/cache state
+.playwright-cli/
+.wrangler/
+
+# Local generated QA artifacts
+output/
+test-screenshots/
+frontend/e2e-screenshot/
+/test.json
+
+# Non-website workspace/tooling context (keep local only)
+/.claude/
+/.design-forge/
+/.ai-coordination.md
+/AGENTS.md
+/CLAUDE.md
+/.mcp.json
+/docs/
+/recopy/
+/scripts/
+/current-state.md
+/dashboard.md
+/dashboard-snapshot.md
+/technique-mastery-after-dismiss.md

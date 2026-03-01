@@ -4,6 +4,12 @@ compatibility_date = "2025-02-05"
 
 [vars]
 ENVIRONMENT = "production"
+APP_ORIGIN = "https://arkived.org"
+APP_ORIGIN_WWW = "https://www.arkived.org"
+APP_ORIGIN_STAGING = "https://staging.arkived.org"
+APP_ORIGIN_WORKERS_DEV = "https://arkived.clawdbotinstaller.workers.dev"
+CORS_ALLOWED_ORIGINS = ""
+TRUSTED_ORIGIN_HOSTS = ""
 
 # Admin endpoints: Set ADMIN_API_KEY for production via: wrangler secret put ADMIN_API_KEY
 # Admin routes (/init, /api/admin/*) require x-admin-key header matching ADMIN_API_KEY (or JWT_SECRET fallback)
@@ -26,6 +32,12 @@ name = "arkived-prototype"
 
 [env.prototype.vars]
 ENVIRONMENT = "prototype"
+APP_ORIGIN = "https://staging.arkived.org"
+APP_ORIGIN_WWW = "https://www.arkived.org"
+APP_ORIGIN_STAGING = "https://staging.arkived.org"
+APP_ORIGIN_WORKERS_DEV = "https://arkived.clawdbotinstaller.workers.dev"
+CORS_ALLOWED_ORIGINS = ""
+TRUSTED_ORIGIN_HOSTS = ""
 
 [[env.prototype.d1_databases]]
 binding = "DB"

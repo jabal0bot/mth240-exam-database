@@ -18,7 +18,6 @@ import IBP_CONTENT from './data/ibp-content.json';
 import {
   assertEntitled,
   assertFeatureAccess,
-  CORS_ALLOWED_ORIGINS,
   chargeCredits,
   checkLoginRateLimit,
   clearLoginRateLimit,
@@ -30,6 +29,7 @@ import {
   generateSecureToken,
   generateUniqueReferralCode,
   getAuthToken,
+  getCorsAllowedOrigins,
   getDistinctFeatureUsageCount,
   getLoginRateLimitKey,
   getMidtermFeatureRequirement,
@@ -85,6 +85,12 @@ export type Bindings = {
   STRIPE_PRICE_ID_UNLIMITED?: string;
   RESEND_API_KEY: string;
   RESEND_FROM_EMAIL: string;
+  APP_ORIGIN?: string;
+  APP_ORIGIN_WWW?: string;
+  APP_ORIGIN_STAGING?: string;
+  APP_ORIGIN_WORKERS_DEV?: string;
+  CORS_ALLOWED_ORIGINS?: string;
+  TRUSTED_ORIGIN_HOSTS?: string;
   ASSETS: Fetcher;
 };
 
@@ -101,7 +107,10 @@ app.use('*', async (c, next) => {
 app.use('*', logger());
 app.use('*', poweredBy());
 app.use('*', cors({
-  origin: [...CORS_ALLOWED_ORIGINS],
+  origin: (origin, c) => {
+    if (!origin) return null;
+    return getCorsAllowedOrigins(c.env).includes(origin) ? origin : null;
+  },
   allowMethods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowHeaders: ['Content-Type', 'Authorization', 'x-admin-key'],
   credentials: true,

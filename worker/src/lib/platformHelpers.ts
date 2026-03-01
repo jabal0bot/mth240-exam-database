@@ -141,7 +141,7 @@ const MIDTERM_PRESET_DEFAULTS: Record<string, { creditCost: number; questionCoun
   comprehensive: { creditCost: 4, questionCount: 10 },
 };
 
-export const CORS_ALLOWED_ORIGINS = [
+const LOCAL_CORS_ALLOWED_ORIGINS = [
   'http://localhost:5173',
   'http://127.0.0.1:5173',
   'http://localhost:5174',
@@ -156,13 +156,16 @@ export const CORS_ALLOWED_ORIGINS = [
   'http://127.0.0.1:4174',
   'http://localhost:4175',
   'http://127.0.0.1:4175',
+] as const;
+
+const DEFAULT_PUBLIC_ORIGINS = [
   'https://arkived.org',
   'https://www.arkived.org',
   'https://arkived.clawdbotinstaller.workers.dev',
   'https://staging.arkived.org',
 ] as const;
 
-const TRUSTED_ORIGIN_HOSTS = new Set([
+const LOCAL_TRUSTED_ORIGIN_HOSTS = [
   'localhost:5173',
   '127.0.0.1:5173',
   'localhost:5174',
@@ -179,11 +182,82 @@ const TRUSTED_ORIGIN_HOSTS = new Set([
   '127.0.0.1:4174',
   'localhost:4175',
   '127.0.0.1:4175',
+] as const;
+
+const DEFAULT_PUBLIC_TRUSTED_HOSTS = [
   'arkived.org',
   'www.arkived.org',
   'arkived.clawdbotinstaller.workers.dev',
   'staging.arkived.org',
-]);
+] as const;
+
+type OriginBindings = {
+  APP_ORIGIN?: string;
+  APP_ORIGIN_WWW?: string;
+  APP_ORIGIN_STAGING?: string;
+  APP_ORIGIN_WORKERS_DEV?: string;
+  CORS_ALLOWED_ORIGINS?: string;
+  TRUSTED_ORIGIN_HOSTS?: string;
+};
+
+function splitCsv(raw: string | undefined): string[] {
+  if (!raw) return [];
+  return raw
+    .split(',')
+    .map((item) => item.trim())
+    .filter((item) => item.length > 0);
+}
+
+function unique(values: string[]): string[] {
+  return Array.from(new Set(values));
+}
+
+function normalizeHost(raw: string): string | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+
+  try {
+    return trimmed.includes('://') ? new URL(trimmed).host : trimmed;
+  } catch {
+    return null;
+  }
+}
+
+function getBoundOrigins(env?: OriginBindings): string[] {
+  const configured = [
+    env?.APP_ORIGIN,
+    env?.APP_ORIGIN_WWW,
+    env?.APP_ORIGIN_STAGING,
+    env?.APP_ORIGIN_WORKERS_DEV,
+  ].filter((value): value is string => Boolean(value && value.trim()));
+
+  return unique([...configured, ...splitCsv(env?.CORS_ALLOWED_ORIGINS)]);
+}
+
+export function getCorsAllowedOrigins(env?: OriginBindings): string[] {
+  return unique([
+    ...LOCAL_CORS_ALLOWED_ORIGINS,
+    ...DEFAULT_PUBLIC_ORIGINS,
+    ...getBoundOrigins(env),
+  ]);
+}
+
+function getTrustedOriginHosts(env?: OriginBindings): Set<string> {
+  const boundHosts = getBoundOrigins(env)
+    .map((origin) => normalizeHost(origin))
+    .filter((host): host is string => Boolean(host));
+
+  const configuredHosts = splitCsv(env?.TRUSTED_ORIGIN_HOSTS)
+    .map((host) => normalizeHost(host))
+    .filter((host): host is string => Boolean(host));
+
+  return new Set([
+    ...LOCAL_TRUSTED_ORIGIN_HOSTS,
+    ...DEFAULT_PUBLIC_TRUSTED_HOSTS,
+    ...boundHosts,
+    ...configuredHosts,
+  ]);
+}
 
 export function safeParseJson<T>(raw: string | null | undefined, fallback: T): T {
   if (!raw) return fallback;
@@ -384,7 +458,7 @@ export const isTrustedOrigin = (c: any) => {
     const requestUrl = new URL(c.req.url);
     const originUrl = new URL(origin);
     if (originUrl.origin === `${requestUrl.protocol}//${requestUrl.host}`) return true;
-    return TRUSTED_ORIGIN_HOSTS.has(originUrl.host);
+    return getTrustedOriginHosts(c.env).has(originUrl.host);
   } catch {
     return false;
   }

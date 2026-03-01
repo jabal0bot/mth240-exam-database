@@ -1,1 +1,0 @@
-/Users/muadhsambul/exam-prep-platform/compound-engineering-plugin/plugins/arkived/commands/lfg.md

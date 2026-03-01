@@ -1,6 +1,0 @@
-- generic [ref=e89]:
-  - banner [ref=e90]:
-    - generic [ref=e92]:
-      - img [ref=e93]
-      - generic [ref=e108]: ARKIVED
-  - main [ref=e109]

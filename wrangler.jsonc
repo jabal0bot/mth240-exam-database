@@ -4,7 +4,13 @@
   "main": "./worker/src/index.ts",
   "compatibility_date": "2025-02-05",
   "vars": {
-    "ENVIRONMENT": "production"
+    "ENVIRONMENT": "production",
+    "APP_ORIGIN": "https://arkived.org",
+    "APP_ORIGIN_WWW": "https://www.arkived.org",
+    "APP_ORIGIN_STAGING": "https://staging.arkived.org",
+    "APP_ORIGIN_WORKERS_DEV": "https://arkived.clawdbotinstaller.workers.dev",
+    "CORS_ALLOWED_ORIGINS": "",
+    "TRUSTED_ORIGIN_HOSTS": ""
   },
   "d1_databases": [
     {
