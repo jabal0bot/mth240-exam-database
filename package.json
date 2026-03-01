@@ -3,10 +3,10 @@
   "version": "1.0.0",
   "description": "Arkived - Exam Prep Platform",
   "scripts": {
-    "docs:validate": "bash docs/.scripts/validate-docs.sh",
-    "docs:check-versions": "node docs/.scripts/check-versions.js",
+    "build": "cd frontend && npm run build",
+    "install:frontend": "cd frontend && npm install",
     "install:worker": "cd worker && npm install",
-    "postinstall": "npm run install:worker",
+    "postinstall": "npm run install:frontend && npm run install:worker",
     "deploy": "cd worker && npx wrangler deploy"
   },
   "private": true,
