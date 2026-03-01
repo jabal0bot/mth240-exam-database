@@ -1,0 +1,6 @@
+# Keep deployment/binding plumbing stable when merging feature branches.
+# During merges, these files keep the destination branch version.
+worker/src/index.ts merge=ours
+worker/src/lib/platformHelpers.ts merge=ours
+worker/wrangler.toml merge=ours
+wrangler.jsonc merge=ours
