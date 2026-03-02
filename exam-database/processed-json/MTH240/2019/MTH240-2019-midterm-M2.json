@@ -1,0 +1,15 @@
+{
+  "exam_metadata": {
+    "course": "MTH240",
+    "type": "midterm",
+    "year": "2019",
+    "semester": "Winter",
+    "section": "M2",
+    "source_pdf": "2019W-M2-Ver-RD.pdf",
+    "extraction_method": "ocr",
+    "parsed_at": "2026-03-03T04:55:54.789591"
+  },
+  "raw_text": "\n--- Page 1 ---\nRyerson University Midterm 2 - Winter 2019 MTH 240\n\nRU EMAIL: SIGNATURE:\n\nDate: March 29, 2019, 6:15pm (Time allowed: 90 Minutes)\nSection (circle one)\n\n1. Calculators, notes, and other aids are not allowed.\n\n2. Answer all questions in this booklet. If you need extra room, use the last 2 pages,\nclearly indicating where your answer continues. ANYTHING WRITTEN ON\nTHE BACK OF ANY PAGE WILL NOT BE MARKED.\n\n3. In every question, show your work, presented clearly and in the correct order. Un-\njustified answers will be given little or no credit.\n\n4. Cross out all irrelevant or incorrect work, as marks may be deducted for work which\nis misleading, irrelevant or incorrect.\n\n5. Make sure your test paper is complete; there are 6 questions on 9 pages (including this\none). The final 2 pages are given for extra space and do NOT contain any questions.\n\n--- Page 2 ---\nMTH 240 Midterm 2\n1.\n8\nMarks\nDetermine whether each of the following series is convergent or divergent.\nIf it is\nconvergent find its sum.\n(a)\n\u221e\n\u2211\nn=1\nln\n( n2 + 1\n5n2 + 3\n)\n(b)\n\u221e\n\u2211\nn=1\n6 \u00b7 22n\u22121\n5n+1\nPage 2 of 9\n\n--- Page 3 ---\nMTH 240 Midterm 2\n2.\n8\nMarks\nConsider the series\n\u221e\n\u2211\nn=1\n1\n(1 + 4n2)3/2\n(a) Explain why the integral test can be applied to this series.\n(b) Use the integral test to determine whether this series is convergent or divergent.\nNote: No credit will be given if a different method is used.\nPage 3 of 9\n\n--- Page 4 ---\nMTH 240 Midterm 2\n3.\n8\nMarks\nDetermine whether the series is absolutely convergent, conditionally convergent, or\ndivergent.\n\u221e\n\u2211\nn=1\n(\u22121)n\u22121\u221a\n2n2 \u22121\n5n2 \u22123n + 1\nPage 4 of 9\n\n--- Page 5 ---\nMTH 240 Midterm 2\n4.\n8\nMarks\nDetermine whether the series is convergent or divergent.\n\u221e\n\u2211\nn=1\n(2n)!\nnn\u22121(n + 1)n+1\nPage 5 of 9\n\n--- Page 6 ---\nMTH 240 Midterm 2\n5.\n8\nMarks\nSolve the differential equation (do not solve for y):\n4ydy\ndx = (y4 \u22121) tan\u22121(x)\nPage 6 of 9\n\n--- Page 7 ---\nMTH 240 Midterm 2\n6.\n10\nMarks\nSolve the initial value problem\n1\n\u221ax\ndy\ndx = x3/2(1 \u221212y)\nx3 + 2\nwhere\ny(1) = 1\nPage 7 of 9\n\n--- Page 8 ---\nMTH 240 Midterm 2\n\nPage 8 of 9\n\n--- Page 9 ---\nMTH 240 Midterm 2\n\nPage 9 of 9\n",
+  "questions": [],
+  "status": "extracted_pending_ai"
+}

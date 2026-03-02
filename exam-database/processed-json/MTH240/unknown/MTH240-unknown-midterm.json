@@ -1,0 +1,15 @@
+{
+  "exam_metadata": {
+    "course": "MTH240",
+    "type": "midterm",
+    "year": "unknown",
+    "semester": "",
+    "section": null,
+    "source_pdf": "L11-MidtermReview.pdf",
+    "extraction_method": "native",
+    "parsed_at": "2026-03-03T04:53:47.311621"
+  },
+  "raw_text": "Date: Friday, Feb 27th,\n\u2022\nTime: 6:30 pm - 8:30 pm.\nCoverage: Calculus Volume 2\nSections 3.1 Integration By Parts\nSection 3.2 Trigonometric Integrals\nSection 3.3 Trigonometric Substitution\nSection 3.4, Integration of Rational Functions Using Partial Fractions\nSection 3.7 Improper Integrals\nSection 4.1 Directly Integrable Differential Equations\nSection 4.2 Separable Differential Equations\nSections 4.5 First-order Linear Differential Equations\n\u2022\nIntroduction\n   \nLecture 11 Page 1\n   \n\nJames applied the fundamental theorem of calculus to evaluate the following \nintegral. Comment on James's solutions.\n \n \n   \n       \n \n \nActivity 1\n   \nLecture 11 Page 2\n   \n\n   \nLecture 11 Page 3\n   \n\nEvaluate               \n \n. \nActivity 2\n   \nLecture 11 Page 4\n   \n\nEvaluate        \n     \n \n        \n \n.\nActivity 3\n   \nLecture 11 Page 5\n   \n\n \n \n             \n                  \n \n \n            \n   \nNotes on Weierstrass Substitution\n   \nLecture 11 Page 6\n   \n\nEvaluate \n \n \n       \n         \n \n \nActivity 4\n   \nLecture 11 Page 7\n   \n\nEvaluate\n \n \n      \n           \n \nActivity 5\n   \nLecture 11 Page 8\n   \n\nEvaluate\n \n \n       \n             \n \n \nActivity 6\n   \nLecture 11 Page 9\n   \n\nSolve the initial-value problem\n  \n  \n        \n     \n       \n       \nActivity 7\n   \nLecture 11 Page 10\n   \n\n   \nLecture 11 Page 11\n   \n\nSolve the initial-value problem\n    \n  \n              \n       \nActivity 8\n   \nLecture 11 Page 12\n   \n\nAn object with mass  is dropped from rest and we assume that the air \nresistance is proportional to the speed of the object. If     is the distance \ndropped after  seconds, then the speed is         and the acceleration is \n       . If  is the acceleration due to gravity, then the downward force on \nthe object is      , where  is a positive constant, and Newton\u2019s Second \nLaw gives.\n   \n  \n         \nSolve this linear differential equation to show that   \n  \n              \n(a)\nWhat is the limiting velocity?\n(b)\nActivity 9\n   \nLecture 11 Page 13\n   \n\n   \nLecture 11 Page 14\n   \n\nLet       be the performance level of someone learning a skill as a \nfunction of the training time  . The graph of     is called a learning \ncurve. We propose the differential equation \n  \n  \n             \nas a reasonable model for learning, where  and and  are \nconstants. Solve it as a linear differential equation and use your \nsolution to graph the learning curve.\nhttps://www.desmos.com/calculator/4wxkrb9qww\nActivity 10\n   \nLecture 11 Page 15\n   \n\n",
+  "questions": [],
+  "status": "extracted_pending_ai"
+}

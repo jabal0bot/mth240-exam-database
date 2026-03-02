@@ -1,0 +1,15 @@
+{
+  "exam_metadata": {
+    "course": "MTH240",
+    "type": "final",
+    "year": "2015",
+    "semester": "Summer",
+    "section": null,
+    "source_pdf": "2015S-Final-Partial.pdf",
+    "extraction_method": "native",
+    "parsed_at": "2026-03-03T04:54:54.197275"
+  },
+  "raw_text": "MTH 240 Final Exam, Spring 2015\n1\nDEPARTMENT OF MATHEMATICS\nFinal Exam\nMTH 240-Calculus II\nLast Name (Print):\nFirst Name:\nStudent Number:\nSignature:\n.\nDate: June 30, 2015, 6:00 pm\nDuration: 90 minutes\nSection (circle one)\nS. Samiezadeh:\n1\n2\n3\nX. Liu:\n4\n5\n6\nInstructions:\n1. This is a closed-book test. Notes, calculators and other AIDS are\nnot permitted.\n2. Verify that your test has pages 1-6.\n3. (a) Unless otherwise instructed, make sure you include all signi\ufb01cant\nsteps in your solution, presented in the correct order. Unjusti\ufb01ed\nanswers will be given little or no credit. Cross out or erase all rough\nwork not relevant to your solution.\n(b) Write your solutions in the space provided. If you need more\nspace, use the back of the page, making sure that your solution\ncannot be confused with any rough work which may be there.\n4. Do not separate the sheets.\n5. Have your student card available on your desk.\nFor Instructor\u2019s use\nonly.\nQuestion\nMark\n1\n2\n3\n4\n5\n6\nTotal\n/50\n\nMTH 240 Final Exam, Spring 2015\n2\n1. [8 marks] Find the radius of convergence and interval of convergence of the series\n\u221e\nX\nn=1\nx2n\n(n2 \u22122n + 3)2n\n\nMTH 240 Final Exam, Spring 2015\n3\n2. [8 marks] Find a power series representation for f(x) = ln 1+x\n1\u2212x and determine the interval of convergence.\n\nMTH 240 Final Exam, Spring 2015\n4\n3. [8 marks] Find the Maclaurin series for the function f(x) =\nx\n\u221a\n4+x2 and its radius of convergence.\n(Hint: Use the Binomial Series)\n\nMTH 240 Final Exam, Spring 2015\n5\n4. [5+5 marks] a) Approximate f(x) = cos 2x by a Taylor polynomial T4(x) with degree 4 at \u03c0\n2\nb) Use Taylor\u2019s Inequality to estimate the accuracy of the approximation f(x) \u2248T4(x) when \u03c0\n2 \u22121 \u2264x \u2264\u03c0\n2 +1.\n\nMTH 240 Final Exam, Spring 2015\n6\n5. [8 marks] Use the Chain Rule to \ufb01nd \u2202z\n\u2202s and \u2202z\n\u2202t .\na = er cos \u03b8, r = st, \u03b8 =\np\ns2 + t2\n\nMTH 240 Final Exam, Spring 2015\n7\n6. [8 marks] Find the absolute maximum and minimum values of f(x, y) = 2x3 + y4 on the set\nD = {(x, y)| x2 + y2 \u22641}.\n\n",
+  "questions": [],
+  "status": "extracted_pending_ai"
+}

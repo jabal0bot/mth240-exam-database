@@ -1,0 +1,15 @@
+{
+  "exam_metadata": {
+    "course": "MTH240",
+    "type": "midterm",
+    "year": "2013",
+    "semester": "Winter",
+    "section": "M1",
+    "source_pdf": "2013W-M1.pdf",
+    "extraction_method": "ocr",
+    "parsed_at": "2026-03-03T04:56:41.726531"
+  },
+  "raw_text": "\n--- Page 1 ---\nMTH 240 Test 1 1\n\nDEPARTMENT OF MATHEMATICS\nMIDTERM TEST #1\nMTH 240 \u2014 Calculus IT\n\nLast Name \u2014 oo First \u2014 Student Number: Qa\u00bb\nSection (circle one)\nSignature: ; C. Kim: 1 2 3 4\n\nDate: Feb. 1, 2013, 4:00 pm C. Grandison: 6 7 8 9\nP. Lawrence: 11 12 13 14\n\nDuration: 1.5 hours\n\nA. Alvarez: 16 17 18 19 21 2223/24\n\nInstructions:\n\nFor Instructor\u2019s use\n1. This is a closed-book test. Notes, calculators and other aids are\n\nonly.\n\nnot permitted.\n\n2. Verify that your test has pages 1-6.\n\n3. (a) Unless otherwise instructed, make sure you include all signif-\n\nicant steps in your solution, presented in the correct or-\n\nder. Unjustified answers will be given little or no credit.\n\nCross out or erase all rough work not relevant to your\n\nsolution. Put a box around your final\n\n(b) Write your solutions in the space provided. If you need more\nspace, use the back of the page. Indicate this fact on the original\n\npage, making sure that your solution cannot be confused with any\n\nrough work which may be there. Marks (out of 50) are shown in\n\nbrackets.\n\n4. Do not separate the sheets.\n\n5. Have your student card available on your desk.\n\n--- Page 2 ---\nMTH 240 Test 1 2\n\n1. [9 marks] Evaluate the following integral.\n\n2\na f 7 sin\u2019 6 cos\u2019 6 d\u00e9\n} -\nSina che\n~ . % . , inte Siytee\n- (si n'6) cos\" sin& d& , .\n6 (sinte)\n\nva [3 marks} Write out the form of the partial fraction decomposition of the function. Do not determine the\n\nnumerical values of the coefficients.\n\n(3) v2 +32+1\n\nGinacs Se \\ (x? + 1)(a@ \u2014 1)(2? \u2014 4x + 3)\n\n(Pr OAY (x=) &\n\n\n--- Page 3 ---\nMTH 240 Test 1 /\n\nfio marks] Evaluate the following integral.\n\n[ve dx\na HBX | ak\nSxte ay yax*) duse\u201d kX\n\u2014\u2014 \u2014 4 . \u201c) ar\nA ov duran &X v= \u201c32e\n\n\n--- Page 4 ---\nid a\n\nMTH 240 Test 1\n\nPa\n\nJ [10 marks] Evaluate the following integral.\n\n\n--- Page 5 ---\nMTH 240 Test 1 On a ( 5\n5. [8 marks] Evaluate the integral. <\n<< 0 : , . I a\n\n\n--- Page 6 ---\nMTH 240 Test 1 a 6\n\n6. [10 marks] Determine whether the following integral is convergent or divergent. If it is convergent, find its\n\nvalue.\n\n",
+  "questions": [],
+  "status": "extracted_pending_ai"
+}

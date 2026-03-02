@@ -1,0 +1,15 @@
+{
+  "exam_metadata": {
+    "course": "MTH240",
+    "type": "final",
+    "year": "2012",
+    "semester": "Winter",
+    "section": null,
+    "source_pdf": "2012W-Final.pdf",
+    "extraction_method": "native",
+    "parsed_at": "2026-03-03T04:55:09.008530"
+  },
+  "raw_text": "\n--- Page 1 ---\nMTH 240, Winter 2012\n1\nDepartment of Mathematics\nMTH 240 (Calculus II) - Winter 2012\nTest #3\n1. Date/Time\n: Apr. 16, 2012 (Monday)/15:00-16:30 ( 90 minutes)\n2. Covering Material\n: Sections 11.8-11.11 and 14.3, 14.5, and 14.7\n3. The use of notes, formula sheets, books or calculators is not allowed.\n4. Bring picture ID.\n5. Seat\n: Students must take the test in her/his own seat in MTCC-A. MTCC information is posted\nfor students on RAMSS along with their exam schedule. A link is provided for the MTCC map and written\ninstructions for parking, access by car, subway etc http://www.mtccc.com/parkingandmaps.cfm\n6. Test #3 in Winter 2011:\n",
+  "questions": [],
+  "status": "extracted_pending_ai"
+}

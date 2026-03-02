@@ -1,0 +1,409 @@
+{
+  "course": "MTH240",
+  "last_updated": "2026-03-03T04:59:20.073928",
+  "exams": [
+    {
+      "file": "exam-database/processed-json/MTH240/2013/MTH240-2013-final.json",
+      "year": "2013",
+      "type": "final",
+      "section": null,
+      "question_count": 0,
+      "total_marks": 0
+    },
+    {
+      "file": "exam-database/processed-json/MTH240/2013/MTH240-2013-midterm-M2.json",
+      "year": "2013",
+      "type": "midterm",
+      "section": "M2",
+      "question_count": 0,
+      "total_marks": 0
+    },
+    {
+      "file": "exam-database/processed-json/MTH240/2013/MTH240-2013-midterm-M1.json",
+      "year": "2013",
+      "type": "midterm",
+      "section": "M1",
+      "question_count": 0,
+      "total_marks": 0
+    },
+    {
+      "file": "exam-database/processed-json/MTH240/2016/MTH240-2016-midterm-M2.json",
+      "year": "2016",
+      "type": "midterm",
+      "section": "M2",
+      "question_count": 0,
+      "total_marks": 0
+    },
+    {
+      "file": "exam-database/processed-json/MTH240/2016/MTH240-2016-midterm-M1.json",
+      "year": "2016",
+      "type": "midterm",
+      "section": "M1",
+      "question_count": 0,
+      "total_marks": 0
+    },
+    {
+      "file": "exam-database/processed-json/MTH240/2010/MTH240-2010-midterm-M2.json",
+      "year": "2010",
+      "type": "midterm",
+      "section": "M2",
+      "question_count": 0,
+      "total_marks": 0
+    },
+    {
+      "file": "exam-database/processed-json/MTH240/2010/MTH240-2010-midterm-M1.json",
+      "year": "2010",
+      "type": "midterm",
+      "section": "M1",
+      "question_count": 0,
+      "total_marks": 0
+    },
+    {
+      "file": "exam-database/processed-json/MTH240/2010/MTH240-2010-final.json",
+      "year": "2010",
+      "type": "final",
+      "section": null,
+      "question_count": 0,
+      "total_marks": 0
+    },
+    {
+      "file": "exam-database/processed-json/MTH240/2024/MTH240-2024-midterm.json",
+      "year": "2024",
+      "type": "midterm",
+      "section": null,
+      "question_count": 0,
+      "total_marks": 0
+    },
+    {
+      "file": "exam-database/processed-json/MTH240/2024/MTH240-2024-final.json",
+      "year": "2024",
+      "type": "final",
+      "section": null,
+      "question_count": 0,
+      "total_marks": 0
+    },
+    {
+      "file": "exam-database/processed-json/MTH240/2015/MTH240-2015-midterm-M1.json",
+      "year": "2015",
+      "type": "midterm",
+      "section": "M1",
+      "question_count": 0,
+      "total_marks": 0
+    },
+    {
+      "file": "exam-database/processed-json/MTH240/2015/MTH240-2015-final.json",
+      "year": "2015",
+      "type": "final",
+      "section": null,
+      "question_count": 0,
+      "total_marks": 0
+    },
+    {
+      "file": "exam-database/processed-json/MTH240/2015/MTH240-2015-midterm-M2.json",
+      "year": "2015",
+      "type": "midterm",
+      "section": "M2",
+      "question_count": 0,
+      "total_marks": 0
+    },
+    {
+      "file": "exam-database/processed-json/MTH240/2009/MTH240-2009-final.json",
+      "year": "2009",
+      "type": "final",
+      "section": null,
+      "question_count": 0,
+      "total_marks": 0
+    },
+    {
+      "file": "exam-database/processed-json/MTH240/2009/MTH240-2009-midterm-M2.json",
+      "year": "2009",
+      "type": "midterm",
+      "section": "M2",
+      "question_count": 0,
+      "total_marks": 0
+    },
+    {
+      "file": "exam-database/processed-json/MTH240/2009/MTH240-2009-midterm-M1.json",
+      "year": "2009",
+      "type": "midterm",
+      "section": "M1",
+      "question_count": 0,
+      "total_marks": 0
+    },
+    {
+      "file": "exam-database/processed-json/MTH240/2014/MTH240-2014-midterm-M1.json",
+      "year": "2014",
+      "type": "midterm",
+      "section": "M1",
+      "question_count": 0,
+      "total_marks": 0
+    },
+    {
+      "file": "exam-database/processed-json/MTH240/2014/MTH240-2014-final.json",
+      "year": "2014",
+      "type": "final",
+      "section": null,
+      "question_count": 0,
+      "total_marks": 0
+    },
+    {
+      "file": "exam-database/processed-json/MTH240/2014/MTH240-2014-midterm-M2.json",
+      "year": "2014",
+      "type": "midterm",
+      "section": "M2",
+      "question_count": 0,
+      "total_marks": 0
+    },
+    {
+      "file": "exam-database/processed-json/MTH240/2004/MTH240-2004-midterm-M1.json",
+      "year": "2004",
+      "type": "midterm",
+      "section": "M1",
+      "question_count": 0,
+      "total_marks": 0
+    },
+    {
+      "file": "exam-database/processed-json/MTH240/2018/MTH240-2018-final-V2.json",
+      "year": "2018",
+      "type": "final",
+      "section": "V2",
+      "question_count": 0,
+      "total_marks": 0
+    },
+    {
+      "file": "exam-database/processed-json/MTH240/unknown/MTH240-unknown-midterm.json",
+      "year": "unknown",
+      "type": "midterm",
+      "section": null,
+      "question_count": 0,
+      "total_marks": 0
+    },
+    {
+      "file": "exam-database/processed-json/MTH240/unknown/MTH240-unknown-final.json",
+      "year": "unknown",
+      "type": "final",
+      "section": null,
+      "question_count": 0,
+      "total_marks": 0
+    },
+    {
+      "file": "exam-database/processed-json/MTH240/unknown/MTH240-unknown-unknown.json",
+      "year": "unknown",
+      "type": "unknown",
+      "section": null,
+      "question_count": 0,
+      "total_marks": 0
+    },
+    {
+      "file": "exam-database/processed-json/MTH240/2017/MTH240-2017-midterm-M1.json",
+      "year": "2017",
+      "type": "midterm",
+      "section": "M1",
+      "question_count": 0,
+      "total_marks": 0
+    },
+    {
+      "file": "exam-database/processed-json/MTH240/2017/MTH240-2017-final-V2.json",
+      "year": "2017",
+      "type": "final",
+      "section": "V2",
+      "question_count": 0,
+      "total_marks": 0
+    },
+    {
+      "file": "exam-database/processed-json/MTH240/2017/MTH240-2017-final-V1.json",
+      "year": "2017",
+      "type": "final",
+      "section": "V1",
+      "question_count": 0,
+      "total_marks": 0
+    },
+    {
+      "file": "exam-database/processed-json/MTH240/2003/MTH240-2003-midterm-M2.json",
+      "year": "2003",
+      "type": "midterm",
+      "section": "M2",
+      "question_count": 0,
+      "total_marks": 0
+    },
+    {
+      "file": "exam-database/processed-json/MTH240/2003/MTH240-2003-final.json",
+      "year": "2003",
+      "type": "final",
+      "section": null,
+      "question_count": 0,
+      "total_marks": 0
+    },
+    {
+      "file": "exam-database/processed-json/MTH240/2001/MTH240-2001-midterm-M2.json",
+      "year": "2001",
+      "type": "midterm",
+      "section": "M2",
+      "question_count": 0,
+      "total_marks": 0
+    },
+    {
+      "file": "exam-database/processed-json/MTH240/2007/MTH240-2007-final.json",
+      "year": "2007",
+      "type": "final",
+      "section": null,
+      "question_count": 0,
+      "total_marks": 0
+    },
+    {
+      "file": "exam-database/processed-json/MTH240/2007/MTH240-2007-midterm-M1.json",
+      "year": "2007",
+      "type": "midterm",
+      "section": "M1",
+      "question_count": 0,
+      "total_marks": 0
+    },
+    {
+      "file": "exam-database/processed-json/MTH240/2020/MTH240-2020-midterm-M2.json",
+      "year": "2020",
+      "type": "midterm",
+      "section": "M2",
+      "question_count": 0,
+      "total_marks": 0
+    },
+    {
+      "file": "exam-database/processed-json/MTH240/2025/MTH240-2025-unknown.json",
+      "year": "2025",
+      "type": "unknown",
+      "section": null,
+      "question_count": 0,
+      "total_marks": 0
+    },
+    {
+      "file": "exam-database/processed-json/MTH240/2025/MTH240-2025-midterm.json",
+      "year": "2025",
+      "type": "midterm",
+      "section": null,
+      "question_count": 0,
+      "total_marks": 0
+    },
+    {
+      "file": "exam-database/processed-json/MTH240/2022/MTH240-2022-final.json",
+      "year": "2022",
+      "type": "final",
+      "section": null,
+      "question_count": 0,
+      "total_marks": 0
+    },
+    {
+      "file": "exam-database/processed-json/MTH240/2008/MTH240-2008-midterm-M1.json",
+      "year": "2008",
+      "type": "midterm",
+      "section": "M1",
+      "question_count": 0,
+      "total_marks": 0
+    },
+    {
+      "file": "exam-database/processed-json/MTH240/2008/MTH240-2008-final.json",
+      "year": "2008",
+      "type": "final",
+      "section": null,
+      "question_count": 0,
+      "total_marks": 0
+    },
+    {
+      "file": "exam-database/processed-json/MTH240/2008/MTH240-2008-midterm-M2.json",
+      "year": "2008",
+      "type": "midterm",
+      "section": "M2",
+      "question_count": 0,
+      "total_marks": 0
+    },
+    {
+      "file": "exam-database/processed-json/MTH240/2012/MTH240-2012-midterm-M1.json",
+      "year": "2012",
+      "type": "midterm",
+      "section": "M1",
+      "question_count": 0,
+      "total_marks": 0
+    },
+    {
+      "file": "exam-database/processed-json/MTH240/2012/MTH240-2012-midterm-M2.json",
+      "year": "2012",
+      "type": "midterm",
+      "section": "M2",
+      "question_count": 0,
+      "total_marks": 0
+    },
+    {
+      "file": "exam-database/processed-json/MTH240/2012/MTH240-2012-final.json",
+      "year": "2012",
+      "type": "final",
+      "section": null,
+      "question_count": 0,
+      "total_marks": 0
+    },
+    {
+      "file": "exam-database/processed-json/MTH240/2006/MTH240-2006-midterm-M2.json",
+      "year": "2006",
+      "type": "midterm",
+      "section": "M2",
+      "question_count": 0,
+      "total_marks": 0
+    },
+    {
+      "file": "exam-database/processed-json/MTH240/2006/MTH240-2006-midterm-M1.json",
+      "year": "2006",
+      "type": "midterm",
+      "section": "M1",
+      "question_count": 0,
+      "total_marks": 0
+    },
+    {
+      "file": "exam-database/processed-json/MTH240/2023/MTH240-2023-final.json",
+      "year": "2023",
+      "type": "final",
+      "section": null,
+      "question_count": 0,
+      "total_marks": 0
+    },
+    {
+      "file": "exam-database/processed-json/MTH240/2019/MTH240-2019-midterm-M2.json",
+      "year": "2019",
+      "type": "midterm",
+      "section": "M2",
+      "question_count": 0,
+      "total_marks": 0
+    },
+    {
+      "file": "exam-database/processed-json/MTH240/2019/MTH240-2019-final.json",
+      "year": "2019",
+      "type": "final",
+      "section": null,
+      "question_count": 0,
+      "total_marks": 0
+    },
+    {
+      "file": "exam-database/processed-json/MTH240/2019/MTH240-2019-midterm-M1.json",
+      "year": "2019",
+      "type": "midterm",
+      "section": "M1",
+      "question_count": 0,
+      "total_marks": 0
+    },
+    {
+      "file": "exam-database/processed-json/MTH240/2011/MTH240-2011-midterm-M1.json",
+      "year": "2011",
+      "type": "midterm",
+      "section": "M1",
+      "question_count": 0,
+      "total_marks": 0
+    },
+    {
+      "file": "exam-database/processed-json/MTH240/2011/MTH240-2011-midterm-M2.json",
+      "year": "2011",
+      "type": "midterm",
+      "section": "M2",
+      "question_count": 0,
+      "total_marks": 0
+    }
+  ],
+  "total_questions": 0,
+  "topics_covered": [],
+  "techniques_covered": []
+}

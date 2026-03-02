@@ -1,0 +1,15 @@
+{
+  "exam_metadata": {
+    "course": "MTH240",
+    "type": "final",
+    "year": "2014",
+    "semester": "Winter",
+    "section": null,
+    "source_pdf": "2014W-Final.pdf",
+    "extraction_method": "native",
+    "parsed_at": "2026-03-03T04:54:08.193226"
+  },
+  "raw_text": "MTH 240 Final Exam\n1\nDEPARTMENT OF MATHEMATICS\nFINAL EXAM\nMTH 240 \u2013 Calculus II\nLast Name (Print):\n. First Name:\n. Student Number:\nSignature:\n.\nDate: April 16, 2014, 7:00 pm\nDuration: 1.5 hours\nSection (circle one)\nDr Alvarez :\n1\n2\n3\n4\n5\nDr Ha :\n7\n8\n9\n10\n11\nDr Kim :\n13\n14\n15\n16\n17\nDr Lawrence :\n19\n20\nDr Ruzgar :\n21\n22\n23\n24\nInstructions:\n1. This is a closed-book test. Notes, calculators and other aids are\nnot permitted.\n2. Verify that your test has pages 1-6.\n3.\n(a) Unless otherwise instructed, make sure you include all signif-\nicant steps in your solution, presented in the correct or-\nder. Unjusti\ufb01ed answers will be given little or no credit.\nCross out or erase all rough work not relevant to your\nsolution. Put a box around your \ufb01nal answer.\n(b) Write your solutions in the space provided.\nIf you need more\nspace, use the back of the page. Indicate this fact on the original\npage, making sure that your solution cannot be confused with any\nrough work which may be there. Marks (out of 50) are shown in\nbrackets.\n4. Do not separate the sheets.\n5. Have your student card available on your desk.\nFor Instructor\u2019s use\nonly.\nPage\nMark\n2\n/ 10\n3\n/ 10\n4\n/ 10\n5\n/ 10\n6\n/ 10\nTotal\n/50\n\nMTH 240 Final Exam\n2\n1. [10 marks] Find the radius of convergence and interval of convergence of the following power series\n\u221e\nX\nn=1\n(\u22121)n(2x + 1)n\n5n(n + 1)\n\nMTH 240 Final Exam\n3\n2. [10 marks] Find the Maclaurin series of the function f(x) =\nx\n4 \u2212x2 .\n\nMTH 240 Final Exam\n4\n3. [10 marks] a) Approximate f(x) = x ln x by a Taylor polynomial T3(x) with degree 3 at a = 1.\nb) Use Taylor\u2019s Inequality to estimate the accuracy of the approximation f(x) \u2248T3(x) when when x lies\nin the interval (0.5, 1.5).\n\nMTH 240 Final Exam\n5\n4. [4 marks] Find the limit, if it exists or prove that it does not exist.\nlim\n(x,y)\u2192(0,0)\nxy\n\u221ax4 + y2\n5. [6 marks] If z = xy where x = 2s + t and y = 2t + s, \ufb01nd \u22022z\n\u2202s2 .\n\nMTH 240 Final Exam\n6\n6. [10 marks] Find the absolute maximum and minimum values of the function\nf(x, y) = 1 + 2x2 \u22124xy + y2 + 6y\nin the region\nR = {(x, y) : 0 \u2264x \u22641, 0 \u2264y \u22641}\n.\n\n",
+  "questions": [],
+  "status": "extracted_pending_ai"
+}
